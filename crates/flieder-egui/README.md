@@ -4,6 +4,26 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
+## Shared type
+
+Enable `noto-sans` and install the fonts before the first frame.
+Apply the type scale to each style. Keep fixed-width families for data.
+For custom text use the proportional family or the named `typography::SEMIBOLD`
+family. Include `typography::LICENCE` with the fonts in your application.
+
+```rust
+# #[cfg(feature = "noto-sans")] {
+use egui::{Context, FontDefinitions};
+use flieder_egui::typography;
+
+let context = Context::default();
+let mut fonts = FontDefinitions::default();
+typography::install(&mut fonts);
+context.set_fonts(fonts);
+context.all_styles_mut(typography::apply);
+# }
+```
+
 ## Themes and Fluent
 
 ```rust

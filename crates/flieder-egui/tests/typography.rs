@@ -7,6 +7,20 @@ use flieder_egui::design::{Message, Mode, Preference, Profile};
 use flieder_egui::{Motion, appearance, mode_picker, typography};
 
 #[test]
+fn the_host_can_show_the_licence_and_style_custom_text() {
+    assert_eq!(
+        typography::LICENCE,
+        include_str!("../assets/noto-sans/OFL.txt"),
+        "show the complete bundled licence"
+    );
+    let mut fonts = FontDefinitions::default();
+    typography::install(&mut fonts);
+    for face in [typography::REGULAR, typography::SEMIBOLD] {
+        assert!(fonts.font_data.contains_key(face), "{face} is registered");
+    }
+}
+
+#[test]
 fn registration_is_idempotent_and_preserves_other_families() {
     let mut fonts = FontDefinitions::default();
     let mut style = Style::default();

@@ -55,8 +55,8 @@ safety sizes and a distinct press policy in the product.
 
 Use [Noto Sans](../../crates/flieder-egui/assets/noto-sans/README.md) Regular for supporting
 text at 12 and controls and body at 14. Use SemiBold at 20 for headings.
-Hosts retain their fixed-width numerals, script fallbacks and existing brand
-profiles. Keep a minimum of three clear points for the 1 + 2 focus outline.
+Use the same UI family for every profile, including existing installations.
+Hosts retain fixed-width fonts, script fallbacks and brand artwork. Keep a minimum of three clear points for the 1 + 2 focus outline.
 Underline selection independently. Reduced motion sets transition and scroll
 duration to zero. Use static progress in hosts that disallow continuous animation.
 
@@ -79,9 +79,9 @@ with its type. Keep a team's stable identity separate from the translated name.
 
 | Host | Preserve | First shared checks |
 | --- | --- | --- |
-| P4KX | Orange, Lato, 36-point rows, 44-point controls, logo, native frame | Offline profile fixture with Fluent and AccessKit. Convert direct colour references and native frame together. |
+| P4KX | Orange, Noto Sans, 36-point rows, 44-point controls, logo, native frame | Offline profile fixture with Fluent and AccessKit. Convert direct colour references and native frame together. |
 | Spurwerk | Deep violet `#3C1F66`, Noto, Dimmed, system contrast, TOML packs, safety controls | Validate actual pack roles against the core. Keep viewport and canvas alternatives. |
-| Tallyline | Sky, slate, IBM Plex Sans, JetBrains Mono NL, signed deltas and explicit test status | Four Sky palettes and both previews. Preserve the saved dark contrast key and add light contrast through a reviewed schema change. |
+| Tallyline | Sky, slate, Noto Sans, JetBrains Mono NL, signed deltas and explicit test status | Four Sky palettes and both previews. Preserve the saved dark contrast key and add light contrast through a reviewed schema change. |
 | AnotherCrewLink | Existing 37 languages, typed intents, overlay, audio and Slint delivery | Compare all modes in the egui adapter. Verify shaping, native windows and installed workflows before cutover. |
 
 Each host admits its own dependency and keeps its legal and release checks.
