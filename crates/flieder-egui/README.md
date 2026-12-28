@@ -23,10 +23,17 @@ assert!(palette.validate().is_ok());
 
 ## Start here
 
+Install the text edit provider once per context, then apply the palette to each style.
+This replaces egui’s text edit provider. A custom field frame owns its focus outline.
+
 ```rust
-use egui::{Id, Ui};
+use egui::{Context, Id, Ui};
 use flieder_egui::design::{Mode, Preference, Profile};
 use flieder_egui::{Motion, Notice, Severity, appearance, mode_picker};
+
+fn setup(context: &Context) {
+    appearance::install(context);
+}
 
 fn settings(ui: &mut Ui, choice: &mut Preference, system: Option<Mode>, tag: &str) {
     let profile = Profile::default();

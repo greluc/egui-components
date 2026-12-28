@@ -224,3 +224,33 @@ fn density_motion_and_colour_are_independent() {
         "restore comfortable height"
     );
 }
+
+#[test]
+fn frameless_host_keeps_the_selected_toggle_legible_and_stable() {
+    let palette = Palette::new(Mode::DarkContrast, Rgb::VIOLET);
+    let mut harness = Harness::builder().build_ui_state(
+        |ui, selected: &mut bool| {
+            ui.visuals_mut().button_frame = false;
+            appearance::apply(ui.style_mut(), &palette);
+            ui.add(Action::toggle(Id::unique("music"), "Music", *selected));
+            assert!(!ui.visuals().button_frame, "preserve the host preference");
+        },
+        false,
+    );
+    let initial = harness.get_by_label("Music").rect();
+    *harness.state_mut() = true;
+    harness.run();
+    let shapes = &harness.output().shapes;
+    assert!(
+        shapes.iter().any(|clip| matches!(&clip.shape,
+            Shape::Rect(frame) if frame.fill == appearance::colour(palette.accent)
+                && frame.rect.contains(initial.center())
+        )),
+        "selected ink requires its contrasting background"
+    );
+    assert_eq!(
+        harness.get_by_label("Music").rect(),
+        initial,
+        "stable toggle bounds"
+    );
+}

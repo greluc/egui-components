@@ -15,7 +15,7 @@ fluent = ["dep:flieder-i18n"]
 [dependencies]
 flieder-i18n = { workspace = true, optional = true }
 flieder-design.workspace = true
-egui = { version = "=0.38.1", default-features = false }
+egui = { version = "=0.38.1", default-features = false, features = ["experimental"] }
 
 [dev-dependencies]
 egui = { version = "=0.38.1", features = ["default_fonts"] }

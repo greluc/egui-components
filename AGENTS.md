@@ -9,6 +9,9 @@ except Chromium-only rules. Obtain explicit owner approval for each deviation an
   Run Clippy on every target with default and all features. Never weaken a lint to pass CI.
 - Use the common theme and [Fluent integration](docs/hosting.md). Keep product rules and language
   files in the consumer. Re-test its actual catalogue and palette before changing behaviour.
+- Implement new or changed UI components here first, including controls needed by a single host.
+  Keep product meaning and commands in the host. Extend the smallest suitable API and require a
+  consumer check before adoption. Do not copy widgets or patch their behaviour in a product.
 - Start with a failing public API test, implement the smallest useful component and run the complete checks.
 - Use semantic roles and logical points. Accept the host's localised copy and theme. Keep state, commands,
   rendering backends, product assets, network calls and persistence in the application.

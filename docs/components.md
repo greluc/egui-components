@@ -60,11 +60,20 @@ Keep its caption above the fill. The native egui progress widget uses the text
 selection roles, which cannot guarantee a legible caption across a split bar.
 The shared wrapper exposes the caption and numeric progress to AccessKit.
 
-In egui 0.38.1 one selection stroke also draws the focused text input border.
-On the dark and light contrast presets the selected text reaches 7∶1 and the
-focus border at least 3∶1. The selected background itself can be below 3∶1
-against the field (about 2.7–2.8∶1 for Sky and Violet). Check the selection
-with the actual product input. Do not rely on the fill as the sole status cue.
+Call `appearance::install(&context)` once during context setup, before drawing
+any fields. It replaces the egui text edit style provider for that context.
+The provider delegates to the default style and changes the active outline
+without moving the text. Read-only text keeps its transparent surface.
+A host with a custom field provider or explicit frame must check its own
+focus behaviour. The provider uses the `experimental` theme API of the
+pinned egui 0.38.1. Recheck it when upgrading egui.
+
+For validated palettes the selection uses the resolved accent as its fill
+and the control colour as its ink. Both the marked text and the fill against
+the field meet 4.5∶1 in standard modes and 7∶1 in contrast modes. Check focus
+against the field and the surrounding surface at 3∶1 or better. Selected
+toggles retain their fill and underline even when button frames are hidden.
+Do not rely on the fill as the sole status cue.
 
 ## Verification
 

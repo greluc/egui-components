@@ -1,7 +1,9 @@
 //! Apply a resolved palette to an existing egui style without replacing host fonts or spacing.
 
 use egui::style::{ScrollAnimation, WidgetVisuals, Widgets};
-use egui::{Color32, CornerRadius, Margin, Stroke, Style, Vec2};
+use egui::theme::{DefaultStyle, StyleProvider};
+use egui::widget_style::{StyleArgs, TextEditStyle, WidgetState};
+use egui::{Color32, Context, CornerRadius, Margin, Stroke, Style, Vec2};
 use flieder_design::{Density, Palette, Rgb};
 
 use crate::{NoticeStyle, Severity};
@@ -15,32 +17,33 @@ pub const fn colour(value: Rgb) -> Color32 {
     Color32::from_rgb(value.red, value.green, value.blue)
 }
 
-// egui uses the selected glyph colour for the focused input frame too.
-// Bisect each eight-bit channel towards the accent while keeping the glyph readable.
-fn marked_text(palette: &Palette) -> (Rgb, Rgb) {
-    let ink = if palette.mode.is_dark() {
-        Rgb::WHITE
-    } else {
-        Rgb::BLACK
-    };
-    let mut fill = palette.control;
-    let mut target = palette.accent;
-    for _ in 0..u8::BITS {
-        let candidate = Rgb::new(
-            fill.red.midpoint(target.red),
-            fill.green.midpoint(target.green),
-            fill.blue.midpoint(target.blue),
-        );
-        if ink.contrast(candidate) >= palette.mode.text_minimum() {
-            fill = candidate;
-        } else {
-            target = candidate;
+struct TextField;
+
+impl StyleProvider<TextEditStyle> for TextField {
+    fn style(&mut self, args: &StyleArgs<'_>) -> TextEditStyle {
+        let mut field: TextEditStyle = DefaultStyle.style(args);
+        // egui otherwise reuses the selected glyph colour for the focused frame.
+        if args.state == WidgetState::Active {
+            let visuals = &args.style.visuals;
+            let focus = Stroke::new(
+                visuals.selection.stroke.width,
+                visuals.widgets.active.bg_stroke.color,
+            );
+            let frame = &mut field.atom_layout.frame;
+            *frame = frame.apply_stroke_and_expansion_without_layout_shift(focus, 0.0);
         }
+        field
     }
-    (fill, ink)
+}
+
+/// Installs Flieder's text field focus treatment once per egui context.
+/// This replaces the context's text edit style provider. Call [`apply`] for each palette.
+pub fn install(context: &Context) {
+    context.replace_widget_theme::<TextEditStyle>(TextField);
 }
 
 /// Applies the palette without resetting host interaction and motion preferences.
+/// Pair with [`install`] for text fields.
 /// Use [`crate::progress::show`] for progress with a separate readable label.
 pub fn apply(style: &mut Style, palette: &Palette) {
     let p = palette;
@@ -71,9 +74,8 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.weak_text_color = Some(colour(p.secondary));
     visuals.table.header_fill = colour(p.panel);
     visuals.table.selected_row_fill = Some(colour(p.selection));
-    let (fill, ink) = marked_text(p);
-    visuals.selection.bg_fill = colour(fill);
-    visuals.selection.stroke = Stroke::new(width + 1.0, colour(ink));
+    visuals.selection.bg_fill = colour(p.accent);
+    visuals.selection.stroke = Stroke::new(width + 1.0, colour(p.control));
     visuals.hyperlink_color = colour(p.accent);
     visuals.text_cursor.stroke.color = highlight.color;
     visuals.faint_bg_color = colour(p.panel);

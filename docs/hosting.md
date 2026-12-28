@@ -7,6 +7,11 @@ the user's language and reduced motion remain personal.
 
 ## Colour and geometry
 
+Install `appearance::install(&context)` once per egui context alongside the
+font setup. Call `appearance::apply` when the resolved palette changes.
+Read the [selection and focus contract](components.md#selection-and-progress)
+before providing a custom text edit frame.
+
 Use `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use a stable product
 identifier for each named custom theme. A translated name or the word `custom`
 alone cannot distinguish two team colours. Pass the theme's profile to

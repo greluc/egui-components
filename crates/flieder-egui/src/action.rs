@@ -85,7 +85,10 @@ impl Widget for Action<'_> {
             let accent = ui.visuals().widgets.active.bg_stroke;
             let button = match self.kind {
                 Kind::Standard => Button::new(self.label),
-                Kind::Toggle(selected) => Button::new(self.label).selected(selected),
+                Kind::Toggle(selected) => Button::new(self.label)
+                    .selected(selected)
+                    .frame(true)
+                    .frame_when_inactive(selected || ui.visuals().button_frame),
                 Kind::Primary { fill, ink } => Button::new(RichText::new(self.label).color(ink))
                     .fill(fill)
                     .stroke(accent),
