@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-print="light">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Preview a draft · greluc</title>
+    <link rel="stylesheet" href="../../web/tokens.css"/>
+    <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="publication.css"/>
+    <script defer="defer" src="publication.js"> </script>
+  </head>
+  <body class="flieder" id="start">
+    <a class="skip" href="#content">Skip to text</a>
+    <header>
+      <div class="wrap bar">
+        <strong>greluc</strong>
+        <label hidden="hidden">Appearance
+              <select id="mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="light-contrast">Light high contrast</option><option value="dark-contrast">Dark high contrast</option></select></label>
+      </div>
+      <div class="cover">
+        <div class="wrap">
+          <p>User guide</p>
+          <h1>Preview a draft</h1>
+          <p>Revision 1 · 4 March 2027</p>
+        </div>
+      </div>
+    </header>
+    <div class="wrap page">
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li>
+            <a href="#guide-example-1">Before you start</a>
+          </li>
+          <li>
+            <a href="#guide-example-2">Check the preview</a>
+          </li>
+          <li>
+            <a href="#guide-example-3">Troubleshooting</a>
+            <ul>
+              <li>
+                <a href="#guide-example-4">Get help</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <main id="content" tabindex="-1">
+        <p class="lead">Use the Flieder gallery to check how a title and note will look to the selected audience. Your changes stay in this window. Copy anything you need before you reload the page.</p>
+        <section>
+          <h2 id="guide-example-1" tabindex="-1">Before you start</h2>
+          <p>Open web/index.html in a browser with JavaScript enabled. Choose English under Language. The sample text shows a route through a station.</p>
+        </section>
+        <section>
+          <h2 id="guide-example-2" tabindex="-1">Check the preview</h2>
+          <ol>
+            <li>
+              <p>Enter a document title and choose an audience.</p>
+            </li>
+            <li>
+              <p>Add a note if needed. Tick the box once you have checked the directions.</p>
+            </li>
+            <li>
+              <p>Choose Preview draft. Check the title, audience and note.</p>
+            </li>
+            <li>
+              <p>Choose Close or press Escape to return to your draft.</p>
+            </li>
+          </ol>
+        </section>
+        <section>
+          <h2 id="guide-example-3" tabindex="-1">Troubleshooting</h2>
+          <table aria-labelledby="guide-example-3">
+            <thead>
+              <tr>
+                <th scope="col">Symptom</th>
+                <th scope="col">Cause</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">No preview</th>
+                <td>Blank title</td>
+                <td>Enter a title with visible text.</td>
+              </tr>
+              <tr>
+                <th scope="row">1 of 2 checks</th>
+                <td>Unticked box</td>
+                <td>Read the directions and tick the box.</td>
+              </tr>
+            </tbody>
+          </table>
+          <section>
+            <h3 id="guide-example-4" tabindex="-1">Get help</h3>
+            <p>If the preview still fails, tell the person who gave you the gallery which browser and language you used. Leave out personal text.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <footer class="wrap actions">
+      <a href="#start">Back to top</a>
+      <button type="button" id="print" hidden="hidden">Print</button>
+    </footer>
+  </body>
+</html>

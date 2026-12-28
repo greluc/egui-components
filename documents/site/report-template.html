@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-print="light">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Report title · greluc</title>
+    <link rel="stylesheet" href="../../web/tokens.css"/>
+    <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="publication.css"/>
+    <script defer="defer" src="publication.js"> </script>
+  </head>
+  <body class="flieder" id="start">
+    <a class="skip" href="#content">Skip to text</a>
+    <header>
+      <div class="wrap bar">
+        <strong>greluc</strong>
+        <label hidden="hidden">Appearance
+              <select id="mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="light-contrast">Light high contrast</option><option value="dark-contrast">Dark high contrast</option></select></label>
+      </div>
+      <div class="cover">
+        <div class="wrap">
+          <p>Review report</p>
+          <h1>Report title</h1>
+          <p>Revision number · Issue date</p>
+        </div>
+      </div>
+    </header>
+    <div class="wrap page">
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li>
+            <a href="#report-template-1">Findings</a>
+          </li>
+          <li>
+            <a href="#report-template-2">Proposed action</a>
+            <ul>
+              <li>
+                <a href="#report-template-3">Recommendation</a>
+              </li>
+              <li>
+                <a href="#report-template-4">Decision and follow up</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <main id="content" tabindex="-1">
+        <p class="lead">State the decision you need, who can make it and when you need a reply. Include the most important finding here.</p>
+        <section>
+          <h2 id="report-template-1" tabindex="-1">Findings</h2>
+          <p>Describe the scope and date of the evidence. Give the units and identify the source of the figures.</p>
+          <table aria-labelledby="report-template-1">
+            <thead>
+              <tr>
+                <th scope="col">Finding</th>
+                <th scope="col">Amount</th>
+                <th scope="col">Implication</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">First finding</th>
+                <td>Value</td>
+                <td>Explain what this affects.</td>
+              </tr>
+              <tr>
+                <th scope="row">Second finding</th>
+                <td>Value</td>
+                <td>State the remaining uncertainty.</td>
+              </tr>
+              <tr>
+                <th scope="row">Third finding</th>
+                <td>Value</td>
+                <td>Name the next check.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h2 id="report-template-2" tabindex="-1">Proposed action</h2>
+          <section>
+            <h3 id="report-template-3" tabindex="-1">Recommendation</h3>
+            <p>Explain the preferred option in plain language. State the cost, the main risk and how you would know the change had worked.</p>
+          </section>
+          <section>
+            <h3 id="report-template-4" tabindex="-1">Decision and follow up</h3>
+            <p>Name the person who will act, the deadline and where to send a reply. Check the date at the top and the revision in the footer before sharing.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <footer class="wrap actions">
+      <a href="#start">Back to top</a>
+      <button type="button" id="print" hidden="hidden">Print</button>
+    </footer>
+  </body>
+</html>

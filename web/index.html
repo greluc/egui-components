@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en-GB" data-mode="system" data-print="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flieder · greluc</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="flieder.css">
+    <link rel="stylesheet" href="gallery.css">
+    <script defer src="gallery.js"></script>
+    <script defer src="library.js"></script>
+</head>
+<body class="flieder">
+    <a class="skip" href="#content" data-de="Zum Inhalt">Skip to content</a>
+    <header class="masthead">
+        <div class="page">
+            <div class="toolbar">
+                <strong class="signature">greluc</strong>
+                <div class="controls">
+                    <label><span data-de="Sprache">Language</span>
+                        <select id="language">
+                            <option lang="en-GB" value="en-GB">English</option>
+                            <option lang="de-DE" value="de-DE">Deutsch</option>
+                        </select>
+                    </label>
+                    <label><span data-de="Darstellung">Appearance</span>
+                        <select id="mode">
+                            <option value="system" data-de="Wie System">System</option>
+                            <option value="dark" data-de="Dunkel">Dark</option>
+                            <option value="light" data-de="Hell">Light</option>
+                            <option value="dark-contrast" data-de="Dunkel, hoher Kontrast">Dark, high contrast</option>
+                            <option value="light-contrast" data-de="Hell, hoher Kontrast">Light, high contrast</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <h1>Flieder</h1>
+            <p data-de="Das Designsystem von greluc. Probiere aus, wie sich ein Entwurf mit Tastatur, Maus oder Touch prüfen lässt.">The greluc design system. Try reviewing a draft with a keyboard, mouse or touch screen.</p>
+            <nav>
+                <a href="#review" data-de="Formular">Review form</a>
+                <a href="#roles" data-de="Farbrollen">Colour roles</a>
+                <a href="#type" data-de="Schrift">Type</a>
+                <a href="#library" data-de="Vorlagen">Templates</a>
+            </nav>
+        </div>
+    </header>
+    <main id="content" class="page">
+        <div class="workspace">
+            <form id="review" novalidate>
+                <h2 data-de="Entwurf prüfen">Review a draft</h2>
+                <p class="secondary" data-de="Die Vorschau bleibt in diesem Fenster. Deine Eingaben werden nicht gespeichert.">Preview your changes in this window. Nothing is saved.</p>
+                <label for="title" data-de="Dokumenttitel (Pflichtfeld)">Document title (required)</label>
+                <input id="title" value="Station access guide" required dir="auto">
+                <p id="error" class="error" hidden data-de="Gib deinem Dokument einen Titel.">Enter a title for the document.</p>
+                <fieldset>
+                    <legend data-de="Zielgruppe">Audience</legend>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="audience" checked><span data-de="Alle Reisenden">All passengers</span></label>
+                        <label class="option"><input type="radio" name="audience"><span data-de="Stationspersonal">Station staff</span></label>
+                    </div>
+                </fieldset>
+                <label for="notes" data-de="Anmerkung (optional)">Note (optional)</label>
+                <textarea id="notes" dir="auto" rows="2">The lift is beside the ticket office.</textarea>
+                <label class="option"><input id="acknowledge" type="checkbox"><span data-de="Ich habe die Wegbeschreibung geprüft.">I have checked the directions.</span></label>
+                <div class="actions">
+                    <button class="primary" id="preview" type="submit" data-de="Vorschau öffnen">Preview draft</button>
+                    <button id="reset" type="reset" data-de="Zurücksetzen">Reset</button>
+                </div>
+            </form>
+            <section id="checklist">
+                <h2 data-de="Prüfstand">Review status</h2>
+                <label for="progress" id="count"></label>
+                <progress id="progress" max="2" value="1"></progress>
+                <p class="status" role="status"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/>
+                        <path class="info" d="M12 9h.01 M11 12h1v4h1"/>
+                        <path class="check" d="M9 12l2 2l4 -4"/>
+                    </svg><span id="status"></span></p>
+                <details open>
+                    <summary data-de="Tastatur und Fokus">Keyboard and focus</summary>
+                    <p data-de="Wechsle die Felder mit Tab. Mit den Pfeiltasten wählst du die Zielgruppe. Escape schließt die Vorschau und bringt dich zurück.">Tab moves between fields. Use the arrow keys to choose an audience. Escape closes the preview and returns you to the form.</p>
+                </details>
+                <details>
+                    <summary data-de="Lange Texte und Textrichtung">Long and bidirectional text</summary>
+                    <p data-de="Die Richtung folgt dem ersten starken Zeichen im Eingabefeld. Probiere diesen Beispieltitel aus.">The first strong character in the field sets its direction. Try this sample title.</p>
+                    <bdi lang="ar">دليل المحطة 12 · <span lang="ja">駅の案内</span></bdi>
+                </details>
+            </section>
+        </div>
+        <section id="roles">
+            <h2 data-de="Farben im Einsatz">Colour in use</h2>
+            <p data-de="Die Flächen bleiben dunkelviolett. Links und Fokusringe passen sich dem Hintergrund an. Die Werte folgen deiner Auswahl oben.">Large brand fields stay deep violet. Links and focus rings adapt to the surface. These values follow the appearance selected above.</p>
+            <dl class="swatches"></dl>
+        </section>
+        <section id="type">
+            <h2 data-de="Schrift und Abstände">Type and spacing</h2>
+            <p data-de="Noto Sans in zwei Schnitten. Lies die Beispiele mit vergrößerter Schrift und vergleiche die Zeilenumbrüche.">Noto Sans in two weights. Increase the text size and compare where the lines wrap.</p>
+            <blockquote lang="de-DE">Wo hält der nächste Zug?</blockquote>
+            <blockquote lang="en-GB">The next train leaves from platform 12.</blockquote>
+            <table>
+                <caption data-de="Mindestgröße der Bedienflächen">Minimum target sizes</caption>
+                <thead><tr><th scope="col" data-de="Eingabe">Input</th><th scope="col" data-de="Ziel">Target</th><th scope="col" data-de="Abstand">Gap</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row" data-de="Kompakt">Compact</th><td>28</td><td>6</td></tr>
+                    <tr><th scope="row" data-de="Maus">Mouse</th><td>36</td><td>8</td></tr>
+                    <tr><th scope="row" data-de="Touch und Hybrid">Touch and hybrid</th><td>48</td><td>12</td></tr>
+                </tbody>
+            </table>
+            <p class="secondary" data-de="Alle Maße in logischen Einheiten bei Standardzoom. Auf Touchscreens gilt auch mit Maus die größere Fläche.">Logical units at default zoom. Touch screens keep larger targets even when a mouse is connected.</p>
+        </section>
+        <section id="library">
+            <h2 data-de="Vorlagen und Dateien">Templates and files</h2>
+            <div id="masters">
+                <h3 data-de="Vorlage herunterladen">Download a template</h3>
+                <div class="controls">
+                    <label><span data-de="Medium">Publication</span>
+                        <select id="publication">
+                            <option value="slides" data-de="Präsentation">Presentation</option>
+                            <option value="report" data-de="Bericht">Report</option>
+                            <option value="technical" data-de="Technische Referenz">Technical reference</option>
+                            <option value="guide" data-de="Benutzerhandbuch">User guide</option>
+                            <option value="mechanical" data-de="Mechanik">Mechanical drawing</option>
+                            <option value="circuit" data-de="Schaltplan">Circuit diagram</option>
+                            <option value="connectors" data-de="Anschlussübersicht">Connection schedule</option>
+                        </select>
+                    </label>
+                    <label><span data-de="Ausgabe">Edition</span>
+                        <select id="edition">
+                            <option value="light" data-de="Hell">Light</option>
+                            <option value="dark" data-de="Dunkel">Dark</option>
+                            <option value="light-contrast" data-de="Hell, hoher Kontrast">Light, high contrast</option>
+                            <option value="dark-contrast" data-de="Dunkel, hoher Kontrast">Dark, high contrast</option>
+                        </select>
+                    </label>
+                    <label hidden><span data-de="Blattformat">Paper size</span>
+                        <select id="paper">
+                            <option value="a4" data-de="A4 Hochformat">A4 portrait</option>
+                            <option value="a3" data-de="A3 Querformat">A3 landscape</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="secondary" data-de="Die Farbausgabe gilt für Office und PDF. In HTML kannst du die Darstellung wechseln.">Edition applies to Office and PDF. HTML lets you switch appearance.</p>
+                <div class="actions"></div>
+            </div>
+            <h3 data-de="Beispiele und Grundlagen">Examples and resources</h3>
+            <div class="actions">
+                <a href="../brand/greluc.pdf" data-de="Markenhandbuch (PDF)">Brand handbook (PDF)</a>
+                <a href="../presentations/index.html" data-de="Präsentationen">Presentations</a>
+                <a href="../documents/site/report-template.html" data-de="Bericht">Report</a>
+                <a href="../documents/site/technical-template.html" data-de="Technische Referenz">Technical reference</a>
+                <a href="../documents/site/guide-template.html" data-de="Benutzerhandbuch">User guide</a>
+                <a href="../drawings/a4/mechanical-example.pdf" data-de="Technische Zeichnung (PDF)">Technical drawing (PDF)</a>
+                <a href="../email/signature.html" data-de="E-Mail-Signatur">Email signature</a>
+                <a href="../tokens/flieder.tokens.json" download data-de="Designwerte (JSON)">Design tokens (JSON)</a>
+                <a href="tokens.css" download data-de="Designwerte (CSS)">Design tokens (CSS)</a>
+                <a href="flieder.css" download data-de="Komponenten (CSS)">Components (CSS)</a>
+            </div>
+        </section>
+    </main>
+    <dialog aria-labelledby="preview-title">
+        <h2 id="preview-title" tabindex="-1" autofocus data-de="Vorschau">Draft preview</h2>
+        <h3 id="draft-title" dir="auto"></h3>
+        <p id="audience"></p>
+        <p id="draft-notes" dir="auto"></p>
+        <p id="draft-status"></p>
+        <form method="dialog"><button class="primary" data-de="Schließen">Close</button></form>
+    </dialog>
+</body>
+</html>

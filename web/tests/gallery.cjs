@@ -1,0 +1,191 @@
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const { chromium, firefox, webkit } = require('playwright');
+
+const audit = require('./audit.cjs');
+
+const gallery = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
+const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
+const widths = [320, 390, 600, 768, 840, 1024, 1440, 1920, 3840, 5120];
+
+async function layout(page, mode, width) {
+    await page.setViewportSize({ width, height: width < 600 ? 740 : 1000 });
+    await page.selectOption('#mode', mode);
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await page.evaluate(() => {
+        const root = document.documentElement;
+        const targets = document.querySelectorAll('button, select, input:not([type=checkbox], [type=radio]), .option, nav a, summary, .actions a');
+        return {
+            overflow: root.scrollWidth - root.clientWidth,
+            undersized: Array.from(targets).filter(node => {
+                const rect = node.getBoundingClientRect();
+                return rect.width && Math.min(rect.width, rect.height) < 47.99;
+            }).map(node => node.outerHTML.slice(0, 85)),
+            mode: root.dataset.mode
+        };
+    });
+    assert.deepEqual(metrics, { overflow: 0, undersized: [], mode }, mode + ' at ' + width);
+}
+
+async function exercise(page) {
+    const field = page.locator('#title');
+    assert.equal(await field.getAttribute('aria-describedby'), null);
+    await page.fill('#title', '  ');
+    await page.locator('#preview').tap();
+    assert.equal(await page.locator('#title:focus[aria-invalid=true]').count(), 1);
+    assert.equal(await field.getAttribute('aria-describedby'), 'error');
+    await page.fill('#title', 'مشروع 12 · 資料 ' + 'Überprüfung'.repeat(12));
+    assert.equal(await field.getAttribute('aria-describedby'), null);
+    await page.fill('#notes', 'The lift is beside the ticket office.');
+    await page.selectOption('#language', 'de-DE');
+    assert.equal(await page.inputValue('#notes'), 'The lift is beside the ticket office.');
+    assert.match(await page.inputValue('#title'), /資料/);
+    await page.focus('#preview');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open]');
+    assert.equal(await page.evaluate(() => document.body.scrollWidth <= innerWidth), true);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog[open]', { state: 'hidden' });
+    assert.equal(await page.locator('#preview:focus').count(), 1);
+    await page.fill('#notes', 'A long note.\n'.repeat(60));
+    await field.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('dialog[open]');
+    assert.equal(await page.locator('dialog').evaluate(node => node.scrollTop), 0);
+    assert.equal(await page.locator('#preview-title:focus').count(), 1);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('dialog[open]', { state: 'hidden' });
+    assert.equal(await field.evaluate(node => node === document.activeElement), true);
+    const alternate = page.locator('.option').nth(1);
+    await alternate.tap({ position: { x: 8, y: 4 } });
+    assert.equal(await alternate.locator('input').isChecked(), true, 'full radio label is tappable');
+    await page.locator('#acknowledge').check();
+    await page.focus('#acknowledge');
+    await page.keyboard.press('Space');
+    assert.equal(await page.isChecked('#acknowledge'), false);
+    await page.locator('#reset').click();
+    assert.equal(await page.inputValue('#title'), 'Wegweiser für den Bahnhof');
+    assert.equal(await page.inputValue('#notes'), 'Der Aufzug ist neben dem Fahrkartenschalter.');
+    assert.equal(await page.locator('#progress').evaluate(el => el.value), 1);
+}
+
+async function downloads(page) {
+    const files = new Set();
+    for (const kind of ['slides', 'report', 'technical', 'guide', 'mechanical', 'circuit', 'connectors']) {
+        await page.selectOption('#publication', kind);
+        const drawing = ['mechanical', 'circuit', 'connectors'].includes(kind);
+        assert.equal(await page.isVisible('#paper'), drawing);
+        assert.equal(await page.isVisible('#edition'), !drawing);
+        for (const variant of drawing ? ['a4', 'a3'] : modes) {
+            await page.selectOption(drawing ? '#paper' : '#edition', variant);
+            const urls = await page.locator('#masters a[download]').evaluateAll(nodes => nodes.map(n => n.href));
+            assert.equal(urls.length, kind === 'slides' ? 3 : 5);
+            for (const url of urls) {
+                const file = new URL(url);
+                assert.ok(require('node:fs').statSync(file).size > 0, url);
+                files.add(url);
+            }
+        }
+    }
+    assert.equal(files.size, 81, 'distinct downloadable files');
+    await page.selectOption('#publication', 'slides');
+}
+
+async function pointer(browser) {
+    const page = await browser.newPage({ colorScheme: 'dark', contrast: 'more' });
+    await page.goto(gallery);
+    await downloads(page);
+    const token = name => page.evaluate(n => getComputedStyle(document.documentElement)
+        .getPropertyValue('--flieder-' + n).trim(), name);
+    assert.equal(await token('canvas'), '#000000');
+    await page.emulateMedia({ colorScheme: 'light', contrast: 'more' });
+    assert.equal(await token('canvas'), '#FFFFFF');
+    const button = page.locator('#preview');
+    await page.fill('#title', '');
+    await button.click();
+    await page.hover('#title');
+    await page.locator('#title').evaluate(el => Promise.all(el.getAnimations().map(anim => anim.finished)));
+    const edge = await page.locator('#title').evaluate(el => getComputedStyle(el).borderTopColor);
+    assert.equal(edge, await page.locator('#error').evaluate(el => getComputedStyle(el).color));
+    await page.fill('#title', 'Review');
+    for (const mode of modes) {
+        await page.selectOption('#mode', mode);
+        await button.hover();
+        await page.mouse.down();
+        const pressed = await button.evaluate(node => getComputedStyle(node).backgroundColor);
+        assert.equal(pressed, 'rgb(88, 39, 156)', mode + ' active fill');
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await page.emulateMedia({ media: 'print' });
+        assert.equal(await token('text'), '#1E192A');
+        const samples = await page.locator('.swatches div').evaluateAll(nodes => nodes.map(node =>
+            node.style.getPropertyValue('--sample') === node.querySelector('dd').textContent));
+        assert.equal(samples.length, 15);
+        assert.ok(samples.every(Boolean));
+        await page.emulateMedia({ media: 'screen' });
+    }
+    await button.evaluate(node => { node.disabled = true; });
+    assert.equal(await button.evaluate(node => getComputedStyle(node).borderStyle), 'dashed');
+    await page.emulateMedia({ forcedColors: 'active' });
+    assert.equal(await token('canvas'), 'Canvas');
+    assert.equal(await token('text'), 'CanvasText');
+    await page.close();
+}
+
+async function signature(browser) {
+    const fs = require('node:fs');
+    const page = await browser.newPage({ viewport: { width: 320, height: 640 }, offline: true });
+    const source = path.resolve(__dirname, '../../email/signature.html');
+    await page.goto(pathToFileURL(source).href);
+    const plain = fs.readFileSync(path.resolve(__dirname, '../../email/signature.txt'), 'utf8');
+    assert.equal((await page.locator('body').innerText()).trim(), plain.replaceAll('\r\n', '\n').trim());
+    assert.equal(await page.locator('a').getAttribute('href'), 'mailto:lucas.greuloch@gmail.com');
+    assert.equal(await page.locator('script, img, link, iframe').count(), 0);
+    for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.close();
+}
+
+async function verify(engine) {
+    const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
+    const browser = await engine.launch({ executablePath });
+    try {
+        await signature(browser);
+        if (engine === chromium) await pointer(browser);
+        const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
+        const errors = [];
+        page.on('pageerror', err => errors.push(err.message));
+        await page.goto(gallery);
+        await page.setDefaultTimeout(5000);
+        await exercise(page);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '12px'; });
+        await layout(page, 'dark', 320);
+        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+        for (const mode of modes) {
+            for (const width of widths) await layout(page, mode, width);
+            if (engine === chromium) {
+                await page.setViewportSize({ width: 1280, height: 900 });
+                await audit(page);
+            }
+        }
+        await page.evaluate(() => {
+            const style = document.createElement('style');
+            style.textContent = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-bottom: 2em !important }';
+            document.head.append(style);
+            document.documentElement.dir = 'rtl';
+            document.documentElement.style.fontSize = '200%';
+        });
+        await layout(page, 'light', 320);
+        assert.deepEqual(errors, [], 'gallery errors');
+        console.log(engine.name(), browser.version(), 'passed');
+    } finally {
+        await browser.close();
+    }
+}
+
+(async () => {
+    for (const engine of [chromium, firefox, webkit]) await verify(engine);
+})();

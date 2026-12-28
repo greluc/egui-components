@@ -1,0 +1,186 @@
+"""WordprocessingML templates and examples with native styles, tables and fields."""
+
+from model import COLUMN_MM, MARGIN_MM, PAGE_MM, STYLES, TEXT_MM, Table
+from pack import add, root
+from theme import theme
+
+OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+PACKAGE = "http://schemas.openxmlformats.org/package/2006"
+WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+SPACES = {"w": WORD, "r": OFFICE}
+CONTENT = "application/vnd.openxmlformats-officedocument."
+NAMES = {"Heading1": "heading 1", "Heading2": "heading 2", "Footer": "footer"}
+
+
+def w(parent, tag, **attrs):
+    """Add an element and attributes in the Word namespace."""
+    return add(parent, "w:" + tag, **{"w:" + key: value for key, value in attrs.items()})
+
+
+def twips(mm):
+    """Map physical lengths to twentieths of a point."""
+    return round(mm * 1440 / 25.4)
+
+
+def styles(palette):
+    """Set named styles, automatic outline levels and the right edge tab stop."""
+    sheet = root("w:styles", SPACES)
+    for name, style in STYLES.items():
+        default = {"default": 1} if name == "Normal" else {}
+        entry = w(sheet, "style", type="paragraph", styleId=name, **default)
+        w(entry, "name", val=NAMES.get(name, name))
+        if name != "Normal":
+            w(entry, "basedOn", val="Normal")
+        w(entry, "next", val="Normal")
+        w(entry, "qFormat")
+        para = w(entry, "pPr")
+        if style.keep_next:
+            w(para, "keepNext")
+        w(para, "widowControl")
+        if name in ("Sender", "Footer"):
+            w(w(para, "tabs"), "tab", val="right", pos=twips(TEXT_MM))
+        w(para, "spacing", before=style.before * 20, after=style.after * 20,
+          line=style.leading * 20, lineRule="atLeast")
+        if style.level:
+            w(para, "outlineLvl", val=style.level - 1)
+        run = w(entry, "rPr")
+        w(run, "rFonts", ascii=style.face, hAnsi=style.face, cs=style.face)
+        w(run, "color", val=palette[style.ink][1:])
+        w(run, "sz", val=style.size * 2)
+        w(run, "szCs", val=style.size * 2)
+        w(run, "lang", val="en-GB")
+    return sheet
+
+
+def numbering():
+    """Use a decimal list with a hanging indent for the procedure."""
+    numbers = root("w:numbering", SPACES)
+    definition = w(numbers, "abstractNum", abstractNumId=0)
+    w(definition, "multiLevelType", val="singleLevel")
+    level = w(definition, "lvl", ilvl=0)
+    w(level, "start", val=1)
+    w(level, "numFmt", val="decimal")
+    w(level, "lvlText", val="%1.")
+    w(level, "lvlJc", val="left")
+    para = w(level, "pPr")
+    w(w(para, "tabs"), "tab", val="num", pos=440)
+    w(para, "ind", left=440, hanging=440)
+    w(w(numbers, "num", numId=1), "abstractNumId", val=0)
+    return numbers
+
+
+def paragraph(parent, style, text):
+    """Write an editable paragraph and optional list reference."""
+    node = w(parent, "p")
+    props = w(node, "pPr")
+    w(props, "pStyle", val=style)
+    if style == "Step":
+        numbering_ref = w(props, "numPr")
+        w(numbering_ref, "ilvl", val=0)
+        w(numbering_ref, "numId", val=1)
+    w(w(node, "r"), "t").text = text
+    return node
+
+
+def table(parent, rows, palette):
+    """Build a native table whose first row repeats after a page break."""
+    grid = w(parent, "tbl")
+    props = w(grid, "tblPr")
+    w(props, "tblW", type="dxa", w=twips(TEXT_MM))
+    w(props, "tblLayout", type="fixed")
+    padding = w(props, "tblCellMar")
+    for side, value in (("top", 100), ("left", 140), ("bottom", 100), ("right", 140)):
+        w(padding, side, type="dxa", w=value)
+    columns = w(grid, "tblGrid")
+    for mm in COLUMN_MM:
+        w(columns, "gridCol", w=twips(mm))
+    for index, values in enumerate(rows):
+        row = w(grid, "tr")
+        row_properties = w(row, "trPr")
+        w(row_properties, "cantSplit")
+        if not index:
+            w(row_properties, "tblHeader")
+        for mm, text in zip(COLUMN_MM, values, strict=True):
+            cell = w(row, "tc")
+            properties = w(cell, "tcPr")
+            w(properties, "tcW", type="dxa", w=twips(mm))
+            if index:
+                borders = w(properties, "tcBorders")
+                w(borders, "bottom", val="single", sz=5, color=palette["border"][1:])
+            fill = palette["paper" if index else "field"]
+            w(properties, "shd", val="clear", fill=fill[1:])
+            w(properties, "vAlign", val="center")
+            paragraph(cell, "BodyCell" if index else "HeaderCell", text)
+
+
+def body(document, palette):
+    """Set the A4 page and one reading order, independent of the application window."""
+    part = root("w:document", SPACES)
+    w(part, "background", color=palette["paper"][1:])
+    main = w(part, "body")
+    first = paragraph(main, "Sender", "greluc")
+    w(w(first, "r"), "tab")
+    w(w(first, "r"), "t").text = document.date
+    for block in document.blocks:
+        if isinstance(block, Table):
+            table(main, block.rows, palette)
+        else:
+            paragraph(main, block.role, block.text)
+    section = w(main, "sectPr")
+    add(section, "w:footerReference", **{"w:type": "default", "r:id": "footer1"})
+    w(section, "pgSz", h=twips(PAGE_MM[1]), w=twips(PAGE_MM[0]))
+    margin = twips(MARGIN_MM)
+    w(section, "pgMar", top=margin, right=margin, bottom=margin, left=margin,
+      header=twips(10), footer=twips(10), gutter=0)
+    return part
+
+
+def footer(document):
+    """Keep the revision and current page aligned on opposite edges."""
+    part = root("w:ftr", SPACES)
+    node = paragraph(part, "Footer", document.footer)
+    w(w(node, "r"), "tab")
+    label = w(w(node, "r"), "t")
+    label.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    label.text = "Page "
+    w(w(w(node, "fldSimple", instr="PAGE"), "r"), "t").text = "1"
+    return part
+
+
+def parts(document, palette, template):
+    """Assemble a macro-free Word file with the correct template or document main part."""
+    kind = "template" if template else "document"
+    types = root(":Types", {None: PACKAGE + "/content-types"})
+    add(types, ":Default", Extension="rels", ContentType="application/vnd.openxmlformats-package.relationships+xml")
+    add(types, ":Default", Extension="xml", ContentType="application/xml")
+    entry = root(":Relationships", {None: PACKAGE + "/relationships"})
+    add(entry, ":Relationship", Id="main", Type=OFFICE + "/officeDocument", Target="word/document.xml")
+    meta = root("cp:coreProperties", {"cp": PACKAGE + "/metadata/core-properties",
+                                     "dc": "http://purl.org/dc/elements/1.1/"})
+    add(meta, "dc:title", document.title)
+    add(meta, "dc:creator", "greluc")
+    add(meta, "dc:language", "en-GB")
+    add(entry, ":Relationship", Id="meta", Type=PACKAGE + "/relationships/metadata/core-properties",
+        Target="docProps/core.xml")
+    add(types, ":Override", PartName="/docProps/core.xml",
+        ContentType="application/vnd.openxmlformats-package.core-properties+xml")
+    links = root(":Relationships", {None: PACKAGE + "/relationships"})
+    settings = root("w:settings", SPACES)
+    w(settings, "displayBackgroundShape")
+    parts = {"[Content_Types].xml": types, "_rels/.rels": entry, "docProps/core.xml": meta,
+             "word/_rels/document.xml.rels": links, "word/document.xml": body(document, palette)}
+    add(types, ":Override", PartName="/word/document.xml",
+        ContentType=CONTENT + f"wordprocessingml.{kind}.main+xml")
+    for key, name, part in (
+        ("settings", "settings", settings),
+        ("styles", "styles", styles(palette)),
+        ("numbering", "numbering", numbering()),
+        ("footer1", "footer", footer(document)),
+        ("theme/theme1", "theme", theme(palette)),
+    ):
+        target = key + ".xml"
+        parts["word/" + target] = part
+        suffix = "theme" if name == "theme" else "wordprocessingml." + name
+        add(types, ":Override", PartName="/word/" + target, ContentType=CONTENT + suffix + "+xml")
+        add(links, ":Relationship", Id=key.split("/")[-1], Type=OFFICE + "/" + name, Target=target)
+    return parts

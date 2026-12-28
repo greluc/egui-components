@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-print="light">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Component reference · greluc</title>
+    <link rel="stylesheet" href="../../web/tokens.css"/>
+    <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="publication.css"/>
+    <script defer="defer" src="publication.js"> </script>
+  </head>
+  <body class="flieder" id="start">
+    <a class="skip" href="#content">Skip to text</a>
+    <header>
+      <div class="wrap bar">
+        <strong>greluc</strong>
+        <label hidden="hidden">Appearance
+              <select id="mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="light-contrast">Light high contrast</option><option value="dark-contrast">Dark high contrast</option></select></label>
+      </div>
+      <div class="cover">
+        <div class="wrap">
+          <p>Technical reference</p>
+          <h1>Component reference</h1>
+          <p>Revision number · Issue date</p>
+        </div>
+      </div>
+    </header>
+    <div class="wrap page">
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li>
+            <a href="#technical-template-1">Architecture</a>
+          </li>
+          <li>
+            <a href="#technical-template-2">Interface contract</a>
+          </li>
+          <li>
+            <a href="#technical-template-3">Verification</a>
+            <ul>
+              <li>
+                <a href="#technical-template-4">Revision record</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <main id="content" tabindex="-1">
+        <p class="lead">Identify the component, supported version, intended readers and the question this reference answers.</p>
+        <section>
+          <h2 id="technical-template-1" tabindex="-1">Architecture</h2>
+          <p>Name the owner of the data. Trace one request across the component boundary. Describe dependencies, storage and what happens if a dependency is unavailable.</p>
+        </section>
+        <section>
+          <h2 id="technical-template-2" tabindex="-1">Interface contract</h2>
+          <table aria-labelledby="technical-template-2">
+            <thead>
+              <tr>
+                <th scope="col">Input</th>
+                <th scope="col">Constraint</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Required value</th>
+                <td>Type and unit</td>
+                <td>Describe the normal output.</td>
+              </tr>
+              <tr>
+                <th scope="row">Optional value</th>
+                <td>Default</td>
+                <td>Show what happens if omitted.</td>
+              </tr>
+              <tr>
+                <th scope="row">Invalid value</th>
+                <td>Limit</td>
+                <td>Give the error and recovery action.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h2 id="technical-template-3" tabindex="-1">Verification</h2>
+          <p>Specify a starting state, test input and expected output. Include one failure case and state how to return to a known state.</p>
+          <section>
+            <h3 id="technical-template-4" tabindex="-1">Revision record</h3>
+            <p>Record the revision, owner, date, scope and compatibility impact. Link to the test evidence and the decision that authorised the change.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <footer class="wrap actions">
+      <a href="#start">Back to top</a>
+      <button type="button" id="print" hidden="hidden">Print</button>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="technical-example">
+  <info>
+    <title>Draft preview interface</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">Technical reference</bibliomisc>
+    <edition>Revision 1</edition>
+    <date>4 March 2027</date>
+    <abstract>
+      <para>This reference describes the local review form in web/index.html. A maintainer can verify the preview without a server or a saved draft.</para>
+    </abstract>
+  </info>
+  <section xml:id="technical-example-1">
+    <title>Architecture</title>
+    <para>The form owns the current values. The script in gallery.js checks the title and writes text into a native dialogue. Closing the dialogue leaves the form available for further edits.</para>
+  </section>
+  <section xml:id="technical-example-2">
+    <title>Interface contract</title>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Input</th>
+          <th scope="col">Rule</th>
+          <th scope="col">Visible result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Title</th>
+          <td>Required</td>
+          <td>Blank text returns focus to the field.</td>
+        </tr>
+        <tr>
+          <th scope="row">Audience</th>
+          <td>One choice</td>
+          <td>The preview names the selected group.</td>
+        </tr>
+        <tr>
+          <th scope="row">Note</th>
+          <td>Optional</td>
+          <td>The preview preserves line breaks.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+  </section>
+  <section xml:id="technical-example-3">
+    <title>Verification</title>
+    <para>Enter a title with spaces only and choose Preview draft. Check that the title receives focus. Supply a title, open the preview again and press Escape. Verify that the edited title remains in the form.</para>
+    <section xml:id="technical-example-4">
+      <title>Revision record</title>
+      <para>Revision 1 covers the browser preview. A change to validation requires a new check in both languages and an update to this contract.</para>
+    </section>
+  </section>
+</article>

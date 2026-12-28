@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="technical-template">
+  <info>
+    <title>Component reference</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">Technical reference</bibliomisc>
+    <edition>Revision number</edition>
+    <date>Issue date</date>
+    <abstract>
+      <para>Identify the component, supported version, intended readers and the question this reference answers.</para>
+    </abstract>
+  </info>
+  <section xml:id="technical-template-1">
+    <title>Architecture</title>
+    <para>Name the owner of the data. Trace one request across the component boundary. Describe dependencies, storage and what happens if a dependency is unavailable.</para>
+  </section>
+  <section xml:id="technical-template-2">
+    <title>Interface contract</title>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Input</th>
+          <th scope="col">Constraint</th>
+          <th scope="col">Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Required value</th>
+          <td>Type and unit</td>
+          <td>Describe the normal output.</td>
+        </tr>
+        <tr>
+          <th scope="row">Optional value</th>
+          <td>Default</td>
+          <td>Show what happens if omitted.</td>
+        </tr>
+        <tr>
+          <th scope="row">Invalid value</th>
+          <td>Limit</td>
+          <td>Give the error and recovery action.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+  </section>
+  <section xml:id="technical-template-3">
+    <title>Verification</title>
+    <para>Specify a starting state, test input and expected output. Include one failure case and state how to return to a known state.</para>
+    <section xml:id="technical-template-4">
+      <title>Revision record</title>
+      <para>Record the revision, owner, date, scope and compatibility impact. Link to the test evidence and the decision that authorised the change.</para>
+    </section>
+  </section>
+</article>

@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="report-template">
+  <info>
+    <title>Report title</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">Review report</bibliomisc>
+    <edition>Revision number</edition>
+    <date>Issue date</date>
+    <abstract>
+      <para>State the decision you need, who can make it and when you need a reply. Include the most important finding here.</para>
+    </abstract>
+  </info>
+  <section xml:id="report-template-1">
+    <title>Findings</title>
+    <para>Describe the scope and date of the evidence. Give the units and identify the source of the figures.</para>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Finding</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Implication</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">First finding</th>
+          <td>Value</td>
+          <td>Explain what this affects.</td>
+        </tr>
+        <tr>
+          <th scope="row">Second finding</th>
+          <td>Value</td>
+          <td>State the remaining uncertainty.</td>
+        </tr>
+        <tr>
+          <th scope="row">Third finding</th>
+          <td>Value</td>
+          <td>Name the next check.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+  </section>
+  <section xml:id="report-template-2">
+    <title>Proposed action</title>
+    <section xml:id="report-template-3">
+      <title>Recommendation</title>
+      <para>Explain the preferred option in plain language. State the cost, the main risk and how you would know the change had worked.</para>
+    </section>
+    <section xml:id="report-template-4">
+      <title>Decision and follow up</title>
+      <para>Name the person who will act, the deadline and where to send a reply. Check the date at the top and the revision in the footer before sharing.</para>
+    </section>
+  </section>
+</article>

@@ -1,0 +1,92 @@
+# Flieder for the web
+
+Open the [local gallery](index.html). Change language and appearance while
+editing a station guide. Clear the title to try the error path. Open a
+preview, dismiss with Escape and check the return focus. The example runs
+offline with no storage or submission to a server. Under **Templates and files**,
+choose a publication and edition or paper size. The links download masters
+directly from the local checkout. The browser's own appearance is independent
+of the selected publication.
+
+## Use the CSS
+
+Copy [tokens.css](tokens.css) and [flieder.css](flieder.css) in that order.
+Keep the local [Noto files and licence](../crates/flieder-egui/assets/noto-sans/)
+or update the two font URLs for your asset layout. Use a UTF-8 document with
+the actual language and base direction. The declarations are ready to use.
+The gallery's separate [page stylesheet](gallery.css) and [script](gallery.js)
+illustrate a two-pane application.
+
+```html
+<!doctype html>
+<html lang="de-DE" data-mode="system" data-print="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entwurf prüfen · greluc</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="flieder.css">
+</head>
+<body class="flieder">
+  <main>
+    <h1>Entwurf prüfen</h1>
+    <form method="get" action="/vorschau">
+      <label for="subject">Titel (Pflichtfeld)</label>
+      <input id="subject" name="title" required dir="auto">
+      <label class="option"><input type="checkbox" name="date">Datum anzeigen</label>
+      <div class="actions">
+        <button class="primary">Vorschau öffnen</button>
+        <a href="/entwuerfe">Alle Entwürfe</a>
+      </div>
+    </form>
+  </main>
+</body>
+</html>
+```
+
+Connect both routes to the host. For sensitive data use a private flow with
+no values in URLs. Retain the form and focus on failure. Give each field
+a visible label, a meaningful name and a text correction linked only while
+invalid. See the [complete interaction contract](../docs/design/README.md).
+
+- Omit `data-mode` on the root or use `system` to follow colour scheme
+  and increased contrast. Pin `dark`, `light`, `dark-contrast` or
+  `light-contrast` for a personal choice. Forced colours take priority.
+  `data-print="light"` on the root opts into light paper output.
+- Put `flieder` on the content container. Native checkboxes and radio
+  buttons need a wrapping `label.option`. `fieldset` and `legend` group
+  choices. `.actions` wraps commands, `.primary` emphasises one button.
+  Use `.secondary` for supporting text, `.error` for corrections and
+  `.status` with a live role for feedback. Include words with [icons](../icons/README.md).
+- Use native `dialog`, `details`, `progress`, table captions and scoped
+  header cells. Include the current progress in a visible label. Allow
+  keyboard and touch dismissal and restore the invoker.
+- For a known touch device or uncertain capabilities add
+  `data-density="touch"` on the same element as `flieder`. On a detected
+  coarse pointer the CSS overrides compact and comfortable choices. Offer
+  `data-density="compact"` only on request to precise-pointer users.
+- Match layout changes to content minima. The form stacks below 52.5rem
+  and caps the workspace at 90rem. Place skip links before repeated controls,
+  preserve browser zoom and use logical positions. Do not copy the forms
+  stylesheet onto unrelated native range, file or colour pickers without
+  checking their platform-specific hit areas.
+
+## Reproduce the checks
+
+Use a separate scratch directory for Node tooling. The gallery needs no
+packages at runtime. Run the tests from the checkout with Playwright 1.66.1
+and axe-core 4.11.1 on the module search path. For example, after preparing
+a task-specific temporary directory in `$env:TEMP` on Windows, run
+
+```powershell
+npm install --prefix $env:TEMP --no-save playwright@1.66.1 axe-core@4.11.1
+$env:NODE_PATH = Join-Path $env:TEMP 'node_modules'
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:TEMP 'browsers'
+& (Join-Path $env:NODE_PATH '.bin/playwright.cmd') install chromium firefox webkit
+node web/tests/gallery.cjs
+```
+
+Alternatively use matching preinstalled engines via `FLIEDER_CHROMIUM`,
+`FLIEDER_FIREFOX` and `FLIEDER_WEBKIT` executable paths. Inspect the
+[verification record](../docs/design/verification.md) for what the assertions
+cover. Browser emulation cannot replace real touch and assistive technology.

@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="guide-template">
+  <info>
+    <title>Task title</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">User guide</bibliomisc>
+    <edition>Revision number</edition>
+    <date>Issue date</date>
+    <abstract>
+      <para>Tell the reader who this task is for, what they will achieve and whether the result can be undone.</para>
+    </abstract>
+  </info>
+  <section xml:id="guide-template-1">
+    <title>Before you start</title>
+    <para>Name the product version, required equipment and starting point. Put any essential precautions before the step they affect.</para>
+  </section>
+  <section xml:id="guide-template-2">
+    <title>Complete the task</title>
+    <procedure>
+      <step>
+        <para>Give the first action and name the control exactly as it appears.</para>
+      </step>
+      <step>
+        <para>Describe the next action and an alternative input method.</para>
+      </step>
+      <step>
+        <para>Tell the reader what confirms success.</para>
+      </step>
+      <step>
+        <para>Explain how to return or undo the change.</para>
+      </step>
+    </procedure>
+  </section>
+  <section xml:id="guide-template-3">
+    <title>Troubleshooting</title>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Symptom</th>
+          <th scope="col">Cause</th>
+          <th scope="col">What to do</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">First symptom</th>
+          <td>Likely cause</td>
+          <td>Give a recovery step.</td>
+        </tr>
+        <tr>
+          <th scope="row">Second symptom</th>
+          <td>Likely cause</td>
+          <td>Explain when to stop.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+    <section xml:id="guide-template-4">
+      <title>Get help</title>
+      <para>Provide a verified support route. Say what information to include and what to leave out. Check that someone new to the task can follow these steps unaided.</para>
+    </section>
+  </section>
+</article>

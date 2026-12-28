@@ -1,0 +1,128 @@
+"""Text, type and colour shared by both editable document formats."""
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent
+MODES = ("light", "dark", "light-contrast", "dark-contrast")
+FAMILIES = {
+    "report": ("Review report", 3),
+    "technical": ("Technical reference", 1),
+    "guide": ("User guide", 1),
+}
+MARGIN_MM = 20
+PAGE_MM = (210, 297)
+COLUMN_MM = (46, 40, 84)
+TEXT_MM = PAGE_MM[0] - 2 * MARGIN_MM
+FONT = "Noto Sans"
+STRONG = "Noto Sans SemiBold"
+
+
+@dataclass(frozen=True)
+class Style:
+    """Named paragraph format in print points."""
+
+    size: int
+    leading: int
+    ink: str = "text"
+    face: str = FONT
+    before: int = 0
+    after: int = 0
+    keep_next: bool = False
+    level: int | None = None
+
+
+STYLES = {
+    "Normal": Style(12, 18, after=6),
+    "Sender": Style(16, 23, "heading", STRONG, after=16, keep_next=True),
+    "Title": Style(29, 38, "text", STRONG, after=10, keep_next=True),
+    "Lead": Style(14, 21, "text", after=6),
+    "Heading1": Style(18, 24, "heading", STRONG, 12, 5, True, 1),
+    "Heading2": Style(14, 20, "heading", STRONG, 8, 4, True, 2),
+    "Step": Style(12, 18, after=3),
+    "HeaderCell": Style(12, 18, "on-field", STRONG),
+    "BodyCell": Style(12, 18),
+    "Footer": Style(12, 18, "secondary"),
+}
+
+
+@dataclass(frozen=True)
+class Paragraph:
+    """One editable piece of prose."""
+
+    role: str
+    text: str
+
+
+@dataclass(frozen=True)
+class Table:
+    """Data rows including the repeating first row."""
+
+    rows: list[list[str]]
+
+
+@dataclass(frozen=True)
+class Document:
+    """One document with running matter and a single main reading order."""
+
+    title: str
+    date: str
+    family: str
+    revision: str
+    blocks: list[Paragraph | Table]
+
+    @property
+    def footer(self) -> str:
+        """Align both print formats on one revision label."""
+        return f"{self.family}    /    {self.revision}"
+
+
+def read(family: str, template: bool) -> Document:
+    """Read the supported Markdown subset and reject incomplete structures."""
+    filename = "template.md" if template else "example.md"
+    content = (ROOT / family / filename).read_text(encoding="utf-8").strip()
+    title, lead, *body = content.split("\n\n")
+    if not title.startswith("# ") or "\n" in title + lead:
+        raise ValueError(f"{family} needs a title and a lead")
+    blocks = [Paragraph("Title", title[2:]), Paragraph("Lead", lead)]
+    for block in body:
+        if block.startswith("|"):
+            rows = [[cell.strip() for cell in row.strip("|").split("|")]
+                    for row in block.splitlines()]
+            if len(rows) < 3 or any(len(row) != len(COLUMN_MM) for row in rows):
+                raise ValueError(f"{family} needs a three-column table with a header and data")
+            if set(rows.pop(1)) != {"---"}:
+                raise ValueError(block)
+            blocks.append(Table(rows))
+        elif block.startswith("1. "):
+            for number, line in enumerate(block.splitlines(), start=1):
+                prefix = f"{number}. "
+                if not line.startswith(prefix):
+                    raise ValueError(line)
+                blocks.append(Paragraph("Step", line.removeprefix(prefix)))
+        elif "\n" in block or re.match(r"^(#{4,}|# )", block):
+            raise ValueError(block)
+        elif block.startswith("## "):
+            blocks.append(Paragraph("Heading1", block[3:]))
+        elif block.startswith("### "):
+            blocks.append(Paragraph("Heading2", block[4:]))
+        else:
+            blocks.append(Paragraph("Normal", block))
+    kind, revision = FAMILIES[family]
+    version = "Revision number" if template else f"Revision {revision}"
+    date = "Issue date" if template else "4 March 2027"
+    return Document(title[2:], date, kind, version, blocks)
+
+
+def colours(mode: str) -> dict[str, str]:
+    """Resolve paper, ink and accents from the portable token file."""
+    path = ROOT.parent / "tokens/flieder.tokens.json"
+    tokens = json.loads(path.read_text(encoding="utf-8"))
+    roles = tokens["modes"][mode] | tokens["brand"]
+    result = {k: v["$value"]["hex"] for k, v in roles.items() if not k.startswith("$")}
+    dark = mode.startswith("dark")
+    result["paper"] = result["canvas"] if dark else result["panel"]
+    result["heading"] = result["accent"] if dark else result["field"]
+    return result

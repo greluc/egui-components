@@ -1,0 +1,129 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium, firefox, webkit } = require('playwright');
+
+const audit = require('../web/tests/audit.cjs');
+const entry = pathToFileURL(path.resolve(__dirname, 'index.html')).href;
+const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
+
+async function navigate(page) {
+    await page.goto(entry);
+    assert.equal(await page.locator('#back').getAttribute('aria-disabled'), 'true');
+    await page.locator('#forward').tap();
+    await page.locator('#chapter').waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#text').waitFor();
+    await page.goBack();
+    await page.locator('#chapter').waitFor();
+    await page.evaluate(() => { document.documentElement.dir = 'rtl'; });
+    await page.focus('#forward');
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#title').waitFor();
+    await page.goto(entry + '#closing');
+    await page.locator('#closing').waitFor();
+    await page.evaluate(() => { document.documentElement.dir = 'ltr'; });
+    assert.equal(await page.locator('#forward').getAttribute('aria-disabled'), 'true');
+    await page.focus('#all');
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('section:visible').count(), 8);
+}
+
+async function checkWidth(page, width) {
+    await page.setViewportSize({ width, height: width < 600 ? 740 : 1280 });
+    const dimensions = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const buttons = Array.from(document.querySelectorAll('button, select'));
+        const root = document.documentElement;
+        return {
+            overflow: root.scrollWidth - root.clientWidth,
+            undersized: buttons.filter(el => Math.min(el.offsetHeight, el.offsetWidth) < 48).map(el => el.id),
+        };
+    });
+    assert.deepEqual(dimensions, { overflow: 0, undersized: [] }, 'viewport ' + width);
+}
+
+async function modesAndLayout(page, engine) {
+    for (const mode of modes) {
+        await page.selectOption('#mode', mode);
+        const image = await page.locator('img').evaluate(async el => {
+            await el.decode();
+            return el.getAttribute('src');
+        });
+        assert.equal(image, 'review-' + mode + '.png');
+        for (const width of [320, 390, 600, 768, 1024, 1920, 3840, 5120]) {
+            await checkWidth(page, width);
+        }
+        if (engine === chromium) await audit(page);
+    }
+    await page.evaluate(() => {
+        document.documentElement.dir = 'rtl';
+        document.documentElement.style.fontSize = '200%';
+        document.querySelector('#focus').textContent = 'مشروع 12 · 資料 ' + 'Überprüfung'.repeat(10);
+    });
+    await checkWidth(page, 320);
+}
+
+async function preferences(page) {
+    await page.emulateMedia({ colorScheme: 'dark', contrast: 'more' });
+    await page.selectOption('#mode', 'system');
+    await page.waitForSelector('img[src="review-dark-contrast.png"]');
+    await page.emulateMedia({ colorScheme: 'light', contrast: 'no-preference' });
+    await page.waitForSelector('img[src="review-light.png"]');
+    await page.emulateMedia({ forcedColors: 'active' });
+    assert.equal(await page.locator('#title').evaluate(el =>
+        getComputedStyle(el).getPropertyValue('--flieder-field').trim()), 'Canvas');
+}
+
+async function standalone(browser) {
+    const page = await browser.newPage({ offline: true });
+    const unexpected = [];
+    const file = pathToFileURL(path.resolve(__dirname, 'standalone.html')).href;
+    page.on('request', request => {
+        if (!request.url().startsWith(file) && !request.url().startsWith('data:')) unexpected.push(request.url());
+    });
+    await page.goto(file);
+    await page.locator('#forward').click();
+    await page.locator('#chapter').waitFor();
+    await page.locator('#all').click();
+    assert.equal(await page.locator('section:visible').count(), 8);
+    const screenshots = new Set();
+    for (const mode of modes) {
+        await page.selectOption('#mode', mode);
+        screenshots.add(await page.locator('img').evaluate(async image => {
+            await image.decode();
+            return image.src;
+        }));
+    }
+    assert.equal(screenshots.size, 4);
+    assert.ok([...screenshots].every(url => url.startsWith('data:image/png;base64,')));
+    assert.deepEqual(unexpected, [], 'presentation needs no external files');
+    await page.close();
+}
+
+async function verify(engine) {
+    const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
+    const browser = await engine.launch({ executablePath });
+    try {
+        const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
+        page.setDefaultTimeout(5000);
+        const errors = [];
+        page.on('pageerror', err => errors.push(err.message));
+        await standalone(browser);
+        await navigate(page);
+        await modesAndLayout(page, engine);
+        if (engine === chromium) await preferences(page);
+        const reading = await browser.newPage({ javaScriptEnabled: false });
+        await reading.goto(entry);
+        assert.equal(await reading.locator('section:visible').count(), 8);
+        assert.equal(await reading.locator('nav:visible').count(), 0);
+        assert.deepEqual(errors, [], 'slide errors');
+        console.log(engine.name(), browser.version(), 'passed');
+    } finally {
+        await browser.close();
+    }
+}
+
+(async () => {
+    for (const engine of [chromium, firefox, webkit]) await verify(engine);
+})();

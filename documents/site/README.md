@@ -1,0 +1,87 @@
+# Read, print and reuse Flieder documents
+
+Open an HTML edition directly in the checkout. The six articles work
+offline and share [Flieder CSS](../../web/flieder.css), [tokens](../../web/tokens.css)
+and local Noto Sans. Each template explains what to write. Each example
+shows a completed document. The XML editions contain the same content
+for publishing systems.
+
+| Family | HTML template | HTML example | DocBook template | DocBook example |
+| --- | --- | --- | --- | --- |
+| Review report | [Report](report-template.html) | [Station guide review](report-example.html) | [Template XML](report-template.xml) | [Report XML](report-example.xml) |
+| Technical reference | [Reference](technical-template.html) | [Draft preview interface](technical-example.html) | [Template XML](technical-template.xml) | [Reference XML](technical-example.xml) |
+| User guide | [Guide](guide-template.html) | [Preview a draft](guide-example.html) | [Template XML](guide-template.xml) | [Guide XML](guide-example.xml) |
+
+## Use an edition
+
+The contents link to the headings on the same page. Tab to **Skip to text**
+for the main reading order. **Appearance** selects the system preference
+or one of four Flieder modes. Forced colours take precedence. Without
+scripts the full text, section links and browser print command still work.
+
+**Print** uses the light palette on A4 with 20 mm margins. The stylesheet
+hides navigation and controls, keeps headings with the next block and
+avoids breaks inside steps and table rows. Allow the browser to use CSS
+page size. Check pagination after editing, especially with longer
+translations. See the [W3C paged media](https://www.w3.org/TR/css-page-3/)
+and [fragmentation](https://www.w3.org/TR/css-break-3/) specifications.
+
+To distribute a single HTML file, use Python 3.11+ from the repository root.
+Choose a new destination. The export includes both typefaces, their licence,
+the CSS and the controls. Keep the Markdown source for subsequent changes.
+
+```text
+python -B web/offline.py documents/site/guide-example.html path/to/guide.html
+```
+
+## Edit once
+
+Edit [the report](../report/template.md), [technical reference](../technical/template.md)
+or [user guide](../guide/template.md) and its companion example. Follow
+[the document model](../model.py) for the Markdown subset and publication
+metadata. Use a single title and lead paragraph. Place tables and steps
+under a heading. Use two heading levels below the document title.
+
+[The converter](docbook.py) generates a DocBook 5.2 article with sender,
+edition, date, summary, nested sections, procedures and tables. Its XML
+namespace is `http://docbook.org/ns/docbook`. A section's numbered
+`xml:id` becomes the HTML heading ID. Section links can therefore change
+when you insert or reorder headings. [The stylesheet](article.xsl)
+renders the article during the build. It follows WAI guidance on
+[page regions](https://www.w3.org/WAI/tutorials/page-structure/regions/),
+[heading hierarchy](https://www.w3.org/WAI/tutorials/page-structure/headings/)
+and [table headers](https://www.w3.org/WAI/tutorials/tables/).
+The browser needs no XML or XSLT processor.
+
+The article build uses Python 3.11+ and lxml. The browser test uses the
+same Playwright engines and axe-core as the [web gallery](../../web/README.md).
+The first command replaces the generated HTML and XML files.
+
+```text
+python -B -m documents.site.build
+python -B -m documents.site.build --check
+python -B -m documents.site.test_site
+node documents/site/test_publications.cjs
+```
+
+## Validate the XML
+
+The [DocBook project](https://docbook.org/schemas/docbook/) publishes
+the 5.2 standard and maintained schemas. Use both the 5.2.1
+[RELAX NG grammar](https://cdn.docbook.org/schema/5.2.1/rng/docbook.rng)
+and [Schematron assertions](https://cdn.docbook.org/schema/5.2.1/sch/docbook.sch)
+for the [two parts of validation](https://tdg.docbook.org/tdg/5.2/ch03).
+Keep validation tools and schemas outside the repository.
+
+```text
+python -B -m documents.site.build --check --rng path/to/docbook.rng
+```
+
+Run the assertions on all six XML files with an XSLT 2 capable Schematron
+processor. The reference check uses
+[SchXslt2](https://central.sonatype.com/artifact/name.dmaus.schxslt/schxslt2)
+with Saxon-HE. Compile `docbook.sch` with `transpile.xsl`, apply the result
+to each article and inspect the SVRL reports for failed assertions or
+reported problems. These checks cover the XML contract. Before publishing,
+verify language, reading order, links, input methods and text fit with
+the intended readers and devices.

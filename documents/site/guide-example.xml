@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="guide-example">
+  <info>
+    <title>Preview a draft</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">User guide</bibliomisc>
+    <edition>Revision 1</edition>
+    <date>4 March 2027</date>
+    <abstract>
+      <para>Use the Flieder gallery to check how a title and note will look to the selected audience. Your changes stay in this window. Copy anything you need before you reload the page.</para>
+    </abstract>
+  </info>
+  <section xml:id="guide-example-1">
+    <title>Before you start</title>
+    <para>Open web/index.html in a browser with JavaScript enabled. Choose English under Language. The sample text shows a route through a station.</para>
+  </section>
+  <section xml:id="guide-example-2">
+    <title>Check the preview</title>
+    <procedure>
+      <step>
+        <para>Enter a document title and choose an audience.</para>
+      </step>
+      <step>
+        <para>Add a note if needed. Tick the box once you have checked the directions.</para>
+      </step>
+      <step>
+        <para>Choose Preview draft. Check the title, audience and note.</para>
+      </step>
+      <step>
+        <para>Choose Close or press Escape to return to your draft.</para>
+      </step>
+    </procedure>
+  </section>
+  <section xml:id="guide-example-3">
+    <title>Troubleshooting</title>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Symptom</th>
+          <th scope="col">Cause</th>
+          <th scope="col">What to do</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">No preview</th>
+          <td>Blank title</td>
+          <td>Enter a title with visible text.</td>
+        </tr>
+        <tr>
+          <th scope="row">1 of 2 checks</th>
+          <td>Unticked box</td>
+          <td>Read the directions and tick the box.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+    <section xml:id="guide-example-4">
+      <title>Get help</title>
+      <para>If the preview still fails, tell the person who gave you the gallery which browser and language you used. Leave out personal text.</para>
+    </section>
+  </section>
+</article>

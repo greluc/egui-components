@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<article xmlns="http://docbook.org/ns/docbook" version="5.2" xml:lang="en-GB" xml:id="report-example">
+  <info>
+    <title>Review of the station guide</title>
+    <author>
+      <orgname>greluc</orgname>
+    </author>
+    <bibliomisc role="family">Review report</bibliomisc>
+    <edition>Revision 3</edition>
+    <date>4 March 2027</date>
+    <abstract>
+      <para>Please check the route to the lift and the platform number by 8 March. Four pages still need a decision before publication.</para>
+    </abstract>
+  </info>
+  <section xml:id="report-example-1">
+    <title>Review progress</title>
+    <para>Each page appears once. Both language editions use the same maps.</para>
+    <informaltable>
+      <thead>
+        <tr>
+          <th scope="col">Status</th>
+          <th scope="col">Pages</th>
+          <th scope="col">Next step</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Approved</th>
+          <td>8</td>
+          <td>Keep the current copy.</td>
+        </tr>
+        <tr>
+          <th scope="row">Changes needed</th>
+          <td>3</td>
+          <td>Check the directions on pages 3 to 5.</td>
+        </tr>
+        <tr>
+          <th scope="row">Awaiting review</th>
+          <td>1</td>
+          <td>Check the map on page 6.</td>
+        </tr>
+      </tbody>
+    </informaltable>
+  </section>
+  <section xml:id="report-example-2">
+    <title>Where to focus</title>
+    <section xml:id="report-example-3">
+      <title>Directions to the lift</title>
+      <para>The English text places the lift beside the ticket office. Follow the route on the map in each edition. Mark the first turn where the directions and the map disagree.</para>
+    </section>
+    <section xml:id="report-example-4">
+      <title>Platform number</title>
+      <para>Check that the caption on page 3 and the departure example on page 5 both refer to platform 12. Return your comments with the page number and the exact wording you suggest.</para>
+    </section>
+  </section>
+</article>

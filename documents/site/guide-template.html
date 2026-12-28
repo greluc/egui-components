@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-print="light">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Task title · greluc</title>
+    <link rel="stylesheet" href="../../web/tokens.css"/>
+    <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="publication.css"/>
+    <script defer="defer" src="publication.js"> </script>
+  </head>
+  <body class="flieder" id="start">
+    <a class="skip" href="#content">Skip to text</a>
+    <header>
+      <div class="wrap bar">
+        <strong>greluc</strong>
+        <label hidden="hidden">Appearance
+              <select id="mode"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="light-contrast">Light high contrast</option><option value="dark-contrast">Dark high contrast</option></select></label>
+      </div>
+      <div class="cover">
+        <div class="wrap">
+          <p>User guide</p>
+          <h1>Task title</h1>
+          <p>Revision number · Issue date</p>
+        </div>
+      </div>
+    </header>
+    <div class="wrap page">
+      <nav aria-label="On this page">
+        <strong>On this page</strong>
+        <ul>
+          <li>
+            <a href="#guide-template-1">Before you start</a>
+          </li>
+          <li>
+            <a href="#guide-template-2">Complete the task</a>
+          </li>
+          <li>
+            <a href="#guide-template-3">Troubleshooting</a>
+            <ul>
+              <li>
+                <a href="#guide-template-4">Get help</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <main id="content" tabindex="-1">
+        <p class="lead">Tell the reader who this task is for, what they will achieve and whether the result can be undone.</p>
+        <section>
+          <h2 id="guide-template-1" tabindex="-1">Before you start</h2>
+          <p>Name the product version, required equipment and starting point. Put any essential precautions before the step they affect.</p>
+        </section>
+        <section>
+          <h2 id="guide-template-2" tabindex="-1">Complete the task</h2>
+          <ol>
+            <li>
+              <p>Give the first action and name the control exactly as it appears.</p>
+            </li>
+            <li>
+              <p>Describe the next action and an alternative input method.</p>
+            </li>
+            <li>
+              <p>Tell the reader what confirms success.</p>
+            </li>
+            <li>
+              <p>Explain how to return or undo the change.</p>
+            </li>
+          </ol>
+        </section>
+        <section>
+          <h2 id="guide-template-3" tabindex="-1">Troubleshooting</h2>
+          <table aria-labelledby="guide-template-3">
+            <thead>
+              <tr>
+                <th scope="col">Symptom</th>
+                <th scope="col">Cause</th>
+                <th scope="col">What to do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">First symptom</th>
+                <td>Likely cause</td>
+                <td>Give a recovery step.</td>
+              </tr>
+              <tr>
+                <th scope="row">Second symptom</th>
+                <td>Likely cause</td>
+                <td>Explain when to stop.</td>
+              </tr>
+            </tbody>
+          </table>
+          <section>
+            <h3 id="guide-template-4" tabindex="-1">Get help</h3>
+            <p>Provide a verified support route. Say what information to include and what to leave out. Check that someone new to the task can follow these steps unaided.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+    <footer class="wrap actions">
+      <a href="#start">Back to top</a>
+      <button type="button" id="print" hidden="hidden">Print</button>
+    </footer>
+  </body>
+</html>

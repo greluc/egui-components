@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reviewing a draft · greluc</title>
+    <link rel="stylesheet" href="../web/tokens.css" />
+    <link rel="stylesheet" href="slides.css" />
+    <script defer="defer" src="slides.js"></script>
+</head>
+<body>
+    <nav aria-label="Presentation" hidden="hidden">
+        <label>Appearance
+            <select id="mode">
+                <option value="system">System</option>
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+                <option value="dark-contrast">Dark high contrast</option>
+                <option value="light-contrast">Light high contrast</option>
+            </select>
+        </label>
+        <button id="all" type="button" aria-pressed="false">Show all</button>
+        <div>
+            <button type="button" id="back">Previous</button>
+            <output id="count" aria-live="polite"></output>
+            <button type="button" id="forward">Next</button>
+        </div>
+    </nav>
+    <main>
+        <section id="title" aria-labelledby="book">
+            <h1 id="book" class="display" data-box="64 178 832 80">Reviewing a draft</h1>
+            <p class="body" data-box="64 284 784 96">Keyboard focus and touch in Flieder</p>
+            <p class="signature" data-box="64 54 350 50">greluc</p>
+        </section>
+        <section id="chapter" aria-labelledby="part">
+            <h2 id="part" class="display" data-box="64 296 832 94">A missing title</h2>
+            <p class="number" data-box="64 62 420 160">01</p>
+        </section>
+        <section id="text" aria-labelledby="save">
+            <h2 id="save" class="heading" data-box="64 46 832 66">What if you preview an untitled draft?</h2>
+            <p class="lead" data-box="64 162 788 108">Your draft stays open.</p>
+            <p class="body" data-box="64 290 728 175">The form keeps the text you wrote and moves focus to the empty title field. A short message explains what to enter.</p>
+        </section>
+        <section id="compare" aria-labelledby="translation">
+            <h2 id="translation" class="heading" data-box="64 46 832 66">The same prompt in two languages</h2>
+            <h3 class="label" data-box="64 178 368 56">English</h3>
+            <p class="body" data-box="64 254 278 198">Enter a title for the document.</p>
+            <h3 class="label" lang="de-DE" data-box="512 178 368 56">Deutsch</h3>
+            <p class="body" lang="de-DE" data-box="512 254 282 198">Gib deinem Dokument einen Titel.</p>
+        </section>
+        <section id="image" aria-labelledby="focus">
+            <h2 id="focus" class="heading" data-box="64 46 832 66">Where the next keystroke goes</h2>
+            <p class="body" data-box="64 166 264 322">A visible outline marks the active field. The label stays in view as you type.</p>
+            <img data-box="368 157 528 266" src="review-light.png" data-dark="review-dark.png"
+                data-dark-contrast="review-dark-contrast.png" data-light-contrast="review-light-contrast.png"
+                alt="The empty document title has a focus outline. The message reads ‘Enter a title for the document.’" />
+        </section>
+        <section id="data" aria-labelledby="target">
+            <h2 id="target" class="heading" data-box="64 46 832 66">Control size follows the input method</h2>
+            <table data-box="64 136 832 232" aria-label="Minimum target size and gap in logical units">
+                <thead>
+                    <tr><th scope="col">Input</th><th scope="col">Target size</th><th scope="col">Gap</th></tr>
+                </thead>
+                <tbody>
+                    <tr><th scope="row">Mouse, compact</th><td>28 × 28</td><td>6</td></tr>
+                    <tr><th scope="row">Mouse, standard</th><td>36 × 36</td><td>8</td></tr>
+                    <tr><th scope="row">Touch or mixed input</th><td>48 × 48</td><td>12</td></tr>
+                </tbody>
+            </table>
+            <p class="caption" data-box="64 406 820 80">Use logical units. On a touchscreen, keep the larger targets even with a mouse.</p>
+        </section>
+        <section id="code" aria-labelledby="css">
+            <h2 id="css" class="heading" data-box="64 46 832 66">A touch target for the Preview button</h2>
+            <pre class="code" data-box="64 143 832 226"><code>@media (any-pointer: coarse) {
+  button {
+    min-inline-size: max(48px, 3rem);
+    min-block-size: max(48px, 3rem);
+  }
+}</code></pre>
+            <p class="caption" data-box="64 417 820 78">The button can grow with the text and stays at least 48 CSS pixels wide and tall.</p>
+        </section>
+        <section id="closing" aria-labelledby="finish">
+            <h2 id="finish" class="display" data-box="64 169 832 104">Can you finish the edit?</h2>
+            <p class="body" data-box="64 303 775 130">Preview a draft by touch. Now try it with just the keyboard.</p>
+        </section>
+    </main>
+</body>
+</html>

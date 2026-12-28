@@ -1,0 +1,59 @@
+"""Check publication structure and consistency with the editable sources."""
+
+import unittest
+from itertools import product
+from pathlib import Path
+
+from lxml import etree
+
+from web.offline import export
+
+from ..model import FAMILIES, Paragraph, Table, read
+
+HERE = Path(__file__).parent
+DB = {"d": "http://docbook.org/ns/docbook"}
+
+
+class Publications(unittest.TestCase):
+    """Cover both the example and blank article for every document family."""
+
+    def test_portable(self):
+        for source in HERE.glob("*.html"):
+            with self.subTest(article=source.name):
+                embedded = export(source)
+                self.assertEqual(embedded.count("data:font/ttf;base64,"), 2)
+                self.assertNotIn("<link ", embedded)
+                self.assertNotIn("publication.js", embedded)
+                self.assertIn("SIL OPEN FONT LICENSE", embedded)
+
+    def test_structure(self):
+        for family, template in product(FAMILIES, (False, True)):
+            stem = family + ("-template" if template else "-example")
+            with self.subTest(article=stem):
+                doc = etree.parse(str(HERE / (stem + ".xml")))
+                html = etree.parse(str(HERE / (stem + ".html")), etree.HTMLParser(encoding="utf-8"))
+                self.assertEqual(doc.getroot().tag, "{" + DB["d"] + "}article")
+                self.assertEqual(doc.getroot().attrib["version"], "5.2")
+                self.assertEqual(html.getroot().attrib["lang"], "en-GB")
+                self.assertEqual(len(html.xpath("//h1")), 1)
+                self.assertEqual(len(html.xpath("//th[@scope='col']")), 3)
+                self.assertEqual(len(doc.xpath("//d:step", namespaces=DB)), 4 if family == "guide" else 0)
+                self.assertEqual(len(html.xpath("//main//ol/li")), 4 if family == "guide" else 0)
+                targets = html.xpath("//nav//a/@href")
+                self.assertEqual(len(targets), len(doc.xpath("//d:section", namespaces=DB)))
+                for ref in html.xpath("//a/@href"):
+                    self.assertTrue(ref.startswith("#"))
+                    self.assertEqual(len(html.xpath("//*[@id=$ref]", ref=ref[1:])), 1)
+                for ref in html.xpath("//link/@href | //script/@src"):
+                    self.assertTrue((HERE / ref).is_file())
+                source = read(family, template)
+                for block in source.blocks:
+                    if isinstance(block, Table):
+                        self.assertEqual(len(html.xpath("//table//tr")), len(block.rows))
+                    if isinstance(block, Paragraph):
+                        self.assertIn(block.text, doc.xpath("//text()"))
+                        self.assertIn(block.text, html.xpath("//text()"))
+
+
+if __name__ == "__main__":
+    unittest.main()
