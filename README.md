@@ -7,7 +7,30 @@ profile, team defaults and the boundary between the library and each host.
 | Package | Minimum Rust | Responsibility |
 | --- | --- | --- |
 | [egui-design](crates/design/) | 1.99.0 | Dependency-free colour roles, contrast, mode resolution, profiles and typed language keys |
-| [egui-components](src/) | 1.100.0 | egui styles, keyboard actions, mode picker, accessible notices and optional Noto Sans |
+| [egui-i18n](crates/i18n/) | 1.99.0 | Thread-safe Fluent bundles, fallbacks, attributes and validated labels |
+| [egui-components](src/) | 1.100.0 | egui styles, keyboard actions, theme and mode pickers, accessible notices and optional Noto Sans |
+
+## Themes and Fluent
+
+Desktop applications use the `fluent` feature to share the catalogue runtime.
+Use `noto-sans` independently to embed the common typeface. A translation tool
+can use `egui-i18n` without linking egui. See the [integration guide](docs/hosting.md)
+for product overrides and the [design contract](docs/design/README.md) for contrast.
+
+```rust
+# #[cfg(feature = "fluent")] {
+use egui_components::design::{Density, Message, Mode, Theme};
+use egui_components::i18n::Catalogue;
+
+let labels = Catalogue::try_new("de-DE", ["egui-sky = Himmelblau"])?;
+let profile = Theme::Sky.profile(Density::Comfortable);
+let palette = profile.palette(Mode::LightContrast);
+assert_eq!(labels.label(Message::Apply), "Übernehmen");
+assert_eq!(labels.label(Theme::Sky.label()), "Himmelblau");
+assert!(palette.validate().is_ok());
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
 
 ## Start here
 

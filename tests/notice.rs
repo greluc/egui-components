@@ -1,7 +1,7 @@
 //! Verify announcements and geometry through the public widget API.
 
 use egui::accesskit::{Live, Role};
-use egui::{Color32, CornerRadius, Id, Margin, Rect};
+use egui::{Color32, CornerRadius, Id, Margin, Rect, TextStyle};
 use egui_components::{Notice, NoticeStyle, Severity};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -24,8 +24,8 @@ fn announcement_priority_survives_identical_colours() {
         ("Failed", Role::Alert, Live::Assertive),
     ] {
         let item = harness.get_by_label(text);
-        assert_eq!(item.accesskit_node().role(), role);
-        assert_eq!(item.accesskit_node().live(), live);
+        assert_eq!(item.accesskit_node().role(), role, "role for {text}");
+        assert_eq!(item.accesskit_node().live(), live, "priority for {text}");
     }
 }
 
@@ -39,7 +39,7 @@ fn long_notices_wrap_inside_the_available_width() {
             .with_size(egui::vec2(220.0, 360.0))
             .with_pixels_per_point(1.5)
             .build_ui(|ui| {
-                row_height = ui.text_style_height(&egui::TextStyle::Body);
+                row_height = ui.text_style_height(&TextStyle::Body);
                 available = ui.available_rect_before_wrap();
                 bounds = ui
                     .add(Notice::new(
@@ -50,8 +50,14 @@ fn long_notices_wrap_inside_the_available_width() {
                     .rect;
             });
     }
-    assert!(available.expand(1.0).contains_rect(bounds));
-    assert!(bounds.height() > row_height + STYLE.padding.sum().y);
+    assert!(
+        available.expand(1.0).contains_rect(bounds),
+        "fit {bounds:?} within {available:?}"
+    );
+    assert!(
+        bounds.height() > row_height + STYLE.padding.sum().y,
+        "wrap the notice over multiple rows"
+    );
 }
 
 #[test]
@@ -70,5 +76,9 @@ fn the_remaining_announcement_keeps_its_identity_when_the_first_clears() {
     let id = harness.get_by_label("Failure").accesskit_node().id();
     *harness.state_mut() = false;
     harness.run();
-    assert_eq!(harness.get_by_label("Failure").accesskit_node().id(), id);
+    assert_eq!(
+        harness.get_by_label("Failure").accesskit_node().id(),
+        id,
+        "retain the second live node"
+    );
 }

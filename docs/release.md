@@ -9,7 +9,7 @@
    checks against that revision. Record outstanding platform gaps.
 3. Review the package file list with `cargo package --locked --list`. Check each workspace member separately. Include the code licences
    and the font licence wherever the fonts ship. Review the dependency-free
-   core before the adapter. Verify package names and exact registry versions
+   core, then the Fluent runtime, then the adapter. Verify package names and exact registry versions
    before changing publication settings. Obtain explicit owner approval for the version, commit and
    distribution channel before creating a signed tag or release.
 4. Record the tag, source digest, tests and consumer pins. Consumers update their

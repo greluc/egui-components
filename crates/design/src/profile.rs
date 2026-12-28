@@ -1,4 +1,4 @@
-use crate::{Mode, Palette, Rgb};
+use crate::{ContrastError, Mode, Palette, Rgb, Surfaces};
 
 /// Control sizes in logical points before host scaling.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -16,7 +16,7 @@ pub enum Density {
 impl Density {
     /// Minimum control height in logical points before host scaling.
     #[must_use]
-    pub fn target(self) -> f32 {
+    pub const fn target(self) -> f32 {
         match self {
             Self::Compact => 28.0,
             Self::Comfortable => 36.0,
@@ -26,7 +26,7 @@ impl Density {
 
     /// Horizontal and vertical spacing between neighbouring controls.
     #[must_use]
-    pub fn gap(self) -> f32 {
+    pub const fn gap(self) -> f32 {
         match self {
             Self::Compact => 6.0,
             Self::Comfortable => 8.0,
@@ -54,7 +54,7 @@ impl Default for Profile {
 impl Profile {
     /// Combines an opaque accent and a density preset.
     #[must_use]
-    pub fn new(accent: Rgb, density: Density) -> Self {
+    pub const fn new(accent: Rgb, density: Density) -> Self {
         Self { accent, density }
     }
 
@@ -68,5 +68,33 @@ impl Profile {
     #[must_use]
     pub fn palette(self, mode: Mode) -> Palette {
         Palette::new(mode, self.accent)
+    }
+
+    /// Resolves the accent against product surfaces and checks all resulting pairs.
+    ///
+    /// # Errors
+    ///
+    /// Returns the first pair below the minimum for the chosen mode.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use egui_design::{Density, Mode, Rgb, Surfaces, Theme};
+    ///
+    /// let profile = Theme::Sky.profile(Density::Comfortable);
+    /// let mut surfaces = Surfaces::for_mode(Mode::Dark);
+    /// surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
+    /// let palette = profile.palette_with_surfaces(Mode::Dark, surfaces)?;
+    /// assert_eq!(palette.canvas, surfaces.canvas);
+    /// # Ok::<(), egui_design::ContrastError>(())
+    /// ```
+    pub fn palette_with_surfaces(
+        self,
+        mode: Mode,
+        surfaces: Surfaces,
+    ) -> Result<Palette, ContrastError> {
+        let palette = Palette::from_surfaces(mode, self.accent, surfaces);
+        palette.validate()?;
+        Ok(palette)
     }
 }

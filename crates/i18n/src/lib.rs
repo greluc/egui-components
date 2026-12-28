@@ -1,0 +1,25 @@
+//! Shared, immutable Fluent catalogues for application messages and appearance labels.
+//!
+//! ```
+//! use egui_i18n::{Catalogue, FluentArgs, Message};
+//!
+//! let labels = Catalogue::try_new("de-DE", ["welcome = Willkommen, { $name }!"])?;
+//! let mut args = FluentArgs::new();
+//! args.set("name", "Ada");
+//! assert!(labels.format("welcome", Some(&args))?.contains("Ada"));
+//! assert_eq!(labels.label(Message::Apply), "Übernehmen");
+//! # Ok::<(), egui_i18n::Error>(())
+//! ```
+
+mod catalogue;
+mod error;
+mod literal;
+mod options;
+
+pub use catalogue::Catalogue;
+pub use egui_design::Message;
+pub use error::Error;
+pub use fluent_bundle::{FluentArgs, FluentError, FluentValue};
+pub use intl_memoizer::concurrent::IntlLangMemoizer;
+pub use literal::literal;
+pub use options::{Formatter, Options};

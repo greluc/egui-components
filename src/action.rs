@@ -27,7 +27,7 @@ pub struct Action<'label> {
 
 impl<'label> Action<'label> {
     /// Creates a standard command button.
-    pub fn new(id: Id, label: &'label str) -> Self {
+    pub const fn new(id: Id, label: &'label str) -> Self {
         Self {
             id,
             label,
@@ -36,24 +36,39 @@ impl<'label> Action<'label> {
     }
 
     /// Exposes the current toggle state to assistive technology without mutating it.
-    pub fn toggle(id: Id, label: &'label str, selected: bool) -> Self {
+    pub const fn toggle(id: Id, label: &'label str, selected: bool) -> Self {
         Self {
-            id,
-            label,
             kind: Kind::Toggle(selected),
+            ..Self::new(id, label)
         }
     }
 
     /// Pairs the resolved accent fill with its contrasting label.
-    pub fn primary(id: Id, label: &'label str, palette: &Palette) -> Self {
+    pub const fn primary(id: Id, label: &'label str, palette: &Palette) -> Self {
         Self {
-            id,
-            label,
             kind: Kind::Primary {
                 fill: appearance::colour(palette.accent_fill),
                 ink: appearance::colour(palette.on_accent),
             },
+            ..Self::new(id, label)
         }
+    }
+
+    pub(crate) fn pick<Choice: Copy + Eq>(
+        ui: &mut Ui,
+        selection: &mut Choice,
+        choices: impl IntoIterator<Item = Choice>,
+        button: impl Fn(Choice, bool) -> Self,
+    ) {
+        // Every button in this frame must describe the same selection to AccessKit.
+        let current = *selection;
+        ui.horizontal_wrapped(|ui| {
+            for choice in choices {
+                if ui.add(button(choice, choice == current)).clicked() {
+                    *selection = choice;
+                }
+            }
+        });
     }
 }
 
@@ -67,21 +82,21 @@ impl Widget for Action<'_> {
             .at_least(Vec2::splat(MINIMUM_TARGET));
         wrap_row(ui, self.label, size.x);
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
+            let accent = ui.visuals().widgets.active.bg_stroke;
             let button = match self.kind {
                 Kind::Standard => Button::new(self.label),
                 Kind::Toggle(selected) => Button::new(self.label).selected(selected),
                 Kind::Primary { fill, ink } => Button::new(RichText::new(self.label).color(ink))
                     .fill(fill)
-                    .stroke(ui.visuals().selection.stroke),
+                    .stroke(accent),
             };
 
             let response = ui.add(button.wrap().min_size(size));
-            let highlight = ui.visuals().selection.stroke.color;
             if matches!(self.kind, Kind::Toggle(true)) {
                 let edge = response.rect.shrink(4.0);
                 ui.painter().line_segment(
                     [edge.left_bottom(), edge.right_bottom()],
-                    Stroke::new(2.0, highlight),
+                    Stroke::new(2.0, ui.visuals().selection.stroke.color),
                 );
             }
             if let Kind::Primary { ink, .. } = self.kind
@@ -100,7 +115,7 @@ impl Widget for Action<'_> {
                 );
             }
             if response.has_focus() {
-                focus(ui, &response, highlight);
+                focus(ui, &response, accent.color);
             }
             response
         })
@@ -134,7 +149,7 @@ fn wrap_row(ui: &mut Ui, label: &str, minimum: f32) {
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font, ui.visuals().text_color());
-    let width = galley.size().x + 2.0 * ui.spacing().button_padding.x;
+    let width = ui.spacing().button_padding.x.mul_add(2.0, galley.size().x);
     if remaining < minimum.max(width) {
         ui.end_row();
     }

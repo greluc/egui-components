@@ -36,7 +36,7 @@ pub struct Notice<'message> {
 
 impl<'message> Notice<'message> {
     /// Uses the application's localised text and current palette.
-    pub fn new(message: &'message str, severity: Severity, style: NoticeStyle) -> Self {
+    pub const fn new(message: &'message str, severity: Severity, style: NoticeStyle) -> Self {
         Self {
             id: None,
             message,
@@ -46,7 +46,7 @@ impl<'message> Notice<'message> {
     }
 
     /// Assigns a stable, viewport-unique identity to a live condition across reordering.
-    pub fn with_id(mut self, id: Id) -> Self {
+    pub const fn with_id(mut self, id: Id) -> Self {
         self.id = Some(id);
         self
     }

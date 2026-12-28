@@ -12,7 +12,7 @@ run the same Rust checks locally documented in CONTRIBUTING on Windows and Linux
 | `README.md`, `CONTRIBUTING.md` | Link development, design, decisions, security, testing and release procedures. | Keep project terminology, language and issue requirements. |
 | `docs/development.md` | List reproducible local commands, the CI equivalents and evidence gaps. | Use the existing task runner, supported targets, vendor policy and coverage gates. |
 | `docs/adr/` | Record the agreed target, affected contracts, implementation status and rollback. | Map requirements and preserve earlier decisions. |
-| Rust | Edition 2024, stable pin, declared minimum, locked dependencies, formatting, Clippy and tested public contracts. | Verify the actual toolchain on each project. Keep the core usable on 1.99.0 and the adapter on 1.100.0. |
+| Rust | Edition 2024, stable pin, declared minimum, locked dependencies, formatting, Clippy and tested public contracts. | Verify the actual toolchain on each project. Keep the core and Fluent usable on 1.99.0 and the adapter on 1.100.0. |
 | Workflows | Pin actions by full revision, minimise permissions, avoid retained checkout credentials, use timeouts and show failures on each platform. | Keep packaging, platform, supply-chain, CLA and signature checks where required. |
 | Review | Signed commits, Git-generated DCO, model attribution, file-based messages and explicit remote approval. | Record exact tested revisions. An unfinished platform check stays open. |
 
@@ -27,3 +27,22 @@ keyboard and pointer paths, focus, disabled controls and AccessKit output.
 Check clipped focus outlines and narrow labels at 150% and 200%. Report native
 screen-reader evidence independently from a headless tree test. Keep service,
 game and hardware access outside the library checks.
+
+## Required Rust checks
+
+Each package inherits the workspace lints in [Cargo.toml](../Cargo.toml).
+Keep `unsafe_code` forbidden and documentation, unused results, redundant
+qualification and unintended public exports checked. Rustdoc rejects broken
+and private links, invalid Rust examples and bare URLs. Both default and full
+features run with Clippy `all`, `pedantic`, `nursery` and warnings denied.
+The named restrictions cover panics, unchecked indexing, debug output, missing
+assertion context, unfinished code and undocumented suppression.
+
+Read the linked Google guide at the start of Rust work. Review leaf modules,
+imports, naming, borrowing, fallible constructors, documentation and tests
+manually. Formatting and Clippy cannot verify every rule. Prefer a local fix.
+If an exceptional lint expectation is essential, use a narrow `#[expect]`
+with a reason. Any departure from the guide requires prior owner approval
+for that specific case and an ADR. Never reduce checks to admit a dependency.
+
+Use the [integration guide](hosting.md) for the application boundary.

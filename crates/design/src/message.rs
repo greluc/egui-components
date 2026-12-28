@@ -39,6 +39,16 @@ macro_rules! messages {
                 }
             }
 
+            /// Returns one Fluent definition for a missing shared label.
+            #[must_use]
+            pub fn fluent_entry(self, language_tag: &str) -> &'static str {
+                if uses_german(language_tag) {
+                    match self { $(Self::$name => concat!($id, " = ", $de, "\n"),)+ }
+                } else {
+                    match self { $(Self::$name => concat!($id, " = ", $en, "\n"),)+ }
+                }
+            }
+
             fn fallback(self, language_tag: &str) -> &'static str {
                 if uses_german(language_tag) {
                     match self { $(Self::$name => $de,)+ }
@@ -96,7 +106,7 @@ impl Message {
     }
 
     /// Uses the host's translation unless it is missing or blank.
-    /// German tags such as `de-AT` and `de_AT` select German. Other languages fall back to British English.
+    /// German tags such as `de-AT` and `de_AT` select German, others select British English.
     ///
     /// ```
     /// use egui_design::Message;

@@ -1,4 +1,4 @@
-use crate::{Mode, Rgb};
+use crate::{Mode, Rgb, Surfaces};
 
 /// Resolved semantic colours for one mode and accent.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -44,18 +44,25 @@ impl Palette {
     /// Adapts the seed to every supported surface without recolouring status messages.
     #[must_use]
     pub fn new(mode: Mode, seed: Rgb) -> Self {
-        let Base {
+        Self::from_surfaces(mode, seed, Surfaces::for_mode(mode))
+    }
+
+    pub(crate) fn from_surfaces(mode: Mode, seed: Rgb, surfaces: Surfaces) -> Self {
+        let Surfaces {
             canvas,
             panel,
             control,
+            selection,
+        } = surfaces;
+        let BaseInks {
             text,
             secondary,
             border,
             warning,
             error,
             success,
-        } = base(mode);
-        let selection = control.tint(seed);
+        } = base_inks(mode);
+        let selection = selection.unwrap_or_else(|| control.tint(seed));
         let target = if mode.is_dark() {
             Rgb::WHITE
         } else {
@@ -89,7 +96,7 @@ impl Palette {
 }
 
 fn fit(mut colour: Rgb, endpoint: Rgb, surfaces: &[Rgb], minimum: f64) -> Rgb {
-    // Each tint advances at least one channel towards a passing black or white endpoint.
+    // Each tint advances at least one channel towards the black or white endpoint.
     while colour != endpoint
         && surfaces
             .iter()
@@ -100,10 +107,7 @@ fn fit(mut colour: Rgb, endpoint: Rgb, surfaces: &[Rgb], minimum: f64) -> Rgb {
     colour
 }
 
-struct Base {
-    canvas: Rgb,
-    panel: Rgb,
-    control: Rgb,
+struct BaseInks {
     text: Rgb,
     secondary: Rgb,
     border: Rgb,
@@ -112,12 +116,9 @@ struct Base {
     success: Rgb,
 }
 
-fn base(mode: Mode) -> Base {
+const fn base_inks(mode: Mode) -> BaseInks {
     match mode {
-        Mode::Dark => Base {
-            canvas: Rgb::new(20, 18, 27),
-            panel: Rgb::new(31, 28, 41),
-            control: Rgb::new(44, 40, 56),
+        Mode::Dark => BaseInks {
             text: Rgb::new(248, 246, 255),
             secondary: Rgb::new(205, 200, 219),
             border: Rgb::new(158, 151, 174),
@@ -125,10 +126,7 @@ fn base(mode: Mode) -> Base {
             error: Rgb::new(255, 177, 186),
             success: Rgb::new(116, 227, 181),
         },
-        Mode::Light => Base {
-            canvas: Rgb::new(246, 245, 250),
-            panel: Rgb::WHITE,
-            control: Rgb::new(239, 237, 245),
+        Mode::Light => BaseInks {
             text: Rgb::new(30, 25, 42),
             secondary: Rgb::new(75, 70, 91),
             border: Rgb::new(113, 106, 130),
@@ -136,10 +134,7 @@ fn base(mode: Mode) -> Base {
             error: Rgb::new(147, 20, 54),
             success: Rgb::new(0, 85, 60),
         },
-        Mode::DarkContrast => Base {
-            canvas: Rgb::BLACK,
-            panel: Rgb::BLACK,
-            control: Rgb::new(16, 16, 16),
+        Mode::DarkContrast => BaseInks {
             text: Rgb::WHITE,
             secondary: Rgb::WHITE,
             border: Rgb::WHITE,
@@ -147,10 +142,7 @@ fn base(mode: Mode) -> Base {
             error: Rgb::new(255, 195, 205),
             success: Rgb::new(143, 255, 201),
         },
-        Mode::LightContrast => Base {
-            canvas: Rgb::WHITE,
-            panel: Rgb::WHITE,
-            control: Rgb::new(248, 248, 248),
+        Mode::LightContrast => BaseInks {
             text: Rgb::BLACK,
             secondary: Rgb::BLACK,
             border: Rgb::BLACK,

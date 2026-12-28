@@ -1,0 +1,18 @@
+[package]
+name = "egui-i18n"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/greluc/egui-components"
+description = "Shared Fluent catalogues and typed desktop labels without a renderer"
+
+[dependencies]
+egui-design = { version = "=0.1.0", path = "../design" }
+fluent-bundle = "=0.16.0"
+intl-memoizer = "=0.5.3"
+unic-langid = "=0.9.6"
+
+[lints]
+workspace = true

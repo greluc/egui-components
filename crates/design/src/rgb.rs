@@ -38,7 +38,10 @@ impl Rgb {
                 ((value + 0.055) / 1.055).powf(2.4)
             }
         }
-        0.2126 * linear(self.red) + 0.7152 * linear(self.green) + 0.0722 * linear(self.blue)
+        let red = 0.2126 * linear(self.red);
+        let green = 0.7152 * linear(self.green);
+        let blue = 0.0722 * linear(self.blue);
+        red + green + blue
     }
 
     /// Returns the WCAG contrast ratio for two opaque colours.
@@ -49,8 +52,8 @@ impl Rgb {
         (first.max(second) + 0.05) / (first.min(second) + 0.05)
     }
 
-    pub(crate) fn tint(self, target: Self) -> Self {
-        fn shift(from: u8, to: u8) -> u8 {
+    pub(crate) const fn tint(self, target: Self) -> Self {
+        const fn shift(from: u8, to: u8) -> u8 {
             let step = from.abs_diff(to).div_ceil(8);
             if from < to { from + step } else { from - step }
         }

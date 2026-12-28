@@ -1,8 +1,10 @@
 //! Behaviour at the widget boundary, including relabelling and layout changes.
 
+use std::num::FpCategory;
+
 use egui::accesskit::{Role, Toggled};
-use egui::{Id, Key, Rect, Style};
-use egui_components::design::{Mode, Palette, Preference, Rgb};
+use egui::{Color32, Id, Key, Rect, Shape, Stroke, StrokeKind, Style};
+use egui_components::design::{Message, Mode, Palette, Preference, Rgb};
 use egui_components::{Action, Density, Motion, appearance, mode_picker};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -11,6 +13,45 @@ use egui_kittest::kittest::{NodeT, Queryable};
 struct State {
     selected: bool,
     choice: Preference,
+}
+
+#[test]
+fn primary_outline_and_keyboard_focus_use_accent_while_selection_uses_its_own_ink() {
+    let accent = Stroke::new(2.0, Color32::LIGHT_BLUE);
+    let selected = Stroke::new(2.0, Color32::BLACK);
+    let palette = Palette::default();
+    let fill = appearance::colour(palette.accent_fill);
+    let mut ui = Harness::new_ui(|ui| {
+        let visuals = ui.visuals_mut();
+        visuals.widgets.active.bg_stroke = accent;
+        visuals.selection.stroke = selected;
+        ui.add(Action::primary(Id::unique("save"), "Save", &palette));
+        ui.add(Action::toggle(Id::unique("music"), "Music", true));
+    });
+    ui.key_press(Key::Tab);
+    ui.run();
+    let shapes = &ui.output().shapes;
+    assert!(
+        shapes
+            .iter()
+            .any(|entry| matches!(&entry.shape, Shape::Rect(rect)
+            if rect.stroke_kind == StrokeKind::Outside && rect.stroke == accent)),
+        "keyboard focus needs an outline visible on the surrounding surface"
+    );
+    assert!(
+        shapes
+            .iter()
+            .any(|entry| matches!(&entry.shape, Shape::Rect(rect)
+            if rect.fill == fill && rect.stroke == accent)),
+        "primary outline must contrast with the surrounding surface"
+    );
+    assert!(
+        shapes.iter().any(
+            |entry| matches!(&entry.shape, Shape::LineSegment { stroke, .. }
+            if *stroke == selected)
+        ),
+        "selected underline must contrast with the selection fill"
+    );
 }
 
 #[test]
@@ -32,16 +73,30 @@ fn toggle_keeps_focus_when_content_above_it_and_language_change() {
     );
     ui.key_press(Key::Tab);
     ui.run();
-    assert!(ui.get_by_label("Off").is_focused());
+    assert!(
+        ui.get_by_label("Off").is_focused(),
+        "tab reaches the toggle"
+    );
     ui.key_press(Key::Enter);
     ui.run();
     let button = ui.get_by_label("Ein");
-    assert!(button.is_focused());
-    assert_eq!(button.accesskit_node().role(), Role::Button);
-    assert_eq!(button.accesskit_node().toggled(), Some(Toggled::True));
+    assert!(button.is_focused(), "relabelling preserves focus");
+    assert_eq!(
+        button.accesskit_node().role(),
+        Role::Button,
+        "expose the command"
+    );
+    assert_eq!(
+        button.accesskit_node().toggled(),
+        Some(Toggled::True),
+        "announce selection"
+    );
     ui.get_by_label("Ein").click();
     ui.run();
-    assert!(!ui.state().selected);
+    assert!(
+        !ui.state().selected,
+        "a pointer click toggles the setting off"
+    );
 }
 
 #[test]
@@ -64,12 +119,21 @@ fn a_disabled_action_wraps_and_does_not_consume_tab() {
                     &Palette::default(),
                 ));
             });
-        assert!(ui.get_by_label(label).accesskit_node().is_disabled());
+        assert!(
+            ui.get_by_label(label).accesskit_node().is_disabled(),
+            "announce unavailable controls"
+        );
         ui.key_press(Key::Tab);
         ui.run();
-        assert!(ui.get_by_label("Apply").is_focused());
+        assert!(
+            ui.get_by_label("Apply").is_focused(),
+            "tab skips disabled actions"
+        );
     }
-    assert!(available.expand(1.0).contains_rect(bounds));
+    assert!(
+        available.expand(1.0).contains_rect(bounds),
+        "fit {bounds:?} within {available:?}"
+    );
     assert!(bounds.height() > 36.0, "wrapped label occupies {bounds:?}");
 }
 
@@ -85,20 +149,50 @@ fn system_and_manual_modes_remain_distinct_in_the_picker() {
     );
     for mode in Mode::ALL {
         let choice = Preference::Fixed(mode);
-        let label = egui_components::design::Message::for_preference(choice).resolve("en-GB", None);
+        let label = Message::for_preference(choice).resolve("en-GB", None);
         ui.get_by_label(label).click_accesskit();
         ui.run();
-        assert_eq!(ui.state().choice, choice);
+        assert_eq!(
+            ui.state().choice,
+            choice,
+            "choose {mode:?} through AccessKit"
+        );
         assert_eq!(
             ui.get_by_label(label).accesskit_node().toggled(),
-            Some(Toggled::True)
+            Some(Toggled::True),
+            "announce {mode:?} as selected"
         );
-        assert_eq!(choice.resolve(Some(Mode::DarkContrast), Mode::Dark), mode);
+        assert_eq!(
+            choice.resolve(Some(Mode::DarkContrast), Mode::Dark),
+            mode,
+            "honour fixed {mode:?}"
+        );
     }
-    assert_eq!(Preference::System.resolve(None, Mode::Light), Mode::Light);
+    ui.get_by_label("Follow system").click_accesskit();
+    ui.step();
+    let active = ui
+        .query_all_by_role(Role::Button)
+        .filter(|node| node.accesskit_node().toggled() == Some(Toggled::True))
+        .count();
+    assert_eq!(
+        active, 1,
+        "announce exactly one choice even in the event frame"
+    );
+    ui.run();
+    assert_eq!(
+        ui.state().choice,
+        Preference::System,
+        "switch back to the platform setting"
+    );
+    assert_eq!(
+        Preference::System.resolve(None, Mode::Light),
+        Mode::Light,
+        "use the host fallback"
+    );
     assert_eq!(
         Preference::System.resolve(Some(Mode::LightContrast), Mode::Dark),
-        Mode::LightContrast
+        Mode::LightContrast,
+        "follow platform contrast"
     );
 }
 
@@ -108,11 +202,25 @@ fn density_motion_and_colour_are_independent() {
     for density in [Density::Compact, Density::Comfortable, Density::Touch] {
         appearance::layout(&mut style, density, Motion::Reduced);
         appearance::apply(&mut style, &Palette::new(Mode::LightContrast, Rgb::TEAL));
-        assert_eq!(style.animation_time, 0.0);
-        assert_eq!(style.scroll_animation.duration.max, 0.0);
-        assert!(style.spacing.interact_size.y >= 28.0);
+        assert_eq!(
+            style.animation_time.classify(),
+            FpCategory::Zero,
+            "no transitions at {density:?}"
+        );
+        assert_eq!(
+            style.scroll_animation.duration.max.classify(),
+            FpCategory::Zero,
+            "no animated scrolling at {density:?}"
+        );
+        assert!(
+            style.spacing.interact_size.y >= 28.0,
+            "minimum height at {density:?}"
+        );
     }
     appearance::layout(&mut style, Density::Comfortable, Motion::Standard);
-    assert!(style.animation_time > 0.0);
-    assert_eq!(style.spacing.interact_size.y, 36.0);
+    assert!(style.animation_time > 0.0, "restore standard transitions");
+    assert!(
+        (style.spacing.interact_size.y - 36.0).abs() < f32::EPSILON,
+        "restore comfortable height"
+    );
 }

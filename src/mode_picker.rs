@@ -13,14 +13,9 @@ pub fn show<'label>(
     preference: &mut Preference,
     label: impl Fn(Message) -> &'label str,
 ) {
-    ui.horizontal_wrapped(|ui| {
-        let options = std::iter::once(Preference::System).chain(Mode::ALL.map(Preference::Fixed));
-        for option in options {
-            let key = Message::for_preference(option);
-            let button = Action::toggle(id.with(key.id()), label(key), *preference == option);
-            if ui.add(button).clicked() {
-                *preference = option;
-            }
-        }
+    let options = std::iter::once(Preference::System).chain(Mode::ALL.map(Preference::Fixed));
+    Action::pick(ui, preference, options, |option, selected| {
+        let key = Message::for_preference(option);
+        Action::toggle(id.with(key.id()), label(key), selected)
     });
 }

@@ -70,6 +70,11 @@ parameters, plural rules and complete sentences stay intact. Never infer
 command identity from translated copy. Test live changes for preserved selection,
 drafts, caret, focus, reading order, glyphs and bidirectional shaping.
 
+All four applications target [shared themes and the shared Fluent runtime](../hosting.md).
+The product keeps its resources, approval rules and translation boundaries.
+`Theme::BUILT_INS` contains Violet, Sky, Teal and Orange. Store a custom colour
+with its type. Keep a team's stable identity separate from the translated name.
+
 ## Adoption
 
 | Host | Preserve | First shared checks |

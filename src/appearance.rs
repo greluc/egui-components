@@ -1,7 +1,7 @@
 //! Apply a resolved palette to an existing egui style without replacing host fonts or spacing.
 
 use egui::style::{ScrollAnimation, WidgetVisuals, Widgets};
-use egui::{Color32, CornerRadius, Margin, Stroke, Style, Vec2, Visuals};
+use egui::{Color32, CornerRadius, Margin, Stroke, Style, Vec2};
 use egui_design::{Density, Palette, Rgb};
 
 use crate::{NoticeStyle, Severity};
@@ -11,11 +11,37 @@ const PADDING: Margin = Margin::same(12);
 
 /// Converts an opaque semantic colour to the host's egui version.
 #[must_use]
-pub fn colour(value: Rgb) -> Color32 {
+pub const fn colour(value: Rgb) -> Color32 {
     Color32::from_rgb(value.red, value.green, value.blue)
 }
 
-/// Maps all standard widget states and selection to the resolved roles.
+// egui uses the selected glyph colour for the focused input frame too.
+// Bisect each eight-bit channel towards the accent while keeping the glyph readable.
+fn marked_text(palette: &Palette) -> (Rgb, Rgb) {
+    let ink = if palette.mode.is_dark() {
+        Rgb::WHITE
+    } else {
+        Rgb::BLACK
+    };
+    let mut fill = palette.control;
+    let mut target = palette.accent;
+    for _ in 0..u8::BITS {
+        let candidate = Rgb::new(
+            fill.red.midpoint(target.red),
+            fill.green.midpoint(target.green),
+            fill.blue.midpoint(target.blue),
+        );
+        if ink.contrast(candidate) >= palette.mode.text_minimum() {
+            fill = candidate;
+        } else {
+            target = candidate;
+        }
+    }
+    (fill, ink)
+}
+
+/// Applies the palette without resetting host interaction and motion preferences.
+/// Use [`crate::progress::show`] for progress with a separate readable label.
 pub fn apply(style: &mut Style, palette: &Palette) {
     let p = palette;
     let width = if p.mode.is_contrast() { 2.0 } else { 1.0 };
@@ -29,11 +55,9 @@ pub fn apply(style: &mut Style, palette: &Palette) {
         fg_stroke: Stroke::new(width, colour(p.text)),
         expansion: 0.0,
     };
-    let mut visuals = if p.mode.is_dark() {
-        Visuals::dark()
-    } else {
-        Visuals::light()
-    };
+    let visuals = &mut style.visuals;
+    visuals.dark_mode = p.mode.is_dark();
+    visuals.override_text_color = None;
     visuals.widgets = Widgets {
         noninteractive: widget(p.panel, border),
         inactive: widget(p.control, border),
@@ -44,13 +68,14 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.panel_fill = colour(p.canvas);
     visuals.window_fill = colour(p.panel);
     visuals.window_stroke = border;
-    visuals.window_corner_radius = RADIUS;
-    visuals.menu_corner_radius = RADIUS;
     visuals.weak_text_color = Some(colour(p.secondary));
-    visuals.selection.bg_fill = colour(p.selection);
-    visuals.selection.stroke = highlight;
+    visuals.table.header_fill = colour(p.panel);
+    visuals.table.selected_row_fill = Some(colour(p.selection));
+    let (fill, ink) = marked_text(p);
+    visuals.selection.bg_fill = colour(fill);
+    visuals.selection.stroke = Stroke::new(width + 1.0, colour(ink));
     visuals.hyperlink_color = colour(p.accent);
-    visuals.text_cursor.stroke = highlight;
+    visuals.text_cursor.stroke.color = highlight.color;
     visuals.faint_bg_color = colour(p.panel);
     visuals.extreme_bg_color = colour(p.canvas);
     visuals.text_edit_bg_color = Some(colour(p.control));
@@ -58,12 +83,11 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.code.text_color = Some(colour(p.text));
     visuals.warn_fg_color = colour(p.warning);
     visuals.error_fg_color = colour(p.error);
-    style.visuals = visuals;
 }
 
 /// Pairs the live message's severity with a legible surface.
 #[must_use]
-pub fn notice(palette: &Palette, severity: Severity) -> NoticeStyle {
+pub const fn notice(palette: &Palette, severity: Severity) -> NoticeStyle {
     let ink = match severity {
         Severity::Warning => palette.warning,
         Severity::Error => palette.error,

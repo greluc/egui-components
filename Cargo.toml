@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/design"]
+members = ["crates/design", "crates/i18n"]
 resolver = "3"
 
 [package]
@@ -14,8 +14,10 @@ description = "Reusable accessible widgets for egui desktop applications"
 
 [features]
 noto-sans = []
+fluent = ["dep:egui-i18n"]
 
 [dependencies]
+egui-i18n = { version = "=0.1.0", path = "crates/i18n", optional = true }
 egui-design = { version = "=0.1.0", path = "crates/design" }
 egui = { version = "=0.38.1", default-features = false }
 
@@ -27,11 +29,44 @@ egui_kittest = "=0.38.1"
 workspace = true
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
 missing_docs = "deny"
+unsafe_code = "forbid"
+static_mut_refs = "deny"
+unreachable_pub = "deny"
+unused_must_use = "deny"
+unused_qualifications = "deny"
+
+[workspace.lints.rustdoc]
+bare_urls = "deny"
+broken_intra_doc_links = "deny"
+invalid_rust_codeblocks = "deny"
+private_intra_doc_links = "deny"
 
 [workspace.lints.clippy]
-unwrap_used = "deny"
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+dbg_macro = "deny"
 expect_used = "deny"
-panic = "deny"
+fn_params_excessive_bools = "deny"
+get_unwrap = "deny"
 indexing_slicing = "deny"
+let_underscore_must_use = "deny"
+match_wildcard_for_single_variants = "deny"
+missing_assert_message = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+missing_safety_doc = "deny"
+panic = "deny"
+print_stderr = "deny"
+print_stdout = "deny"
+struct_excessive_bools = "deny"
+todo = "deny"
+undocumented_unsafe_blocks = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_in_result = "deny"
+unwrap_used = "deny"
+wildcard_enum_match_arm = "deny"

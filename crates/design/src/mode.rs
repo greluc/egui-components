@@ -23,19 +23,19 @@ impl Mode {
 
     /// Whether the controls sit on dark surfaces.
     #[must_use]
-    pub fn is_dark(self) -> bool {
+    pub const fn is_dark(self) -> bool {
         matches!(self, Self::Dark | Self::DarkContrast)
     }
 
     /// Whether the text and stroke requirements are enhanced.
     #[must_use]
-    pub fn is_contrast(self) -> bool {
+    pub const fn is_contrast(self) -> bool {
         matches!(self, Self::DarkContrast | Self::LightContrast)
     }
 
     /// Minimum unrounded ratio for text, including secondary labels.
     #[must_use]
-    pub fn text_minimum(self) -> f64 {
+    pub const fn text_minimum(self) -> f64 {
         if self.is_contrast() { 7.0 } else { 4.5 }
     }
 }
