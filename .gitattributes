@@ -1,4 +1,17 @@
 * text=auto eol=lf
 *.png binary
 *.ttf binary
+*.pdf binary
+*.potx binary
+*.pptx binary
+*.otp binary
+*.odp binary
+*.odt binary
+*.ott binary
+*.odg binary
+*.otg binary
+*.dotx binary
+*.docx binary
+*.dxf -text
+presentations/standalone.html -diff -text
 crates/flieder-egui/assets/noto-sans/OFL.txt -text whitespace=-trailing-space

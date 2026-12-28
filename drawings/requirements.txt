@@ -1,0 +1,3 @@
+-r ../brand/requirements.txt
+-r requirements-dxf.txt
+lxml==6.1.1

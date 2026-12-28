@@ -1,0 +1,108 @@
+# Technical drawings
+
+Use a blank sheet for new work. Open a completed example to inspect layer
+names, symbols, alignment, caption sizes and the issue record. These
+training examples are deliberately unapproved and unissued. They do not
+specify a buildable product or an electrical installation.
+
+| Format | Mechanical | Circuit | Connections |
+| --- | --- | --- | --- |
+| A4 SVG / TechDraw | [Template](a4/mechanical.svg) · [Example](a4/mechanical-example.svg) | [Template](a4/circuit.svg) · [Example](a4/circuit-example.svg) | [Template](a4/connectors.svg) · [Example](a4/connectors-example.svg) |
+| A4 DXF | [Template](a4/mechanical.dxf) · [Example](a4/mechanical-example.dxf) | [Template](a4/circuit.dxf) · [Example](a4/circuit-example.dxf) | [Template](a4/connectors.dxf) · [Example](a4/connectors-example.dxf) |
+| A4 Draw | [Template](a4/mechanical.otg) · [Example](a4/mechanical-example.odg) | [Template](a4/circuit.otg) · [Example](a4/circuit-example.odg) | [Template](a4/connectors.otg) · [Example](a4/connectors-example.odg) |
+| A4 PDF | [Template](a4/mechanical.pdf) · [Example](a4/mechanical-example.pdf) | [Template](a4/circuit.pdf) · [Example](a4/circuit-example.pdf) | [Template](a4/connectors.pdf) · [Example](a4/connectors-example.pdf) |
+| A3 SVG / TechDraw | [Template](a3/mechanical.svg) · [Example](a3/mechanical-example.svg) | [Template](a3/circuit.svg) · [Example](a3/circuit-example.svg) | [Template](a3/connectors.svg) · [Example](a3/connectors-example.svg) |
+| A3 DXF | [Template](a3/mechanical.dxf) · [Example](a3/mechanical-example.dxf) | [Template](a3/circuit.dxf) · [Example](a3/circuit-example.dxf) | [Template](a3/connectors.dxf) · [Example](a3/connectors-example.dxf) |
+| A3 Draw | [Template](a3/mechanical.otg) · [Example](a3/mechanical-example.odg) | [Template](a3/circuit.otg) · [Example](a3/circuit-example.odg) | [Template](a3/connectors.otg) · [Example](a3/connectors-example.odg) |
+| A3 PDF | [Template](a3/mechanical.pdf) · [Example](a3/mechanical-example.pdf) | [Template](a3/circuit.pdf) · [Example](a3/circuit-example.pdf) | [Template](a3/connectors.pdf) · [Example](a3/connectors-example.pdf) |
+
+## Sheet and issue control
+
+A4 is portrait at 210 × 297 mm. A3 is landscape at 420 × 297 mm. Keep
+20 mm on the binding side and 10 mm on the other edges. The lower right
+title block is 180 × 45 mm. Drawing coordinates use a top-left origin in
+millimetres. Keep one scale designation per view. A scale of 1∶1 applies
+to the training plate only. Mark diagrams NTS for “not to scale”.
+
+Use the same reference on the sheet, in a parts list and in the related
+[technical reference](../documents/technical/template.md). Record the
+project, descriptive title, identifier, revision, owner, author, reviewer,
+approver, issue date, status, units, scale, language and sheet number.
+Keep a dated revision log with the issued set. State what changed and
+who checked the affected views. Increment the revision on every issued
+change and retain the prior issued copy.
+
+Keep fine lines at 0.25 mm and principal outlines at 0.5 mm in these
+masters. Geometry and dimensions print in black on white. The greluc field
+and labels use #3C1F66. White on the field and the text labels remain
+legible without colour. Use the fixed paper palette for consistent linework.
+For screen viewing use the host's accessible canvas colours and provide
+a linked text alternative. Preserve the engineering coordinates in RTL.
+
+## What the examples communicate
+
+- **DEMO-M01** shows a 100 × 60 mm rectangle in front view. A circle
+  of diameter 20 mm is centred at 50 mm from the left and 30 mm from the
+  top. There is no material, thickness or tolerance specification.
+- **DEMO-E01** shows a fictional, unpowered contact diagram. Path A runs
+  from J1.1 through open contact S1 to J2.1. B links J1.2 to J2.2 and C
+  links J1.3 to J2.3. Hollow circles mark terminals. A break and angled
+  line denote the open contact. A solid path denotes a connection.
+- **DEMO-E02** shows J1 and J2 from their mating side. The key is at the
+  top. Pins 1, 2 and 3 run from left to right on both faces. The schedule
+  names each endpoint and its path. No electrical ratings or wiring
+  instructions follow from these diagrams.
+
+Use the device manufacturer's authoritative drawing to determine the view,
+numbering and orientation of a real connector. Keep symbols, reference
+designations, paths, units and terminal identifiers consistent across the
+diagram, schedule and descriptive text. Use the project's approved
+engineering symbol library. The illustrative line key belongs to these
+diagrams. [Tabler](../icons/README.md) applies to UI commands.
+
+## Edit, generate and verify
+
+- [FreeCAD TechDraw](TechDraw.md) uses the SVG as an editable page
+  template. Generate native FCStd documents on demand.
+- [DXF](DXF.md) stores geometry on separate layers with editable block
+  attributes. Dimension values are annotations. Recalculate them after edits.
+- In LibreOffice Draw, open the OTG to create an editable drawing. Use the
+  layer tabs for frame, fields, geometry and notes. Edit text directly in
+  the named frames and check font substitutions. Save a working ODG.
+- Print the PDF at actual size, with automatic fitting disabled. Check
+  the frame offsets and plate with a ruler on the intended printer.
+  Supply the equivalent text with the issued file. The reference PDFs
+  are dimensioned print proofs without a PDF/UA claim.
+
+Use Python 3.12 and the [pinned dependencies](requirements.txt) in a
+separate build environment. Set the temporary directory first.
+Edit [the sheet composition](layouts.py) or [the figures](figures.py)
+and rebuild from the repository root. The generator replaces all masters.
+
+```powershell
+python -m pip install -r drawings/requirements.txt
+python -B drawings/build.py drawings
+python -B drawings/check.py
+python -B drawings/test_dxf.py
+```
+
+For ODF validation add `--schemas DIRECTORY` to `check.py` with the
+[OASIS ODF 1.3](https://docs.oasis-open.org/office/OpenDocument/v1.3/os/)
+schema and manifest RNG files. To check a Draw render, export each sheet
+to PDF preserving the `a4/` and `a3/` paths under a new folder. Pass
+`--rendered FOLDER` to compare text and page dimensions. All twelve
+Draw packages were schema checked and rendered with LibreOffice on Windows.
+Check print output, CAD editing and readability in the destination setup.
+
+## Engineering references
+
+The ISO scope statements cover [sheet layout](https://www.iso.org/standard/29017.html),
+[title fields](https://www.iso.org/standard/35446.html), [scales](https://www.iso.org/standard/11500.html),
+[lines](https://www.iso.org/standard/83355.html) and
+[dimensions](https://www.iso.org/standard/64007.html). For electrotechnical
+work check [IEC 61082-1](https://webstore.iec.ch/en/publication/4469),
+[IEC 61666](https://webstore.iec.ch/en/publication/5705) and
+[IEC 60617](https://std.iec.ch/iec60617) with the applicable amendments.
+The layout and symbols are Flieder examples. Confirm the full standards,
+project conventions, professional review and local approval process before
+issue. No normative symbol database is reproduced.
