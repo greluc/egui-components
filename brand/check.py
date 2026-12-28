@@ -1,0 +1,121 @@
+"""Check the published handbook against its manuscript and accessible reading order."""
+
+import re
+import sys
+from pathlib import Path
+
+from pypdf import PdfReader
+
+from press.engineering import schedule
+from press.page import ACCENT, FIELD, ICONS, MODES, ROOT, dimension
+
+
+def check_page(page, expected, parent_tree):
+    """Check page structure, embedded faces and linked annotations."""
+    assert expected in " ".join(page.extract_text().split()), expected
+    assert page["/Tabs"] == "/S", expected
+    tags = parent_tree[page["/StructParents"]]
+    codes = re.findall(rb"/MCID\s+(\d+)", page.get_contents().get_data())
+    assert list(map(int, codes)) == list(range(len(tags))), expected
+    for index, tag in enumerate(tags):
+        node = tag.get_object()
+        assert node["/Pg"].indirect_reference == page.indirect_reference, expected
+        if node["/S"] == "/Figure":
+            assert node["/Alt"].strip(), expected
+        if node["/S"] == "/Link":
+            assert node["/K"][0] == index, expected
+        else:
+            assert node["/K"] == index, expected
+    for ref in page.get("/Annots", []):
+        link = ref.get_object()
+        target = parent_tree[link["/StructParent"]].get_object()
+        assert target["/S"] == "/Link" and target["/K"][1]["/Obj"].indirect_reference == ref, expected
+    for ref in page["/Resources"]["/Font"].values():
+        face = ref.get_object()
+        assert face["/FontDescriptor"]["/FontFile2"].get_data(), expected
+        assert face["/ToUnicode"].get_data() and "NotoSans" in face["/BaseFont"], expected
+
+
+def check_navigation(reader, source, titles):
+    """Check the outline and each contents link against its actual destination."""
+    chapters = re.findall(r"^## (.+)$", source, re.MULTILINE)
+    main = [item.title for item in reader.outline if not isinstance(item, list)]
+    assert main == ["Brand handbook", "Contents", *chapters, "Credits"]
+    sub = [entry for group in reader.outline if isinstance(group, list) for entry in group]
+    links = reader.pages[1]["/Annots"]
+    targets = zip(titles, reader.pages[2:], links, sub, strict=True)
+    for title, page, ref, bookmark in targets:
+        link = ref.get_object()
+        assert link["/Contents"] == title == bookmark.title, title
+        assert link["/Dest"][0] == page.indirect_reference, title
+        assert bookmark["/Page"].indirect_reference == page.indirect_reference, title
+
+
+def check_text(reader, source):
+    """Catch missing copy even where headings and page counts still match."""
+    articles = re.split(r"^### ", source, flags=re.MULTILINE)[1:]
+    for article, page in zip(articles, reader.pages[2:-1], strict=True):
+        visible = " ".join(page.extract_text().split())
+        for line in article.splitlines():
+            if line.startswith(("## ", "[")) or line == ">":
+                continue
+            copy = line.removeprefix("#### ").removeprefix("> ")
+            copy = copy.removeprefix('<span lang="de-DE">').removesuffix("</span>")
+            assert copy in visible, copy
+
+
+def check_examples(reader, elements):
+    """Keep the text equivalents in sync with the distributed assets."""
+    alternatives = [node["/Alt"] for node in elements if node["/S"] == "/Figure"]
+    for palette in MODES.values():
+        pair = f"{palette['accent']} on {palette['canvas']}"
+        assert any(pair in text for text in alternatives), pair
+    assert any(FIELD in text and ACCENT in text for text in alternatives)
+    for name in ("compact", "comfortable", "touch"):
+        pair = f"{dimension('target', name)} and {dimension('gap', name)}"
+        assert any(pair in text for text in alternatives), name
+    sender = (ROOT / "email/signature.txt").read_text(encoding="utf-8").splitlines()
+    assert any(", ".join(sender) in text for text in alternatives)
+    title, paths = schedule()
+    drawing = next(text for text in alternatives if "DEMO-E02" in text)
+    assert "training only" in drawing and "open contact S1" in drawing
+    extract = next(page for page in reader.pages if "DEMO-E02" in page.extract_text())
+    visible = " ".join(extract.extract_text().split())
+    assert " ".join(title.split()) in visible
+    for path, start, end, via in paths:
+        assert f"{start} to {end}" in drawing
+        assert all(cell in visible for cell in (path, start, end, via))
+    notice = (ICONS / "LICENSE").read_text(encoding="utf-8")
+    assert " ".join(notice.split()) in " ".join(reader.pages[-1].extract_text().split())
+
+
+def check(path):
+    """Validate chapters, language changes and all manuscript links."""
+    source = Path(__file__).with_name("handbook.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^### (.+)$", source, re.MULTILINE)
+    reader = PdfReader(path, strict=True)
+    root = reader.root_object
+    assert root["/Lang"] == "en-GB" and root["/MarkInfo"]["/Marked"]
+    assert reader.outline and reader.metadata.title
+    tree = root["/StructTreeRoot"]["/ParentTree"]["/Nums"]
+    parent_tree = dict(zip(tree[::2], tree[1::2], strict=True))
+    pages = ["Brand handbook", "Contents", *headings, "Icon licence"]
+    check_navigation(reader, source, pages[2:])
+    check_text(reader, source)
+    for page, title in zip(reader.pages, pages, strict=True):
+        check_page(page, title, parent_tree)
+    elements = [ref.get_object() for page in reader.pages
+                for ref in parent_tree[page["/StructParents"]]]
+    check_examples(reader, elements)
+    translations = sum(node.get("/Lang") == "de-DE" for node in elements)
+    assert translations == source.count('<span lang="de-DE">') > 0
+    links = [ref.get_object()["/A"]["/URI"] for page in reader.pages
+             for ref in page.get("/Annots", []) if "/A" in ref.get_object()]
+    assert sorted(links) == sorted(re.findall(r"\]\((https://[^)]+)\)", source))
+    print(f"{len(pages)} pages and {len(links)} source links checked")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Run verification with Python assertions enabled")
+    check(Path(sys.argv[1]))

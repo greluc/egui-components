@@ -1,89 +1,160 @@
-# Shared desktop design
+# Flieder design contract
 
-This is the common contract for interaction, type, colour and language.
-Use the [component API](../components.md) and [repository checklist](../development.md)
-alongside each host's product rules.
+People should be able to see what is happening, choose their next step and
+recover from a mistake. Begin with the task and its reading order. Make the
+current object, consequences and available actions explicit. Test the task
+after changing language, size, mode and input method in mid-edit.
 
-## Choose a profile, then a mode
+The [brand handbook](../../brand/handbook.md) covers greluc, voice, imagery,
+print and publication. Use the [standards notes](research.md) to distinguish
+external requirements from the greluc choices below.
 
-`Profile::resolve` takes the personal choice, team default and product default
-in that order. A profile holds only a seed and density. Names, storage and
-distribution belong to the host. A team never overrides personal contrast,
-motion, language or application permissions.
+| Deliverable | Contract and example |
+| --- | --- |
+| Any language or framework | [DTCG exchange](../../tokens/README.md), [icon policy](../../icons/README.md) |
+| Web | [Ready CSS](../../web/README.md), [working form](../../web/index.html) |
+| Rust | [Components](../components.md), [host contract](../hosting.md), [egui matrix](egui.md), [native integrations](integrations.md) |
+| Office and print | [Slides](../../presentations/README.md), [reports, references and manuals](../../documents/README.md), [drawings](../../drawings/README.md), [email](../../email/README.md) |
+| Adoption | [Owner decision](../adr/0005-flieder.md), [evidence and release checks](verification.md) |
 
-`Preference::Fixed` preserves the chosen mode. `Preference::System` takes a
-resolved platform mode and falls back to the product choice when unavailable.
-React to desktop changes only while following the system. Keep platform-native
-colour overrides, such as a custom contrast palette, in the host adapter.
+## Resolve appearance
 
-| Mode | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
+1. Preserve platform overrides. In forced colours use system surface, text,
+   button, link, selection and focus pairs. Leave user styles, text scaling,
+   large cursors, reduced motion and contrast independent. Where the platform
+   exposes only a contrast flag, use the matching high contrast palette.
+2. Otherwise honour a fixed personal appearance. In system mode resolve
+   lightness and increased contrast independently, listen for changes and
+   retain the stored preference. Flieder defaults to dark without a signal.
+3. Apply the full palette atomically to content, controls, chrome, portals,
+   menus, embedded pages, charts and any additional viewport. Preserve focus,
+   input composition, scroll anchors and selection. Do not animate palette
+   changes through illegible intermediate colours.
+4. Choose density from simultaneous input capabilities and personal preference.
+   Language, mode, commands and permissions are independent of density.
+
+| Mode key | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
 | --- | --- | --- | --- | --- | --- |
-| Dark | `#14121B` | `#1F1C29` | `#F8F6FF` | 4.5∶1 | 3∶1 |
-| Light | `#F6F5FA` | `#FFFFFF` | `#1E192A` | 4.5∶1 | 3∶1 |
-| Dark contrast | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
-| Light contrast | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
+| `dark` | `#14121B` | `#1F1C29` | `#F8F6FF` | 4.5∶1 | 3∶1 |
+| `light` | `#F6F5FA` | `#FFFFFF` | `#1E192A` | 4.5∶1 | 3∶1 |
+| `dark-contrast` | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
+| `light-contrast` | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
 
-Deep violet `#58279C` is the library seed. Sky `#7CC3EF`, orange `#E77E23`,
-teal `#008478` and arbitrary opaque sRGB seeds use the same algorithm.
-Preserve the original seed. Recompute the rendered palette on a change.
+**One identity.** Use `brand.field` (#3C1F66) with `brand.on-field` (white)
+for a substantial area such as a title, section break or navigation surface.
+Use `accent-fill` (#58279C) with `on-accent` (white) for the main action.
+Use the mode's `accent` for links, focus and a visible edge around a dark
+button. Preserve approved logos and their exclusion zones. Use subject-specific
+colours only for meaningful domain signals, with labels, shapes and applicable
+safety rules. User-provided content retains its colours.
 
-- `accent_fill` and `on_accent` are a pair. Choose the better of white and
-  black text and adjust the fill towards the opposite endpoint only as far
-  as needed to pass the text target.
-- `accent` is link ink, button outline and focus. Test against canvas, panel,
-  control and selection. Lighten or darken towards the passing endpoint in
-  eighths, rounding each channel step upwards. This keeps the violet button
-  deep while its focus indicator stays light against dark panels.
-- Secondary text and success, warning and error ink meet the text target on
-  all four surfaces. Status words, shapes and accessible roles carry meaning
-  independently of hue. A theme cannot reassign domain or safety meanings.
+**Colour pairs.** `canvas` is the workspace, `panel` groups related content,
+`control` is an input surface and `selection` marks a selected or active item.
+Use `text`, `secondary`, `accent`, `success`, `warning` and `error` on these
+four surfaces. Pair `border` with each adjacent surface. In a text edit,
+reverse to `control` ink on `accent` for the marked range. Keep a separate
+caret and focus indicator. Test actual rendered pairs, including hover,
+disabled explanations and image overlays. The core compares unrounded WCAG
+ratios for opaque sRGB. Hosts must check compositing and system overrides.
 
-Use [WCAG relative luminance](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
-for opaque colours. Compare raw ratios, then round for display. Recheck
-composited pixels and host overrides. These product targets do not certify
-a complete application.
+## Build from available space
 
-## Geometry and type
+Measure the content box **after** safe insets, zoom, sidebars and split
+windows. Use logical CSS pixels, dp or toolkit points. Let the platform
+convert these once to device pixels. Reflow on resizing, rotation, scaling,
+keyboard appearance and movement across monitors. Preserve the active record
+and show the focused field above the on-screen keyboard.
 
-Use logical points. Start with a four-point grid, six-point control corners
-and twelve-point notice padding. Compact, comfortable and touch controls use
-minimum heights of 28, 36 and 44 with gaps of 6, 8 and 12. Increase these
-for longer content, platform requirements or small zoom factors. Maintain
-24 × 24 effective targets and allow text to wrap before clipping. At 80%
-scale, start at 30 logical points for a 24-point target. Preserve stricter
-safety sizes and a distinct press policy in the product.
-
-Use [Noto Sans](../../crates/flieder-egui/assets/noto-sans/README.md) Regular for supporting
-text at 12 and controls and body at 14. Use SemiBold at 20 for headings.
-Use the same UI family for every profile, including existing installations.
-Hosts retain fixed-width fonts, script fallbacks and brand artwork. Keep a minimum of three clear points for the 1 + 2 focus outline.
-Underline selection independently. Reduced motion sets transition and scroll
-duration to zero. Use static progress in hosts that disallow continuous animation.
-
-## Languages and accessibility
-
-`Message::ALL` provides 26 stable keys. Pass a resolved host translation to
-`Message::resolve`. Missing or blank copy falls back to German for a German
-primary language subtag and British English otherwise. `Message::fluent_resource`
-exports the same keys with translator context. Host language packs, typed
-parameters, plural rules and complete sentences stay intact. Never infer
-command identity from translated copy. Test live changes for preserved selection,
-drafts, caret, focus, reading order, glyphs and bidirectional shaping.
-
-All four applications target [shared themes and the shared Fluent runtime](../hosting.md).
-The product keeps its resources, approval rules and translation boundaries.
-`Theme::BUILT_INS` contains Violet, Sky, Teal and Orange. Store a custom colour
-with its type. Keep a team's stable identity separate from the translated name.
-
-## Adoption
-
-| Host | Preserve | First shared checks |
+| Available width | Class | Eligible arrangement |
 | --- | --- | --- |
-| P4KX | Orange, Noto Sans, 36-point rows, 44-point controls, logo, native frame | Offline profile fixture with Fluent and AccessKit. Convert direct colour references and native frame together. |
-| Spurwerk | Deep violet `#3C1F66`, Noto, Dimmed, system contrast, TOML packs, safety controls | Validate actual pack roles against the core. Keep viewport and canvas alternatives. |
-| Tallyline | Sky, slate, Noto Sans, JetBrains Mono NL, signed deltas and explicit test status | Four Sky palettes and both previews. Preserve the saved dark contrast key and add light contrast through a reviewed schema change. |
-| AnotherCrewLink | Existing 37 languages, typed intents, overlay, audio and Slint delivery | Compare all modes in the egui adapter. Verify shaping, native windows and installed workflows before cutover. |
+| Below 600 | Compact | Single task. Full-width inputs and a return path to the list. Collapse secondary navigation. |
+| 600–839 | Medium | One reading column. Related fields can share a row if both labels and errors fit. |
+| 840–1199 | Expanded | List and detail, or content and navigation. Stack when either minimum fails. |
+| 1200–1599 | Large | Optional third region for an inspector or reference. Keep secondary panes dismissible. |
+| 1600 and above | Wide | Centre the reading area. Give extra width to timelines, diagrams or an additional task pane as needed. |
 
-Each host admits its own dependency and keeps its legal and release checks.
-The [decision](../adr/0002-shared-design.md) explains why the core and adapter
-have distinct compatibility boundaries.
+Fit at most three related panes. For each candidate count, require the sum of
+translated minima, internal padding, focus clearance and all inter-pane gaps
+to fit. Reduce the count until they do. Never reorder controls visually ahead
+of their focus order. In a short landscape window, allow vertical scrolling
+and let a fixed toolbar rejoin the document. At 4K and ultra-wide sizes avoid
+scaling text with the monitor resolution. Cap long Latin prose near 66
+characters per line and check the measure with readers in each script.
+Scroll a two-dimensional object locally. Offer the same data in a list or
+table and keep surrounding tasks reflowable.
+
+**Spacing.** Start with 4, 8, 12, 16, 24, 32, 48 and 64 units. Use 12 for
+notice insets, 16–24 around a group and 32–64 between major regions. Use
+flat surfaces, 6-unit control corners and 1-unit functional edges, increased
+to 2 in high contrast. Align text to logical start. Keep one strong primary
+action per task and give destructive actions their own explicit verb.
+
+**Type.** Use [Noto Sans](../../crates/flieder-egui/assets/noto-sans/README.md)
+Regular and SemiBold. Desktop starts at 12 for supporting text, 14 for
+controls and body, 20 for headings. Web prose starts at 1rem with roughly
+1.5 line spacing. Use tabular numerals for comparable quantities, a suitable
+monospace for code and aligned data, and tested script-specific fallbacks.
+Grow a row with its content. Preserve full text when clipped in a data grid
+through a keyboard- and touch-accessible detail view.
+
+## Input and states
+
+| Simultaneous capabilities | Minimum target in each direction | Default clear gap |
+| --- | --- | --- |
+| Touch, hybrid or uncertain | 48 | 12 |
+| Precise pointer and keyboard | 36 | 8 |
+| Explicit compact choice with a precise pointer | 28 | 6 |
+
+Apply the larger platform minimum where necessary. Test hit bounds after
+host scaling, including icons, check labels, row commands, tabs and close
+controls. Keep an enlarged invisible hit area inside its allocation.
+Never shrink the UI on a mouse move. A visible glyph can be smaller than its
+target. Inline text links retain readable line spacing and visible underlines.
+
+| Condition | Required behaviour |
+| --- | --- |
+| Rest / hover | Show the label and affordance at rest. Hover reinforces the edge. Additional information also opens by focus or tap, stays available and can be dismissed. |
+| Focus / selected | Keep a 2-unit contrasting outline with a 1-unit clear gap around commands. Reserve space at clips and scroll edges. Mark persistent selection separately by underline, tick or text and expose its state. |
+| Press / cancel | Confirm press visually. Activate on release inside the target, allow cancellation and suppress double submission. Support Enter or Space following the platform control's semantics. |
+| Read-only / disabled | Preserve selection and copying where useful. Expose read-only separately. Explain unavailable commands visibly and retain readable labels. Never make a tooltip the only explanation. |
+| Empty / loading | Explain the empty state and a useful next action. Use labelled progress with units or a static polite status for unknown duration. Keep cancellation available when safe. |
+| Invalid / failed | Keep the draft. Identify the field and the correction. Link a summary to individual errors for longer forms. Announce new failures once. Offer a safe retry and distinguish unsaved changes. |
+| Success / destructive | Confirm what changed and where. Support undo where possible. For an irreversible action, name its scope and consequence and let the user cancel before committing. |
+
+Use Tab and Shift+Tab between controls, arrow keys inside composites and
+Escape to dismiss transient layers. Support visible alternatives to drag,
+pinch, swipe, long press, shortcuts and hover. Let a modal receive focus,
+contain its tab sequence and restore focus to the invoker or a logical
+successor. Keep background content inert. Avoid nested modal workflows.
+Keep help and navigation in predictable positions. Preserve previously
+entered values within a process. Allow paste, password managers and an
+accessible authentication path. Warn before timeouts and allow extensions
+when possible.
+
+**Motion.** State changes should be understandable in a still image.
+Use 120 ms for short feedback. With reduced motion, switch immediately,
+disable smooth scrolling, repeated decoration and spinners, and retain
+static progress text. Provide pause and stop for moving media. Avoid flashes,
+autoplay with sound and movement triggered only by device motion.
+
+## Language and reading order
+
+Use BCP 47 tags. Set the document language and mark passages that change it.
+Keep `de-DE` and `en-GB` as working examples. Offer language names in their
+own scripts. Use locale data for dates, times, plural categories, list
+separators, decimal marks and units. Keep identifiers, commands, stored
+numbers and timestamps independent of local formatting. Show the time zone
+where an appointment or record could be ambiguous.
+
+Keep grammar in complete messages with named parameters. Isolate inserted
+mixed-direction text and preserve grapheme clusters in selection, truncation
+and editing. Set page direction explicitly. Use auto direction for unknown
+user text, logical margins and mirrored navigation arrows. Keep logos,
+media transport, formulae and physical diagrams in their intended orientation.
+Support IME composition without submitting on the commit keystroke.
+
+Test label expansion, long unbroken strings, German compounds, Japanese
+line breaks, Arabic mixed with serials and Latin annotations, combining marks
+and emoji sequences. Check text rendering, copy and paste, caret movement,
+reading order and speech independently. A passing translation lookup cannot
+release a locale with failed shaping. See [the native limits](egui.md).

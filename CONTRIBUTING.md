@@ -19,8 +19,12 @@ cargo test --locked --workspace --doc --all-features
 cargo doc --locked --workspace --no-deps --all-features
 cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n
 cargo +1.100.0 check --locked --workspace --all-targets --all-features
+node tokens/check.mjs
 git diff --check
 ```
+
+Verify changed media using the [cross-media checks](docs/development.md#cross-media-checks).
+Keep source files, generated assets, licences and tests in sync.
 
 Write Conventional Commit subjects. Explain the effect on callers in the body.
 Agents add a co-author trailer with the actual model and provider address.

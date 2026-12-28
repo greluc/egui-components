@@ -46,3 +46,46 @@ with a reason. Any departure from the guide requires prior owner approval
 for that specific case and an ADR. Never reduce checks to admit a dependency.
 
 Use the [integration guide](hosting.md) for the application boundary.
+
+## Cross-media checks
+
+Use [the adoption matrix](design/verification.md) to record the setup and
+remaining native checks. Keep the approved branch and its distribution
+inputs together. A local development tree may contain a newer API than the
+registry package of the same version. Record the full Git object ID for
+integration tests. Never publish that version over an existing release.
+
+Use Node and the locked Rust toolchain for [token generation](../tokens/README.md).
+The Windows and Linux workflow checks the JSON and CSS against Rust and
+checks the presentation packages with the standard Python library.
+For the remaining local checks, prepare Python 3.12 with the
+[handbook](../brand/requirements.txt), [document](../documents/requirements.txt)
+and [drawing](../drawings/requirements.txt) requirements. Install Playwright
+and axe-core in the [separate browser environment](../web/README.md).
+Use a dedicated temporary directory, including for downloaded schemas,
+profiles, browser engines and any platform runtime.
+
+```powershell
+node tokens/check.mjs
+node web/tests/gallery.cjs
+python -B brand/check.py brand/greluc.pdf
+python -B documents/check.py
+python -B -m documents.site.build --check
+python -B -m documents.site.test_site
+node documents/site/test_publications.cjs
+python -B presentations/build.py --check
+python -B -m presentations.test_templates
+node presentations/test_slides.cjs
+python -B drawings/check.py
+python -B drawings/test_dxf.py
+```
+
+Check affected outputs after every source change. Use the linked build
+instructions for [the handbook](../brand/README.md),
+[Office files](../documents/README.md), [DocBook](../documents/site/README.md),
+[slides](../presentations/README.md) and [technical masters](../drawings/README.md).
+In particular, regenerate the embedded screenshots and standalone HTML
+deck after a visible change to the review form or slides. Render and
+inspect the resulting pages as well as running structural validation.
+For native desktop changes repeat the [integration tests](design/integrations.md),
+including the corresponding system WebView runtime.

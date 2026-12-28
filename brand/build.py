@@ -1,0 +1,204 @@
+"""Typeset the tagged greluc print edition from the maintained manuscript."""
+
+import argparse
+from dataclasses import dataclass
+from io import BytesIO
+from pathlib import Path
+import re
+
+from reportlab.pdfbase.pdfdoc import PDFString
+from reportlab.pdfgen.canvas import Canvas
+
+from press import applications, engineering, identity
+from press.page import ACCENT, FIELD, HEIGHT, ICONS, MARGIN, MEASURE, MUTED, PAPER
+from press.page import REGULAR, STRONG, WIDTH, Page, load_faces, width
+from press.structure import marked, tag_pdf
+
+FIGURES = {
+    "Names and attribution": identity.names,
+    "Sender and clear space": identity.clearance,
+    "Two roles for violet": identity.violet,
+    "Four modes": identity.modes,
+    "Type and reading": identity.hierarchy,
+    "Alignment and space": identity.intervals,
+    "Icons with a purpose": identity.icons,
+    "Charts people can check": identity.chart,
+    "Space follows the task": applications.panes,
+    "Input and focus": applications.targets,
+    "A review page": applications.review,
+    "Reports and letters": applications.letter,
+    "Email signature": applications.signature,
+    "Social and small formats": applications.social,
+    "Presentations": applications.slides,
+    "Drawings and connections": engineering.connections,
+}
+
+
+@dataclass(frozen=True)
+class Article:
+    """One print page and its location in the handbook."""
+
+    chapter: str
+    title: str
+    body: list[str]
+    page: int
+
+
+def manuscript():
+    """Split chapter and article headings, preserving source and licence order."""
+    source = Path(__file__).with_name("handbook.md").read_text(encoding="utf-8")
+    front, *sections = re.split(r"^## ", source, flags=re.MULTILINE)
+    chapters = {}
+    number = 3
+    for section in sections:
+        name, *texts = re.split(r"^### ", section, flags=re.MULTILINE)
+        articles = []
+        for text in texts:
+            title, *body = text.strip().split("\n\n")
+            articles.append(Article(name.strip(), title.strip(), body, number))
+            number += 1
+        chapters[name.strip()] = articles
+    notice = (ICONS / "LICENSE").read_text(encoding="utf-8")
+    licence = Article("Credits", "Icon licence", notice.strip().split("\n\n"), number)
+    chapters[licence.chapter] = [licence]
+    return front.strip().split("\n\n"), chapters
+
+
+def cover(canvas, front):
+    """Set the sender in live text on the brand field."""
+    sender, title, description = front
+    page = Page(canvas, "cover", title)
+    with marked(page, "Artifact"):
+        page.field(0, 0, WIDTH, HEIGHT, FIELD)
+    page.paragraph(56, sender.removeprefix("# "), size=24, face=STRONG, ink=PAPER)
+    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=PAPER, role="H1")
+    page.paragraph(446, description, size=19, leading=27, measure=345, ink=PAPER)
+    with marked(page, "Artifact"):
+        page.rule(MARGIN, 741, WIDTH - MARGIN, 741, PAPER)
+    page.paragraph(764, "Flieder", size=14, face=STRONG, ink=PAPER)
+    canvas.showPage()
+    return page.marks
+
+
+def contents(canvas, chapters):
+    """Link the contents to each article in column reading order."""
+    page = Page(canvas, "contents", "Contents")
+    page.paragraph(48, "Contents", size=32, face=STRONG, ink=FIELD, role="H2")
+    column = MEASURE / 2 + 8
+    for side in range(2):
+        x = MARGIN + side * column
+        y = 110
+        for chapter, articles in list(chapters.items())[3 * side:3 * (side + 1)]:
+            with marked(page, "H3"):
+                page.label(x, y + 15, chapter, 15, FIELD, STRONG, column - 8)
+            y += 38
+            for article in articles:
+                with marked(page, "Link"):
+                    page.label(x, y, f"{article.page:02d}", 12, ACCENT, STRONG)
+                    page.label(x + 27, y, article.title, limit=column - 41)
+                    bounds = (x, HEIGHT - y - 5, x + column - 9, HEIGHT - y + 14)
+                    canvas.linkRect(article.title, str(article.page), bounds, relative=0, thickness=0)
+                y += 24
+            y += 16
+        if y > 766:
+            raise ValueError(f"Contents column {side + 1} exceeds its allocation")
+    page.finish()
+    return page.marks
+
+
+def references(page, links):
+    """Provide one line of descriptive, visibly underlined reference links."""
+    x = MARGIN
+    for label, url in links:
+        length = width(label)
+        with marked(page, "Link"):
+            page.label(x, 733, label, 12, ACCENT, limit=WIDTH - MARGIN - x)
+            page.rule(x, 736, x + length, 736, ACCENT, 0.75)
+            page.canvas.linkURL(url, (x, HEIGHT - 740, x + length, HEIGHT - 718), Contents=PDFString(label))
+        x += length + 19
+
+
+def example(page, y, block):
+    """Preserve paragraph-level language changes in translated samples."""
+    start = y
+    for line in block.splitlines():
+        if line == ">":
+            y += 3
+            continue
+        copy = line.removeprefix("> ")
+        german = re.fullmatch(r'<span lang="de-DE">(.+)</span>', copy)
+        text, language = (german[1], "de-DE") if german else (copy, "en-GB")
+        y = page.paragraph(y, text, indent=18, language=language, ink=FIELD)
+    with marked(page, "Artifact"):
+        page.rule(MARGIN + 1, start, MARGIN + 1, y - 2, ACCENT, 2)
+    return y
+
+
+def article_page(canvas, article, first):
+    """Set the article and fail if it exceeds the print grid."""
+    if first:
+        chapter_key = f"chapter-{article.page}"
+        canvas.bookmarkPage(chapter_key)
+        canvas.addOutlineEntry(article.chapter, chapter_key, 0)
+    page = Page(canvas, str(article.page), article.title, 1)
+    if article.page != page.number:
+        raise ValueError(f"Incorrect order for {article.title}")
+    page.paragraph(42, article.chapter, size=13, face=STRONG, ink=ACCENT,
+                   role="H2" if first else "Artifact")
+    y = page.paragraph(76, article.title, size=29, leading=37, face=STRONG, ink=FIELD, role="H3")
+    lead, *body = article.body
+    y = page.paragraph(y + 14, lead, size=15, leading=22, ink=FIELD) + 10
+    links = []
+    figure = FIGURES.get(article.title)
+    for block in body:
+        y += 11
+        if block.startswith("["):
+            for line in block.splitlines():
+                match = re.fullmatch(r"\[(.+?)\]\((https://.+)\)", line)
+                if not match:
+                    raise ValueError(f"Invalid source link {line}")
+                links.append(match.groups())
+            continue
+        if block.startswith("#### "):
+            y = page.paragraph(y + 5, block[5:], size=15, leading=16, face=STRONG, ink=FIELD,
+                               role="H4")
+        elif block.startswith("> ") and figure:
+            with marked(page, "Figure", description=block[2:]):
+                y += figure(page, y)
+            y = page.paragraph(y + 10, block[2:], ink=MUTED, leading=17, role="Artifact")
+            figure = None
+        elif block.startswith("> "):
+            y = example(page, y, block)
+        else:
+            y = page.paragraph(y, block)
+    if y > (715 if links else 746) or figure:
+        raise ValueError(f"Check layout or missing specimen, page {article.page}, end at {y}")
+    references(page, links)
+    page.finish()
+    return page.marks
+
+
+def build():
+    """Compose the complete book before publishing any output."""
+    load_faces()
+    stream = BytesIO()
+    canvas = Canvas(stream, pagesize=(WIDTH, HEIGHT), invariant=1, pdfVersion=(1, 7),
+                    initialFontName=REGULAR, lang="en-GB")
+    canvas.setTitle("greluc | Brand handbook")
+    canvas.setAuthor("greluc")
+    canvas.setCreator("Flieder")
+    canvas.setSubject("Flieder across products, publications and presentations")
+    front, chapters = manuscript()
+    pages = [cover(canvas, front), contents(canvas, chapters)]
+    for articles in chapters.values():
+        for index, article in enumerate(articles):
+            pages.append(article_page(canvas, article, first=index == 0))
+    canvas.save()
+    return tag_pdf(stream, pages)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    args.output.write_bytes(build())

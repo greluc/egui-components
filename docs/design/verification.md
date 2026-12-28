@@ -1,0 +1,87 @@
+# Verification and migration
+
+The working version starts from Flieder UI 0.1.0 at
+`9977f5d16864e38b60c75cf1c193750b0c0a655acdfa3f83cc7f51e23211f12a`.
+The checks ran on Windows. The tested implementation is recorded in these
+signed commits. The brand handbook and repository guides follow separately.
+
+| Area | Revision |
+| --- | --- |
+| Core and portable tokens | `9c4ddaf1c5a68ed95c87e74234e720be902c57b1a0555372d0de1c9ebf2d7acb` |
+| Adapter and native integrations | `1b551698f4448278da92c98609c293493d334ff47af1468dd3897e5298224195` |
+| Drawing masters | `af90106abffd9e7dca34ee544e6dc56bd3b945c981b922a74afd2e2dbae74e75` |
+| Gallery and publication formats | `4930211a2c739bc6790d52b2fcbae9533383372b1fdddd1ab3c7fa93f29a9b0c` |
+
+Record the complete signed revision with the release run. These checks
+establish individual behaviours and format interoperability. They cannot
+establish the accessibility of an application using the system.
+
+## Existing consumers
+
+Comparisons used local copies or read-only inputs. Keep assets, product
+commands, translations, native integrations and eligibility rules in their
+own repositories. The target for **all four** is the shared violet palette.
+
+| Consumer and source revision | Actual comparison | Migration and outstanding evidence |
+| --- | --- | --- |
+| AnotherCrewLink · `39cf7d8deb162f32f09c9a5642d51edf367b4cfc031bbd3aa41b639249062cb5` | 38 tests in the isolated `acl-interface` suite, including its 37-language labels, egui states, palette and accessibility checks. | Replace named colour choices in the branded UI while keeping typed intents and stored settings readable. Verify the installed desktop and overlay, device and audio paths, Slint delivery, fonts and spoken order. |
+| P4KX · `2d67a079ab9e4e8c469624ec58138ef676450bf4` | Four profile fixture tests plus strict Clippy. German and English Fluent, plural and number handling, the orange fallback, keyboard pickers and notices in AccessKit. | Migrate orange UI and native frame together. Preserve logo, archive workflow and number formatting. Increase mixed-input targets and measure each control. |
+| Spurwerk · `76d7ee0c846f3b031c46842e170895b43bdc1b98017865153421b5810939a0fa` | 20 German and 20 English resources. Resolved `settings-general` and all shared keys. Four sets of existing canvas, panel and text roles from the theme packs combined with Flieder and checked for contrast. | Reuse #3C1F66 for large fields. Keep safety meanings, canvas alternatives and platform colours. Review Dimmed, pack schema and safety inputs in the host. |
+| Tallyline · `46a27e605d08771227b1a6ee841bf2f253386edf` | 22 German and 22 English resources. Resolved `action-close` and all shared keys. Four sets of existing canvas, panel and text from its egui tokens combined with Flieder and checked for contrast. | Migrate Sky and slate UI. Preserve verification order, signed changes, the test indicator and mono data. Map the saved dark contrast key and add light contrast through a reviewed schema change. |
+
+To repeat the comparison, export each exact revision to an isolated build
+directory. Point its copied dependency declarations at the three development
+crates and keep its existing egui version. For AnotherCrewLink run
+`cargo test --locked -p acl-interface --tests` on the isolated fixture.
+For P4KX run the `profiles` integration test from its profile-check manifest.
+For the two catalogue checks, pass every FTL source for one locale together
+to `Catalogue::try_new`. Check the product key and all `Message::ALL`
+labels, then repeat for the other locale. In each mode copy the three
+original surface roles onto `Palette::brand(mode)` and call `validate`.
+These two checks cover loaded strings and selected pairs only. Repeat
+within the complete product before switching themes. Keep the application
+checkout and its pinned dependency unchanged throughout evaluation.
+
+## Tested surfaces
+
+The Windows Rust run passed formatting, both Clippy configurations,
+57 default-feature tests, 67 tests with all features and nine documentation
+tests. The 1.99.0 run passed 36 core and localisation checks. The full
+workspace passed the 1.100.0 check. These sets overlap. The native
+WebView2 call returned each of the four expected colour pairs.
+
+| Area | Evidence | Still required for a product release |
+| --- | --- | --- |
+| Rust API | [Required checks](../../CONTRIBUTING.md) on Windows, default and all features, docs and minimum compilers. [Headless tests](../../crates/flieder-egui/tests/) cover roles, state changes, errors, focus, selection, progress, disabled controls and long wrapping labels. | Linux CI, consumer-specific packages, native fonts and assistive technology. |
+| Native renderer | [Windows Studio evidence](integrations.md#reproduce-the-evidence) for all modes, 150% scale, wgpu and a WebView2 message from the local page. | Runtime tests on Linux and macOS, real mixed input, operating-system colour overrides, focus through the WebView and actual speech. |
+| Browser | [Offline tests](../../web/tests/gallery.cjs) on Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Widths 320, 390, 600, 768, 840, 1024, 1440, 1920, 3840 and 5120 CSS px across four modes. Touch emulation, long mixed input, language changes, validation, modal and reset. RTL and 200% plus spacing overrides at 320. Chromium adds pointer press, print, appearance preferences, forced colours and axe-core A/AA rule checks. | Real devices, actual 400% browser zoom, screen magnifier, keyboard-only and switch operation, assistive technology, CJK and RTL review by fluent readers. |
+| Gallery downloads | Checked all 81 distinct template download targets. Compared signature HTML with plain text and checked its mail link. Loaded the standalone slide deck with the network offline in all three engines. | Test actual client import, mail delivery and distribution paths. |
+| Media | [Handbook](../../brand/README.md), [documents](../../documents/README.md), [HTML and XML](../../documents/site/README.md), [slides](../../presentations/README.md), [drawings](../../drawings/README.md) include format-specific checks. | Word and PowerPoint application tests, accessible PDF and office reading order in real readers, physical print and projection. Test the [signature](../../email/README.md) in actual mail clients before deployment. |
+
+## Acceptance script
+
+1. Record OS, product and revision, renderer, viewport in logical and
+   physical units, scale, installed fonts, language, assistive technology
+   and input capabilities. Test all four appearances and changing platform
+   settings while an edit is active.
+2. Repeat a complete task from first load through empty, loading, failure,
+   correction, confirmation and undo. Use keyboard alone, pointer, touch
+   and mixed input. Include cancelling a press and completing a drag task
+   without dragging. Verify stable names, roles, values and feedback.
+3. Try a short landscape phone with the keyboard open, portrait phone, split
+   tablet, laptop, scaled 4K monitor and ultra-wide display. Move a window
+   across monitors. Repeat the [zoom and spacing cases](research.md).
+   Record focus and target bounds, clipped items and the result of reflow.
+4. On Windows check Narrator or NVDA, on macOS and iOS VoiceOver, on Linux
+   Orca and on Android TalkBack. Record the words and ordering for labels,
+   errors, progress, menus, modal entry and exit, sorted data and embedded
+   pages. Compare visually and with the accessibility tree.
+5. Check German, British English, pseudo-expanded copy and representative
+   Arabic and Japanese input. Verify keyboard composition, direction, number
+   and date entry, mixed-script cursor movement, copying and wrapping.
+   Block each affected language until a proficient reviewer confirms the
+   actual rendered and spoken result on the supported host.
+6. Retain the steps, expected result, observed result, proof, reviewer and
+   any outstanding limitation with the release decision. An untested
+   platform or workflow remains open. Restore the last accepted resources
+   and lockfile if a migration loses content, focus or control.

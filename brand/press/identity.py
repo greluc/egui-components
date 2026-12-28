@@ -1,0 +1,145 @@
+"""Print specimens for the core identity, typesetting and information design."""
+
+from xml.etree import ElementTree
+
+from reportlab.graphics.shapes import _renderPath
+from reportlab.graphics.svgpath import SvgPath
+from reportlab.lib.colors import HexColor
+
+from .page import ACCENT, FIELD, ICONS, INK, LIGHT, MARGIN, MEASURE, MODES
+from .page import MUTED, PAPER, REGULAR, STRONG, TINT, HEIGHT, width
+
+
+def names(page, y):
+    """Distinguish the brand, system and library names at reading size."""
+    page.field(MARGIN, y, MEASURE, 113, TINT)
+    for i, (name, purpose) in enumerate([
+        ("greluc", "Umbrella brand"), ("Flieder", "Design system"), ("Flieder UI", "Libraries")
+    ]):
+        x = MARGIN + 18 + i * 156
+        page.label(x, y + 51, name, 23, FIELD, STRONG)
+        page.label(x, y + 79, purpose, 12, MUTED)
+    return 113
+
+
+def clearance(page, y):
+    """Use one type size as the spacing unit around the sender text."""
+    em = 40
+    x = MARGIN + 70
+    text_width = width("greluc", em, STRONG)
+    page.field(MARGIN, y, MEASURE, 154, TINT)
+    page.field(x, y + 57, text_width, em, PAPER)
+    page.label(x, y + 88, "greluc", em, FIELD, STRONG)
+    page.canvas.setDash(2, 2)
+    left, right = x - em, x + text_width + em
+    for side in (left, right):
+        page.rule(side, y + 17, side, y + 137, ACCENT)
+    for edge in (17, 137):
+        page.rule(left, y + edge, right, y + edge, ACCENT)
+    page.canvas.setDash()
+    page.rule(x + text_width, y + 77, right, y + 77, FIELD)
+    page.rule(x + text_width, y + 71, x + text_width, y + 83, FIELD)
+    page.rule(right, y + 71, right, y + 83, FIELD)
+    page.label(right + 35, y + 69, "1 em", 22, FIELD, STRONG)
+    page.label(right + 35, y + 94, "One sender type size", 12, MUTED)
+    return 154
+
+
+def violet(page, y):
+    """Pair the two brand surfaces with their approved foreground."""
+    split = round(MEASURE * 0.60)
+    for x, w, fill, usage in [
+        (MARGIN, split, FIELD, "Large fields"),
+        (MARGIN + split, MEASURE - split, ACCENT, "Actions"),
+    ]:
+        page.field(x, y, w, 134, fill)
+        page.label(x + 18, y + 39, usage, 14, PAPER)
+        page.label(x + 18, y + 106, fill, 25, PAPER, STRONG)
+    return 134
+
+
+def modes(page, y):
+    """Show the actual links and body colours on each mode’s canvas."""
+    half = MEASURE / 2
+    labels = [("light", "Light"), ("dark", "Dark"), ("light-contrast", "Light high contrast"),
+              ("dark-contrast", "Dark high contrast")]
+    for index, (key, label) in enumerate(labels):
+        x, top = MARGIN + index % 2 * half, y + index // 2 * 81
+        palette = MODES[key]
+        page.field(x, top, half, 81, palette["canvas"])
+        page.label(x + 14, top + 29, label, 15, palette["text"], STRONG)
+        page.label(x + 14, top + 57, "Read", 12, palette["accent"])
+        page.rule(x + 14, top + 60, x + 14 + width("Read"), top + 60, palette["accent"])
+        page.label(x + 59, top + 57, palette["accent"], 12, palette["text"])
+        page.label(x + 158, top + 57, palette["canvas"], 12, palette["text"])
+    page.rule(MARGIN, y + 81, MARGIN, y + 162, LIGHT["border"])
+    page.rule(MARGIN, y + 162, MARGIN + half, y + 162, LIGHT["border"])
+    return 162
+
+
+def hierarchy(page, y):
+    """Set one short task in the three desktop roles."""
+    page.field(MARGIN, y, MEASURE, 132, TINT)
+    for baseline, name, sentence, size, face in [
+        (40, "Heading  20", "Review the report", 20, STRONG),
+        (77, "Body  14", "Two changes need your attention.", 14, REGULAR),
+        (107, "Supporting  12", "Draft 3, saved at 10.24", 12, REGULAR),
+    ]:
+        page.label(MARGIN + 16, y + baseline, name, 12, MUTED)
+        page.label(MARGIN + 155, y + baseline, sentence, size, FIELD, face)
+    return 132
+
+
+def intervals(page, y):
+    """Compare multiples of a common spacing unit at one scale."""
+    page.field(MARGIN, y, MEASURE, 132, TINT)
+    for index, size in enumerate((4, 8, 16, 32)):
+        top = y + 16 + index * 27
+        page.label(MARGIN + 16, top + 12, str(size), 12, FIELD, STRONG)
+        page.field(MARGIN + 54, top, size * 12, 12, ACCENT)
+    return 132
+
+
+def outline(page, x, y, name, size):
+    """Render a distributed Tabler outline on its native top-left SVG grid."""
+    root = ElementTree.parse(ICONS / f"{name}.svg").getroot()
+    if root.attrib["viewBox"] != "0 0 24 24":
+        raise ValueError(f"{name} needs a 24-unit view box")
+    canvas = page.canvas
+    canvas.saveState()
+    canvas.translate(x, HEIGHT - y)
+    canvas.scale(size / 24, -size / 24)
+    canvas.setLineCap(1)
+    canvas.setLineJoin(1)
+    canvas.setLineWidth(float(root.attrib["stroke-width"]))
+    canvas.setStrokeColor(HexColor(FIELD))
+    target = canvas.beginPath()
+    for path in root:
+        if path.get("stroke") != "none":
+            source = SvgPath(path.attrib["d"])
+            _renderPath(source, (target.moveTo, target.lineTo, target.curveTo, target.close))
+    canvas.drawPath(target, stroke=1, fill=0)
+    canvas.restoreState()
+
+
+def icons(page, y):
+    """Pair the source SVGs with visible meanings."""
+    page.field(MARGIN, y, MEASURE, 113, TINT)
+    for index, (key, label) in enumerate([("moon", "Dark mode"), ("sun", "Light mode"),
+                                        ("circle-check", "Success"), ("alert-triangle", "Warning")]):
+        x = MARGIN + MEASURE / 4 * (index + 0.5)
+        outline(page, x - 17, y + 20, key, 34)
+        page.label(x - width(label, 12, STRONG) / 2, y + 87, label, 12, FIELD, STRONG)
+    return 113
+
+
+def chart(page, y):
+    """Draw the illustrative counts on one zero-based scale."""
+    rows = [("Approved", 8), ("Need changes", 3), ("Waiting", 1)]
+    page.label(MARGIN, y + 20, "Eight of twelve pages are approved", 16, FIELD, STRONG)
+    for index, (label, count) in enumerate(rows):
+        top = y + 40 + index * 30
+        page.label(MARGIN, top + 14, label, 12, INK)
+        page.field(MARGIN + 116, top, count * 41, 18, ACCENT if index == 0 else MUTED)
+        page.label(MARGIN + 125 + count * 41, top + 14, str(count), 12, FIELD, STRONG)
+    return 124
