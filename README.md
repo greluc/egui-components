@@ -14,8 +14,14 @@ profile, team defaults and the boundary between the library and each host.
 ## Themes and Fluent
 
 Desktop applications use the `fluent` feature to share the catalogue runtime.
-Use `noto-sans` independently to embed the common typeface. A translation tool
-can use `flieder-i18n` without linking egui. See the [integration guide](docs/hosting.md)
+Enable `noto-sans` for the shared Regular and SemiBold UI faces.
+
+```toml
+[dependencies]
+flieder-egui = { version = "=0.1.0", features = ["fluent", "noto-sans"] }
+```
+
+A translation tool can use `flieder-i18n` without linking egui. See the [integration guide](docs/hosting.md)
 for product overrides and the [design contract](docs/design/README.md) for contrast.
 
 Start with the [Flieder UI adapter and examples](crates/flieder-egui/README.md).

@@ -5,6 +5,14 @@ the immutable result. Keep the system signal, settings store and team identity
 in the host. A team supplies an accent and density. A manual contrast choice,
 the user's language and reduced motion remain personal.
 
+## Typography
+
+Use Noto Sans Regular and SemiBold in every desktop profile. Enable
+`noto-sans` on the egui adapter. Call `typography::install` on the host's
+font definitions and `typography::apply` on each style. Keep script fallbacks
+and fixed-width data faces. Change the palette independently of typography.
+Include the font licence in the distributed application.
+
 ## Colour and geometry
 
 Install `appearance::install(&context)` once per egui context alongside the
@@ -52,7 +60,7 @@ Pass `FluentArgs` to `format` or `attribute` for parameterised values.
 
 | Host | Load through this library | Preserve in the application |
 | --- | --- | --- |
-| P4KX | Shared picker and catalogue, German and English FTL | Orange, Lato, window chrome, archive commands and density |
+| P4KX | Shared picker and catalogue, German and English FTL | Orange, Noto Sans, window chrome, archive commands and density |
 | Spurwerk | User packs, formatter and language chain through the runtime | Dimmed and system contrast, canvas colours, signals and safety inputs |
 | Tallyline | Sky, Violet and embedded Fluent resources | Slate surfaces, approved wording, verification order and test indicator |
 | AnotherCrewLink | Named themes, shared Fluent labels from existing translations | Desktop keys, prompts, device and voice rules, overlay and reading direction |

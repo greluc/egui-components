@@ -4,8 +4,12 @@ use std::sync::Arc;
 
 use egui::{FontData, FontDefinitions, FontFamily, FontId, Style, TextStyle};
 
-const REGULAR: &str = "Noto Sans Regular";
-const SEMIBOLD: &str = "Noto Sans SemiBold";
+/// Copyright and licence for both bundled faces.
+pub const LICENCE: &str = include_str!("../assets/noto-sans/OFL.txt");
+/// Name of the primary face in the proportional family.
+pub const REGULAR: &str = "Noto Sans Regular";
+/// Registered name of the heading face and its family.
+pub const SEMIBOLD: &str = "Noto Sans SemiBold";
 const REGULAR_BYTES: &[u8] = include_bytes!("../assets/noto-sans/NotoSans-Regular.ttf");
 const SEMIBOLD_BYTES: &[u8] = include_bytes!("../assets/noto-sans/NotoSans-SemiBold.ttf");
 

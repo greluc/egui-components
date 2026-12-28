@@ -14,4 +14,7 @@
    distribution channel before creating a signed tag or release.
 4. Record the tag, source digest, tests and consumer pins. Consumers update their
    lockfiles independently. Roll back by restoring the previous tested pin.
-   Registry publication is disabled in Cargo.toml and requires a separate decision.
+   Publish only to crates.io from the approved clean revision. Use
+   `cargo publish --locked --workspace --registry crates-io --dry-run` to
+   verify the packages together. Publish in dependency order and verify each
+   registry checksum before updating consumers.
