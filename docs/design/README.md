@@ -53,7 +53,7 @@ for longer content, platform requirements or small zoom factors. Maintain
 scale, start at 30 logical points for a 24-point target. Preserve stricter
 safety sizes and a distinct press policy in the product.
 
-Use [Noto Sans](../../assets/noto-sans/README.md) Regular for supporting
+Use [Noto Sans](../../crates/flieder-egui/assets/noto-sans/README.md) Regular for supporting
 text at 12 and controls and body at 14. Use SemiBold at 20 for headings.
 Hosts retain their fixed-width numerals, script fallbacks and existing brand
 profiles. Keep a minimum of three clear points for the 1 + 2 focus outline.

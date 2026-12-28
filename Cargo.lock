@@ -134,30 +134,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "egui-components"
-version = "0.1.0"
-dependencies = [
- "egui",
- "egui-design",
- "egui-i18n",
- "egui_kittest",
-]
-
-[[package]]
-name = "egui-design"
-version = "0.1.0"
-
-[[package]]
-name = "egui-i18n"
-version = "0.1.0"
-dependencies = [
- "egui-design",
- "fluent-bundle",
- "intl-memoizer",
- "unic-langid",
-]
-
-[[package]]
 name = "egui_kittest"
 version = "0.38.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -237,6 +213,30 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.12",
+]
+
+[[package]]
+name = "flieder-design"
+version = "0.1.0"
+
+[[package]]
+name = "flieder-egui"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui_kittest",
+ "flieder-design",
+ "flieder-i18n",
+]
+
+[[package]]
+name = "flieder-i18n"
+version = "0.1.0"
+dependencies = [
+ "flieder-design",
+ "fluent-bundle",
+ "intl-memoizer",
+ "unic-langid",
 ]
 
 [[package]]

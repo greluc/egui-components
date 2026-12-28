@@ -1,32 +1,16 @@
 [workspace]
-members = ["crates/design", "crates/i18n"]
+members = ["crates/flieder-design", "crates/flieder-egui", "crates/flieder-i18n"]
 resolver = "3"
 
-[package]
-name = "egui-components"
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.100"
 publish = false
-license = "(MIT OR Apache-2.0) AND OFL-1.1"
-repository = "https://github.com/greluc/egui-components"
-description = "Reusable accessible widgets for egui desktop applications"
+repository = "https://github.com/greluc/flieder"
 
-[features]
-noto-sans = []
-fluent = ["dep:egui-i18n"]
-
-[dependencies]
-egui-i18n = { version = "=0.1.0", path = "crates/i18n", optional = true }
-egui-design = { version = "=0.1.0", path = "crates/design" }
-egui = { version = "=0.38.1", default-features = false }
-
-[dev-dependencies]
-egui = { version = "=0.38.1", features = ["default_fonts"] }
-egui_kittest = "=0.38.1"
-
-[lints]
-workspace = true
+[workspace.dependencies]
+flieder-design = { version = "=0.1.0", path = "crates/flieder-design" }
+flieder-i18n = { version = "=0.1.0", path = "crates/flieder-i18n" }
 
 [workspace.lints.rust]
 missing_docs = "deny"

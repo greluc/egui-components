@@ -1,4 +1,4 @@
-# egui-components working rules
+# Flieder UI working rules
 
 Read [the contribution guide](CONTRIBUTING.md) and [component contract](docs/components.md).
 Check [development](docs/development.md) and [design](docs/design/README.md) before UI work.
@@ -20,7 +20,7 @@ except Chromium-only rules. Obtain explicit owner approval for each deviation an
   approval for remote changes and releases. Keep release preparation separate from publication.
 
 On the owner's PC use PowerShell 7 or later. Codex worktrees belong under
-`D:\Coding\Agents\Worktrees\codex\egui-components\<name>` and scratch files under
+`D:\Coding\Agents\Worktrees\codex\flieder\<name>` and scratch files under
 `D:\Coding\Agents\Temp\codex\<task>`. Use the corresponding agent directory for other agents.
 Pass these paths to tools and remove owned scratch data after verification.
 Keep the main checkout clean.

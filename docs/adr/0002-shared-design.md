@@ -6,10 +6,10 @@ The owner also requested one existing typeface as a library option.
 
 ## Decision
 
-Use `egui-design` without dependencies for logical roles, preferences, contrast,
+Use `flieder-design` without dependencies for logical roles, preferences, contrast,
 profiles and text keys. Consumers with a different egui version or a headless
 tool can use these contracts directly. Keep the 0.38.1 adapter, accessible
-controls and optional Noto Sans in `egui-components`. The adapter re-exports
+controls and optional Noto Sans in `flieder-egui`. The adapter re-exports
 the core as `design`. Host defaults remain overridable.
 
 Noto Sans is the recommended common face. The Regular files evaluated from

@@ -1,4 +1,4 @@
 * text=auto eol=lf
 *.png binary
 *.ttf binary
-assets/noto-sans/OFL.txt -text whitespace=-trailing-space
+crates/flieder-egui/assets/noto-sans/OFL.txt -text whitespace=-trailing-space

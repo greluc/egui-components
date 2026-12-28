@@ -1,0 +1,25 @@
+[package]
+name = "flieder-egui"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.100"
+publish.workspace = true
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository.workspace = true
+description = "Flieder UI widgets, themes and accessibility for egui desktop applications"
+
+[features]
+noto-sans = []
+fluent = ["dep:flieder-i18n"]
+
+[dependencies]
+flieder-i18n = { workspace = true, optional = true }
+flieder-design.workspace = true
+egui = { version = "=0.38.1", default-features = false }
+
+[dev-dependencies]
+egui = { version = "=0.38.1", features = ["default_fonts"] }
+egui_kittest = "=0.38.1"
+
+[lints]
+workspace = true

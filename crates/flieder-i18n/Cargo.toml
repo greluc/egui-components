@@ -1,0 +1,18 @@
+[package]
+name = "flieder-i18n"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.99"
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+description = "Flieder UI Fluent catalogues and typed desktop labels without a renderer"
+
+[dependencies]
+flieder-design.workspace = true
+fluent-bundle = "=0.16.0"
+intl-memoizer = "=0.5.3"
+unic-langid = "=0.9.6"
+
+[lints]
+workspace = true

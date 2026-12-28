@@ -27,6 +27,6 @@ jobs:
       - run: cargo test --locked --workspace --doc --all-features
       - run: cargo doc --locked --workspace --no-deps --all-features
       - run: rustup toolchain install 1.99.0 --profile minimal
-      - run: cargo +1.99.0 test --locked -p egui-design -p egui-i18n
+      - run: cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n
       - run: rustup toolchain install 1.100.0 --profile minimal
       - run: cargo +1.100.0 check --locked --workspace --all-targets --all-features

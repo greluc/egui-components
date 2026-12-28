@@ -6,8 +6,8 @@ work in [0001](0001-library.md). Adoption is staged per application.
 
 ## Decision
 
-Use `egui-design` for named themes, custom seeds, surface overrides, modes
-and contrast checks. Use `egui-i18n` for Fluent resources, lookup, plural rules,
+Use `flieder-design` for named themes, custom seeds, surface overrides, modes
+and contrast checks. Use `flieder-i18n` for Fluent resources, lookup, plural rules,
 attributes, typed shared labels and missing-message fallback. The adapter exposes
 this runtime through `fluent`. Projects that only need colour data avoid a
 renderer or localisation dependency. The desktop target includes both.

@@ -7,7 +7,7 @@
    Verify the exact signed commit, DCO sign-off and full 64-digit revision.
    Run the consumer's matching regression, keyboard, accessibility and rendering
    checks against that revision. Record outstanding platform gaps.
-3. Review the package file list with `cargo package --locked --list`. Check each workspace member separately. Include the code licences
+3. Review the package file list with `cargo package --locked --list -p <package>`. Check each workspace member separately. Include the code licences
    and the font licence wherever the fonts ship. Review the dependency-free
    core, then the Fluent runtime, then the adapter. Verify package names and exact registry versions
    before changing publication settings. Obtain explicit owner approval for the version, commit and

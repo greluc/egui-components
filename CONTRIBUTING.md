@@ -17,7 +17,7 @@ cargo test --locked --workspace --all-targets
 cargo test --locked --workspace --all-targets --all-features
 cargo test --locked --workspace --doc --all-features
 cargo doc --locked --workspace --no-deps --all-features
-cargo +1.99.0 test --locked -p egui-design -p egui-i18n
+cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n
 cargo +1.100.0 check --locked --workspace --all-targets --all-features
 git diff --check
 ```
