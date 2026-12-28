@@ -2,8 +2,8 @@
 
 Prepare the selected theme and locale on a preference change. Draw using
 the immutable result. Keep the system signal, settings store and team identity
-in the host. A team supplies an accent and density. A manual contrast choice,
-the user's language and reduced motion remain personal.
+in the host. greluc uses one violet identity in every product.
+Contrast choice, language, density and reduced motion remain personal.
 
 ## Typography
 
@@ -16,10 +16,18 @@ Include the font licence in the distributed application.
 ## Colour and geometry
 
 Install `appearance::install(&context)` once per egui context alongside the
-font setup. Call `appearance::apply` when the resolved palette changes.
+font setup. Use `Preference::resolve` for the stored mode, account for forced
+platform colours, then `Density::for_input` for all available inputs. Call
+`appearance::brand` on the active styles before creating panels and whenever
+mode, density or motion changes. A system palette takes precedence. Use
+`Palette::brand` for host drawing and keep only the appearance picker.
 Read the [selection and focus contract](components.md#selection-and-progress)
 before providing a custom text edit frame.
 
+### External hosts and migration tools
+
+The profile APIs remain available for saved settings and external users.
+Use `appearance::apply` and `appearance::layout` for this path.
 Use `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use a stable product
 identifier for each named custom theme. A translated name or the word `custom`
 alone cannot distinguish two team colours. Pass the theme's profile to
@@ -38,7 +46,7 @@ Use `Catalogue::try_new(tag, sources)` for a language with any number of FTL
 sources. Build the whole candidate before switching. Validate protected wording,
 required application keys and variables in the host. Reuse the same catalogue
 for keyboard labels, visible controls and accessible names. Use
-`theme_picker::show` and `mode_picker::show` with `|key| labels.label(key)`.
+`mode_picker::show` with `|key| labels.label(key)`.
 Pass `FluentArgs` to `format` or `attribute` for parameterised values.
 
 - A project may supply a shared ID once. Duplicate entries, malformed resources
@@ -58,7 +66,10 @@ Pass `FluentArgs` to `format` or `attribute` for parameterised values.
 
 ## Compatibility checks
 
-| Host | Load through this library | Preserve in the application |
+The following inputs describe existing fixtures. Use [the migration plan](design/verification.md)
+for the violet target. Never restore an old accent as a greluc override.
+
+| Host | Load through this library | Compare against existing behaviour |
 | --- | --- | --- |
 | P4KX | Shared picker and catalogue, German and English FTL | Orange, Noto Sans, window chrome, archive commands and density |
 | Spurwerk | User packs, formatter and language chain through the runtime | Dimmed and system contrast, canvas colours, signals and safety inputs |

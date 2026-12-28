@@ -41,12 +41,43 @@ Allow three clear points around each focusable control, including at scroll edge
 `mode_picker::show` borrows a preference and a label function. Resolve the new mode
 before the next frame and reapply the style. Keep native events and settings writes
 out of the callback. Follow the [shared design contract](design/README.md) for sizing,
-font fallback, team defaults and host boundaries.
+font fallback, platform preferences and host boundaries.
 
-Use `theme_picker::show` alongside the mode control. Pass the original custom
+Only external hosts and migration tools use `theme_picker::show`. Pass the original custom
 colour and localised labels from [the shared catalogue](hosting.md). When a
 colour is already selected it stays visible even without a new suggestion.
 Selections survive language changes. Keep language loading outside the widget.
+
+## Responsive forms and previews
+
+Use `appearance::brand` for complete greluc styling. It sets flat windows,
+table and code edges, IME underlines and full disabled text opacity. Disabled
+Flieder actions carry a dashed mark. Give disabled native controls an explicit
+visible explanation as well as a disabled role. The lower-level calls below
+let external consumers preserve their custom geometry.
+
+Use `responsive::panes` with stable, distinct viewport-wide IDs, padding and
+a measured content minimum. The callback draws one pane at a time in input
+order. Stack below 840 points. Keep a focused field's ID independent of its
+row and translation. Test the host's reading order in both directions.
+
+Give `Field::new` an ID, a visible label and one native editor. Call
+`with_error` with an actionable localised correction only while invalid.
+The editor must return the response of the focusable control itself.
+The wrapper links the label and sets invalidity and the description in
+AccessKit. Keep the host draft intact. Provide a visible error summary and
+move focus deliberately on an unsuccessful submission.
+
+`dialog::preview` is a read-only modal. Pass the invoking response, host open
+flag and translated title and close command every frame. Store the returned
+flag, including after dismissal, and keep drawing the opener to restore focus.
+Use wrapping content and avoid nested modals. Test small windows with a long
+close label. The [adapter example](../crates/flieder-egui/README.md) also
+shows a disabled preview command.
+
+For an unknown duration, call `status::show` with a stable task identity and
+a complete localised sentence or `Message::Busy`. It sets polite status
+semantics without continuous repaint. Coalesce frequent updates.
 
 ## Selection and progress
 

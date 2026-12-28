@@ -1,0 +1,84 @@
+# egui coverage and integration rules
+
+The compatibility boundary is [egui 0.38.1](https://github.com/emilk/egui/tree/0.38.1).
+Use one copy of egui throughout a process. Resolve the host signals, install
+the text edit provider and fonts once, then style every context and auxiliary
+viewport before panels are created. [Adapter examples](../../crates/flieder-egui/README.md)
+compile with the workspace. [Studio](integrations.md) exercises the opt-in crates.
+
+“Covered” means there is an integration rule for the API. The evidence column
+identifies specific working paths. Treat every other behaviour, renderer and
+locale as a host test. A global Style neither translates a widget's own
+English strings nor adds keyboard semantics to an arbitrary painted surface.
+
+## Official workspace
+
+The [upstream manifest](https://github.com/emilk/egui/blob/0.38.1/Cargo.toml)
+and [crates directory](https://github.com/emilk/egui/tree/0.38.1/crates)
+define this inventory. Check the directory again at a version change,
+including packages that upstream does not publish.
+
+| Crate | Apply Flieder here | Evidence or host responsibility |
+| --- | --- | --- |
+| `emath` | Measure logical rectangles and insets. Round final painted edges using the active scale. | [Pane fitting](../../crates/flieder-design/tests/brand.rs), test monitor moves. |
+| `ecolor` | Convert opaque sRGB with `appearance::colour`. Preserve premultiplication when blending. | [Selection pairs](../../crates/flieder-egui/tests/selection.rs), sample final pixels for transparency. |
+| `epaint` | Use palette roles for strokes, labels, curves and meshes. Keep a separate semantic control for painted interaction. | [Action strokes](../../crates/flieder-egui/tests/action.rs), host checks texture and callback output. |
+| `epaint_default_fonts` | Keep compatible fallback families after Noto and retain font notices. | [Font chain](../../crates/flieder-egui/tests/typography.rs), verify script coverage. |
+| `egui_system_font_provider` | Resolve host fonts where available before first layout. Rebuild both families and remeasure on a change. | Host checks missing fonts, offline fallback, glyph coverage and local licensing. |
+| `egui` | Bind `appearance::brand`, use the controls below and keep app state outside the UI. | [Style](../../crates/flieder-egui/tests/brand.rs) and [native controls](../../crates/flieder-egui/tests/native.rs). |
+| `egui_extras` | Share strip, table and SVG helpers. Own loaders, date and code localisation separately. | [Studio adapters](integrations.md). |
+| `eframe` | Install fonts, AccessKit and system listeners at creation. Use one profile across child windows. | Windows wgpu Studio. For web, pair a canvas with an accessible document path and check zoom and focus transfer. |
+| `egui-winit` | Forward platform events, scale factor, keyboard layout, IME, clipboard and accessibility output in both directions. | Exercised through eframe on Windows. Verify custom event loops and multiple viewports. |
+| `egui-wgpu` | Match surface format and alpha mode, submit texture deltas once, free after painting. | Studio render checks. Verify custom callbacks, HDR and resource loss independently. |
+| `egui_glow` | Apply identical colours and clipping, restore graphics state after callbacks. | Compare edge, glyph and blend samples with the wgpu reference on each supported GL backend. |
+| `egui_kittest` | Query by role and accessible name, inject keyboard, pointer and accessibility actions. | [Form regression tests](../../crates/flieder-egui/tests/form.rs). Add host language and DPI cases. |
+| `egui_inspection` | Use in development to inspect layout, focus, layers and IDs. Keep diagnostic controls outside shipped user tasks. | Reproduce an issue on the smallest viewport in the host, record the offending bounds. |
+| `egui_demo_lib` | Explore native variants under the four resolved styles and compare to application scenarios. | Review hard-coded colours, animation, strings and third-party assets before any adoption. |
+| `egui_demo_app` | Use as an upstream feature and renderer reference. | Compare [upstream examples](https://github.com/emilk/egui/tree/0.38.1/examples) at upgrade. Keep product fixtures in the consumer. |
+
+Separately versioned Plot, Tiles, Dock, Table and WebView have [pinned
+feature flags, examples, browser runtimes and acceptance paths](integrations.md).
+Build them only where the host needs them. Keep network, persistence, platform
+APIs and untrusted navigation outside the design core.
+
+## Widgets and containers
+
+Consult the [widget list](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/widgets/mod.rs),
+[Ui methods](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/ui.rs) and
+[containers](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/containers/mod.rs).
+Prefer native semantics. Use a Flieder wrapper where a generic style cannot
+meet the contract. The experimental [style providers](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/theme/themes.rs)
+cover only a subset. Flieder delegates text field sizing to the default
+provider and changes its active stroke. Recheck Button, Checkbox, Separator
+and TextEdit providers on upgrades.
+
+| Family | Implementation and acceptance |
+| --- | --- |
+| Label, heading, RichText, WidgetText, galleys, separator | Wrap complete localised text, expose headings and meaningful reading order. Keep a labelled equivalent for canvas text. Use spacing and lines to separate sections. |
+| Link and Hyperlink | Use meaningful destination text and an underline. Indicate external navigation in words. Check keyboard activation, browser policy and focus on return. |
+| Button, image action, selectable and toggle | Use `Action` with a caller ID, text and optional Tabler decoration. Keep selection distinct from focus. Explicitly label icon-only commands, including context and state. |
+| Checkbox, RadioButton, segmented choices | Include the full visible label in the target. Expose checked or mixed state and group meaning. Verify one logical selection, keyboard navigation and a touch path. Use `mode_picker` for appearance. |
+| ComboBox, menu, submenu, context menu, popup | Use stable IDs and translated text. Surface a visible menu button as an alternative to secondary click. Test opening, arrows, confirming, cancelling and focus restoration. |
+| TextEdit, TextBuffer, password, multiline, code, completions | Use `Field`. Keep the returned response on the actual editor. Permit paste, mark private input appropriately and preserve pre-edit text. Expose suggestions as labelled choices with dismiss, commit and a path to plain text. |
+| DragValue, Slider, SliderSpec, ValueFormat | Set units, limits, step and locale-aware parse/format together. Preserve invalid input with corrective help. Provide direct entry and step commands for any drag-only interaction. |
+| RangeSlider | The [built-in names](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/widgets/range_slider.rs#L406-L418) restrict localisation. Use two labelled fields with constrained, non-crossing bounds. [Keyboard example](../../crates/flieder-egui/tests/form.rs). Pair a slider with direct numeric entry for precise values. |
+| Colour picker | For domain data use named samples and labelled sRGB fields with numeric entry and validation. Test hex entry, focus and a textual value. Exclude the [English picker](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/widgets/color_picker.rs) from translated screens until verified. |
+| ProgressBar, Spinner, alerts and status | Use `progress::show` for a known fraction, `status::show` for pending work and `Notice` for warnings or errors. Keep progress text separate from the bar. |
+| Image, textures, animation, custom paint | Provide a text alternative or adjacent explanation. Give actions a real accessible control. Set aspect ratio, placeholder, failure and retry. Stop automatic frame advance under reduced motion. |
+| CollapsingHeader, Grid, ScrollArea | Keep disclosure state across relabelling. Expose the expanded state, headers and relationships. Test Tab at the scroll boundary, wheel, trackpad and direct touch. |
+| Panel, CentralPanel, Frame, Sides, Aligned, columns, strips | Reserve insets for focus. Use `responsive::panes` for linear reflow. Measure the longest label and cap prose. Do not equate window width with input capability. |
+| Area, Window, Resize, Scene, drag and drop | Give a named region, keyboard alternatives for moving, zooming and resizing, Reset view, and a single-pointer route to the same result. Keep floating content inside the current viewport. |
+| Modal, tooltip, context help | Use [`dialog::preview`](../../crates/flieder-egui/tests/dialog.rs) for read-only inspection. For a transactional modal focus the safe action and keep edits until explicit confirmation. Help must be dismissible and available without hover. |
+| Extras tables and virtual rows | Use stable row identities independent of visual index. Announce sort direction and selection. Offer a record view or export, including off-screen records. Test headers and keyboard traversal across lazy loading. |
+| Extras date picker, syntax highlighting, loaders | [Check date picker copy](https://github.com/emilk/egui/tree/0.38.1/crates/egui_extras/src/datepicker) and week rules. Prefer localised date fields with an explicit format hint. Validate every syntax ink against the code surface or use plain code. Install only loaders appropriate to the host, bound decoded size and provide errors. |
+
+### Locale and release gates
+
+The [layout implementation](https://github.com/emilk/egui/blob/0.38.1/crates/epaint/src/text/text_layout.rs#L1567-L1570)
+and [AccessKit text output](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/text_selection/accesskit_text.rs#L100-L150)
+need specific mixed-script review. Reversing the layout direction cannot
+supply full paragraph bidi, glyph shaping or spoken order. In right-to-left
+products check the physical order of panes, [grids](https://github.com/emilk/egui/blob/0.38.1/crates/egui/src/grid.rs)
+and keyboard navigation. Provide a host-native editor or verified document
+view where needed. Keep affected languages disabled for release until their
+input, reading, copying and speech tests pass on the target system.

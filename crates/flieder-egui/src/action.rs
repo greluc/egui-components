@@ -1,14 +1,12 @@
 use egui::{
-    Button, Color32, CornerRadius, Id, Response, RichText, Stroke, StrokeKind, TextStyle, Ui,
-    UiBuilder, Vec2, Widget,
+    Button, Color32, CornerRadius, Id, Response, RichText, Shape, Stroke, StrokeKind, TextStyle,
+    Ui, UiBuilder, Vec2, Widget,
 };
-use flieder_design::Palette;
+use flieder_design::{Palette, metrics};
 
 use crate::appearance;
 
 const MINIMUM_TARGET: f32 = 24.0;
-const FOCUS_WIDTH: f32 = 2.0;
-const FOCUS_GAP: f32 = 1.0;
 
 enum Kind {
     Standard,
@@ -117,6 +115,19 @@ impl Widget for Action<'_> {
                     StrokeKind::Inside,
                 );
             }
+            if !response.enabled() {
+                let colour = match self.kind {
+                    Kind::Primary { ink, .. } => ink,
+                    Kind::Standard | Kind::Toggle(_) => ui.visuals().text_color(),
+                };
+                let edge = response.rect.shrink(4.0);
+                ui.painter().extend(Shape::dashed_line(
+                    &[edge.left_top(), edge.right_top()],
+                    Stroke::new(1.0, colour),
+                    4.0,
+                    3.0,
+                ));
+            }
             if response.has_focus() {
                 focus(ui, &response, accent.color);
             }
@@ -128,13 +139,14 @@ impl Widget for Action<'_> {
 
 fn focus(ui: &Ui, response: &Response, highlight: Color32) {
     let radius: CornerRadius = ui.visuals().widgets.active.corner_radius;
-    let gap = Stroke::new(FOCUS_GAP, ui.visuals().panel_fill);
+    let clearance = f32::from(metrics::FOCUS_GAP);
+    let gap = Stroke::new(clearance, ui.visuals().panel_fill);
     ui.painter()
         .rect_stroke(response.rect, radius, gap, StrokeKind::Outside);
     ui.painter().rect_stroke(
-        response.rect.expand(FOCUS_GAP),
+        response.rect.expand(clearance),
         radius,
-        Stroke::new(FOCUS_WIDTH, highlight),
+        Stroke::new(f32::from(metrics::FOCUS_WIDTH), highlight),
         StrokeKind::Outside,
     );
 }

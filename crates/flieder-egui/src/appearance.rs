@@ -3,12 +3,12 @@
 use egui::style::{ScrollAnimation, WidgetVisuals, Widgets};
 use egui::theme::{DefaultStyle, StyleProvider};
 use egui::widget_style::{StyleArgs, TextEditStyle, WidgetState};
-use egui::{Color32, Context, CornerRadius, Margin, Stroke, Style, Vec2};
-use flieder_design::{Density, Palette, Rgb};
+use egui::{Color32, Context, CornerRadius, Margin, Shadow, Stroke, Style, Vec2};
+use flieder_design::{Density, Mode, Palette, Rgb, metrics};
 
 use crate::{NoticeStyle, Severity};
 
-const RADIUS: CornerRadius = CornerRadius::same(6);
+const RADIUS: CornerRadius = CornerRadius::same(metrics::CONTROL_RADIUS);
 const PADDING: Margin = Margin::same(12);
 
 /// Converts an opaque semantic colour to the host's egui version.
@@ -49,7 +49,7 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     let p = palette;
     let width = if p.mode.is_contrast() { 2.0 } else { 1.0 };
     let border = Stroke::new(width, colour(p.border));
-    let highlight = Stroke::new(2.0, colour(p.accent));
+    let highlight = Stroke::new(f32::from(metrics::FOCUS_WIDTH), colour(p.accent));
     let widget = |fill: Rgb, outline| WidgetVisuals {
         bg_fill: colour(fill),
         weak_bg_fill: colour(fill),
@@ -87,6 +87,38 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.error_fg_color = colour(p.error);
 }
 
+/// Applies the complete greluc style to a host with installed fonts and providers.
+/// Reapply after a mode, density or motion change. Use the returned colours for custom painting.
+#[must_use]
+pub fn brand(style: &mut Style, mode: Mode, density: Density, motion: Motion) -> Palette {
+    let palette = Palette::brand(mode);
+    apply(style, &palette);
+    layout(style, density, motion);
+    let visuals = &mut style.visuals;
+    let border = visuals.window_stroke;
+    let focus = visuals.widgets.active.bg_stroke;
+    visuals.disabled_alpha = 1.0;
+    visuals.window_shadow = Shadow::NONE;
+    visuals.popup_shadow = Shadow::NONE;
+    visuals.window_corner_radius = RADIUS;
+    visuals.menu_corner_radius = RADIUS;
+    visuals.image_loading_spinners = motion == Motion::Standard;
+    visuals.ime_composition.active_underline_stroke = focus;
+    visuals.ime_composition.inactive_underline_stroke = border;
+    visuals.code.stroke = border;
+    visuals.grid.stripe_fill = Some(visuals.window_fill);
+    let table = &mut visuals.table;
+    table.stripe_fill = Some(visuals.window_fill);
+    table.hovered_row_fill = Some(colour(palette.control));
+    table.outer_stroke = border;
+    table.header_stroke = border;
+    table.row_stroke = border;
+    table.column_stroke = border;
+    table.resize_stroke = Some(focus);
+    table.corner_radius = RADIUS;
+    palette
+}
+
 /// Pairs the live message's severity with a legible surface.
 #[must_use]
 pub const fn notice(palette: &Palette, severity: Severity) -> NoticeStyle {
@@ -120,7 +152,10 @@ pub fn layout(style: &mut Style, density: Density, motion: Motion) {
     style.spacing.item_spacing = Vec2::splat(gap);
     style.spacing.button_padding = egui::vec2(gap, 4.0);
     (style.animation_time, style.scroll_animation) = match motion {
-        Motion::Standard => (0.12, ScrollAnimation::default()),
+        Motion::Standard => (
+            f32::from(metrics::TRANSITION_MS) / 1000.0,
+            ScrollAnimation::default(),
+        ),
         Motion::Reduced => (0.0, ScrollAnimation::none()),
     };
 }

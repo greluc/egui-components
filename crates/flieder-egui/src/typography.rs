@@ -4,6 +4,8 @@ use std::sync::Arc;
 
 use egui::{FontData, FontDefinitions, FontFamily, FontId, Style, TextStyle};
 
+use flieder_design::metrics;
+
 /// Copyright and licence for both bundled faces.
 pub const LICENCE: &str = include_str!("../assets/noto-sans/OFL.txt");
 /// Name of the primary face in the proportional family.
@@ -35,12 +37,17 @@ pub fn install(fonts: &mut FontDefinitions) {
 /// Sets the shared size and weight scale for a style using the installed fonts.
 pub fn apply(style: &mut Style) {
     for (role, size) in [
-        (TextStyle::Small, 12.0),
-        (TextStyle::Body, 14.0),
-        (TextStyle::Button, 14.0),
+        (TextStyle::Small, metrics::SUPPORT),
+        (TextStyle::Body, metrics::BODY),
+        (TextStyle::Button, metrics::BODY),
     ] {
-        style.text_styles.insert(role, FontId::proportional(size));
+        style
+            .text_styles
+            .insert(role, FontId::proportional(f32::from(size)));
     }
-    let heading = FontId::new(20.0, FontFamily::Name(SEMIBOLD.into()));
+    let heading = FontId::new(
+        f32::from(metrics::HEADING),
+        FontFamily::Name(SEMIBOLD.into()),
+    );
     style.text_styles.insert(TextStyle::Heading, heading);
 }

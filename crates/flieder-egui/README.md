@@ -24,7 +24,41 @@ context.all_styles_mut(typography::apply);
 # }
 ```
 
-## Themes and Fluent
+## greluc controls
+
+Install the provider once and apply the resolved mode and input policy
+before creating panels. The host tracks input capabilities, the draft and
+whether the preview is open. Supply the actual translated strings.
+
+```rust
+use egui::{Id, TextEdit, Ui};
+use flieder_egui::design::{Density, Input, Mode};
+use flieder_egui::{Action, Field, Motion, appearance, dialog};
+
+fn editor(ui: &mut Ui, title: &mut String, open: &mut bool, mode: Mode, input: Input) {
+    let density = Density::Comfortable.for_input(input);
+    let palette = appearance::brand(ui.style_mut(), mode, density, Motion::Reduced);
+    let id = Id::unique("review");
+    let error = title.trim().is_empty().then_some("Enter a title.");
+    let control = TextEdit::singleline(title).desired_width(f32::INFINITY);
+    ui.add(Field::new(id.with("title"), "Title", control).with_error(error));
+    let preview = Action::primary(id.with("preview"), "Preview", &palette);
+    let button = ui.add_enabled(error.is_none(), preview);
+    *open = dialog::preview(ui, &button, *open || button.clicked(), "Draft", "Close", |ui| {
+        ui.label(title.as_str());
+    });
+}
+```
+
+See the workspace Studio for a complete application. For multiple panes,
+call `responsive::panes` with the minimum translated pane width and stable
+IDs. Use `status::show` for static activity and `progress::show` when the
+total is known.
+
+## External and migration profiles
+
+Keep these options available to unbranded hosts and migration tools.
+Use the mode picker alone in a greluc application.
 
 ```rust
 # #[cfg(feature = "fluent")] {
@@ -41,7 +75,7 @@ assert!(palette.validate().is_ok());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-## Start here
+## Lower-level style application
 
 Install the text edit provider once per context, then apply the palette to each style.
 This replaces egui’s text edit provider. A custom field frame owns its focus outline.

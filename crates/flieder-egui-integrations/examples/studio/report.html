@@ -1,0 +1,42 @@
+<title>How we count reviews</title>
+<style>
+    body {
+        background: var(--flieder-canvas);
+        color: var(--flieder-text);
+        font: var(--flieder-type-body)/1.6 var(--flieder-type-family);
+        margin: 0;
+        padding: var(--flieder-space-16);
+        max-inline-size: 64ch;
+    }
+    h1 { font-weight: var(--flieder-type-semibold); margin-block-start: 0; }
+    summary {
+        color: var(--flieder-accent);
+        cursor: pointer;
+        font-weight: var(--flieder-type-semibold);
+        min-block-size: var(--flieder-target-touch);
+        line-height: var(--flieder-target-touch);
+    }
+    summary:focus-visible {
+        outline: var(--flieder-shape-focus) solid currentColor;
+        outline-offset: var(--flieder-shape-clearance);
+    }
+</style>
+<body>
+    <h1>How we count reviews</h1>
+    <p>Each completed review counts once, in the week it closes. Work in progress appears only after the reviewer has signed off.</p>
+    <details>
+        <summary>What happens if a review reopens?</summary>
+        <p>Only the final sign-off counts. The earlier week loses one review and the new week gains one.</p>
+    </details>
+    <script>
+        function report() {
+            const style = getComputedStyle(document.body);
+            const mode = document.documentElement.dataset.mode;
+            if (mode) window.ipc.postMessage([mode, style.backgroundColor, style.color].join(' '));
+        }
+        new MutationObserver(report).observe(document.documentElement, {
+            attributes: true, attributeFilter: ['data-mode']
+        });
+        report();
+    </script>
+</body>
