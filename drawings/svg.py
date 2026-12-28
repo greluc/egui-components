@@ -52,4 +52,4 @@ def write(page, path):
         for item in page.items:
             if item.layer == layer:
                 draw(group, item)
-    ET.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+    path.write_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
