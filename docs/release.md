@@ -1,0 +1,15 @@
+# Release checklist
+
+1. Review the public API, MSRV, egui version and behaviour changes. Record the
+   required application changes and select a semantic version. Update the manifest,
+   lockfile, examples and changelog in a reviewed change.
+2. Run [local checks](../CONTRIBUTING.md) and require green Windows and Linux CI.
+   Verify the exact signed commit, DCO sign-off and full 64-digit revision.
+   Run the consumer's matching regression, keyboard, accessibility and rendering
+   checks against that revision. Record outstanding platform gaps.
+3. Review the package file list with `cargo package --locked --list`. Keep both
+   licence files. Obtain explicit owner approval for the version, commit and
+   distribution channel before creating a signed tag or release.
+4. Record the tag, source digest, tests and consumer pins. Consumers update their
+   lockfiles independently. Roll back by restoring the previous tested pin.
+   Registry publication is disabled in Cargo.toml and requires a separate decision.
