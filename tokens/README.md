@@ -1,0 +1,62 @@
+# Portable contract version 1
+
+Use [flieder.tokens.json](flieder.tokens.json) as a UTF-8 data file from any
+language. It follows the [DTCG 2025.10 format](https://www.designtokens.org/tr/2025.10/format/)
+and [colour specification](https://www.designtokens.org/tr/2025.10/color/).
+Each leaf carries its own type and resolved value. Keys are stable and
+case-sensitive. Ignore metadata when walking groups. The contract version
+is separate from Cargo versions. Record the repository revision with any
+vendored copy. Add new roles compatibly. Rename or remove keys only with
+a new contract version and an explicit migration.
+
+| Group | Consumer contract |
+| --- | --- |
+| `brand` | `field` and `on-field` form the large violet surface and its text. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 13 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
+| `shape`, `space`, `viewport` | Control radius, focus width and clearance, spacing steps and width thresholds. Treat px as logical design units. |
+| `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
+| `motion` | Short standard duration and zero reduced duration in ms. |
+
+### Python consumer
+
+```python
+import json
+from pathlib import Path
+
+system = json.loads(Path("tokens/flieder.tokens.json").read_text(encoding="utf-8"))
+theme = system["modes"]["dark-contrast"]
+button = {role: theme[role]["$value"]["hex"] for role in ("accent-fill", "on-accent", "accent")}
+touch = system["target"]["touch"]["$value"]["value"]
+assert button["accent-fill"] == "#58279C" and touch == 48
+```
+
+### Browser and native mapping
+
+[CSS](../web/tokens.css) exposes colour roles as `--flieder-<role>` and
+dimensions as `--flieder-<group>-<key>` in rem at a 16px reference. Targets,
+gaps and contour dimensions retain their logical minimum when root type shrinks.
+Width
+classes are available in JSON for media or container rules. Use the user's
+actual root type size. A Kotlin host can map the selected hex value through
+`android.graphics.Color.parseColor` and size the target in dp. A native
+editor must preserve system colours, host fonts and live accessibility
+preferences when applying these values.
+
+### Maintain the exports
+
+From the repository root with the locked Rust toolchain and Node 24.2+
+or Node 22.18+ on the 22 line, run
+
+```powershell
+node tokens/export.mjs
+node tokens/check.mjs
+```
+
+[The Rust example](../crates/flieder-design/examples/tokens.rs) validates
+each palette and emits shared values. [The exporter](export.mjs) adds the
+web body, type families and weights, spacing scale and zero-motion value.
+[The CSS mapper](palette.mjs) resolves media queries and system colours.
+CI compares both files against fresh in-memory output. Update the source,
+regenerate all affected documents, examples and drawings, then run each
+medium's checks. Review rendered contrast separately.

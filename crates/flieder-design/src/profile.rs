@@ -1,4 +1,4 @@
-use crate::{ContrastError, Mode, Palette, Rgb, Surfaces};
+use crate::{ContrastError, Input, Mode, Palette, Rgb, Surfaces};
 
 /// Control sizes in logical points before host scaling.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -14,13 +14,22 @@ pub enum Density {
 }
 
 impl Density {
+    /// Keeps touch targets large on hybrid devices even when a mouse is in use.
+    #[must_use]
+    pub const fn for_input(self, input: Input) -> Self {
+        match input {
+            Input::Precise => self,
+            Input::Touch => Self::Touch,
+        }
+    }
+
     /// Minimum control height in logical points before host scaling.
     #[must_use]
     pub const fn target(self) -> f32 {
         match self {
             Self::Compact => 28.0,
             Self::Comfortable => 36.0,
-            Self::Touch => 44.0,
+            Self::Touch => 48.0,
         }
     }
 

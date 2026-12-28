@@ -36,11 +36,17 @@ pub struct Palette {
 
 impl Default for Palette {
     fn default() -> Self {
-        Self::new(Mode::Dark, Rgb::VIOLET)
+        Self::brand(Mode::Dark)
     }
 }
 
 impl Palette {
+    /// Resolves the shared greluc identity independently of legacy product profiles.
+    #[must_use]
+    pub fn brand(mode: Mode) -> Self {
+        Self::new(mode, Rgb::VIOLET)
+    }
+
     /// Adapts the seed to every supported surface without recolouring status messages.
     #[must_use]
     pub fn new(mode: Mode, seed: Rgb) -> Self {

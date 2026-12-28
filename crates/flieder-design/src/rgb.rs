@@ -10,6 +10,8 @@ pub struct Rgb {
 }
 
 impl Rgb {
+    /// Large brand surfaces with white typography.
+    pub const AUBERGINE: Self = Self::new(0x3c, 0x1f, 0x66);
     /// Default deep violet accent seed.
     pub const VIOLET: Self = Self::new(0x58, 0x27, 0x9c);
     /// Warm orange accent seed.

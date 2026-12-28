@@ -21,6 +21,17 @@ impl Mode {
         Self::LightContrast,
     ];
 
+    /// Returns the stable key shared by token consumers and web mode selectors.
+    #[must_use]
+    pub const fn token_name(self) -> &'static str {
+        match self {
+            Self::Dark => "dark",
+            Self::Light => "light",
+            Self::DarkContrast => "dark-contrast",
+            Self::LightContrast => "light-contrast",
+        }
+    }
+
     /// Whether the controls sit on dark surfaces.
     #[must_use]
     pub const fn is_dark(self) -> bool {

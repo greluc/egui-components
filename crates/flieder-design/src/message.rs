@@ -89,6 +89,7 @@ messages! {
     Cancel, "egui-cancel", "Cancel", "Abbrechen", "Cancel the current operation.";
     Reset, "egui-reset", "Reset", "Zurücksetzen", "Restore the default values.";
     Save, "egui-save", "Save", "Speichern", "Save the current changes.";
+    Busy, "egui-busy", "Working", "In Arbeit", "Static status for a task of unknown duration.";
     Close, "egui-close", "Close", "Schließen", "Close the current view.";
 }
 
