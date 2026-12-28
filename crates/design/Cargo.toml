@@ -1,0 +1,12 @@
+[package]
+name = "egui-design"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/greluc/egui-components"
+description = "Renderer-independent desktop design roles, contrast and language keys"
+
+[lints]
+workspace = true

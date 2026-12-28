@@ -1,0 +1,62 @@
+/// The four resolved lightness and contrast combinations.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum Mode {
+    /// Dark surfaces with regular contrast.
+    #[default]
+    Dark,
+    /// Light surfaces with regular contrast.
+    Light,
+    /// Dark surfaces with enhanced contrast.
+    DarkContrast,
+    /// Light surfaces with enhanced contrast.
+    LightContrast,
+}
+
+impl Mode {
+    /// Stable presentation order for a mode chooser.
+    pub const ALL: [Self; 4] = [
+        Self::Dark,
+        Self::Light,
+        Self::DarkContrast,
+        Self::LightContrast,
+    ];
+
+    /// Whether the controls sit on dark surfaces.
+    #[must_use]
+    pub fn is_dark(self) -> bool {
+        matches!(self, Self::Dark | Self::DarkContrast)
+    }
+
+    /// Whether the text and stroke requirements are enhanced.
+    #[must_use]
+    pub fn is_contrast(self) -> bool {
+        matches!(self, Self::DarkContrast | Self::LightContrast)
+    }
+
+    /// Minimum unrounded ratio for text, including secondary labels.
+    #[must_use]
+    pub fn text_minimum(self) -> f64 {
+        if self.is_contrast() { 7.0 } else { 4.5 }
+    }
+}
+
+/// A stored choice independent of the current desktop appearance.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Preference {
+    /// Follow the platform's resolved mode when available.
+    #[default]
+    System,
+    /// Keep a manual choice across desktop changes.
+    Fixed(Mode),
+}
+
+impl Preference {
+    /// Applies a host fallback only when the system has no preference.
+    #[must_use]
+    pub fn resolve(self, system: Option<Mode>, fallback: Mode) -> Mode {
+        match self {
+            Self::System => system.unwrap_or(fallback),
+            Self::Fixed(mode) => mode,
+        }
+    }
+}

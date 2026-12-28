@@ -1,7 +1,7 @@
 //! Verify announcements and geometry through the public widget API.
 
 use egui::accesskit::{Live, Role};
-use egui::{Color32, CornerRadius, Margin, Rect};
+use egui::{Color32, CornerRadius, Id, Margin, Rect};
 use egui_components::{Notice, NoticeStyle, Severity};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -52,4 +52,23 @@ fn long_notices_wrap_inside_the_available_width() {
     }
     assert!(available.expand(1.0).contains_rect(bounds));
     assert!(bounds.height() > row_height + STYLE.padding.sum().y);
+}
+
+#[test]
+fn the_remaining_announcement_keeps_its_identity_when_the_first_clears() {
+    let mut harness = Harness::builder().build_ui_state(
+        |ui, first: &mut bool| {
+            if *first {
+                ui.add(
+                    Notice::new("Warning", Severity::Warning, STYLE).with_id(Id::unique("first")),
+                );
+            }
+            ui.add(Notice::new("Failure", Severity::Error, STYLE).with_id(Id::unique("second")));
+        },
+        true,
+    );
+    let id = harness.get_by_label("Failure").accesskit_node().id();
+    *harness.state_mut() = false;
+    harness.run();
+    assert_eq!(harness.get_by_label("Failure").accesskit_node().id(), id);
 }

@@ -1,6 +1,6 @@
 # Contributing
 
-Use a topic branch and describe a concrete need in a consuming application.
+Read the [development guide](docs/development.md). Use a topic branch and describe a concrete need in a consuming application.
 Keep one responsibility per component. A new component needs a failing test,
 a documented API, examples, compatibility notes and a [change fragment](changelog.d/README.md).
 Follow the [code of conduct](CODE_OF_CONDUCT.md).
@@ -9,13 +9,15 @@ Use the pinned Rust toolchain, commit the lockfile and pin direct dependencies.
 Run from the root with a separate build directory.
 
 ```powershell
-cargo fmt --all -- --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked --all-targets
-cargo test --locked --doc
 $env:RUSTDOCFLAGS = '-D warnings'
-cargo doc --locked --no-deps
-cargo +1.100.0 check --locked --all-targets
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+cargo test --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets --all-features
+cargo test --locked --workspace --doc --all-features
+cargo doc --locked --workspace --no-deps --all-features
+cargo +1.99.0 test --locked -p egui-design
+cargo +1.100.0 check --locked --workspace --all-targets --all-features
 git diff --check
 ```
 

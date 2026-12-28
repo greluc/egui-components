@@ -127,8 +127,13 @@ name = "egui-components"
 version = "0.1.0"
 dependencies = [
  "egui",
+ "egui-design",
  "egui_kittest",
 ]
+
+[[package]]
+name = "egui-design"
+version = "0.1.0"
 
 [[package]]
 name = "egui_kittest"

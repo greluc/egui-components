@@ -14,7 +14,7 @@ independent of translation, order and label changes.
 
 ## Notice
 
-Use one `ui.push_id` scope per condition with a stable caller ID. The message
+Set `Notice::with_id` with a stable, viewport-unique ID per condition. The message
 wraps to the available width. The returned response covers the frame. The
 child carries the full message and the live announcement.
 
@@ -27,6 +27,21 @@ Keep concurrent conditions visible. Use meaningful wording even without
 colour. Supply the translated text and matching surface tokens together.
 Use separate host tests for glyph coverage, reading order, contrast, native
 screen readers and persistence of a condition after another one clears.
+
+## Actions and settings
+
+Use `Action::new` for commands, `Action::primary` for the main action and
+`Action::toggle` for present state. Build the ID from the viewport, item identity and
+command. Labels, row indices and translated strings are unsuitable identifiers.
+The host evaluates `clicked()` and updates its model once. The control forwards
+disabled state, wraps text and preserves toggle semantics in AccessKit. The selected
+mark is an underline. Keyboard focus surrounds the control with a separate ring.
+Allow three clear points around each focusable control, including at scroll edges.
+
+`mode_picker::show` borrows a preference and a label function. Resolve the new mode
+before the next frame and reapply the style. Keep native events and settings writes
+out of the callback. Follow the [shared design contract](design/README.md) for sizing,
+font fallback, team defaults and host boundaries.
 
 ## Verification
 

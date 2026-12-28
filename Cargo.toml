@@ -1,25 +1,36 @@
+[workspace]
+members = ["crates/design"]
+resolver = "3"
+
 [package]
 name = "egui-components"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 publish = false
-license = "MIT OR Apache-2.0"
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
 repository = "https://github.com/greluc/egui-components"
 description = "Reusable accessible widgets for egui desktop applications"
 
+[features]
+noto-sans = []
+
 [dependencies]
+egui-design = { version = "=0.1.0", path = "crates/design" }
 egui = { version = "=0.38.1", default-features = false }
 
 [dev-dependencies]
 egui = { version = "=0.38.1", features = ["default_fonts"] }
 egui_kittest = "=0.38.1"
 
-[lints.rust]
+[lints]
+workspace = true
+
+[workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"

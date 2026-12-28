@@ -1,0 +1,63 @@
+/// An opaque sRGB colour with eight bits per channel.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub struct Rgb {
+    /// Red intensity.
+    pub red: u8,
+    /// Green intensity.
+    pub green: u8,
+    /// Blue intensity.
+    pub blue: u8,
+}
+
+impl Rgb {
+    /// Default deep violet accent seed.
+    pub const VIOLET: Self = Self::new(0x58, 0x27, 0x9c);
+    /// Warm orange accent seed.
+    pub const ORANGE: Self = Self::new(0xe7, 0x7e, 0x23);
+    /// Sky blue accent seed.
+    pub const SKY: Self = Self::new(0x7c, 0xc3, 0xef);
+    /// Teal accent seed.
+    pub const TEAL: Self = Self::new(0x00, 0x84, 0x78);
+    /// Dark contrast canvas.
+    pub const BLACK: Self = Self::new(0, 0, 0);
+    /// Light contrast canvas.
+    pub const WHITE: Self = Self::new(255, 255, 255);
+
+    /// Builds a colour from sRGB channels.
+    #[must_use]
+    pub const fn new(red: u8, green: u8, blue: u8) -> Self {
+        Self { red, green, blue }
+    }
+
+    fn luminance(self) -> f64 {
+        fn linear(channel: u8) -> f64 {
+            let value = f64::from(channel) / 255.0;
+            if value <= 0.04045 {
+                value / 12.92
+            } else {
+                ((value + 0.055) / 1.055).powf(2.4)
+            }
+        }
+        0.2126 * linear(self.red) + 0.7152 * linear(self.green) + 0.0722 * linear(self.blue)
+    }
+
+    /// Returns the WCAG contrast ratio for two opaque colours.
+    #[must_use]
+    pub fn contrast(self, other: Self) -> f64 {
+        let first = self.luminance();
+        let second = other.luminance();
+        (first.max(second) + 0.05) / (first.min(second) + 0.05)
+    }
+
+    pub(crate) fn tint(self, target: Self) -> Self {
+        fn shift(from: u8, to: u8) -> u8 {
+            let step = from.abs_diff(to).div_ceil(8);
+            if from < to { from + step } else { from - step }
+        }
+        Self::new(
+            shift(self.red, target.red),
+            shift(self.green, target.green),
+            shift(self.blue, target.blue),
+        )
+    }
+}
