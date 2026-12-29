@@ -31,6 +31,19 @@ impl Rgb {
         Self { red, green, blue }
     }
 
+    /// Parses an opaque sRGB colour in `#RRGGBB` form.
+    #[must_use]
+    pub fn from_hex(text: &str) -> Option<Self> {
+        const HEX_DIGITS: usize = 6;
+
+        let digits = text.strip_prefix('#')?;
+        if digits.len() != HEX_DIGITS || !digits.as_bytes().iter().all(u8::is_ascii_hexdigit) {
+            return None;
+        }
+        let [_, red, green, blue] = u32::from_str_radix(digits, 16).ok()?.to_be_bytes();
+        Some(Self::new(red, green, blue))
+    }
+
     fn luminance(self) -> f64 {
         fn linear(channel: u8) -> f64 {
             let value = f64::from(channel) / 255.0;

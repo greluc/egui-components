@@ -3,6 +3,8 @@ use egui::{
     UiStack, UiStackInfo,
 };
 use flieder_design::{ControlColours, Density, Focus, Palette, metrics};
+#[cfg(feature = "theme-file")]
+use flieder_design::{Mode, ThemeFile};
 
 use crate::{Motion, appearance};
 
@@ -23,6 +25,13 @@ pub struct ViewTheme {
 }
 
 impl ViewTheme {
+    /// Resolves one mode from a validated file while retaining host layout preferences.
+    #[cfg(feature = "theme-file")]
+    #[must_use]
+    pub const fn from_file(file: &ThemeFile, mode: Mode, density: Density, motion: Motion) -> Self {
+        Self::new(*file.palette(mode), density, motion).with_controls(file.controls(mode))
+    }
+
     /// Uses the common palette for all control states.
     #[must_use]
     pub const fn new(palette: Palette, density: Density, motion: Motion) -> Self {

@@ -10,6 +10,7 @@ description = "Flieder UI widgets, themes and accessibility for egui desktop app
 
 [features]
 noto-sans = []
+theme-file = ["flieder-design/theme-file"]
 fluent = ["dep:flieder-i18n"]
 
 [dependencies]

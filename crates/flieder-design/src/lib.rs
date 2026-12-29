@@ -11,6 +11,10 @@ mod profile;
 mod rgb;
 mod surfaces;
 mod theme;
+#[cfg(feature = "theme-file")]
+mod theme_file;
+#[cfg(feature = "theme-file")]
+mod theme_file_error;
 mod viewport;
 
 pub use contrast::{ContrastError, Foreground, Surface};
@@ -23,4 +27,8 @@ pub use profile::{Density, Profile};
 pub use rgb::Rgb;
 pub use surfaces::Surfaces;
 pub use theme::Theme;
+#[cfg(feature = "theme-file")]
+pub use theme_file::ThemeFile;
+#[cfg(feature = "theme-file")]
+pub use theme_file_error::ThemeFileError;
 pub use viewport::Viewport;

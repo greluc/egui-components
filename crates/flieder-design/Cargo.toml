@@ -8,5 +8,11 @@ license = "MIT OR Apache-2.0"
 repository.workspace = true
 description = "Renderer-independent Flieder UI design roles, contrast and language keys"
 
+[features]
+theme-file = ["dep:toml"]
+
+[dependencies]
+toml = { version = "=1.2.3", optional = true, default-features = false, features = ["std", "parse", "serde"] }
+
 [lints]
 workspace = true

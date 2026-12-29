@@ -28,6 +28,9 @@ before providing a custom text edit frame.
 
 ## Personal themes
 
+For external palette and language resources see [local files and corrections](files.md).
+Keep the product's resolver for domain roles and its own pack format.
+
 The **theme** supplies colours. The **mode** determines lightness and
 contrast. A person can keep a custom theme while following the system,
 or switch between packs in the same mode. Store the original accent or

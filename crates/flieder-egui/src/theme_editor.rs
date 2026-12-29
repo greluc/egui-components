@@ -93,7 +93,7 @@ pub fn show<'label>(
     let field = Field::new(id.with("colour"), label(Message::Accent), input)
         .with_error(draft.pending.is_none().then_some(invalid_hex));
     if ui.add(field).changed() {
-        draft.pending = parse(&draft.text).map(Theme::Custom);
+        draft.pending = Rgb::from_hex(&draft.text).map(Theme::Custom);
     }
     let edit = ui
         .horizontal_wrapped(|ui| {
@@ -118,15 +118,4 @@ pub fn show<'label>(
         Edit::Reset => *draft = Draft::new(default),
     }
     Some(edit)
-}
-
-fn parse(text: &str) -> Option<Rgb> {
-    const HEX_DIGITS: usize = 6;
-
-    let digits = text.strip_prefix('#')?;
-    if digits.len() != HEX_DIGITS || !digits.as_bytes().iter().all(u8::is_ascii_hexdigit) {
-        return None;
-    }
-    let [_, red, green, blue] = u32::from_str_radix(digits, 16).ok()?.to_be_bytes();
-    Some(Rgb::new(red, green, blue))
 }
