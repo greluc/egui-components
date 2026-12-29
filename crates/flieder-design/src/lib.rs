@@ -12,6 +12,7 @@ mod palette;
 mod profile;
 mod rgb;
 mod surfaces;
+mod symbol_ink;
 mod theme;
 #[cfg(feature = "theme-file")]
 mod theme_file;
@@ -30,6 +31,7 @@ pub use palette::Palette;
 pub use profile::{Density, Profile};
 pub use rgb::Rgb;
 pub use surfaces::Surfaces;
+pub use symbol_ink::SymbolInk;
 pub use theme::Theme;
 #[cfg(feature = "theme-file")]
 pub use theme_file::ThemeFile;

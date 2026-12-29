@@ -9,14 +9,7 @@ impl Action<'_> {
     #[must_use]
     pub fn on_press(self, ui: &mut Ui) -> usize {
         let response = ui.add(self);
-        if !interactive(ui, &response) || !ui.is_rect_visible(response.interact_rect) {
-            return 0;
-        }
-        let count = presses(ui, &response);
-        if count > 0 {
-            response.request_focus();
-        }
-        count
+        first_presses(ui, &response)
     }
 
     /// Shows a cancellable action with an exact, localised keyboard shortcut.
@@ -49,7 +42,13 @@ fn interactive(ui: &Ui, response: &Response) -> bool {
         && ui.memory(|memory| memory.allows_interaction(response.layer_id))
 }
 
-fn presses(ui: &Ui, response: &Response) -> usize {
+/// Counts immediate activations of an explicitly chosen, visible custom control.
+/// Use this instead of handling release clicks on the same response.
+#[must_use]
+pub fn first_presses(ui: &Ui, response: &Response) -> usize {
+    if !interactive(ui, response) || !ui.is_rect_visible(response.interact_rect) {
+        return 0;
+    }
     let focused = response.has_focus();
     let target = response.interact_rect;
     let layer = response.layer_id;
@@ -92,5 +91,9 @@ fn presses(ui: &Ui, response: &Response) -> usize {
             pointers.swap_remove(index);
         }
     }
-    activations + fingers.len() + pointers.len()
+    let count = activations + fingers.len() + pointers.len();
+    if count > 0 {
+        response.request_focus();
+    }
+    count
 }

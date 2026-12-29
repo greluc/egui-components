@@ -2,15 +2,10 @@
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
-use egui::accesskit::Role;
-use egui::{
-    Button, ColorImage, Id, Image, Pos2, Rect, Response, TextureHandle, TextureOptions, Ui,
-    UiBuilder, Vec2, WidgetInfo,
-};
+use egui::{ColorImage, Id, Image, Pos2, Rect, Response, TextureHandle, TextureOptions, Ui, Vec2};
 use egui_extras::SvgGlyph;
-use flieder_design::ControlRole;
 
-use crate::{ControlLayout, ViewTheme};
+use crate::symbol;
 
 /// MIT notice for the bundled Tabler originals.
 pub const LICENCE: &str = include_str!("../assets/tabler/LICENSE");
@@ -190,27 +185,8 @@ impl Icon {
         name: &str,
         size: IconSize,
     ) -> Result<Response, String> {
-        if name.trim().is_empty() {
-            return Err("An icon button needs a localised name".into());
-        }
-        ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
-            let layout = ControlLayout::new(ui, ControlRole::Toolbar);
-            let response = ui.add(Button::new("").min_size(layout.minimum));
-            self.paint(ui, response.rect.center(), size, Turn::Upright)?;
-            response.widget_info(|| WidgetInfo::labeled(Role::Button, response.enabled(), name));
-            ui.ctx().accesskit_node_builder(response.id, |node| {
-                node.set_role(Role::Button);
-                node.set_label(name);
-            });
-            if response.has_focus() {
-                ViewTheme::paint_focus(
-                    ui,
-                    &response,
-                    ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-                );
-            }
-            Ok(response.on_hover_text(name))
-        })
-        .inner
+        let response = symbol::button(ui, id, name)?;
+        self.paint(ui, response.rect.center(), size, Turn::Upright)?;
+        Ok(response)
     }
 }

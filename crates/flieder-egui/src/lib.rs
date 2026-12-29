@@ -18,6 +18,7 @@ pub mod responsive;
 pub mod segmented;
 pub mod selection;
 pub mod status;
+pub mod symbol;
 pub mod system;
 pub mod theme_editor;
 pub mod theme_picker;
@@ -25,6 +26,7 @@ pub mod typography;
 mod view_theme;
 
 pub use action::Action;
+pub use activation::first_presses;
 pub use appearance::Motion;
 pub use control_layout::ControlLayout;
 pub use field::Field;

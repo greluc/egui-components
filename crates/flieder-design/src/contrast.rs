@@ -1,9 +1,8 @@
 use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 
+use crate::metrics::BORDER_MINIMUM;
 use crate::{ControlColours, Focus, Palette, Rgb};
-
-const BORDER_MINIMUM: f64 = 3.0;
 
 /// Foreground role of a contrast pair.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
