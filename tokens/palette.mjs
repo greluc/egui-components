@@ -32,13 +32,14 @@ function system(block, condition) {
     return '@media ' + condition + ' {\n' + block.replace(/^/gm, '    ') + '\n}';
 }
 
-function radio(group, value) {
-    return ':root:where(:has(input[type="radio"][name="' + group + '"][value="' + value + '"]:checked))';
-}
+const lightPaper = ':root[data-print="light"]';
+const scheme = '[name="scheme"]';
 
-function scheme(name) {
-    if (!name.endsWith('-contrast')) return radio('scheme', name);
-    return radio('scheme', name) + ', ' + radio('scheme', 'contrast-' + name.split('-')[0]);
+function radio(group, mode, root = ':root') {
+    const value = '[value="' + mode + '"]';
+    const choice = mode.endsWith('-contrast')
+        ? ':is(' + value + ', [value="contrast-' + mode.split('-')[0] + '"])' : value;
+    return root + ':where(:has(input[type="radio"]' + group + choice + ':checked))';
 }
 
 export function paletteCss(data, selection = 'attribute') {
@@ -63,13 +64,43 @@ export function paletteCss(data, selection = 'attribute') {
     ].join('\n'), 'print'));
     blocks.push(system(modeBlock('dark-contrast', data.modes['dark-contrast'], paper), 'print and ' + high));
     for (const [name, group] of Object.entries(data.modes)) {
-        const selector = native ? scheme(name) : '[data-mode="' + name + '"]';
+        const selector = native ? radio(scheme, name) : '[data-mode="' + name + '"]';
         blocks.push(modeBlock(name, group, selector));
     }
-    const printLight = ':root[data-print="light"]' + (native ? ', ' + radio('print', 'light') : '');
-    blocks.push(system(modeBlock('light', data.modes.light, printLight), 'print'));
-    const forced = native ? ':root, :root[data-print]' : ':root:not([data-mode]), :root[data-mode], [data-mode]';
-    blocks.push(system(`${forced} {
+    const active = '(forced-colors: active)';
+    if (native) {
+        const scoped = '[data-flieder-forced-colors="system-screen"]';
+        const root = ':root:where(' + scoped + ')';
+        blocks.push(system(printPalettes(data.modes, root), 'print'));
+        const unscoped = ':where(:not(' + scoped + '))';
+        blocks.push(system(forcedPalette(':root' + unscoped + ', :root[data-print]' + unscoped), active));
+        blocks.push(system(forcedPalette(radio(scheme, 'system', root)), 'screen and ' + active));
+    } else {
+        blocks.push(system(modeBlock('light', data.modes.light, lightPaper), 'print'));
+        blocks.push(system(forcedPalette(':root:not([data-mode]), :root[data-mode], [data-mode]'), active));
+    }
+    return blocks.join('\n\n') + '\n';
+}
+
+function printPalettes(modes, root) {
+    const paper = ':is([name="print"], [name="paper"])';
+    const white = ' { --flieder-canvas: var(--flieder-panel); }';
+    const palettes = Object.entries(modes).map(([name, group]) => {
+        const selector = name === 'light'
+            ? [lightPaper, radio('[name="print"]', name), radio('[name="paper"]', name, root)].join(', ')
+            : radio(paper, name, root);
+        return modeBlock(name, group, selector);
+    });
+    return [
+        root + ' { background-color: var(--flieder-canvas); }',
+        radio(scheme, 'light', root) + white,
+        ...palettes,
+        root + '[data-print="light"], ' + radio(paper, 'light', root) + white
+    ].join('\n');
+}
+
+function forcedPalette(selector) {
+    return `${selector} {
     color-scheme: light dark;
     --flieder-canvas: Canvas;
     --flieder-panel: Canvas;
@@ -86,6 +117,5 @@ export function paletteCss(data, selection = 'attribute') {
     --flieder-warning: CanvasText;
     --flieder-error: CanvasText;
     --flieder-success: CanvasText;
-}`, '(forced-colors: active)'));
-    return blocks.join('\n\n') + '\n';
+}`;
 }
