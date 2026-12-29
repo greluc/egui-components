@@ -16,8 +16,10 @@ Include the font licence in the distributed application.
 ## Colour and geometry
 
 Install `appearance::install(&context)` once per egui context alongside the
-font setup. Use `Preference::resolve` for the stored mode, account for forced
-platform colours, then `Density::for_input` for all available inputs. Call
+font setup. Start with `Preference::System` unless a choice is stored.
+Call `preference.resolve(system, Mode::Dark)` whenever the system changes.
+Keep the preference separate from the resolved result. Apply forced platform
+colours and use `Density::for_input` for all available inputs. Call
 `appearance::brand` on the active styles before creating panels and whenever
 mode, density or motion changes. A system palette takes precedence. Use
 `Palette::brand` for host drawing and keep only the appearance picker.

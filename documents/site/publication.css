@@ -96,11 +96,11 @@ footer {
     th:last-child { inline-size: 38%; }
 }
 
-@page { size: A4; margin: 20mm; }
+@page { size: A4; margin: 20mm; background-color: var(--flieder-canvas); }
 @media print {
+    html { background-color: var(--flieder-canvas); }
     body.flieder {
         --wrap: 100%;
-        background: var(--flieder-panel);
         font: 12pt/1.5 var(--flieder-type-family);
     }
     .skip, .bar label:not([hidden]), nav, .flieder footer.actions { display: none; }
@@ -114,7 +114,7 @@ footer {
     }
     main { max-inline-size: none; font-size: 12pt; }
     .flieder .lead { font-size: 14pt; margin-block: 8pt; }
-    .flieder :is(h2, h3), .bar strong { color: var(--flieder-field); }
+    .flieder :is(h2, h3), .bar strong { color: var(--flieder-accent); }
     .flieder h2 { font-size: 18pt; }
     .flieder h3 { font-size: 14pt; }
     .flieder p { max-inline-size: none; margin-block: 6pt; widows: 3; orphans: 3; }

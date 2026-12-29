@@ -6,7 +6,7 @@ preview, dismiss with Escape and check the return focus. The example runs
 offline with no storage or submission to a server. Under **Templates and files**,
 choose a publication and edition or paper size. The links download masters
 directly from the local checkout. The browser's own appearance is independent
-of the selected publication.
+of the selected publication. Templates start in Dark.
 
 ## Use the CSS
 
@@ -19,7 +19,7 @@ illustrate a two-pane application.
 
 ```html
 <!doctype html>
-<html lang="de-DE" data-mode="system" data-print="light">
+<html lang="de-DE" data-mode="system" data-print="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,7 +52,14 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
 - Omit `data-mode` on the root or use `system` to follow colour scheme
   and increased contrast. Pin `dark`, `light`, `dark-contrast` or
   `light-contrast` for a personal choice. Forced colours take priority.
-  `data-print="light"` on the root opts into light paper output.
+  With no colour scheme signal, the canvas is dark. Browsers can [report
+  light even without an explicit preference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme).
+  Treat that report as a light system setting.
+- Print and browser PDF default to Dark in System. Increased contrast selects
+  Dark high contrast. A fixed mode carries through to print. The optional
+  `data-print="dark"` documents this default. To request a light paper copy
+  regardless of the screen mode, use `data-print="light"`. Review background
+  graphics in print preview. [User print settings take priority](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/print-color-adjust).
 - Put `flieder` on the content container. Native checkboxes and radio
   buttons need a wrapping `label.option`. `fieldset` and `legend` group
   choices. `.actions` wraps commands, `.primary` emphasises one button.

@@ -57,6 +57,8 @@ node tokens/check.mjs
 each palette and emits shared values. [The exporter](export.mjs) adds the
 web body, type families and weights, spacing scale and zero-motion value.
 [The CSS mapper](palette.mjs) resolves media queries and system colours.
-CI compares both files against fresh in-memory output. Update the source,
+[The signature renderer](../email/render.mjs) combines the plain text with
+the dark and light palettes. CI compares the JSON, CSS and both HTML
+signatures against fresh in-memory output. Update the source,
 regenerate all affected documents, examples and drawings, then run each
 medium's checks. Review rendered contrast separately.

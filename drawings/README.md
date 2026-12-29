@@ -1,5 +1,8 @@
 # Technical drawings
 
+Open the dark PDF for screen review. Choose the light PDF marked **paper**
+for a physical proof. Both editions use identical coordinates and dimensions.
+
 Use a blank sheet for new work. Open a completed example to inspect layer
 names, symbols, alignment, caption sizes and the issue record. These
 training examples are deliberately unapproved and unissued. They do not
@@ -11,10 +14,12 @@ specify a buildable product or an electrical installation.
 | A4 DXF | [Template](a4/mechanical.dxf) · [Example](a4/mechanical-example.dxf) | [Template](a4/circuit.dxf) · [Example](a4/circuit-example.dxf) | [Template](a4/connectors.dxf) · [Example](a4/connectors-example.dxf) |
 | A4 Draw | [Template](a4/mechanical.otg) · [Example](a4/mechanical-example.odg) | [Template](a4/circuit.otg) · [Example](a4/circuit-example.odg) | [Template](a4/connectors.otg) · [Example](a4/connectors-example.odg) |
 | A4 PDF | [Template](a4/mechanical.pdf) · [Example](a4/mechanical-example.pdf) | [Template](a4/circuit.pdf) · [Example](a4/circuit-example.pdf) | [Template](a4/connectors.pdf) · [Example](a4/connectors-example.pdf) |
+| A4 PDF · paper | [Template](a4/mechanical-light.pdf) · [Example](a4/mechanical-example-light.pdf) | [Template](a4/circuit-light.pdf) · [Example](a4/circuit-example-light.pdf) | [Template](a4/connectors-light.pdf) · [Example](a4/connectors-example-light.pdf) |
 | A3 SVG / TechDraw | [Template](a3/mechanical.svg) · [Example](a3/mechanical-example.svg) | [Template](a3/circuit.svg) · [Example](a3/circuit-example.svg) | [Template](a3/connectors.svg) · [Example](a3/connectors-example.svg) |
 | A3 DXF | [Template](a3/mechanical.dxf) · [Example](a3/mechanical-example.dxf) | [Template](a3/circuit.dxf) · [Example](a3/circuit-example.dxf) | [Template](a3/connectors.dxf) · [Example](a3/connectors-example.dxf) |
 | A3 Draw | [Template](a3/mechanical.otg) · [Example](a3/mechanical-example.odg) | [Template](a3/circuit.otg) · [Example](a3/circuit-example.odg) | [Template](a3/connectors.otg) · [Example](a3/connectors-example.odg) |
 | A3 PDF | [Template](a3/mechanical.pdf) · [Example](a3/mechanical-example.pdf) | [Template](a3/circuit.pdf) · [Example](a3/circuit-example.pdf) | [Template](a3/connectors.pdf) · [Example](a3/connectors-example.pdf) |
+| A3 PDF · paper | [Template](a3/mechanical-light.pdf) · [Example](a3/mechanical-example-light.pdf) | [Template](a3/circuit-light.pdf) · [Example](a3/circuit-example-light.pdf) | [Template](a3/connectors-light.pdf) · [Example](a3/connectors-example-light.pdf) |
 
 ## Sheet and issue control
 
@@ -33,11 +38,11 @@ who checked the affected views. Increment the revision on every issued
 change and retain the prior issued copy.
 
 Keep fine lines at 0.25 mm and principal outlines at 0.5 mm in these
-masters. Geometry and dimensions print in black on white. The greluc field
-and labels use #3C1F66. White on the field and the text labels remain
-legible without colour. Use the fixed paper palette for consistent linework.
-For screen viewing use the host's accessible canvas colours and provide
-a linked text alternative. Preserve the engineering coordinates in RTL.
+masters. Screen PDFs use #F8F6FF lines and #AB91CE labels on #14121B.
+The light proofs and editable paper masters use black lines and #3C1F66
+labels on white. Keep the white sender on its #3C1F66 field in both editions.
+Let interactive viewers honour the host's accessible canvas colours and
+provide a linked text alternative. Preserve the engineering coordinates in RTL.
 
 ## What the examples communicate
 
@@ -69,7 +74,7 @@ diagrams. [Tabler](../icons/README.md) applies to UI commands.
 - In LibreOffice Draw, open the OTG to create an editable drawing. Use the
   layer tabs for frame, fields, geometry and notes. Edit text directly in
   the named frames and check font substitutions. Save a working ODG.
-- Print the PDF at actual size, with automatic fitting disabled. Check
+- Print the `-light.pdf` at actual size, with automatic fitting disabled. Check
   the frame offsets and plate with a ruler on the intended printer.
   Supply the equivalent text with the issued file. The reference PDFs
   are dimensioned print proofs without a PDF/UA claim.

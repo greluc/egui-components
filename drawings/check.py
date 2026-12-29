@@ -12,7 +12,7 @@ from reportlab.lib.units import mm
 import draw_odf
 import layouts
 import paper
-from scene import Label, ROOT
+from scene import INK, Label, ROOT, TOKENS, VIOLET, WHITE
 import svg
 
 
@@ -26,6 +26,25 @@ def check_pdf(path, page):
     for item in page.items:
         if isinstance(item, Label):
             assert item.text in text, (path, item.text)
+    return printed
+
+
+def check_editions(page, base, work):
+    paper.write_editions(page, work / base.name)
+    dark = TOKENS["modes"]["dark"]
+    canvas, text, accent = (dark[role]["$value"]["hex"] for role in ("canvas", "text", "accent"))
+    for suffix in (".pdf", "-light.pdf"):
+        path = base.with_name(base.name + suffix)
+        assert path.read_bytes() == (work / path.name).read_bytes(), path
+        ops = check_pdf(path, page).get_contents().operations
+        colours = ["#" + bytes(round(float(v) * 255) for v in args).hex().upper()
+                   for args, op in ops if op == b"rg"]
+        expected = {canvas, text, accent} if suffix == ".pdf" else {INK}
+        assert set(colours) == expected | {VIOLET, WHITE}, path
+        if suffix == ".pdf":
+            assert colours[0] == canvas, path
+            frame = next(args for args, op in ops if op == b"re")
+            assert frame == [0, 0, page.width, page.height], path
 
 
 def check_odf(path, page, schema_dir):
@@ -63,7 +82,8 @@ def check_svg(path, page):
 def verify(page, work, args):
     size, name = page.name.split("-", 1)
     native = ".odg" if name.endswith("-example") else ".otg"
-    for suffix, writer in ((".svg", svg), (".pdf", paper), (native, draw_odf)):
+    check_editions(page, ROOT / "drawings" / size / name, work)
+    for suffix, writer in ((".svg", svg), (native, draw_odf)):
         file = ROOT / "drawings" / size / (name + suffix)
         draft = work / file.name
         writer.write(page, draft)
@@ -74,10 +94,7 @@ def verify(page, work, args):
             check_odf(file, page, args.schemas)
         else:
             assert file.read_bytes() == draft.read_bytes(), file
-            if suffix == ".svg":
-                check_svg(file, page)
-            else:
-                check_pdf(file, page)
+            check_svg(file, page)
     if args.rendered:
         check_pdf(args.rendered / size / (name + ".pdf"), page)
 

@@ -1,10 +1,10 @@
 # Flieder documents
 
 Choose a [report](#report), [technical reference](#technical-reference) or
-[user guide](#user-guide). Each has four colour editions. Use a Word or Writer
-template to create a new document. The tagged PDFs show how each template and
-completed example should read in print. The [web and XML editions](site/README.md)
-use the same Markdown sources.
+[user guide](#user-guide). Each has four colour editions. Start with Dark
+for desktop templates and tagged PDFs. Each PDF shows a template or
+completed example in print. The [web and XML editions](site/README.md)
+use the same Markdown sources. On screen, HTML follows system preferences.
 
 The station guide, review figures, dates and revision numbers illustrate the
 format. Try the user guide with the working [review form](../web/index.html).
@@ -18,10 +18,10 @@ so the conclusion also works without the table.
 
 | Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Light | [DOTX](report/flieder-light.dotx) | [OTT](report/flieder-light.ott) | [PDF](report/flieder-light.pdf) | [DOCX](report/example-light.docx) | [ODT](report/example-light.odt) | [PDF](report/example-light.pdf) |
 | Dark | [DOTX](report/flieder-dark.dotx) | [OTT](report/flieder-dark.ott) | [PDF](report/flieder-dark.pdf) | [DOCX](report/example-dark.docx) | [ODT](report/example-dark.odt) | [PDF](report/example-dark.pdf) |
-| Light high contrast | [DOTX](report/flieder-light-contrast.dotx) | [OTT](report/flieder-light-contrast.ott) | [PDF](report/flieder-light-contrast.pdf) | [DOCX](report/example-light-contrast.docx) | [ODT](report/example-light-contrast.odt) | [PDF](report/example-light-contrast.pdf) |
+| Light | [DOTX](report/flieder-light.dotx) | [OTT](report/flieder-light.ott) | [PDF](report/flieder-light.pdf) | [DOCX](report/example-light.docx) | [ODT](report/example-light.odt) | [PDF](report/example-light.pdf) |
 | Dark high contrast | [DOTX](report/flieder-dark-contrast.dotx) | [OTT](report/flieder-dark-contrast.ott) | [PDF](report/flieder-dark-contrast.pdf) | [DOCX](report/example-dark-contrast.docx) | [ODT](report/example-dark-contrast.odt) | [PDF](report/example-dark-contrast.pdf) |
+| Light high contrast | [DOTX](report/flieder-light-contrast.dotx) | [OTT](report/flieder-light-contrast.ott) | [PDF](report/flieder-light-contrast.pdf) | [DOCX](report/example-light-contrast.docx) | [ODT](report/example-light-contrast.odt) | [PDF](report/example-light-contrast.pdf) |
 
 ## Technical reference
 
@@ -35,10 +35,10 @@ and revision. Describe the relevant connections in text as well.
 
 | Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Light | [DOTX](technical/flieder-light.dotx) | [OTT](technical/flieder-light.ott) | [PDF](technical/flieder-light.pdf) | [DOCX](technical/example-light.docx) | [ODT](technical/example-light.odt) | [PDF](technical/example-light.pdf) |
 | Dark | [DOTX](technical/flieder-dark.dotx) | [OTT](technical/flieder-dark.ott) | [PDF](technical/flieder-dark.pdf) | [DOCX](technical/example-dark.docx) | [ODT](technical/example-dark.odt) | [PDF](technical/example-dark.pdf) |
-| Light high contrast | [DOTX](technical/flieder-light-contrast.dotx) | [OTT](technical/flieder-light-contrast.ott) | [PDF](technical/flieder-light-contrast.pdf) | [DOCX](technical/example-light-contrast.docx) | [ODT](technical/example-light-contrast.odt) | [PDF](technical/example-light-contrast.pdf) |
+| Light | [DOTX](technical/flieder-light.dotx) | [OTT](technical/flieder-light.ott) | [PDF](technical/flieder-light.pdf) | [DOCX](technical/example-light.docx) | [ODT](technical/example-light.odt) | [PDF](technical/example-light.pdf) |
 | Dark high contrast | [DOTX](technical/flieder-dark-contrast.dotx) | [OTT](technical/flieder-dark-contrast.ott) | [PDF](technical/flieder-dark-contrast.pdf) | [DOCX](technical/example-dark-contrast.docx) | [ODT](technical/example-dark-contrast.odt) | [PDF](technical/example-dark-contrast.pdf) |
+| Light high contrast | [DOTX](technical/flieder-light-contrast.dotx) | [OTT](technical/flieder-light-contrast.ott) | [PDF](technical/flieder-light-contrast.pdf) | [DOCX](technical/example-light-contrast.docx) | [ODT](technical/example-light-contrast.odt) | [PDF](technical/example-light-contrast.pdf) |
 
 ## User guide
 
@@ -55,10 +55,10 @@ and safety instructions and have a qualified reviewer check them.
 
 | Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Light | [DOTX](guide/flieder-light.dotx) | [OTT](guide/flieder-light.ott) | [PDF](guide/flieder-light.pdf) | [DOCX](guide/example-light.docx) | [ODT](guide/example-light.odt) | [PDF](guide/example-light.pdf) |
 | Dark | [DOTX](guide/flieder-dark.dotx) | [OTT](guide/flieder-dark.ott) | [PDF](guide/flieder-dark.pdf) | [DOCX](guide/example-dark.docx) | [ODT](guide/example-dark.odt) | [PDF](guide/example-dark.pdf) |
-| Light high contrast | [DOTX](guide/flieder-light-contrast.dotx) | [OTT](guide/flieder-light-contrast.ott) | [PDF](guide/flieder-light-contrast.pdf) | [DOCX](guide/example-light-contrast.docx) | [ODT](guide/example-light-contrast.odt) | [PDF](guide/example-light-contrast.pdf) |
+| Light | [DOTX](guide/flieder-light.dotx) | [OTT](guide/flieder-light.ott) | [PDF](guide/flieder-light.pdf) | [DOCX](guide/example-light.docx) | [ODT](guide/example-light.odt) | [PDF](guide/example-light.pdf) |
 | Dark high contrast | [DOTX](guide/flieder-dark-contrast.dotx) | [OTT](guide/flieder-dark-contrast.ott) | [PDF](guide/flieder-dark-contrast.pdf) | [DOCX](guide/example-dark-contrast.docx) | [ODT](guide/example-dark-contrast.odt) | [PDF](guide/example-dark-contrast.pdf) |
+| Light high contrast | [DOTX](guide/flieder-light-contrast.dotx) | [OTT](guide/flieder-light-contrast.ott) | [PDF](guide/flieder-light-contrast.pdf) | [DOCX](guide/example-light-contrast.docx) | [ODT](guide/example-light-contrast.odt) | [PDF](guide/example-light-contrast.pdf) |
 
 ## Edit and distribute
 
@@ -79,8 +79,8 @@ and safety instructions and have a qualified reviewer check them.
    and the localised table widths. Use the
    [Word accessibility checks](https://support.microsoft.com/en-us/accessibility/word/make-your-word-documents-accessible-to-people-with-disabilities)
    and test keyboard and screen reader access.
-5. Pick the light edition for ordinary paper. The dark editions need the page
-   background. Check [Word background printing](https://support.microsoft.com/en-us/word/print-background-color-or-image)
+5. Print the page background for either dark edition. Select Light for a
+   white paper version with less ink. Check [Word background printing](https://support.microsoft.com/en-us/word/print-background-color-or-image)
    and proof the actual output. If a reader overrides colours, respect those
    preferences and offer reflowable HTML or Markdown alongside PDF.
 6. Export a [tagged PDF with heading bookmarks](https://help.libreoffice.org/latest/en-GB/text/shared/01/ref_pdf_export_general.html).

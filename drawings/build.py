@@ -17,7 +17,7 @@ def build(folder):
         path = folder / size / name
         path.parent.mkdir(parents=True, exist_ok=True)
         svg.write(page, path.with_suffix(".svg"))
-        paper.write(page, path.with_suffix(".pdf"))
+        paper.write_editions(page, path)
         draw_odf.write(page, path.with_suffix(".odg" if name.endswith("-example") else ".otg"))
         dxf.write(page, path.with_suffix(".dxf"))
 

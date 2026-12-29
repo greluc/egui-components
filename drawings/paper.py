@@ -1,4 +1,4 @@
-"""Vector print edition with dimensioned page boxes and embedded type."""
+"""Vector screen and paper editions with dimensioned page boxes and embedded type."""
 
 from reportlab.lib.colors import HexColor
 from reportlab.lib.units import mm
@@ -6,7 +6,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from scene import Box, Circle, Label, Line, ROOT
+from scene import Box, Circle, INK, Label, Line, ROOT, TOKENS, VIOLET
 
 
 def load_faces():
@@ -19,15 +19,26 @@ def width(item):
     return pdfmetrics.stringWidth(item.text, "SemiBold" if item.bold else "Regular", item.size)
 
 
-def write(page, path):
+def write_editions(page, base):
+    dark = TOKENS["modes"]["dark"]
+    inks = {INK: dark["text"]["$value"]["hex"], VIOLET: dark["accent"]["$value"]["hex"]}
+    write(page, base.with_suffix(".pdf"), inks, dark["canvas"]["$value"]["hex"])
+    write(page, base.with_name(base.name + "-light.pdf"), {}, None)
+
+
+def write(page, path, inks, background):
     pdf = Canvas(str(path), pagesize=(page.width*mm, page.height*mm), invariant=True, lang="en-GB")
     pdf.setAuthor("greluc")
     pdf.setTitle(page.name.replace("-", " ").capitalize())
     pdf.setSubject(page.description)
     pdf.scale(mm, mm)
+    if background:
+        pdf.setFillColor(HexColor(background))
+        pdf.rect(0, 0, page.width, page.height, fill=1, stroke=0)
     for item in page.items:
-        pdf.setFillColor(HexColor(item.ink))
-        pdf.setStrokeColor(HexColor(item.ink))
+        ink = item.ink if isinstance(item, Box) else inks.get(item.ink, item.ink)
+        pdf.setFillColor(HexColor(ink))
+        pdf.setStrokeColor(HexColor(ink))
         if isinstance(item, (Line, Circle)):
             pdf.setLineWidth(item.stroke)
         match item:

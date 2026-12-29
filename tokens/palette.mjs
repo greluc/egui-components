@@ -46,7 +46,13 @@ export function paletteCss(data) {
     for (const [name, condition] of [
         ['light', light], ['dark-contrast', high], ['light-contrast', high + ' and ' + light]
     ]) blocks.push(system(modeBlock(name, data.modes[name], auto), condition));
-    blocks.push(system(modeBlock('light', data.modes.light, ':root[data-print="light"]'), 'print'));
+    const paper = ':root:not([data-print="light"]):where(:not([data-mode]), [data-mode="system"])';
+    blocks.push(system([
+        ':root { print-color-adjust: exact; -webkit-print-color-adjust: exact; }',
+        modeBlock('light', data.modes.light, ':root[data-print="light"]'),
+        modeBlock('dark', data.modes.dark, paper)
+    ].join('\n'), 'print'));
+    blocks.push(system(modeBlock('dark-contrast', data.modes['dark-contrast'], paper), 'print and ' + high));
     blocks.push(system(`:root:not([data-mode]), :root[data-mode], [data-mode] {
     --flieder-canvas: Canvas;
     --flieder-panel: Canvas;

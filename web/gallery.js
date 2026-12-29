@@ -84,8 +84,8 @@ function applyMode() {
 
 byId('mode').addEventListener('change', applyMode);
 language.addEventListener('change', localise);
-for (const query of ['prefers-color-scheme: dark', 'prefers-contrast: more', 'forced-colors: active']) {
-    matchMedia('(' + query + ')').addEventListener('change', samples);
+for (const query of ['(prefers-color-scheme: light)', '(prefers-contrast: more)', '(forced-colors: active)', 'print']) {
+    matchMedia(query).addEventListener('change', samples);
 }
 byId('review').addEventListener('input', event => {
     edited.add(event.target);

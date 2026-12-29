@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium, firefox, webkit } = require('playwright');
 
 const audit = require('../web/tests/audit.cjs');
+const printAppearance = require('../web/tests/print.cjs');
 const entry = pathToFileURL(path.resolve(__dirname, 'index.html')).href;
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 
@@ -64,15 +65,9 @@ async function modesAndLayout(page, engine) {
     await checkWidth(page, 320);
 }
 
-async function preferences(page) {
-    await page.emulateMedia({ colorScheme: 'dark', contrast: 'more' });
-    await page.selectOption('#mode', 'system');
-    await page.waitForSelector('img[src="review-dark-contrast.png"]');
-    await page.emulateMedia({ colorScheme: 'light', contrast: 'no-preference' });
-    await page.waitForSelector('img[src="review-light.png"]');
-    await page.emulateMedia({ forcedColors: 'active' });
-    assert.equal(await page.locator('#title').evaluate(el =>
-        getComputedStyle(el).getPropertyValue('--flieder-field').trim()), 'Canvas');
+async function checkImage(page, mode) {
+    await page.waitForFunction(value => document.querySelector('img').getAttribute('src')
+        === 'review-' + value + '.png', mode);
 }
 
 async function standalone(browser) {
@@ -112,11 +107,17 @@ async function verify(engine) {
         await standalone(browser);
         await navigate(page);
         await modesAndLayout(page, engine);
-        if (engine === chromium) await preferences(page);
+        await printAppearance(browser, entry, '#text', checkImage);
+        if (engine === chromium) {
+            await page.emulateMedia({ forcedColors: 'active' });
+            assert.equal(await page.locator('#title').evaluate(el =>
+                getComputedStyle(el).getPropertyValue('--flieder-field').trim()), 'Canvas');
+        }
         const reading = await browser.newPage({ javaScriptEnabled: false });
         await reading.goto(entry);
         assert.equal(await reading.locator('section:visible').count(), 8);
         assert.equal(await reading.locator('nav:visible').count(), 0);
+        assert.equal(await reading.locator('img').getAttribute('src'), 'review-dark.png');
         assert.deepEqual(errors, [], 'slide errors');
         console.log(engine.name(), browser.version(), 'passed');
     } finally {

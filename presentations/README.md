@@ -9,10 +9,10 @@ shows the focused input in each mode. The table uses the
 
 | Appearance | PowerPoint template | PowerPoint example | Impress template | Impress example |
 | --- | --- | --- | --- | --- |
-| Light | [POTX](flieder-light.potx) | [PPTX](flieder-light.pptx) | [OTP](flieder-light.otp) | [ODP](flieder-light.odp) |
 | Dark | [POTX](flieder-dark.potx) | [PPTX](flieder-dark.pptx) | [OTP](flieder-dark.otp) | [ODP](flieder-dark.odp) |
-| Light high contrast | [POTX](flieder-light-contrast.potx) | [PPTX](flieder-light-contrast.pptx) | [OTP](flieder-light-contrast.otp) | [ODP](flieder-light-contrast.odp) |
+| Light | [POTX](flieder-light.potx) | [PPTX](flieder-light.pptx) | [OTP](flieder-light.otp) | [ODP](flieder-light.odp) |
 | Dark high contrast | [POTX](flieder-dark-contrast.potx) | [PPTX](flieder-dark-contrast.pptx) | [OTP](flieder-dark-contrast.otp) | [ODP](flieder-dark-contrast.odp) |
+| Light high contrast | [POTX](flieder-light-contrast.potx) | [PPTX](flieder-light-contrast.pptx) | [OTP](flieder-light-contrast.otp) | [ODP](flieder-light-contrast.odp) |
 
 ## Start a presentation
 
@@ -20,8 +20,9 @@ Make [Noto Sans Regular and SemiBold](../crates/flieder-egui/assets/noto-sans/)
 available to the desktop editor. The code example uses Consolas. Choose a
 local monospace replacement and check the line breaks if it is unavailable.
 Desktop files use installed fonts. Each includes its own editable contents
-and one embedded screenshot. Choose the file for the viewing conditions.
-The two high contrast versions replace violet panels with the canvas colour.
+and one embedded screenshot. Start with Dark and choose a different edition
+when needed. High contrast versions replace violet panels with the canvas
+colour.
 
 - In PowerPoint, create a presentation from the POTX and select a Flieder
   layout under **New Slide**. Use **View → Slide Master** to edit the
@@ -37,9 +38,12 @@ The two high contrast versions replace violet panels with the canvas colour.
   Choose **Appearance**, then use **Previous**, **Next**, Left or Right.
   **Show all** displays the full sequence. Copy the address with a slide
   fragment to open that slide. Without scripting, all slides remain readable.
-  System mode follows colour scheme and contrast preferences. Forced colours
-  take precedence. The screen layout reflows on narrow devices. Print
-  with CSS page size and backgrounds for one wide slide per page.
+  **System** follows the screen colour scheme and increased contrast,
+  falling back to Dark when the colour scheme is unavailable. Print and
+  browser PDF output use Dark, or Dark high contrast for increased contrast.
+  A fixed appearance applies to both screen and print. Forced colours take
+  precedence. Enable background graphics and CSS page size for one wide
+  slide per page. Without scripts the illustration uses its dark version.
 
 The [single-file HTML deck](standalone.html) includes the fonts, licence, CSS,
 scripts and screenshots. To export a fresh copy, run the following command

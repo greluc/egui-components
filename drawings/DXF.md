@@ -34,7 +34,7 @@ the devices physical dimensions.
    Use actual size and the matching sheet orientation. The frame starts
    20 mm from the left and 10 mm from the other edges. For the mechanical
    example, measure the 100 × 60 mm rectangle and Ø 20 mm circle. Use
-   the sibling PDF as a visual reference.
+   the sibling `-light.pdf` as a visual reference for the plot.
 
 ## Format contract
 

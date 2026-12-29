@@ -186,7 +186,6 @@ main[data-enhanced] thead { color: var(--flieder-canvas); background: var(--flie
     nav { display: none; }
     main { inline-size: 100%; }
     section {
-        print-color-adjust: exact;
         min-block-size: 7.49in;
         margin: 0;
         break-after: page;

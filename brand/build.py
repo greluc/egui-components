@@ -1,4 +1,4 @@
-"""Typeset the tagged greluc print edition from the maintained manuscript."""
+"""Typeset the tagged greluc screen and print editions from the maintained manuscript."""
 
 import argparse
 from dataclasses import dataclass
@@ -10,7 +10,7 @@ from reportlab.pdfbase.pdfdoc import PDFString
 from reportlab.pdfgen.canvas import Canvas
 
 from press import applications, engineering, identity
-from press.page import ACCENT, FIELD, HEIGHT, ICONS, MARGIN, MEASURE, MUTED, PAPER
+from press.page import HEIGHT, ICONS, MARGIN, MEASURE, WHITE, Edition, editions
 from press.page import REGULAR, STRONG, WIDTH, Page, load_faces, width
 from press.structure import marked, tag_pdf
 
@@ -64,37 +64,35 @@ def manuscript():
     return front.strip().split("\n\n"), chapters
 
 
-def cover(canvas, front):
+def cover(canvas, edition, front):
     """Set the sender in live text on the brand field."""
     sender, title, description = front
-    page = Page(canvas, "cover", title)
+    page = Page(canvas, edition, "cover", title)
+    page.paragraph(56, sender.removeprefix("# "), size=24, face=STRONG, ink=WHITE)
+    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=WHITE, role="H1")
+    page.paragraph(446, description, size=19, leading=27, measure=345, ink=WHITE)
     with marked(page, "Artifact"):
-        page.field(0, 0, WIDTH, HEIGHT, FIELD)
-    page.paragraph(56, sender.removeprefix("# "), size=24, face=STRONG, ink=PAPER)
-    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=PAPER, role="H1")
-    page.paragraph(446, description, size=19, leading=27, measure=345, ink=PAPER)
-    with marked(page, "Artifact"):
-        page.rule(MARGIN, 741, WIDTH - MARGIN, 741, PAPER)
-    page.paragraph(764, "Flieder", size=14, face=STRONG, ink=PAPER)
+        page.rule(MARGIN, 741, WIDTH - MARGIN, 741, WHITE)
+    page.paragraph(764, "Flieder", size=14, face=STRONG, ink=WHITE)
     canvas.showPage()
     return page.marks
 
 
-def contents(canvas, chapters):
+def contents(canvas, edition, chapters):
     """Link the contents to each article in column reading order."""
-    page = Page(canvas, "contents", "Contents")
-    page.paragraph(48, "Contents", size=32, face=STRONG, ink=FIELD, role="H2")
+    page = Page(canvas, edition, "contents", "Contents")
+    page.paragraph(48, "Contents", size=32, face=STRONG, ink=page.colours.title, role="H2")
     column = MEASURE / 2 + 8
     for side in range(2):
         x = MARGIN + side * column
         y = 110
         for chapter, articles in list(chapters.items())[3 * side:3 * (side + 1)]:
             with marked(page, "H3"):
-                page.label(x, y + 15, chapter, 15, FIELD, STRONG, column - 8)
+                page.label(x, y + 15, chapter, 15, page.colours.heading, STRONG, column - 8)
             y += 38
             for article in articles:
                 with marked(page, "Link"):
-                    page.label(x, y, f"{article.page:02d}", 12, ACCENT, STRONG)
+                    page.label(x, y, f"{article.page:02d}", 12, page.colours.accent, STRONG)
                     page.label(x + 27, y, article.title, limit=column - 41)
                     bounds = (x, HEIGHT - y - 5, x + column - 9, HEIGHT - y + 14)
                     canvas.linkRect(article.title, str(article.page), bounds, relative=0, thickness=0)
@@ -112,8 +110,8 @@ def references(page, links):
     for label, url in links:
         length = width(label)
         with marked(page, "Link"):
-            page.label(x, 733, label, 12, ACCENT, limit=WIDTH - MARGIN - x)
-            page.rule(x, 736, x + length, 736, ACCENT, 0.75)
+            page.label(x, 733, label, 12, page.colours.accent, limit=WIDTH - MARGIN - x)
+            page.rule(x, 736, x + length, 736, page.colours.accent, 0.75)
             page.canvas.linkURL(url, (x, HEIGHT - 740, x + length, HEIGHT - 718), Contents=PDFString(label))
         x += length + 19
 
@@ -128,26 +126,26 @@ def example(page, y, block):
         copy = line.removeprefix("> ")
         german = re.fullmatch(r'<span lang="de-DE">(.+)</span>', copy)
         text, language = (german[1], "de-DE") if german else (copy, "en-GB")
-        y = page.paragraph(y, text, indent=18, language=language, ink=FIELD)
+        y = page.paragraph(y, text, indent=18, language=language, ink=page.colours.title)
     with marked(page, "Artifact"):
-        page.rule(MARGIN + 1, start, MARGIN + 1, y - 2, ACCENT, 2)
+        page.rule(MARGIN + 1, start, MARGIN + 1, y - 2, page.colours.accent, 2)
     return y
 
 
-def article_page(canvas, article, first):
+def article_page(canvas, edition, article, first):
     """Set the article and fail if it exceeds the print grid."""
     if first:
         chapter_key = f"chapter-{article.page}"
         canvas.bookmarkPage(chapter_key)
         canvas.addOutlineEntry(article.chapter, chapter_key, 0)
-    page = Page(canvas, str(article.page), article.title, 1)
+    page = Page(canvas, edition, str(article.page), article.title, 1)
     if article.page != page.number:
         raise ValueError(f"Incorrect order for {article.title}")
-    page.paragraph(42, article.chapter, size=13, face=STRONG, ink=ACCENT,
+    page.paragraph(42, article.chapter, size=13, face=STRONG, ink=page.colours.accent,
                    role="H2" if first else "Artifact")
-    y = page.paragraph(76, article.title, size=29, leading=37, face=STRONG, ink=FIELD, role="H3")
+    y = page.paragraph(76, article.title, size=29, leading=37, face=STRONG, ink=page.colours.title, role="H3")
     lead, *body = article.body
-    y = page.paragraph(y + 14, lead, size=15, leading=22, ink=FIELD) + 10
+    y = page.paragraph(y + 14, lead, size=15, leading=22, ink=page.colours.lead) + 10
     links = []
     figure = FIGURES.get(article.title)
     for block in body:
@@ -160,12 +158,12 @@ def article_page(canvas, article, first):
                 links.append(match.groups())
             continue
         if block.startswith("#### "):
-            y = page.paragraph(y + 5, block[5:], size=15, leading=16, face=STRONG, ink=FIELD,
+            y = page.paragraph(y + 5, block[5:], size=15, leading=16, face=STRONG, ink=page.colours.heading,
                                role="H4")
         elif block.startswith("> ") and figure:
             with marked(page, "Figure", description=block[2:]):
                 y += figure(page, y)
-            y = page.paragraph(y + 10, block[2:], ink=MUTED, leading=17, role="Artifact")
+            y = page.paragraph(y + 10, block[2:], ink=page.colours.muted, leading=17, role="Artifact")
             figure = None
         elif block.startswith("> "):
             y = example(page, y, block)
@@ -178,21 +176,22 @@ def article_page(canvas, article, first):
     return page.marks
 
 
-def build():
+def build(mode="dark"):
     """Compose the complete book before publishing any output."""
+    edition = Edition(mode)
     load_faces()
     stream = BytesIO()
     canvas = Canvas(stream, pagesize=(WIDTH, HEIGHT), invariant=1, pdfVersion=(1, 7),
                     initialFontName=REGULAR, lang="en-GB")
-    canvas.setTitle("greluc | Brand handbook")
+    canvas.setTitle(f"greluc | Brand handbook | {mode.capitalize()}")
     canvas.setAuthor("greluc")
     canvas.setCreator("Flieder")
     canvas.setSubject("Flieder across products, publications and presentations")
     front, chapters = manuscript()
-    pages = [cover(canvas, front), contents(canvas, chapters)]
+    pages = [cover(canvas, edition, front), contents(canvas, edition, chapters)]
     for articles in chapters.values():
         for index, article in enumerate(articles):
-            pages.append(article_page(canvas, article, first=index == 0))
+            pages.append(article_page(canvas, edition, article, first=index == 0))
     canvas.save()
     return tag_pdf(stream, pages)
 
@@ -201,4 +200,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    args.output.write_bytes(build())
+    rendered = {path: build(mode) for path, mode in editions(args.output)}
+    for path, data in rendered.items():
+        path.write_bytes(data)

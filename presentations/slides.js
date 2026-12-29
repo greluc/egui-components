@@ -5,16 +5,18 @@ const all = document.querySelector("#all");
 const previous = document.querySelector("#back");
 const next = document.querySelector("#forward");
 const statusLine = document.querySelector("#count");
-const preview = deck.querySelector("img[data-dark]");
+const preview = deck.querySelector("img[data-light]");
 const original = preview?.getAttribute("src");
 const contrast = matchMedia("(prefers-contrast: more)");
 const brightness = matchMedia("(prefers-color-scheme: light)");
+const paper = matchMedia("print");
 
 function applyMode() {
     document.documentElement.dataset.mode = mode.value;
     const enhanced = mode.value === "system" ? contrast.matches : mode.value.endsWith("-contrast");
     deck.toggleAttribute("data-enhanced", enhanced);
-    const system = (brightness.matches ? "light" : "dark") + (enhanced ? "-contrast" : "");
+    const base = brightness.matches && !paper.matches ? "light" : "dark";
+    const system = base + (enhanced ? "-contrast" : "");
     const resolved = mode.value === "system" ? system : mode.value;
     if (preview) preview.src = preview.getAttribute("data-" + resolved) || original;
 }
@@ -43,6 +45,7 @@ function step(direction) {
 mode.addEventListener("change", applyMode);
 contrast.addEventListener("change", applyMode);
 brightness.addEventListener("change", applyMode);
+paper.addEventListener("change", applyMode);
 all.addEventListener("click", () => {
     all.setAttribute("aria-pressed", String(all.getAttribute("aria-pressed") !== "true"));
     show();

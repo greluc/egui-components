@@ -25,6 +25,11 @@ versioned design values and CSS as ready files. Generate editable Office,
 OpenDocument and technical masters locally. Keep published brand resources
 separate from product assets and commands.
 
+Use System as the initial preference on interactive surfaces. Resolve an
+absent colour scheme to Dark. Preserve forced colours and personal settings.
+Use Dark for the default fixed edition, including PDF. Retain the lighter
+print alternatives and the engineering geometry at actual size.
+
 ## Consequences and rollback
 
 Recheck layout where touch controls grow. Budget for an extra shared label

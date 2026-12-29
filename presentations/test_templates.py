@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parent
-MODES = ("light", "dark", "light-contrast", "dark-contrast")
+MODES = ("dark", "light", "dark-contrast", "light-contrast")
 LAYOUTS = ("title", "chapter", "text", "compare", "image", "data", "code", "closing")
 
 
@@ -23,6 +23,11 @@ class Templates(unittest.TestCase):
     def setUp(self):
         self.html = ET.parse(ROOT / "index.html")
         self.sections = self.html.findall("body/main/section")
+
+    def test_default(self):
+        self.assertEqual(self.html.getroot().get("data-print"), "dark")
+        self.assertEqual(self.html.find(".//select[@id='mode']/option").get("value"), "system")
+        self.assertEqual(self.html.find(".//img").get("src"), "review-dark.png")
 
     def test_browser(self):
         self.assertEqual(tuple(s.get("id") for s in self.sections), LAYOUTS)

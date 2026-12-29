@@ -29,6 +29,8 @@ function listTemplates() {
         offer('Draw (OTG)', base + '.otg');
         offer('PDF', base + '.pdf');
         offer(german ? 'Beispiel (PDF)' : 'Example (PDF)', base + '-example.pdf');
+        offer(german ? 'Druckvorlage (PDF)' : 'Print template (PDF)', base + '-light.pdf');
+        offer(german ? 'Druckbeispiel (PDF)' : 'Print example (PDF)', base + '-example-light.pdf');
     } else if (kind === 'slides') {
         const base = '../presentations/flieder-' + mode;
         offer('PowerPoint (POTX)', base + '.potx');

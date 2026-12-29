@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium, firefox, webkit } = require('playwright');
 const audit = require('../../web/tests/audit.cjs');
 
+const printAppearance = require('../../web/tests/print.cjs');
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 
 async function layout(page, width) {
@@ -82,7 +83,9 @@ async function verify(engine) {
                 getComputedStyle(el).getPropertyValue('--banner').trim()), 'Canvas');
         }
         const reading = await browser.newPage({ javaScriptEnabled: false });
-        await reading.goto(pathToFileURL(path.resolve(__dirname, 'guide-example.html')).href);
+        const entry = pathToFileURL(path.resolve(__dirname, 'guide-example.html')).href;
+        await printAppearance(browser, entry, 'body');
+        await reading.goto(entry);
         assert.equal(await reading.locator('#mode:visible, #print:visible').count(), 0);
         assert.equal(await reading.locator('nav a:visible').count(), 4);
         assert.deepEqual(errors, [], 'publication errors');

@@ -23,7 +23,7 @@ external requirements from the greluc choices below.
    button, link, selection and focus pairs. Leave user styles, text scaling,
    large cursors, reduced motion and contrast independent. Where the platform
    exposes only a contrast flag, use the matching high contrast palette.
-2. Otherwise honour a fixed personal appearance. In system mode resolve
+2. Start in **System** and keep any fixed personal choice. In System resolve
    lightness and increased contrast independently, listen for changes and
    retain the stored preference. Flieder defaults to dark without a signal.
 3. Apply the full palette atomically to content, controls, chrome, portals,
@@ -32,6 +32,12 @@ external requirements from the greluc choices below.
    changes through illegible intermediate colours.
 4. Choose density from simultaneous input capabilities and personal preference.
    Language, mode, commands and permissions are independent of density.
+
+Use **Dark** as the default for fixed editions, including the handbook,
+email signature, Office templates and PDFs. In System, export HTML in Dark
+or Dark high contrast when increased contrast is active. Preserve a fixed
+choice on export. Keep the [light drawing proofs](../../drawings/README.md)
+for physical checks at actual size.
 
 | Mode key | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
 | --- | --- | --- | --- | --- | --- |

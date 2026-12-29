@@ -46,9 +46,15 @@ blockquote:first-of-type { font-weight: 600; }
 @media (forced-colors: active) {
     .swatches div { border: var(--edge); }
 }
+@page { size: A4; margin: 10mm 0; background-color: var(--flieder-canvas); }
 @media print {
     .toolbar .controls, nav, .skip, .flieder .actions, #library { display: none; }
-    .masthead, .flieder { background: white; color: black; }
+    .masthead, main, #checklist { padding-block: 1rem; }
+    .masthead h1 { font-size: 3rem; margin-block: 0.5rem; }
+    .masthead p { margin: 0; max-inline-size: 65ch; }
     .workspace { display: block; }
-    #review, table, .swatches div { break-inside: avoid; }
+    #review, details, table, .swatches div { break-inside: avoid; }
+    details:not([open]) { display: none; }
+    main > section { break-inside: avoid; margin-block-start: 0; }
+    .swatches div { border-block-start-width: 3rem; }
 }

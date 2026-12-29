@@ -6,8 +6,9 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
+from press.contrast import verify_colours
 from press.engineering import schedule
-from press.page import ACCENT, FIELD, ICONS, MODES, ROOT, dimension
+from press.page import ACTION, FIELD, ICONS, MODES, ROOT, dimension, editions
 
 
 def check_page(page, expected, parent_tree):
@@ -70,7 +71,7 @@ def check_examples(reader, elements):
     for palette in MODES.values():
         pair = f"{palette['accent']} on {palette['canvas']}"
         assert any(pair in text for text in alternatives), pair
-    assert any(FIELD in text and ACCENT in text for text in alternatives)
+    assert any(FIELD in text and ACTION in text for text in alternatives)
     for name in ("compact", "comfortable", "touch"):
         pair = f"{dimension('target', name)} and {dimension('gap', name)}"
         assert any(pair in text for text in alternatives), name
@@ -89,7 +90,7 @@ def check_examples(reader, elements):
     assert " ".join(notice.split()) in " ".join(reader.pages[-1].extract_text().split())
 
 
-def check(path):
+def check(path, mode):
     """Validate chapters, language changes and all manuscript links."""
     source = Path(__file__).with_name("handbook.md").read_text(encoding="utf-8")
     headings = re.findall(r"^### (.+)$", source, re.MULTILINE)
@@ -102,8 +103,10 @@ def check(path):
     pages = ["Brand handbook", "Contents", *headings, "Icon licence"]
     check_navigation(reader, source, pages[2:])
     check_text(reader, source)
+    lines = 0
     for page, title in zip(reader.pages, pages, strict=True):
         check_page(page, title, parent_tree)
+        lines += verify_colours(page, mode, title)
     elements = [ref.get_object() for page in reader.pages
                 for ref in parent_tree[page["/StructParents"]]]
     check_examples(reader, elements)
@@ -112,10 +115,13 @@ def check(path):
     links = [ref.get_object()["/A"]["/URI"] for page in reader.pages
              for ref in page.get("/Annots", []) if "/A" in ref.get_object()]
     assert sorted(links) == sorted(re.findall(r"\]\((https://[^)]+)\)", source))
-    print(f"{len(pages)} pages and {len(links)} source links checked")
+    print(f"{mode}: {len(pages)} pages, {len(links)} source links, {lines} text runs checked")
+    return [p.extract_text() for p in reader.pages]
 
 
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run verification with Python assertions enabled")
-    check(Path(sys.argv[1]))
+    primary = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("greluc.pdf")
+    dark, light = [check(path, mode) for path, mode in editions(primary)]
+    assert dark == light, "The editions differ in content"

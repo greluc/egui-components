@@ -12,7 +12,7 @@ When work gets complicated, people should still know where they are, what will c
 
 #### Who this book is for
 
-Use the first two chapters when writing or designing for greluc. The interaction chapter gives product teams a shared starting point. The applications chapter covers individual formats. Use the final review before sharing a finished piece.
+Start with identity and colour. Product teams can turn to Interaction. For a particular format, see Applications. Read greluc.pdf on screen and use greluc-light.pdf for printing. Both editions share the same page numbers.
 
 #### Make the consequence visible
 
@@ -56,7 +56,7 @@ One em equals the sender’s type size. At 20 CSS pixels reserve 20 CSS pixels o
 
 #### Place it
 
-Align the sender with the leading edge of the title or the footer. Use white on deep violet and deep violet on a light ground. Keep the area flat. Move the sender away from a busy image. Never distort, outline, recolour or crop an approved logo. Its own minimum size and clear space take precedence.
+Align the sender with the leading edge of the title or the footer. Use white on deep violet, deep violet on a light ground and the light violet accent on a dark canvas. Keep the area flat. Move the sender away from a busy image. Never distort, outline, recolour or crop an approved logo. Its own minimum size and clear space take precedence.
 
 [Reference for artwork handling](https://www.gov.uk/government/publications/uk-space-agency-communications-resources/branding-guidelines)
 
@@ -135,7 +135,7 @@ Use this violet scale in every greluc product. Reserve other functional colours 
 
 ### Four modes
 
-Start with system preferences. Use dark when no signal is available. Honour a person’s explicit mode choice. Forced system colours take priority over branded colours.
+Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
 > Links on each canvas. Light #58279C on #F6F5FA, dark #AB91CE on #14121B. High contrast light #58279C on #FFFFFF, dark #B69FD5 on #000000.
 
@@ -341,7 +341,7 @@ Make the first page useful even when it arrives on its own. State the subject, t
 
 #### Set the page
 
-Start on A4 portrait with 20 mm margins. Increase the binding edge if necessary. Set a single column of 12 pt or larger text on white with space between paragraphs. Align addresses and body text to the same edge. Reserve the top of a letter for local address and window-envelope requirements.
+Start on A4 portrait with 20 mm margins. Increase the binding edge if necessary. Set one column of 12 pt or larger text with space between paragraphs. Use a dark canvas for the screen edition and white for routine printing. Align addresses and body text to the same edge. Reserve the top of a letter for local address and window-envelope requirements.
 
 #### Keep long documents usable
 
@@ -377,7 +377,7 @@ Use the sender’s name first and one way to reply. Keep the signature readable 
 
 #### Choose a template
 
-Start with email/signature.html in a rich-text client or email/signature.txt for plain text. The repository paths are relative to the project root. Confirm the sender, spelling and destination of the email link before saving the signature. Keep the email address visible and selectable.
+Use email/signature.html for the default dark signature or email/signature-light.html for the light version. For plain text, use email/signature.txt. Check the sender and link destination before saving. Keep the address visible, selectable and underlined in rich text.
 
 #### Check a real message
 
@@ -491,7 +491,7 @@ The A4 and A3 sheets in drawings/ are unapproved training examples. They give no
 
 #### Mechanical drawings
 
-State the view, units and scale. Keep geometry and dimensions black on white. Reserve deep violet for the sender and labels. Keep engineering coordinates unchanged when translating into a right-to-left language.
+State view, units and scale. Use light lines in dark PDF previews. Keep CAD geometry and paper proofs black on white. Preserve coordinates when translating into a right-to-left language.
 
 #### Circuit diagrams and connection schedules
 
@@ -556,7 +556,7 @@ Noto Sans Regular and SemiBold are supplied under the SIL Open Font License 1.1.
 
 #### Icons
 
-The examples use the Tabler Outline set from release 3.63.0 under the MIT licence. The full notice is in the icons directory and the print edition. Keep the notice with redistributed icons. Record the origin and licence of each original extension separately.
+The examples use the Tabler Outline set from release 3.63.0 under the MIT licence. The full notice is in the icons directory and both PDF editions. Keep the notice with redistributed icons. Record the origin and licence of each original extension separately.
 
 #### Reuse
 

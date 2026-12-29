@@ -15,12 +15,16 @@ for publishing systems.
 ## Use an edition
 
 The contents link to the headings on the same page. Tab to **Skip to text**
-for the main reading order. **Appearance** selects the system preference
-or one of four Flieder modes. Forced colours take precedence. Without
-scripts the full text, section links and browser print command still work.
+for the main reading order. **System** follows the screen colour scheme and
+increased contrast. Dark is the fallback without a colour scheme. Forced
+colours take precedence. Without scripts the full text, section links
+and browser print command still work.
 
-**Print** uses the light palette on A4 with 20 mm margins. The stylesheet
-hides navigation and controls, keeps headings with the next block and
+**Print** and browser PDF output use Dark on A4 with 20 mm margins.
+An increased contrast preference selects Dark high contrast. Choose a
+fixed mode in **Appearance** to keep it on screen and in print. Enable
+background graphics for dark pages. The stylesheet hides navigation
+and controls, keeps headings with the next block and
 avoids breaks inside steps and table rows. Allow the browser to use CSS
 page size. Check pagination after editing, especially with longer
 translations. See the [W3C paged media](https://www.w3.org/TR/css-page-3/)

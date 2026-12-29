@@ -1,8 +1,11 @@
 # greluc brand handbook
 
-[Read the handbook in Markdown](handbook.md) or [open the illustrated A4 edition](greluc.pdf).
-Use Markdown for reflow and the PDF for the colour specimens, placement diagrams
-and print proofs. The contents and bookmarks lead straight to each topic.
+[Open the dark handbook](greluc.pdf) for the default screen edition. Choose
+[the light A4 edition](greluc-light.pdf) for ordinary printing or
+[read the Markdown](handbook.md) for reflow. Both PDFs share a manuscript,
+chapter links, placement diagrams and colour specimens. Their page colours
+are fixed. Interactive surfaces follow the system when it gives a preference
+and use dark otherwise. Forced system colours take priority.
 
 | Start here | Use it to |
 | --- | --- |
@@ -15,8 +18,8 @@ and print proofs. The contents and bookmarks lead straight to each topic.
 Read the [design guidance](../docs/design/README.md) for implementation details.
 For a working example, open the [web gallery](../web/index.html) or the
 [HTML presentation](../presentations/index.html). Use the
-[signature instructions](../email/README.md) with the [HTML](../email/signature.html)
-or [plain text](../email/signature.txt) template.
+[signature instructions](../email/README.md) with the [dark](../email/signature.html),
+[light](../email/signature-light.html) or [plain text](../email/signature.txt) template.
 
 Compare the [technical reference and user guide](handbook.md#references-and-user-guides)
 for the same task before choosing a [document template](../documents/README.md).
@@ -43,12 +46,14 @@ Specimens read the [portable tokens](../tokens/flieder.tokens.json),
 Preserve the [Tabler notice](../icons/tabler/LICENSE) and
 [Noto Sans licence](../crates/flieder-egui/assets/noto-sans/OFL.txt) with their assets.
 
-## Build and review the PDF
+## Build and review both PDFs
 
 Use Python 3.12 in a separate environment. Run from the repository root.
 After installing the [pinned packages](requirements.txt) the build runs offline.
-Use an output path in a dedicated temporary directory when comparing a draft
-with the distributed file.
+The output path names the dark edition. The same run writes a second file
+with `-light` before the extension. The verifier takes the dark file path and
+checks the pair. Use a task-specific temporary path to compare draft editions
+with the distributed files.
 
 ```powershell
 python -m pip install -r brand/requirements.txt
@@ -59,12 +64,16 @@ python -B brand/check.py brand/greluc.pdf
 The build checks glyph coverage, line widths and page fit. The verifier compares
 the text, source links, examples and navigation with the manuscript and local
 assets. It checks embedded Unicode fonts, tags, language changes and the
-connection between links and their annotations.
+connection between links and their annotations. It also checks the actual
+page fills, the signature colours, the contrast of text and strokes
+against their backgrounds and identical text across both editions. The cover retains the deep violet
+field. The drawing specimen uses light linework on screen and black on paper.
 
 Render every page, for example with Poppler and a task-specific temporary path.
 
 ```powershell
 pdftoppm -r 120 -png brand/greluc.pdf (Join-Path $env:TEMP 'handbook')
+pdftoppm -r 120 -png brand/greluc-light.pdf (Join-Path $env:TEMP 'handbook-light')
 ```
 
 Review the diagrams, reading order, link targets and type at actual size.

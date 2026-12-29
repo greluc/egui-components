@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree
 
-from .page import FIELD, HEIGHT, MARGIN, MEASURE, MODES, PAPER, ROOT, STRONG, width
+from .page import FIELD, HEIGHT, MARGIN, MEASURE, MODES, ROOT, STRONG, WHITE, width
 
 EDITABLE = "{http://www.freecad.org/wiki/index.php?title=Svg_Namespace}editable"
 BLACK = MODES["light-contrast"]["text"]
@@ -20,39 +20,40 @@ def schedule():
     return title, paths
 
 
-def mating_face(page, x, y):
+def mating_face(page, x, y, line):
     """Show the J1 face with its key up and the numbers running left to right."""
     w, h = 132, 60
-    page.label(x, y + 15, "J1   Mating face", 12, FIELD, STRONG)
+    page.label(x, y + 15, "J1   Mating face", 12, page.colours.heading, STRONG)
     top = y + 35
     for side in (x, x + w):
-        page.rule(side, top, side, top + h, BLACK)
+        page.rule(side, top, side, top + h, line)
     for edge in (top, top + h):
-        page.rule(x, edge, x + w, edge, BLACK)
+        page.rule(x, edge, x + w, edge, line)
     for end in (x + 56, x + 76):
-        page.rule(end, top - 8, end, top, BLACK)
-    page.rule(x + 56, top - 8, x + 76, top - 8, BLACK)
+        page.rule(end, top - 8, end, top, line)
+    page.rule(x + 56, top - 8, x + 76, top - 8, line)
     for pin in range(1, 4):
         centre = x + w / 2 + (pin - 2) * 38
         page.canvas.circle(centre, HEIGHT - top - 21, 4, stroke=1, fill=0)
-        page.label(centre - width(str(pin)) / 2, top + 46, str(pin), 12, BLACK)
+        page.label(centre - width(str(pin)) / 2, top + 46, str(pin), 12, line)
 
 
 def connections(page, y):
     """Set one labelled connector beside the complete schedule in live type."""
     title, paths = schedule()
+    line = page.colours.text if page.colours.mode == "dark" else BLACK
     page.field(MARGIN, y, MEASURE, 32, FIELD)
-    page.label(MARGIN + 12, y + 21, title, 12, PAPER, STRONG)
-    mating_face(page, MARGIN + 4, y + 43)
+    page.label(MARGIN + 12, y + 21, title, 12, WHITE, STRONG)
+    mating_face(page, MARGIN + 12, y + 43, line)
     start = MARGIN + 166
     for row, values in enumerate((COLUMNS, *paths)):
         baseline = y + 58 + 26 * row
         x = start
         for cell, measure in zip(values, (62, 70, 70, 110), strict=True):
             if row:
-                page.label(x, baseline, cell, 12, BLACK, limit=measure - 6)
+                page.label(x, baseline, cell, 12, line, limit=measure - 6)
             else:
-                page.label(x, baseline, cell, 12, FIELD, STRONG, measure - 6)
+                page.label(x, baseline, cell, 12, page.colours.heading, STRONG, measure - 6)
             x += measure
-        page.rule(start, baseline + 7, MARGIN + MEASURE, baseline + 7, BLACK, 0.6)
-    return 145
+        page.rule(start, baseline + 7, MARGIN + MEASURE - 12, baseline + 7, line, 0.6)
+    return 150

@@ -5,7 +5,7 @@
   <xsl:strip-space elements="*"/>
 
   <xsl:template match="d:article">
-    <html lang="{@xml:lang}" data-print="light">
+    <html lang="{@xml:lang}" data-print="dark">
       <head>
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -23,10 +23,10 @@
             <label hidden="hidden">Appearance
               <select id="mode">
                 <option value="system">System</option>
-                <option value="light">Light</option>
                 <option value="dark">Dark</option>
-                <option value="light-contrast">Light high contrast</option>
+                <option value="light">Light</option>
                 <option value="dark-contrast">Dark high contrast</option>
+                <option value="light-contrast">Light high contrast</option>
               </select>
             </label>
           </div>

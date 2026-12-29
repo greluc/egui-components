@@ -2,8 +2,8 @@
 
 The working version starts from Flieder UI 0.1.0 at
 `9977f5d16864e38b60c75cf1c193750b0c0a655acdfa3f83cc7f51e23211f12a`.
-The checks ran on Windows. The tested implementation is recorded in these
-signed commits. The brand handbook and repository guides follow separately.
+The checks ran on Windows. The following signed commits identify the initial implementation.
+The handbook, the dark publishing defaults and the repository guides follow separately.
 
 | Area | Revision |
 | --- | --- |
@@ -55,7 +55,8 @@ WebView2 call returned each of the four expected colour pairs.
 | Rust API | [Required checks](../../CONTRIBUTING.md) on Windows, default and all features, docs and minimum compilers. [Headless tests](../../crates/flieder-egui/tests/) cover roles, state changes, errors, focus, selection, progress, disabled controls and long wrapping labels. | Linux CI, consumer-specific packages, native fonts and assistive technology. |
 | Native renderer | [Windows Studio evidence](integrations.md#reproduce-the-evidence) for all modes, 150% scale, wgpu and a WebView2 message from the local page. | Runtime tests on Linux and macOS, real mixed input, operating-system colour overrides, focus through the WebView and actual speech. |
 | Browser | [Offline tests](../../web/tests/gallery.cjs) on Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Widths 320, 390, 600, 768, 840, 1024, 1440, 1920, 3840 and 5120 CSS px across four modes. Touch emulation, long mixed input, language changes, validation, modal and reset. RTL and 200% plus spacing overrides at 320. Chromium adds pointer press, print, appearance preferences, forced colours and axe-core A/AA rule checks. | Real devices, actual 400% browser zoom, screen magnifier, keyboard-only and switch operation, assistive technology, CJK and RTL review by fluent readers. |
-| Gallery downloads | Checked all 81 distinct template download targets. Compared signature HTML with plain text and checked its mail link. Loaded the standalone slide deck with the network offline in all three engines. | Test actual client import, mail delivery and distribution paths. |
+| Appearance | Tested live system changes, missing colour scheme, explicit choices and PDF defaults. [Publication tests](../../web/tests/print.cjs) cover screen and print in three engines, including reading without scripts. Both handbook editions passed structure and colour checks. All twelve light drawing PDFs match the original print proofs byte for byte. | Check platform overrides, print settings and rendering with actual recipients. |
+| Gallery downloads | Checked all 93 distinct template download targets, including both drawing editions. Compared both HTML signatures with plain text and checked their mail links. Loaded the standalone slide deck with the network offline in all three engines. | Test actual client import, mail delivery and distribution paths. |
 | Media | [Handbook](../../brand/README.md), [documents](../../documents/README.md), [HTML and XML](../../documents/site/README.md), [slides](../../presentations/README.md), [drawings](../../drawings/README.md) include format-specific checks. | Word and PowerPoint application tests, accessible PDF and office reading order in real readers, physical print and projection. Test the [signature](../../email/README.md) in actual mail clients before deployment. |
 
 ## Acceptance script

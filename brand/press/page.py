@@ -39,13 +39,36 @@ def read_colours():
 
 
 BRAND, MODES = read_colours()
-LIGHT = MODES["light"]
 FIELD = BRAND["field"]
-PAPER = BRAND["on-field"]
-ACCENT = LIGHT["accent-fill"]
-INK = LIGHT["text"]
-MUTED = LIGHT["secondary"]
-TINT = LIGHT["canvas"]
+WHITE = BRAND["on-field"]
+ACTION = MODES["dark"]["accent-fill"]
+
+
+class Edition:
+    """Map the screen or print surface to named inks and backgrounds."""
+
+    def __init__(self, mode):
+        if mode not in ("dark", "light"):
+            raise ValueError(f"Unknown handbook edition: {mode}")
+        self.mode = mode
+        palette = MODES[mode]
+        dark = mode == "dark"
+        self.text = palette["text"]
+        self.muted = palette["secondary"]
+        self.accent = palette["accent"]
+        self.heading = self.accent if dark else FIELD
+        self.title = self.text if dark else FIELD
+        self.lead = self.muted if dark else FIELD
+        self.panel = palette["panel"]
+        self.control = palette["control"]
+        self.border = palette["border"]
+        self.background = palette["canvas"] if dark else self.panel
+        self.tint = self.panel if dark else palette["canvas"]
+
+
+def editions(output):
+    """Keep the supplied filename for dark and add a sibling for routine printing."""
+    return ((output, "dark"), (output.with_stem(output.stem + "-light"), "light"))
 
 
 def load_faces():
@@ -82,23 +105,26 @@ def lines(text, size, face, measure):
 class Page:
     """A fixed sheet with a separate sequence of semantic blocks."""
 
-    def __init__(self, canvas, key, title, level=0):
+    def __init__(self, canvas, edition, key, title, level=0):
+        self.colours = edition
         self.canvas = canvas
         self.marks = []
         self.number = canvas.getPageNumber()
         canvas.bookmarkPage(key)
         canvas.addOutlineEntry(title, key, level)
+        with marked(self, "Artifact"):
+            self.field(0, 0, WIDTH, HEIGHT, FIELD if key == "cover" else edition.background)
 
-    def label(self, x, baseline, text, size=12, ink=INK, face=REGULAR, limit=None):
+    def label(self, x, baseline, text, size=12, ink=None, face=REGULAR, limit=None):
         """Draw a line inside its allocated width."""
         length = width(text, size, face)
         if length > (WIDTH - x if limit is None else limit) or not size <= baseline < HEIGHT:
             raise ValueError(f"Page {self.number}, out of bounds at ({x}, {baseline}): {text}")
-        self.canvas.setFillColor(HexColor(ink))
+        self.canvas.setFillColor(HexColor(ink or self.colours.text))
         self.canvas.setFont(face, size)
         self.canvas.drawString(x, HEIGHT - baseline, text)
 
-    def paragraph(self, y, text, *, size=12, leading=18, ink=INK, face=REGULAR,
+    def paragraph(self, y, text, *, size=12, leading=18, ink=None, face=REGULAR,
                   indent=0, role="P", language=None, measure=MEASURE):
         """Set a marked paragraph and return the next available top edge."""
         with marked(self, role, language):
@@ -121,8 +147,8 @@ class Page:
     def finish(self):
         """Set the running matter apart from the article text."""
         with marked(self, "Artifact"):
-            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, LIGHT["border"], 0.6)
-            self.label(MARGIN, 793, "greluc", 13, FIELD, STRONG)
-            self.label(MARGIN + 61, 793, "Brand handbook", 12, MUTED)
-            self.label(WIDTH - MARGIN - 18, 793, f"{self.number:02d}", 12, FIELD, STRONG)
+            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, self.colours.border, 0.6)
+            self.label(MARGIN, 793, "greluc", 13, self.colours.heading, STRONG)
+            self.label(MARGIN + 61, 793, "Brand handbook", 12, self.colours.muted)
+            self.label(WIDTH - MARGIN - 18, 793, f"{self.number:02d}", 12, self.colours.heading, STRONG)
         self.canvas.showPage()

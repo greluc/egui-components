@@ -4,6 +4,7 @@ const path = require('node:path');
 const { chromium, firefox, webkit } = require('playwright');
 
 const audit = require('./audit.cjs');
+const noColourScheme = require('./no-colour-scheme.cjs');
 
 const gallery = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
@@ -71,6 +72,10 @@ async function exercise(page) {
 }
 
 async function downloads(page) {
+    assert.equal(await page.inputValue('#edition'), 'dark');
+    assert.ok((await page.locator('#masters a').first().getAttribute('href')).endsWith('flieder-dark.potx'));
+    await page.selectOption('#publication', 'report');
+    assert.equal(await page.locator('#masters a[href$=".pdf"]').getAttribute('href'), '../documents/report/flieder-dark.pdf');
     const files = new Set();
     for (const kind of ['slides', 'report', 'technical', 'guide', 'mechanical', 'circuit', 'connectors']) {
         await page.selectOption('#publication', kind);
@@ -80,7 +85,7 @@ async function downloads(page) {
         for (const variant of drawing ? ['a4', 'a3'] : modes) {
             await page.selectOption(drawing ? '#paper' : '#edition', variant);
             const urls = await page.locator('#masters a[download]').evaluateAll(nodes => nodes.map(n => n.href));
-            assert.equal(urls.length, kind === 'slides' ? 3 : 5);
+            assert.equal(urls.length, drawing ? 7 : kind === 'slides' ? 3 : 5);
             for (const url of urls) {
                 const file = new URL(url);
                 assert.ok(require('node:fs').statSync(file).size > 0, url);
@@ -88,7 +93,7 @@ async function downloads(page) {
             }
         }
     }
-    assert.equal(files.size, 81, 'distinct downloadable files');
+    assert.equal(files.size, 93, 'distinct downloadable files');
     await page.selectOption('#publication', 'slides');
 }
 
@@ -101,6 +106,16 @@ async function pointer(browser) {
     assert.equal(await token('canvas'), '#000000');
     await page.emulateMedia({ colorScheme: 'light', contrast: 'more' });
     assert.equal(await token('canvas'), '#FFFFFF');
+    assert.equal(await page.inputValue('#mode'), 'system');
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await token('canvas'), '#000000', 'print keeps increased contrast');
+    await page.emulateMedia({ contrast: 'no-preference', media: 'print' });
+    assert.equal(await token('canvas'), '#14121B', 'dark default for PDF output');
+    await page.emulateMedia({ media: 'screen' });
+    assert.equal(await token('canvas'), '#F6F5FA', 'light system setting');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    assert.equal(await token('canvas'), '#14121B', 'live system switch');
+    await page.emulateMedia({ colorScheme: 'light', contrast: 'more' });
     const button = page.locator('#preview');
     await page.fill('#title', '');
     await button.click();
@@ -117,8 +132,9 @@ async function pointer(browser) {
         assert.equal(pressed, 'rgb(88, 39, 156)', mode + ' active fill');
         await page.mouse.move(0, 0);
         await page.mouse.up();
+        const chosen = await token('canvas');
         await page.emulateMedia({ media: 'print' });
-        assert.equal(await token('text'), '#1E192A');
+        assert.equal(await token('canvas'), chosen, mode + ' print honours the chosen mode');
         const samples = await page.locator('.swatches div').evaluateAll(nodes => nodes.map(node =>
             node.style.getPropertyValue('--sample') === node.querySelector('dd').textContent));
         assert.equal(samples.length, 15);
@@ -127,16 +143,41 @@ async function pointer(browser) {
     }
     await button.evaluate(node => { node.disabled = true; });
     assert.equal(await button.evaluate(node => getComputedStyle(node).borderStyle), 'dashed');
-    await page.emulateMedia({ forcedColors: 'active' });
+    await page.selectOption('#mode', 'system');
+    await page.emulateMedia({ forcedColors: 'active', media: 'print' });
     assert.equal(await token('canvas'), 'Canvas');
     assert.equal(await token('text'), 'CanvasText');
     await page.close();
 }
 
-async function signature(browser) {
+async function fallback(browser) {
+    const page = await browser.newPage({ colorScheme: 'light' });
+    await page.goto(gallery);
+    const canvas = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    assert.equal(await page.inputValue('#mode'), 'system');
+    assert.equal(await canvas(), 'rgb(246, 245, 250)');
+    await page.evaluate(() => {
+        document.documentElement.removeAttribute('data-mode');
+        document.documentElement.removeAttribute('data-print');
+    });
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await canvas(), 'rgb(20, 18, 27)', 'no attributes required for dark PDF output');
+    await page.evaluate(() => { document.documentElement.dataset.print = 'light'; });
+    assert.equal(await canvas(), 'rgb(246, 245, 250)', 'light paper opt-in');
+    await page.emulateMedia({ media: 'screen' });
+    await noColourScheme(page);
+    assert.equal(await canvas(), 'rgb(20, 18, 27)', 'dark without a system signal');
+    await page.selectOption('#mode', 'light');
+    assert.equal(await canvas(), 'rgb(246, 245, 250)', 'personal override');
+    await page.selectOption('#mode', 'system');
+    assert.equal(await canvas(), 'rgb(20, 18, 27)', 'dark fallback restored');
+    await page.close();
+}
+
+async function signature(browser, file, background) {
     const fs = require('node:fs');
     const page = await browser.newPage({ viewport: { width: 320, height: 640 }, offline: true });
-    const source = path.resolve(__dirname, '../../email/signature.html');
+    const source = path.resolve(__dirname, '../../email', file);
     await page.goto(pathToFileURL(source).href);
     const plain = fs.readFileSync(path.resolve(__dirname, '../../email/signature.txt'), 'utf8');
     assert.equal((await page.locator('body').innerText()).trim(), plain.replaceAll('\r\n', '\n').trim());
@@ -144,6 +185,7 @@ async function signature(browser) {
     assert.equal(await page.locator('script, img, link, iframe').count(), 0);
     for (const colorScheme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme });
+        assert.equal(await page.locator('body > div').evaluate(el => getComputedStyle(el).backgroundColor), background);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await page.close();
@@ -153,7 +195,9 @@ async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
     try {
-        await signature(browser);
+        await signature(browser, 'signature.html', 'rgb(31, 28, 41)');
+        await signature(browser, 'signature-light.html', 'rgb(255, 255, 255)');
+        await fallback(browser);
         if (engine === chromium) await pointer(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         const errors = [];

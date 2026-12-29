@@ -5,11 +5,15 @@ in control of complex work. One violet palette, readable typography and
 explicit interaction rules connect applications, websites and publications.
 Flieder UI supplies the Rust implementations.
 
+Apps and websites start in **System**. They use **Dark** when the platform
+supplies no colour scheme. Dark is also the starting edition for templates,
+signatures and PDF exports. You can choose a light edition for paper.
+
 ## Start with the medium
 
 | I want to… | Start here |
 | --- | --- |
-| Understand greluc | [Illustrated handbook](brand/greluc.pdf) · [Markdown source](brand/handbook.md) · [Editorial workflow](brand/README.md) |
+| Understand greluc | [Dark handbook](brand/greluc.pdf) · [Light print edition](brand/greluc-light.pdf) · [Markdown source](brand/handbook.md) · [Editorial workflow](brand/README.md) |
 | Design a screen | [System rules](docs/design/README.md) · [Components](docs/components.md) · [Standards and decisions](docs/design/research.md) |
 | Try a form with touch, keyboard or a pointer | [Interactive gallery](web/index.html) · [CSS and integration](web/README.md) |
 | Implement another platform | [Portable tokens](tokens/README.md) · [DTCG JSON](tokens/flieder.tokens.json) · [Tabler artwork](icons/README.md) |

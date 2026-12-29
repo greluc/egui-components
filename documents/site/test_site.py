@@ -35,6 +35,8 @@ class Publications(unittest.TestCase):
                 self.assertEqual(doc.getroot().tag, "{" + DB["d"] + "}article")
                 self.assertEqual(doc.getroot().attrib["version"], "5.2")
                 self.assertEqual(html.getroot().attrib["lang"], "en-GB")
+                self.assertEqual(html.getroot().get("data-print"), "dark")
+                self.assertEqual(html.xpath("//select[@id='mode']/option[1]/@value"), ["system"])
                 self.assertEqual(len(html.xpath("//h1")), 1)
                 self.assertEqual(len(html.xpath("//th[@scope='col']")), 3)
                 self.assertEqual(len(doc.xpath("//d:step", namespaces=DB)), 4 if family == "guide" else 0)

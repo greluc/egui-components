@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent
-MODES = ("light", "dark", "light-contrast", "dark-contrast")
+MODES = ("dark", "light", "dark-contrast", "light-contrast")
 FAMILIES = {
     "report": ("Review report", 3),
     "technical": ("Technical reference", 1),

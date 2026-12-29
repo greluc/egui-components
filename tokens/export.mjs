@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { paletteCss } from './palette.mjs';
+import { signature } from '../email/render.mjs';
 
 const root = new URL('../', import.meta.url);
 
@@ -49,7 +50,9 @@ export function build() {
     const resolved = tokens();
     return new Map([
         [new URL('tokens/flieder.tokens.json', root), JSON.stringify(resolved, null, 2) + '\n'],
-        [new URL('web/tokens.css', root), paletteCss(resolved)]
+        [new URL('web/tokens.css', root), paletteCss(resolved)],
+        [new URL('email/signature.html', root), signature(resolved, 'dark')],
+        [new URL('email/signature-light.html', root), signature(resolved, 'light')]
     ]);
 }
 
