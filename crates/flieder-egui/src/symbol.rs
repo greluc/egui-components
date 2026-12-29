@@ -1,7 +1,6 @@
 //! Named controls and local contrast for host-drawn symbols.
 
-use egui::accesskit::Role;
-use egui::{Color32, Id, Painter, Rect, Response, Ui, WidgetInfo};
+use egui::{Color32, Id, Painter, Rect, Response, Ui};
 use flieder_design::SymbolInk;
 
 use crate::{Action, appearance};
@@ -15,12 +14,7 @@ pub fn button(ui: &mut Ui, id: Id, name: &str) -> Result<Response, String> {
     if name.trim().is_empty() {
         return Err("A symbol button needs a localised name".into());
     }
-    let response = ui.add(Action::toolbar(id, ""));
-    response.widget_info(|| WidgetInfo::labeled(Role::Button, response.enabled(), name));
-    ui.ctx().accesskit_node_builder(response.id, |node| {
-        node.set_role(Role::Button);
-        node.set_label(name);
-    });
+    let response = ui.add(Action::toolbar(id, "").accessible_name(name));
     Ok(response.on_hover_text(name))
 }
 

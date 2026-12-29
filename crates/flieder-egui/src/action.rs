@@ -20,6 +20,7 @@ enum Kind {
 pub struct Action<'label> {
     id: Id,
     label: &'label str,
+    name: Option<&'label str>,
     kind: Kind,
 }
 
@@ -29,8 +30,15 @@ impl<'label> Action<'label> {
         Self {
             id,
             label,
+            name: None,
             kind: Kind::Standard,
         }
+    }
+
+    /// Supplies the full localised name for a shortened or line-broken caption.
+    pub const fn accessible_name(mut self, name: &'label str) -> Self {
+        self.name = Some(name);
+        self
     }
 
     /// Marks an irreversible command whose visible verb names its consequence.
@@ -164,6 +172,10 @@ impl Widget for Action<'_> {
             } else {
                 ui.add(button)
             };
+            if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
+                ui.ctx()
+                    .accesskit_node_builder(response.id, |node| node.set_label(name));
+            }
             if matches!(self.kind, Kind::Toggle(true)) {
                 let edge = response.rect.shrink(4.0);
                 ui.painter().line_segment(

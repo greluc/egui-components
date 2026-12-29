@@ -3,6 +3,7 @@
 mod action;
 mod activation;
 pub mod appearance;
+pub mod banner;
 pub mod collections;
 mod control_layout;
 pub mod density_picker;
