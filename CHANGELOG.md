@@ -4,6 +4,82 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.5.0
+
+### Added
+
+- `dialog::form` keeps actions separate from scrolling fields and accepts
+  a valid single-line edit before triggering the safe primary choice.
+  Escape or Command+Period on macOS discards the active draft first.
+  A second cancellation closes the form and restores focus.
+- `Number::show_optional` accepts absent or mixed values with a translated
+  placeholder. Opt into `clearable()` to receive `NumberEvent::Cleared`
+  separately from an unchanged draft or an explicit zero.
+- `ShortcutField` waits for deliberate activation and sends a combination to
+  the application's validator. It separates acceptance, rejection and removal.
+- `Field::search_with_results` filters immediately, offers a named clear
+  button and announces the translated count after 500 ms of quiet.
+- Use `inputs::Setting::with_hint` and `Setting::check` for a checkbox with a
+  visible, accessible explanation. `inputs::check` keeps its existing signature.
+- Use `inputs::Setting::switch` for immediate preferences. The labelled
+  switch exposes its state and optional explanation in AccessKit.
+- `Choices::pages` switches between vertical tabs and a combo box as
+  space changes. The selected page and keyboard focus survive resizing.
+- `Choices::with_hint` shows localised help under a combo box and supplies
+  its accessible description. Pass `None` to clear both.
+- On macOS, Command+full stop cancels an open combo box and restores focus.
+  Handle the dialog shortcut after the fields to receive the next press.
+- `Choices::radio_wrapped` fits options on a row and wraps at the available
+  width. The group keeps one Tab stop and its original arrow key order.
+- `Notice::show_actions` groups independently operable answers under a
+  localised name and returns the selected key. Use `focus_first()` for an
+  explicit focus request.
+- `status::Queue::show_toast` displays one update at a time with a close
+  action and a host-defined timeout. Hover and focus pause the timer.
+  `focus_toast()` moves focus to the close action.
+- `progress::show_task` separates the accessible task name, localised
+  progress text and numeric percentage. Pass a fraction as for `progress::show`.
+- Use `Item::disabled_with_tooltip(reason)` for a localised menu explanation
+  on hover or focus. Pair it with `Bar::focus_disabled()` for keyboard access.
+  AccessKit retains the description while the tooltip is closed.
+  `Item::disabled_with_reason` continues to show the explanation inline.
+- `Bar::without_pointer_preselection` lets menus wait for a deliberate
+  choice after a click or touch. `Bar::context_menu_for` keeps the input
+  source when opening at a table row or a canvas position.
+- `Collection::cell_navigation` moves focus between table cells without
+  changing row selection. `with_row_name` lets the host name each row from
+  its non-blank values. Rows and focused cells expose the projected count.
+- Place a labelled marker in a bounded preview with `inputs::PositionPreview`.
+  It exposes two named, keyboard-accessible axes and reports tentative edits,
+  final proposals and cancellations separately.
+- Use `Slider::show_phased` for distinct live previews, a final decision on
+  release and explicit cancellation. Opt into `seek_on_press()` to start
+  dragging anywhere on the track. Existing `Slider::show` calls remain valid.
+- `Scale::with_step_aligned_pages` rounds a slider's page jump to whole
+  steps for the keyboard, track clicks and accessibility services. The
+  default remains a tenth of the range or one step, whichever is larger.
+- Pages using `web/tokens-radio.css` can set
+  `data-flieder-forced-colors="system-screen"` on the root to map colour
+  variables to system colours only for System on screen. The `print` or
+  `paper` radio group can select any of the four fixed palettes independently.
+  Light print uses the white panel as its page surface. Browsers can
+  still override rendered colours in every mode.
+- Choose A4 portrait or landscape independently of the screen and print
+  palettes in the [offline print example](web/print.html). Pages using
+  the two web styles opt in with `data-flieder-page="a4"` on the root.
+
+### Fixed
+
+- A visible last row keeps its focus in view after sorting when the
+  viewport contains a partial row.
+
+### Migration
+
+- Pin `flieder-design`, `flieder-i18n` and `flieder-egui` together at 0.5.0.
+  Keep egui 0.38.1, the existing features, catalogues and theme documents.
+  Follow the [host checks](docs/design/verification.md#flieder-ui-050)
+  before adoption. The web styles ship separately from the Rust packages.
+
 ## 0.4.1
 
 ### Added

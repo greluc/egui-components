@@ -2,6 +2,7 @@ use egui::accesskit::{Action, Role};
 use egui::{AsIdSalt, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, WidgetInfo};
 use flieder_design::ControlRole;
 
+use super::choices::RadioLayout;
 use super::{Choice, Choices};
 use crate::{ControlLayout, ViewTheme};
 
@@ -13,6 +14,8 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
     selected: K,
 ) -> Option<K> {
     let layout = ControlLayout::new(ui, ControlRole::Action);
+    let gutter = ui.spacing().icon_width + ui.spacing().icon_spacing;
+    let available_width = ui.available_width().max(layout.minimum.x);
     let mut activated = None;
     for (index, item) in group.items.iter().enumerate() {
         let available = item.enabled && ui.is_enabled();
@@ -24,14 +27,18 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
             Sense::CLICK
         };
         let checked = item.key == selected;
-        let gutter = ui.spacing().icon_width + ui.spacing().icon_spacing;
-        let width = ui.available_width().max(layout.minimum.x);
         let text = ui.painter().layout(
             item.label.to_owned(),
             layout.font.clone(),
             ui.visuals().text_color(),
-            (width - gutter).max(1.0),
+            (available_width - gutter).max(1.0),
         );
+        let width = match group.radio_layout {
+            RadioLayout::Column => available_width,
+            RadioLayout::Wrapped => {
+                (text.size().x + gutter).clamp(layout.minimum.x, available_width)
+            }
+        };
         let size = egui::vec2(width, text.size().y.max(layout.minimum.y));
         let (_, rect) = ui.allocate_space(size);
         let response = ui.interact(rect, group.id.with(item.key), sense);
@@ -71,7 +78,7 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
     activated
 }
 
-fn dashed(ui: &Ui, rect: Rect) {
+pub(super) fn dashed(ui: &Ui, rect: Rect) {
     ui.painter().extend(Shape::dashed_line(
         &[rect.left_top(), rect.right_top()],
         Stroke::new(1.0, ui.visuals().text_color()),

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB" data-flieder-page="a4">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Print settings · Flieder</title>
+    <link rel="stylesheet" href="tokens-radio.css">
+    <link rel="stylesheet" href="flieder.css">
+    <style>
+        main { max-inline-size: 40rem; margin-inline: auto; padding: 1rem; }
+        @media print { .flieder form { display: none; } }
+    </style>
+</head>
+<body class="flieder">
+    <main>
+        <form>
+            <h1>Print settings</h1>
+            <p>Use Tab to move between groups and the arrow keys to change a choice.
+                Open your browser’s print preview to see the result.</p>
+            <fieldset class="scheme">
+                <legend>Screen</legend>
+                <label><input type="radio" name="scheme" value="system" checked>System</label>
+                <label><input type="radio" name="scheme" value="dark">Dark</label>
+                <label><input type="radio" name="scheme" value="light">Light</label>
+                <label><input type="radio" name="scheme" value="dark-contrast">Dark high contrast</label>
+                <label><input type="radio" name="scheme" value="light-contrast">Light high contrast</label>
+            </fieldset>
+            <fieldset class="scheme">
+                <legend>Print colours</legend>
+                <label><input type="radio" name="print" value="light" checked>Light</label>
+                <label><input type="radio" name="print" value="dark">Dark</label>
+                <label><input type="radio" name="print" value="dark-contrast">Dark high contrast</label>
+                <label><input type="radio" name="print" value="light-contrast">Light high contrast</label>
+            </fieldset>
+            <fieldset class="scheme">
+                <legend>Page layout</legend>
+                <label><input type="radio" name="orientation" value="portrait" checked>A4 portrait</label>
+                <label><input type="radio" name="orientation" value="landscape">A4 landscape</label>
+            </fieldset>
+        </form>
+        <article>
+            <h2>Station guide</h2>
+            <p>The lift to platform 2 is beside the ticket office. Step-free access to the
+                station garden is through the east gate.</p>
+        </article>
+    </main>
+</body>
+</html>

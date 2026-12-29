@@ -72,6 +72,10 @@ fn preferences(ui: &mut Ui, colour: &mut u8, visible: &mut Toggled) {
 
 `Toggled::Mixed` exposes a bar and switches to checked on activation.
 Radio groups have one Tab stop. Arrows select and move focus in one step.
+Use `group.radio_wrapped(ui, selected)` to place short options side by
+side. Options wrap at the available width. A caption longer than one
+row wraps within its own target. Arrows follow the original order across
+row breaks. Use `group.radio(ui, selected)` for a single column.
 Use `Choice::disabled()` to retain unavailable values. Use
 `group.combo(ui, selected)` for a drop-down with the same keys. Space,
 Enter and Alt+Down open at the current choice. Arrows and typing move the
@@ -121,6 +125,107 @@ Page Up and Page Down take ten steps. A slider also supports Left and Right,
 Home and End. Its page increment is one tenth of the span, with a minimum
 of one step. Dragging starts only on the thumb. A track click moves towards
 the pointer by up to one page. Use `.vertical()` to increase upwards.
+
+For a discrete slider, use `Scale::try_new(0.0..=126.0, 1.0)?.with_step_aligned_pages()`.
+The page keys, track clicks and AccessKit use a jump of 13 steps on this
+scale. Starting at 50, Page Up reaches 63. Keep the unmodified scale for
+an exact tenth of 12.6. A number field still pages by ten steps.
+
+The [print settings example](../../crates/flieder-egui/examples/print_settings.rs)
+combines a wrapping radio group and a discrete slider with
+`progress::show_task(ui, fraction, name, status)`. Keep `name` stable,
+provide a translated `status` for the visible caption and accessible
+value, and pass a fraction between zero and one. AccessKit reports the
+numeric percentage separately. Run it without a window using
+`cargo run --locked -p flieder-egui --example print_settings`.
+
+## Position previews and reversible sliders
+
+Use Flieder UI 0.5.0 with egui 0.38.1 and Rust 1.100 or later. Both controls
+work without optional features. Supply localised text from the application,
+including the value formatters. See the [host guide](../hosting.md).
+
+### Accept or discard an edit
+
+Pass the last confirmed value on every call. Keep any live side effect or
+draft separate and key it by the same viewport and item identity. Both
+`PositionPreview::show` and `Slider::show_phased` return `Option<Change<T>>`.
+
+| Event | Host action |
+| --- | --- |
+| `None` | Leave any existing preview in place. |
+| `Preview(value)` | Use the distinct temporary value. Keep the saved value intact. |
+| `Commit { value, changed }` | Decide once whether to accept the complete proposal. If `changed` is true the final sample also supplied a new value. Apply it to a live preview if necessary. |
+| `Revert` | Clear the draft and restore the confirmed value, including any external live effect. |
+
+For a confirmation dialogue, keep only the proposed commit until the
+decision. Accept by supplying the new confirmed value. To decline, clear
+any external preview and continue to supply the original. Returning to the
+starting value after a preview ends the gesture with `Revert`. A stationary
+click on the thumb needs no write. A release outside the control uses the
+bounded position from the release event itself.
+
+Escape, window focus loss, loss of pointer capture, competing pointers and
+disabling the control cancel the gesture. When removing a row or closing a
+window, discard its host draft immediately and restore any live effect.
+An absent control cannot emit an event. A gap in drawing expires capture.
+Use a new instance key for a replacement, a reopened window or an external
+reset during input, even if the name and value are identical. Keep keys
+stable across translation, sorting and resizing. Never derive them from
+the label or row number.
+
+### Place a marker
+
+`Position::new(x, y)` bounds finite coordinates to 0 through 1 and maps
+each non-finite coordinate to zero. The top left of the area is the origin.
+X increases rightwards and Y downwards in every language. Pass the inner
+size in points, for example `egui::vec2(ui.available_width(), 160.0)`.
+Negative and non-finite lengths become zero. Supply a short string or
+styled `WidgetText`. The control measures the wrapped text, padding, minimum
+target and any `marker_size` minimum. It clips oversized content to the
+preview. Keep important copy available outside the clip as well.
+
+Travel is the area size minus the measured marker size on each axis,
+bounded below by zero. A primary press on the marker keeps the original
+grab offset. A pointer move on an axis without travel yields zero on that
+axis. Reflow and zoom alone leave the position untouched. The next movement
+uses the current origin and travel. Supply finite platform pointer data to
+egui before starting a pass.
+
+Tab reaches the two labelled tracks in order. Left and Right adjust the
+current fraction. Down increases the vertical coordinate. The step is
+one percentage point. Home and End reach the limits. Enter proposes the
+keyboard draft, Escape or leaving the axis discards it. Each accessible
+slider exposes a fraction, its formatted value, limits and available
+actions. An assistive adjustment commits directly. Finish an edit on one
+axis before editing the other. The host can reset both coordinates to any
+`Position` using an ordinary localised action.
+
+### Choose slider behaviour
+
+Keep `Slider::show` for immediate `Option<f64>` updates. Use `show_phased`
+for distinct drag previews and a final decision. Keyboard, page clicks
+and AccessKit adjustments propose a stepped value directly. For a control
+that seeks from anywhere along the track, opt into `seek_on_press()`.
+The initial press previews the target and subsequent movement follows
+the pointer. Pressing the thumb still preserves the grab offset.
+
+For a non-linear readout, keep the step number as the value and format
+the converted magnitude with its units in the host. The same text is
+painted and supplied to AccessKit alongside the numeric step.
+
+Run the [two-instance consumer](../../crates/flieder-egui/examples/position_and_slider.rs)
+with `cargo run --locked -p flieder-egui --example position_and_slider`.
+It drives synthetic input without opening a window. Try the bilingual
+[Studio form](integrations.md) for a native example.
+
+The [position tests](../../crates/flieder-egui/tests/position_preview.rs)
+and [slider tests](../../crates/flieder-egui/tests/slider_phases.rs) cover
+event sequences. The [position layout](../../crates/flieder-egui/tests/position_display.rs)
+and [slider rendering](../../crates/flieder-egui/tests/slider_display.rs)
+checks inspect paint and AccessKit data. Mixed-script checks permit missing
+glyphs with the harness fonts. Test fallback fonts, visual reading order,
+native speech and platform capture separately on every shipped host.
 
 ## AccessKit and AT-SPI
 

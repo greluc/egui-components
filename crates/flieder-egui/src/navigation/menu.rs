@@ -5,9 +5,11 @@ use egui::{
 };
 use flieder_design::ControlRole;
 
+use super::reason_tooltip::ReasonTooltip;
 use super::target::Target;
 use super::tile::Tile;
 use super::{Bar, Event, Item, item, keyboard, tile};
+use crate::collections::MenuPlace;
 use crate::{ControlLayout, ViewTheme};
 
 #[derive(Clone, Default)]
@@ -23,6 +25,10 @@ pub(super) struct Menu {
 }
 
 impl Menu {
+    pub(super) fn popup_id(opener: Id) -> Id {
+        opener.with("menu")
+    }
+
     pub(super) fn take(ui: &Ui, id: Id) -> Self {
         ui.data_mut(|data| data.remove_temp(id)).unwrap_or_default()
     }
@@ -38,7 +44,7 @@ impl Menu {
         self.trail.clear();
     }
 
-    pub(super) fn context_position(ui: &Ui, opener: &Response) -> Option<Pos2> {
+    pub(super) fn context_position(ui: &Ui, opener: &Response) -> Option<MenuPlace> {
         ui.ctx()
             .accesskit_node_builder(opener.id, |node| node.add_action(Action::ShowContextMenu));
         let keyboard = opener.has_focus()
@@ -46,11 +52,17 @@ impl Menu {
                 || ui.input_mut(|input| input.consume_key(Modifiers::SHIFT, Key::F10)));
         let access = ui
             .input(|input| input.has_accesskit_action_request(opener.id, Action::ShowContextMenu));
-        (opener.secondary_clicked() || keyboard || access).then(|| {
-            opener
-                .interact_pointer_pos()
-                .unwrap_or_else(|| opener.rect.left_bottom())
-        })
+        if keyboard || access {
+            Some(MenuPlace::Keyboard(opener.rect))
+        } else {
+            opener.secondary_clicked().then(|| {
+                MenuPlace::Pointer(
+                    opener
+                        .interact_pointer_pos()
+                        .unwrap_or_else(|| opener.rect.left_bottom()),
+                )
+            })
+        }
     }
 
     pub(super) fn open_context(&mut self, opener: Id, start: Option<Id>, position: Pos2) {
@@ -138,7 +150,7 @@ impl Menu {
         };
         if let Some(next) = keyboard::neighbour(bar.items, index, forward, |i| {
             i.enabled && matches!(i.kind, item::Kind::Submenu(_))
-        }) && let Some(next) = next.child(item::id(bar.id, next.key), bar.focus_disabled)
+        }) && let Some(next) = bar.child(next)
             && next.id != open
         {
             self.toggle(next.id, next.menu_stop(ui, None));
@@ -163,17 +175,14 @@ impl Menu {
                         .iter()
                         .any(|e| matches!(e, egui::Event::PointerMoved(_)))
             });
-        if activated || hover || (response.has_focus() && keyboard::take(ui, Key::ArrowDown)) {
+        let on_closed_title = self.open != Some(response.id) && response.has_focus();
+        if !children.preselect && (hover || response.clicked_by(egui::PointerButton::Primary)) {
+            self.toggle(response.id, None);
+            keyboard::focus(ui, response.id);
+        } else if activated || hover || (on_closed_title && keyboard::take(ui, Key::ArrowDown)) {
             self.toggle(response.id, children.menu_stop(ui, None));
-        } else if responsive && response.has_focus() && keyboard::take(ui, Key::ArrowUp) {
-            let last = children
-                .items
-                .iter()
-                .rfind(|entry| children.menu_eligible(entry));
-            self.toggle(
-                response.id,
-                last.map(|entry| item::id(children.id, entry.key)),
-            );
+        } else if responsive && on_closed_title && keyboard::take(ui, Key::ArrowUp) {
+            self.toggle(response.id, children.menu_last());
         }
     }
 
@@ -181,6 +190,28 @@ impl Menu {
         self.dismiss();
         keyboard::focus(ui, opener);
         ui.ctx().request_repaint();
+    }
+
+    fn enter_commands<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        ui: &Ui,
+        opener: &Response,
+        bar: &Bar<'_, K>,
+        selected: Option<K>,
+        popup_id: Id,
+    ) {
+        let on_menu = ui.memory(|mem| mem.has_focus(popup_id));
+        if self.pending.is_none() && (on_menu || opener.has_focus()) {
+            if keyboard::take(ui, Key::ArrowDown) || keyboard::take(ui, Key::Home) {
+                self.pending = bar.menu_stop(ui, selected);
+            } else if keyboard::take(ui, Key::ArrowUp) || keyboard::take(ui, Key::End) {
+                self.pending = bar.menu_last();
+            } else if on_menu {
+                keyboard::take(ui, Key::Enter);
+                keyboard::take(ui, Key::Space);
+                self.pending = Some(popup_id);
+            }
+        }
     }
 
     pub(super) fn show<K: Copy + Eq + AsIdSalt>(
@@ -210,10 +241,12 @@ impl Menu {
             };
             bar = child;
         }
+        let popup_id = Self::popup_id(opener.id);
+        self.enter_commands(ui, opener, &bar, selected, popup_id);
         let style = ui.style().clone();
         let popup = Popup::from_response(opener)
             .info(ViewTheme::detached_info(ui, UiKind::Menu))
-            .id(opener.id.with("menu"))
+            .id(popup_id)
             .kind(PopupKind::Menu)
             .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
             .accessible_name(bar.name)
@@ -223,28 +256,42 @@ impl Menu {
         } else {
             popup
         };
+        let mut tooltip = None;
+        let frame = Frame::popup(ui.style());
+        let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
+        let layout = ControlLayout::new(ui, ControlRole::Toolbar);
+        let (popup, height) =
+            ReasonTooltip::fit_menu(ui, popup, bar.items, bounds.y, layout.minimum.y.ceil());
         let result = popup.show(|ui| {
-            let frame = Frame::popup(ui.style());
-            let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
-            let layout = ControlLayout::new(ui, ControlRole::Toolbar);
             let mut width = ui.spacing().menu_width;
-            for text in bar
-                .items
-                .iter()
-                .flat_map(|item| std::iter::once(item.label).chain(item.reason))
-            {
+            for text in bar.items.iter().flat_map(|item| {
+                std::iter::once(item.label).chain(item.reason.and_then(item::Reason::inline))
+            }) {
                 let tile = Tile::new(ui, &layout, text, f32::INFINITY);
                 width = width.max(tile.size.x);
             }
             let width = width.min(bounds.x.floor()).max(layout.minimum.x);
             ui.set_width(width);
-            ScrollArea::vertical()
+            let scroll = ScrollArea::vertical()
                 .id_salt(bar.id)
-                .max_height(bounds.y)
-                .animated(false)
-                .show(ui, |ui| self.column(ui, &bar, parent, selected, &layout))
+                .max_height(height)
+                .animated(false);
+            let scroll = if height < bounds.y {
+                scroll.min_scrolled_height(layout.minimum.y)
+            } else {
+                scroll
+            };
+            scroll
+                .show(ui, |ui| {
+                    self.column(ui, &bar, parent, selected, &layout, &mut tooltip)
+                })
                 .inner
         })?;
+        if ui.memory(|mem| mem.has_focus(popup_id)) {
+            // Register the focusable menu itself while no command has focus.
+            ui.ctx()
+                .check_for_id_clash(popup_id, result.response.rect, "menu");
+        }
         if result.response.should_close() || result.inner.is_some() {
             let target = if result.inner.is_some() {
                 self.restore.take().unwrap_or(opener.id)
@@ -252,17 +299,20 @@ impl Menu {
                 opener.id
             };
             self.close(ui, target);
+        } else if let Some(tooltip) = tooltip {
+            tooltip.show(ui, result.response.rect);
         }
         result.inner
     }
 
-    fn column<K: Copy + Eq + AsIdSalt>(
+    fn column<'text, K: Copy + Eq + AsIdSalt>(
         &mut self,
         ui: &mut Ui,
-        bar: &Bar<'_, K>,
+        bar: &Bar<'text, K>,
         parent: Option<&str>,
         selected: Option<K>,
         layout: &ControlLayout,
+        tooltip: &mut Option<ReasonTooltip<'text>>,
     ) -> Option<Event<K>> {
         if !ui.is_sizing_pass()
             && let Some(id) = self.pending.take()
@@ -301,6 +351,11 @@ impl Menu {
                 draggable: false,
             };
             let response = tile.show(ui, target, &entry, selected);
+            if let Some(item::Reason::Tooltip(text)) = item.reason
+                && (response.contains_pointer() || (tooltip.is_none() && response.has_focus()))
+            {
+                *tooltip = Some(ReasonTooltip { owner: id, text });
+            }
             if !item.enabled && bar.menu_eligible(item) && ui.is_enabled() {
                 if response.contains_pointer() && ui.input(|input| input.pointer.primary_clicked())
                 {
@@ -328,7 +383,7 @@ impl Menu {
                 }
             }
             let activated = response.clicked() || access == Some(id);
-            if let Some(child) = item.child(id, bar.focus_disabled) {
+            if let Some(child) = bar.child(item) {
                 if activated || (response.has_focus() && keyboard::take(ui, Key::ArrowRight)) {
                     self.trail.push(id);
                     self.pending = child.menu_stop(ui, None);

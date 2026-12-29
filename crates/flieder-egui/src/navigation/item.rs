@@ -1,4 +1,3 @@
-use super::Bar;
 #[cfg(feature = "icons")]
 use crate::icons::Icon;
 use egui::accesskit::Role;
@@ -30,13 +29,28 @@ pub struct Item<'a, K> {
     pub(super) label: &'a str,
     pub(super) kind: Kind<'a, K>,
     pub(super) enabled: bool,
-    pub(super) reason: Option<&'a str>,
+    pub(super) reason: Option<Reason<'a>>,
     pub(super) shortcut: Option<&'a str>,
     pub(super) access: Option<Key>,
     pub(super) separate: bool,
     pub(super) close: Option<&'a str>,
     #[cfg(feature = "icons")]
     pub(super) icon: Option<Icon>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Reason<'text> {
+    Inline(&'text str),
+    Tooltip(&'text str),
+}
+
+impl<'text> Reason<'text> {
+    pub(super) const fn inline(self) -> Option<&'text str> {
+        match self {
+            Self::Inline(text) => Some(text),
+            Self::Tooltip(_) => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -91,15 +105,22 @@ impl<'a, K: Copy> Item<'a, K> {
         }
     }
 
-    /// Blocks activation and skips the item unless menu focus is enabled with [`Bar::focus_disabled`].
+    /// Blocks activation and skips the item unless [`super::Bar::focus_disabled`] is enabled.
     pub const fn disabled(mut self) -> Self {
         self.enabled = false;
         self
     }
 
-    /// Disables the command and shows its localised explanation in the menu and in AccessKit.
+    /// Disables the command and shows its localised explanation below the caption and in AccessKit.
     pub const fn disabled_with_reason(mut self, reason: &'a str) -> Self {
-        self.reason = Some(reason);
+        self.reason = Some(Reason::Inline(reason));
+        self.disabled()
+    }
+
+    /// Disables the command and shows its localised explanation in a menu tooltip on hover or focus.
+    /// AccessKit retains the description even when the tooltip is closed.
+    pub const fn disabled_with_tooltip(mut self, reason: &'a str) -> Self {
+        self.reason = Some(Reason::Tooltip(reason));
         self.disabled()
     }
 
@@ -166,21 +187,6 @@ impl<'a, K: Copy> Item<'a, K> {
             Kind::Tab => Some(Event::Select(self.key)),
             Kind::Check(_) | Kind::Radio(_) | Kind::Command => Some(Event::Activate(self.key)),
             Kind::Submenu(_) => None,
-        }
-    }
-
-    pub(super) const fn child(&self, id: Id, focus_disabled: bool) -> Option<Bar<'a, K>> {
-        if self.enabled
-            && let Kind::Submenu(children) = self.kind
-        {
-            Some(Bar {
-                id,
-                name: self.label,
-                items: children,
-                focus_disabled,
-            })
-        } else {
-            None
         }
     }
 }

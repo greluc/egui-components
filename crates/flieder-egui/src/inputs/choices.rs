@@ -1,32 +1,12 @@
-use egui::accesskit::{Role, Toggled};
-use egui::{AsIdSalt, Checkbox, Id, Key, Label, Memory, Ui, UiBuilder};
-use flieder_design::ControlRole;
+use egui::accesskit::Role;
+use egui::{AsIdSalt, Id, Key, Label, Memory, Ui, UiBuilder};
 
 use super::{option, roving};
-use crate::{ControlLayout, ViewTheme};
 
-/// Shows a two-state or mixed checkbox and returns the requested binary state.
-#[must_use]
-pub fn check(ui: &mut Ui, id: Id, label: &str, state: Toggled) -> Option<bool> {
-    ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
-        let layout = ControlLayout::new(ui, ControlRole::Action);
-        ui.spacing_mut().interact_size = layout.minimum;
-        ui.style_mut().override_font_id = Some(layout.font);
-        let mut checked = state == Toggled::True;
-        let response =
-            ui.add(Checkbox::new(&mut checked, label).indeterminate(state == Toggled::Mixed));
-        ui.ctx()
-            .accesskit_node_builder(response.id, |node| node.set_toggled(state));
-        if response.has_focus() {
-            ViewTheme::paint_focus(
-                ui,
-                &response,
-                ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-            );
-        }
-        response.changed().then_some(checked)
-    })
-    .inner
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum RadioLayout {
+    Column,
+    Wrapped,
 }
 
 /// How a platform receives the current value of a closed combo box.
@@ -53,9 +33,9 @@ impl Default for Bridge {
 #[derive(Clone, Copy, Debug)]
 #[must_use]
 pub struct Choice<'label, K> {
-    pub(super) key: K,
-    pub(super) label: &'label str,
-    pub(super) enabled: bool,
+    pub(crate) key: K,
+    pub(crate) label: &'label str,
+    pub(crate) enabled: bool,
 }
 
 impl<'label, K> Choice<'label, K> {
@@ -81,9 +61,11 @@ impl<'label, K> Choice<'label, K> {
 pub struct Choices<'items, K> {
     pub(super) id: Id,
     pub(super) label: &'items str,
+    pub(super) hint: Option<&'items str>,
     pub(super) items: &'items [Choice<'items, K>],
     pub(super) bridge: Bridge,
     pub(super) access: Option<Key>,
+    pub(super) radio_layout: RadioLayout,
 }
 
 impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
@@ -92,10 +74,18 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
         Self {
             id,
             label,
+            hint: None,
             items,
             bridge: Bridge::default(),
             access: None,
+            radio_layout: RadioLayout::Column,
         }
+    }
+
+    /// Shows a localised hint below the combo box and in its accessible description.
+    pub const fn with_hint(mut self, hint: Option<&'items str>) -> Self {
+        self.hint = hint;
+        self
     }
 
     /// Selects the accessibility bridge explicitly for a custom host.
@@ -110,6 +100,23 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
         self
     }
 
+    /// Places radio buttons side by side, wrapping whole options onto further rows.
+    ///
+    /// ```
+    /// use egui::{Id, Ui};
+    /// use flieder_egui::inputs::{Choice, Choices};
+    ///
+    /// fn tool(ui: &mut Ui, current: u8) -> Option<u8> {
+    ///     let tools = [Choice::new(0, "Select"), Choice::new(1, "Measure")];
+    ///     Choices::new(Id::unique("tool"), "Tool", &tools).radio_wrapped(ui, current)
+    /// }
+    /// ```
+    #[must_use]
+    pub fn radio_wrapped(mut self, ui: &mut Ui, selected: K) -> Option<K> {
+        self.radio_layout = RadioLayout::Wrapped;
+        self.radio(ui, selected)
+    }
+
     /// Shows a single keyboard stop where arrows move and select together.
     #[must_use]
     pub fn radio(self, ui: &mut Ui, selected: K) -> Option<K> {
@@ -119,18 +126,26 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             .accessibility_label(self.label);
         ui.scope_builder(group, |ui| {
             ui.add(Label::new(self.label).wrap());
-            let previous = ui.memory(Memory::focused);
-            let active = roving::current(ui, &self, selected, Role::RadioButton)?;
-            let activated = option::show(ui, &self, Role::RadioButton, active, selected);
-            activated.or_else(|| {
-                let target = self.id.with(active.key);
-                (active.enabled
-                    && active.key != selected
-                    && previous != Some(target)
-                    && ui.memory(|mem| mem.has_focus(target)))
-                .then_some(active.key)
-            })
+            let draw = |ui: &mut Ui| self.choose(ui, selected, Role::RadioButton);
+            match self.radio_layout {
+                RadioLayout::Column => draw(ui),
+                RadioLayout::Wrapped => ui.horizontal_wrapped(draw).inner,
+            }
         })
         .inner
+    }
+
+    pub(super) fn choose(&self, ui: &mut Ui, selected: K, role: Role) -> Option<K> {
+        let previous = ui.memory(Memory::focused);
+        let active = roving::current(ui, self, selected, role)?;
+        let activated = option::show(ui, self, role, active, selected);
+        activated.or_else(|| {
+            let target = self.id.with(active.key);
+            (active.enabled
+                && active.key != selected
+                && previous != Some(target)
+                && ui.memory(|mem| mem.has_focus(target)))
+            .then_some(active.key)
+        })
     }
 }

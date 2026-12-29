@@ -6,7 +6,7 @@ use egui::{Color32, Galley, Id, Rect, Response, Shape, Stroke, StrokeKind, Ui, V
 use flieder_design::metrics;
 
 use super::Item;
-use super::item::Kind;
+use super::item::{Kind, Reason};
 use super::target::{self, Target};
 #[cfg(feature = "icons")]
 use crate::icons::IconSize;
@@ -107,7 +107,7 @@ impl Tile {
             }
             tile.shortcut = Some(text);
         }
-        if let Some(reason) = item.reason {
+        if let Some(Reason::Inline(reason)) = item.reason {
             let text = ui.painter().layout(
                 reason.to_owned(),
                 layout.font.clone(),

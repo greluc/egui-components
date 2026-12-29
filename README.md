@@ -10,10 +10,13 @@ See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
 
-**Flieder UI 0.4.1** adds [focusable disabled commands](docs/design/disabled-commands.md)
-and [context menu outcomes](docs/design/collection-selection.md).
-See the [keyboard changes](docs/design/verification.md#flieder-ui-041)
-before updating a host.
+**Flieder UI 0.5.0** adds [editable forms](docs/design/form-dialog.md),
+[shortcut recording and search](docs/design/shortcut-settings.md),
+[settings and feedback](docs/design/settings-and-feedback.md) and
+[cell navigation](docs/design/collection-selection.md#cell-navigation-and-row-names).
+See the [migration checks](docs/design/verification.md#flieder-ui-050)
+before updating a host. The [offline print example](web/print.html)
+uses the separate web styles.
 
 Flieder UI 0.4.0 introduced [portable themes](docs/portable-themes.md)
 and [Fluent extensions](docs/fluent-extensions.md). A theme editor can change
@@ -61,7 +64,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.4.1", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.5.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

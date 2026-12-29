@@ -3,7 +3,7 @@
 use egui::accesskit::Role;
 use egui::{Id, Key, Modifiers, PointerButton, Ui};
 use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::collections::{Collection, Column, DataError, Selection, State};
 use flieder_egui::navigation::{self, Bar, ContextMenuOutcome, Event, Item};
 
@@ -41,12 +41,11 @@ fn draw(ui: &mut Ui, host: &mut Host) {
         host.target = Some(menu.key);
     }
     let items = [Item::command(1, "Save")];
-    let bar = Bar::new(menu_id, "File actions", &items);
-    let outcome = bar.context_menu_outcome_at(
-        ui,
-        &table.response,
-        table.menu.map(|menu| menu.place.anchor()),
-    );
+    if host.target.is_some() {
+        assert!(table.opened.is_none(), "no activation beneath a menu");
+    }
+    let bar = Bar::new(menu_id, "File actions", &items).without_pointer_preselection();
+    let outcome = bar.context_menu_for(ui, &table.response, table.menu.map(|menu| menu.place));
     if outcome != ContextMenuOutcome::Open {
         let target = host.target.take();
         if let ContextMenuOutcome::Chosen(event) = outcome {
@@ -123,6 +122,38 @@ fn pointed_menu() -> Result<Harness<'static, Host>, DataError> {
     assert_eq!(host.state().target, Some(20), "pointed row");
     host.get_by_role_and_label(Role::Menu, "File actions");
     Ok(host)
+}
+
+#[test]
+fn enter_waits_for_a_deliberate_choice_on_the_original_row() -> Result<(), DataError> {
+    let mut host = pointed_menu()?;
+    assert!(host.get_by_role(Role::Menu).is_focused(), "focus the menu");
+    host.key_press(Key::Enter);
+    host.run();
+    assert_eq!(host.state().choices, [], "no implicit command");
+    assert_eq!(host.state().target, Some(20), "retain the target");
+    host.state_mut().rows.set_rows([20, 10])?;
+    host.run();
+    host.key_press(Key::ArrowDown);
+    host.run();
+    assert!(
+        host.get_by_label("Save").is_focused(),
+        "first deliberate choice"
+    );
+    host.key_press(Key::Enter);
+    host.run();
+    assert_eq!(
+        host.state().choices,
+        [(Some(20), Event::Activate(1))],
+        "original key after sorting"
+    );
+    assert!(
+        host.get_by_role(Role::Grid)
+            .accesskit_node()
+            .is_focused_in_tree(),
+        "back to the grid"
+    );
+    Ok(())
 }
 
 #[test]

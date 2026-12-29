@@ -1,11 +1,8 @@
 use egui::accesskit::{Invalid, Live};
-use egui::{
-    Align2, Id, Label, Response, RichText, Stroke, StrokeKind, TextBuffer, TextEdit, Ui, UiBuilder,
-    Widget,
-};
-use flieder_design::ControlRole;
+use egui::{Id, Label, Response, RichText, Stroke, StrokeKind, Ui, UiBuilder, Widget};
 
-use crate::{ControlLayout, ViewTheme};
+use crate::ViewTheme;
+use crate::dialog::FormPass;
 
 /// A visible wrapping label and optional correction for one editable native widget.
 /// The widget must return the response of the focusable control.
@@ -43,15 +40,18 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
     }
 }
 
-impl<'copy, 'input> Field<'copy, TextEdit<'input>> {
-    /// Builds a single-line search input with the current density and a permanent label.
-    pub fn search(ui: &Ui, id: Id, label: &'copy str, query: &'input mut dyn TextBuffer) -> Self {
-        let layout = ControlLayout::new(ui, ControlRole::Search);
-        let editor = TextEdit::singleline(query)
-            .font(layout.font)
-            .min_size(layout.minimum)
-            .align(Align2::LEFT_CENTER);
-        Self::new(id, label, editor)
+impl ViewTheme {
+    pub(crate) fn paint_hint<'copy>(
+        ui: &mut Ui,
+        response: &Response,
+        hint: Option<&'copy str>,
+    ) -> Option<&'copy str> {
+        let message = hint.filter(|copy| !copy.trim().is_empty())?;
+        ui.add(Label::new(RichText::new(message).small().weak()).wrap());
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_description(message);
+        });
+        Some(message)
     }
 }
 
@@ -67,16 +67,11 @@ impl<Control: Widget> Widget for Field<'_, Control> {
                     ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
                 );
             }
-            let hint = self.hint.filter(|copy| !copy.trim().is_empty());
-            if let Some(message) = hint {
-                ui.add(Label::new(RichText::new(message).small().weak()).wrap());
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_description(message);
-                });
-            }
+            let hint = ViewTheme::paint_hint(ui, &response, self.hint);
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);
             }
+            FormPass::register(ui, &response, self.error);
             response
         })
         .inner

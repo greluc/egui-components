@@ -12,11 +12,17 @@ const ROWS: f32 = 12.0;
 
 impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
     /// Opens a named list at the current choice and returns a key only on confirmation.
+    /// Confirming the current choice returns `Some(selected)`.
     #[must_use]
     pub fn combo(self, ui: &mut Ui, selected: K) -> Option<K> {
+        self.combo_response(ui, selected).1
+    }
+
+    pub(super) fn combo_response(self, ui: &mut Ui, selected: K) -> (Response, Option<K>) {
         let current = self.items.iter().find(|item| item.key == selected);
         let value = current.map_or("", |item| item.label);
-        let field = Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value));
+        let field =
+            Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");
         let open = Popup::is_id_open(ui.ctx(), popup);
@@ -35,10 +41,8 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             });
         let cancel = enabled
             && open
-            && ui.input_mut(|input| {
-                input.consume_key(Modifiers::NONE, Key::Escape)
-                    || input.consume_key(Modifiers::NONE, Key::Tab)
-            });
+            && (crate::Action::take_cancel(ui)
+                || ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Tab)));
         let toggle = response.clicked() || shortcut;
         let mut chosen = None;
         if open && !enabled {
@@ -75,7 +79,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         {
             self.closed_value(ui, &response, item);
         }
-        chosen
+        (response, chosen)
     }
 
     fn closed_value(self, ui: &mut Ui, response: &Response, item: &Choice<'_, K>) {

@@ -5,6 +5,9 @@ uses one set of illustrative review counts to show a chart, a short table,
 a virtual table, two workspace layouts and an offline help page. Open
 **Controls** to try English and German Fluent labels, a reversible byline
 preview, validation, disabled and primary actions, and a polite status.
+Drag the byline or adjust its labelled position controls with the keyboard.
+The text size slider and the marker share a host-owned reset. Both use
+[explicit commit events](inputs.md#position-previews-and-reversible-sliders).
 Open **Theme** to select a preset or preview an accent in `#RRGGBB` form.
 **Apply** retains the accent for this session. **Cancel** restores the
 confirmed choice and **Reset** returns to violet. The saved colour stays
@@ -21,18 +24,18 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-Flieder UI 0.4.1 provides independent `tiles` and `dock`
+Flieder UI 0.5.0 provides independent `tiles` and `dock`
 features on `flieder-egui`. For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 use the following pins.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.4.1", features = ["tiles"] }
+flieder-egui = { version = "=0.5.0", features = ["tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
-To evaluate a neighbouring checkout, replace `version = "=0.4.1"` with
+To evaluate a neighbouring checkout, replace `version = "=0.5.0"` with
 `path = "../flieder/crates/flieder-egui"`. Add `icons` for shared outlines.
 The [panel comparison](tiles-comparison.md) covers the host's own window
 management and the adapter's drawing and input responses.
@@ -128,7 +131,8 @@ starts with two personal accents under the same custom ID in Dark, then
 restores the brand default and exercises all four modes. It checks the
 CSS canvas, body text and summary accent from the same document against
 the resolved palette. The page reports computed colours through IPC.
-The PNGs show the separate egui framebuffer.
+The PNGs show the separate egui framebuffer. Each sample includes a
+`controls-<name>.png` capture of the form alongside the overview.
 
 | Mode and seed | Canvas and text reported by WebView2 | Summary accent | Native overview |
 | --- | --- | --- | --- |

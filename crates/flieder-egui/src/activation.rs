@@ -1,4 +1,5 @@
 use egui::accesskit;
+use egui::os::OperatingSystem;
 use egui::{Event, Key, KeyboardShortcut, Modifiers, PointerButton, Response, TouchPhase, Ui};
 
 use crate::Action;
@@ -22,7 +23,21 @@ impl Action<'_> {
         if !interactive(ui, &response) {
             return false;
         }
-        let triggered = ui.input_mut(|input| {
+        Self::take_shortcut(ui, shortcut) || response.clicked()
+    }
+
+    pub(crate) fn take_cancel(ui: &Ui) -> bool {
+        Self::take_escape(ui)
+            || (ui.ctx().os() == OperatingSystem::Mac
+                && Self::take_shortcut(ui, KeyboardShortcut::new(Modifiers::COMMAND, Key::Period)))
+    }
+
+    pub(crate) fn take_escape(ui: &Ui) -> bool {
+        Self::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Escape))
+    }
+
+    pub(crate) fn take_shortcut(ui: &Ui, shortcut: KeyboardShortcut) -> bool {
+        ui.input_mut(|input| {
             let Some(index) = input.events.iter().position(|event| matches!(event,
                 Event::Key { key, pressed: true, repeat: false, modifiers, .. }
                     if *key == shortcut.logical_key && modifiers.matches_exact(shortcut.modifiers)
@@ -31,8 +46,7 @@ impl Action<'_> {
             };
             input.events.remove(index);
             true
-        });
-        triggered || response.clicked()
+        })
     }
 }
 

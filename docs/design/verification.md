@@ -1,5 +1,35 @@
 # Verification and migration
 
+## Flieder UI 0.5.0
+
+Upgrade the three direct Flieder pins together after checking the registry
+archives. Keep the existing features, egui 0.38.1 and egui_tiles 0.19.0.
+The Rust minima remain 1.99 for design and localisation and 1.100 for
+the adapter. Keep the [0.4.1 checks](#flieder-ui-041). There is no theme
+file or Fluent catalogue migration.
+
+1. Exercise [forms](form-dialog.md), [shortcut recording and search](shortcut-settings.md)
+   and [settings and feedback](settings-and-feedback.md) with the host's
+   translations. Verify cancellation before dispatching shortcuts. Handle
+   `NumberEvent::Cleared` separately from zero in optional fields.
+2. Keep the current mode when [a profile is confirmed again](choice-popup.md#profile-hints-and-repeated-choices).
+   Check both descriptions and focus after Command+Period on macOS.
+3. Choose [tooltip or inline reasons](disabled-commands.md). For menus
+   that wait for an explicit pointer choice, preserve the input source
+   with `context_menu_for`. Retest [table focus and row names](collection-selection.md#cell-navigation-and-row-names)
+   after sorting, filtering and changing workspaces.
+4. Check [position previews and slider decisions](inputs.md#position-previews-and-reversible-sliders)
+   against the last committed value. Verify page jumps, progress text
+   and control names in the accessibility tree.
+5. For offline pages, adopt the [web styles](../../web/README.md)
+   separately. Test the screen palette, print palette and both A4
+   orientations with the host's own print engine.
+
+Run the [public examples](shortcut-settings.md) and `cargo run --locked -p flieder-egui --example position_and_slider`.
+Check physical input, speech, text composition and high contrast on each
+supported platform. To roll back, revert the new calls and restore the
+tested 0.4.1 pins, lockfile and previous web styles.
+
 ## Flieder UI 0.4.1
 
 Keep the [0.4.0 checks](#flieder-ui-040). Pin all three public crates

@@ -5,6 +5,7 @@ mod context_menu_outcome;
 mod item;
 mod keyboard;
 mod menu;
+mod reason_tooltip;
 mod strip;
 mod target;
 mod tile;

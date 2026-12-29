@@ -113,6 +113,78 @@ An optional second fieldset can offer `name="print"` with values
 the screen choice, as does a fixed `data-print="light"` on the root.
 The host can restore saved choices by rendering the checked attributes.
 
+### Keep fixed screen and print colours independent
+
+By default, `forced-colors: active` sets the colour variables to system
+colours for every choice, including print. To limit this mapping to the
+checked System radio on screen, opt in on the root of a page that uses
+`tokens-radio.css`. Keep the screen fieldset above and add a print group.
+
+```html
+<html lang="en-GB" data-flieder-forced-colors="system-screen">
+```
+
+```html
+<fieldset class="scheme">
+  <legend>Print colours</legend>
+  <label><input type="radio" name="print" value="light" checked>Light</label>
+  <label><input type="radio" name="print" value="dark">Dark</label>
+  <label><input type="radio" name="print" value="dark-contrast">Dark high contrast</label>
+  <label><input type="radio" name="print" value="light-contrast">Light high contrast</label>
+</fieldset>
+```
+
+In this mode, choose either `print` or `paper` as the group name. Both
+accept the same contrast aliases as `scheme`. Omit `data-print="light"`
+when offering a choice because it always requests Light. Without a fixed
+print selection, the usual print defaults apply.
+
+In Light, the print canvas takes its white from `--flieder-panel`. This
+also applies when printing follows a light screen choice. Use
+`<body class="flieder">` with the two stylesheets above. Both the page
+and its body use the print canvas. Light on screen keeps its own surface.
+
+The four fixed screen choices and all four print choices keep their
+colour variables under forced colours. Returning to System on screen
+immediately restores system colours. A script restoring a saved choice
+can set the radio's `checked` property. Keep `forced-color-adjust: auto`
+so the browser can override rendered colours in every mode.
+
+### Choose the A4 page layout
+
+Open the [offline print example](print.html) with JavaScript disabled.
+Tab moves between Screen, Print colours and Page layout. Arrow keys
+change the current choice. The example starts with System on screen,
+Light on paper and A4 portrait. Change the screen colour and open print
+preview to check that the paper choices are independent.
+
+Use `tokens-radio.css` followed by `flieder.css`. Set `data-flieder-page="a4"`
+on the root and add this group alongside the colour groups. This also
+enables the four independent print palettes. Set
+`data-flieder-forced-colors="system-screen"` separately if required.
+
+```html
+<fieldset class="scheme">
+  <legend>Page layout</legend>
+  <label><input type="radio" name="orientation" value="portrait" checked>A4 portrait</label>
+  <label><input type="radio" name="orientation" value="landscape">A4 landscape</label>
+</fieldset>
+```
+
+| Choice | Group `print` | Equivalent in `paper` |
+| --- | --- | --- |
+| Light | `light` | `light` |
+| Dark | `dark` | `dark` |
+| Dark high contrast | `dark-contrast` | `contrast-dark` |
+| Light high contrast | `light-contrast` | `contrast-light` |
+
+Both groups accept either order of the contrast keys. Use only one group
+in a document. Portrait requests 20 mm on every side. Landscape requests
+20 mm at the sides and 15 mm at the top and bottom. These are named CSS
+pages. Check support in the host's print engine and print at actual size.
+Omit the A4 attribute on technical drawings and labels with their own page
+sizes. Their print geometry remains with the host.
+
 ## Reproduce the checks
 
 The gallery runs offline without runtime packages. The [private test
@@ -144,5 +216,25 @@ Alternatively use matching preinstalled engines via `FLIEDER_CHROMIUM`,
 cover. The [radio tests](tests/radio.cjs) disable JavaScript, exercise
 keyboard selection and print, and simulate fine, coarse, mixed and
 absent pointer signals at 320 CSS pixels and enlarged text. Chromium
-also emulates increased contrast and forced colours. Browser emulation
-cannot replace real touch and assistive technology.
+also emulates increased contrast. The [forced colour tests](tests/forced-colours.cjs)
+check the screen and print variables in all three engines with and without
+JavaScript. They compare the computed backgrounds of `html` and `body`
+with each print palette, including white for Light. With forced colours
+enabled, browsers that adjust colours use the system canvas as the
+reference. Browser emulation cannot replace real touch and assistive technology.
+
+The [page format tests](tests/page-format.cjs) use the keyboard to select
+every palette and orientation before and after a screen change. Chromium
+produces an in-memory PDF for each combination. The tests measure the sheet
+and all four margins at 100% and check independent drawing and label sizes.
+
+To check an existing host, use an offline copy of its page with the same
+labels, scripts and styles. Swap only the token sheet and add the root
+attribute. Repeat each screen and print choice with scripts enabled and
+disabled. Compare the 15 colour variables and the body's computed background
+against the host. For Light print without forced colours,
+`getComputedStyle(document.documentElement).backgroundColor` and
+`getComputedStyle(document.body).backgroundColor` should both report
+`rgb(255, 255, 255)`. Return to System on screen with forced colours active
+and check that `--flieder-canvas` reads `Canvas` again. Check any host-specific
+chart or illustration rules separately.

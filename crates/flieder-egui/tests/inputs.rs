@@ -1,6 +1,7 @@
 //! Permanent input names, IME handling, correction links and selection.
 
 use egui::accesskit::{Action, Invalid, Live, Role};
+use egui::os::OperatingSystem;
 use egui::{Event, Id, ImeEvent, Key, Modifiers, OutputCommand, Ui};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -32,6 +33,36 @@ fn form(ui: &mut Ui, state: &mut Form) {
         state.commits += 1;
     }
     Edit::new(Id::unique("owner"), "Owner").read_only(ui, "Jo Smith");
+}
+
+#[test]
+fn command_period_discards_only_a_mac_draft() {
+    for os in [
+        OperatingSystem::Mac,
+        OperatingSystem::Windows,
+        OperatingSystem::Nix,
+    ] {
+        let mut host = Harness::builder()
+            .with_os(os)
+            .build_ui_state(form, Form::default());
+        host.key_press(Key::Tab);
+        host.run();
+        host.event(Event::Text("Draft".into()));
+        host.run();
+        host.key_press_modifiers(Modifiers::COMMAND, Key::Period);
+        host.run();
+        let expected = if os == OperatingSystem::Mac {
+            ""
+        } else {
+            "Draft"
+        };
+        assert_eq!(host.state().draft, expected, "draft on {os:?}");
+        assert_eq!(host.state().commits, 0, "no commit on {os:?}");
+        assert!(
+            host.get_by_label("Folder name").is_focused(),
+            "field focus on {os:?}"
+        );
+    }
 }
 
 #[test]

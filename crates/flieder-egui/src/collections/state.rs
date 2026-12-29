@@ -27,6 +27,7 @@ pub struct State<K> {
     pub(super) rows: Projection<K>,
     pub(super) selection: Selection,
     pub(super) index: usize,
+    pub(super) column: usize,
     pub(super) viewport: Viewport,
     pub(super) sort: Option<Sort>,
     pub(super) header: Option<usize>,
@@ -45,6 +46,7 @@ impl<K: Copy + Eq + Hash> State<K> {
             rows: Projection::empty(),
             selection,
             index: 0,
+            column: 0,
             viewport: Viewport::default(),
             sort: None,
             header: None,
@@ -162,8 +164,7 @@ impl<K: Copy + Eq + Hash> State<K> {
 
     fn update(&mut self, change: impl FnOnce(&mut Self)) {
         let first = self.rows.get(self.viewport.first());
-        let visible = (self.viewport.first()..self.viewport.first() + self.viewport.page())
-            .contains(&self.index);
+        let visible = self.viewport.contains(self.index);
         let current = self.preferred.or_else(|| self.current());
         change(self);
         self.rows.refresh(&self.expanded);

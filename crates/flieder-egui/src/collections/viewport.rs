@@ -60,6 +60,10 @@ impl Viewport {
     pub(super) fn page(&self) -> usize {
         lines(self.height, self.stride).max(1)
     }
+
+    pub(super) fn contains(&self, index: usize) -> bool {
+        index >= self.first && points(index - self.first, self.stride) < self.offset + self.height
+    }
 }
 
 #[expect(

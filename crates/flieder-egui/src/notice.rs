@@ -1,7 +1,11 @@
 use egui::accesskit::{Live, Role};
 use egui::{
-    Color32, CornerRadius, Frame, Id, Label, Margin, Response, RichText, Ui, UiBuilder, Widget,
+    AsIdSalt, Color32, CornerRadius, Frame, Id, InnerResponse, Label, Margin, Response, RichText,
+    Ui, UiBuilder, Widget,
 };
+
+use crate::Action;
+use crate::inputs::Choice;
 
 /// Announcement priority independent of the application's colour scheme.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -25,13 +29,14 @@ pub struct NoticeStyle {
     pub radius: CornerRadius,
 }
 
-/// A wrapping, non-interactive message with a live accessibility node.
+/// A wrapping message with a live accessibility node and optional responses.
 #[must_use]
 pub struct Notice<'message> {
     id: Option<Id>,
     message: &'message str,
     severity: Severity,
     style: NoticeStyle,
+    focus_first: bool,
 }
 
 impl<'message> Notice<'message> {
@@ -42,6 +47,7 @@ impl<'message> Notice<'message> {
             message,
             severity,
             style,
+            focus_first: false,
         }
     }
 
@@ -51,7 +57,54 @@ impl<'message> Notice<'message> {
         self
     }
 
-    fn show(self, ui: &mut Ui) -> Response {
+    /// Requests focus on the first enabled answer for this frame.
+    pub const fn focus_first(mut self) -> Self {
+        self.focus_first = true;
+        self
+    }
+
+    /// Shows a named group and returns the stable key of the chosen answer.
+    /// Use [`Self::with_id`] and a distinct key for each answer to retain focus across reordering.
+    #[must_use]
+    pub fn show_actions<K: Copy + AsIdSalt>(
+        self,
+        ui: &mut Ui,
+        name: &str,
+        answers: &[Choice<'_, K>],
+    ) -> Option<K> {
+        let id = self.id.unwrap_or_else(|| ui.next_auto_id());
+        let group = UiBuilder::new()
+            .scope_id(id)
+            .accessibility_role(Role::Group)
+            .accessibility_label(name);
+        ui.scope_builder(group, |ui| {
+            self.show(ui, |ui| {
+                let mut focus = self.focus_first;
+                let mut selected = None;
+                ui.horizontal_wrapped(|ui| {
+                    for answer in answers {
+                        let button = Action::new(id.with(answer.key), answer.label);
+                        let response = ui.add_enabled(answer.enabled, button);
+                        if focus
+                            && response.enabled()
+                            && ui.memory(|memory| memory.allows_interaction(ui.layer_id()))
+                        {
+                            response.request_focus();
+                            focus = false;
+                        }
+                        if response.clicked() && selected.is_none() {
+                            selected = Some(answer.key);
+                        }
+                    }
+                });
+                selected
+            })
+            .inner
+        })
+        .inner
+    }
+
+    fn show<R>(&self, ui: &mut Ui, actions: impl FnOnce(&mut Ui) -> R) -> InnerResponse<R> {
         let style = self.style;
         let (role, live) = match self.severity {
             Severity::Warning => (Role::Status, Live::Polite),
@@ -69,18 +122,20 @@ impl<'message> Notice<'message> {
                     node.set_label(self.message);
                     node.set_live(live);
                 });
+                actions(ui)
             })
-            .response
     }
 }
 
 impl Widget for Notice<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         if let Some(id) = self.id {
-            ui.scope_builder(UiBuilder::new().scope_id(id), |ui| self.show(ui))
-                .inner
+            ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
+                self.show(ui, |_| ()).response
+            })
+            .inner
         } else {
-            self.show(ui)
+            self.show(ui, |_| ()).response
         }
     }
 }
