@@ -80,9 +80,17 @@ impl Menu {
             let active = |id| mem.has_focus(id) || mem.had_focus_last_frame(id);
             stop.is_some_and(active) || active(bar.id.with("overflow"))
         });
+        if responsive && self.open.is_none() && !on_bar {
+            let current = ui.memory(Memory::focused);
+            // A text field can surrender focus on press, before the title's click.
+            if current.is_some() || !ui.input(|i| i.pointer.any_down() || i.pointer.any_released())
+            {
+                self.restore = current;
+            }
+        }
         let toggle = self.alt.enters_bar(ui);
         let leave = responsive
-            && (on_bar || self.open.is_some())
+            && self.open.is_some()
             && ui.input_mut(|input| {
                 input.consume_key(Modifiers::NONE, Key::Tab)
                     || input.consume_key(Modifiers::SHIFT, Key::Tab)
@@ -98,7 +106,9 @@ impl Menu {
                 ui.memory_mut(|mem| mem.surrender_focus(id));
             }
         } else if toggle && let Some(stop) = stop {
-            self.restore = ui.memory(Memory::focused);
+            if !responsive {
+                self.restore = ui.memory(Memory::focused);
+            }
             keyboard::focus(ui, stop);
         } else if responsive
             && self.trail.is_empty()

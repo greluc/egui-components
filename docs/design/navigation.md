@@ -80,9 +80,19 @@ The host owns the native macOS menu and independent protected actions.
 
 Up opens at the last enabled entry. Down opens at the first. Left and
 Right cycle the open top-level menus. Nested menus take precedence.
-Moving the pointer across titles switches an open menu. Escape backs
-out one level. Tab and Shift+Tab leave the active menu and restore the
-invoker. Keep dispatch and global key registration in the application.
+Moving the pointer across titles switches an open menu. The closed bar
+is one Tab stop in either direction. Left and Right move between titles.
+With a menu open, Tab and Shift+Tab close it and restore the invoker.
+Escape backs out one level at a time. Leaving the bar returns focus to
+the previous control, including after a pointer click or an access key.
+Keep dispatch and global key registration in the application.
+
+Forward explicit left Alt press and release events. A modifier flag on
+its own cannot identify the key. Right Alt, AltGr, repeat, another key,
+text, a pointer button, wheel input or loss of window focus cancels entry.
+Alt plus a title's access key opens it once. Hosts without left Alt
+events can offer F10. The [keyboard tests](../../crates/flieder-egui/tests/menu_keyboard.rs)
+exercise all four entry routes with a text field and a scrolling bar.
 
 The [small-window tests](../../crates/flieder-egui/tests/responsive_menu.rs)
 use the German and English title sequences from Spurwerk #396 and #397.
@@ -107,7 +117,7 @@ and retains the full name in the tooltip and overflow.
 
 | Region | Keyboard |
 | --- | --- |
-| Menu bar | F10 or Alt enters and leaves the bar. Left and Right move, Down or Enter opens a menu. |
+| Menu bar | F10 or left Alt alone enters and leaves the bar. Left and Right move, Down or Enter opens a menu. |
 | Menu | Up, Down, Home and End move. Right opens a submenu. Escape, Left or the touch control labelled with the parent name returns one level. A mnemonic activates its entry. |
 | Context menu | Shift+F10 or the Menu key at the focused control. Secondary click, long press and the AccessKit ShowContextMenu action also open it. |
 | Toolbar | One Tab stop. F6 focuses the region, Left and Right move between commands. |
