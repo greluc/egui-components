@@ -91,6 +91,61 @@ resolves the error and transparent Stop roles to protected colours.
 It can retain the previous display while asking for a decision.
 The four common palettes still meet their contrast requirements.
 
+## A full library of user packages
+
+Four further Windows tests passed against Flieder
+`65a766ad8be4aef809df17768416e43608be58ca821a99fc450f087a79fcdda3`.
+Build each export separately with its own theme resolver, `NativeFileService`
+and folder reader. Use `user-packs` for #396 and `data-root` for #397.
+The isolated host ran a migration and a directory limit test for each revision.
+
+1. Start with **256 user package folders**, `pack-000` through `pack-255`,
+   each with a manifest and a colour file. Bundled themes are additional.
+   The test wrote 256 separate schema 2 documents alongside the folders.
+   Each held its original texts in one optional extension. The registered
+   validator parsed the pack and checked the manifest ID against the shared ID.
+2. Read both representations, compare the sources and group each verified
+   pair by ID before installation. Both resolvers accepted all 256 user
+   packages. All IDs, German names and previous modes matched. On restart
+   the host wrote zero copies and the installed themes matched exactly.
+3. As a counterexample, add one visible folder named `a-duplicate` with
+   the contents of `pack-000`. Both readers counted directories in name
+   order before checking identity. Both returned `TooManyPacks` for
+   `pack-255`, the selected profile. Deduplicating after this scan cannot
+   recover the displaced package. A migration must keep generated copies
+   out of the legacy folder count or pair them before applying that limit.
+
+| Consumer | Selection and import checks |
+| --- | --- |
+| #396 | The extracted `look.rs` selector retained `pack-254` for light, `pack-253` based on Dimmed for dark and `pack-255` for no preference. Both high-contrast signals chose the matching bundled theme. With system following off, all five signals retained `pack-255`. The real ZIP reader accepted the same pack at the archive root and inside one folder. Installing the latter and importing it again at capacity preserved all 256 identities and required zero further copies. |
+| #397 | The extracted `workbench.rs` lookup selected the fixed `pack-255` by ID and returned no theme for an absent choice. This case used folders only. |
+
+These are test fixtures for the existing import paths. The owner still
+decides how Spurwerk distributes, stores and replaces portable packages.
+
+## Concurrent safety and contrast findings
+
+One user package based on Dark set `safety.stop-fill` to `#FFFFFF00`,
+`text.secondary` to `#404040` and `text.link` to `#6B88A9`. Both revisions
+returned one replacement from `InstalledTheme::replaced()` **and 18**
+entries from `contrast_problems()`. The effective Stop colour came from
+the base. After an unregistered reader changed the common accent and saved,
+the original token text survived. Reinstalling recovered all findings with
+bit-identical ratios. All four shared palettes remained valid. In #396
+`check` also supplied the Stop location and eight direct contrast locations.
+Ten derived pairs had no location.
+
+The host needs both collections. In the tested versions `theme_warning`
+in #396's `look_fields.rs` and #397's `settings_dialog.rs` returns immediately
+after a replacement. The isolated host instead formatted both existing
+German catalogue messages. It compared each raw `ratio` with `minimum`
+before formatting. The link on panel `#1D1F22` measured 4.49900026652150853
+against 4.5. The existing two-decimal display gives 4.50. For this value
+and a separate exact 4.499 input, an additional host-side Fluent message
+produced “knapp unter 4,50 zu 1”. This wording was exercised in the test
+host only. Flieder retains the personal data while the application resolves
+protected colours, computes findings and presents the warnings.
+
 ## Measured limits
 
 Sizes refer to complete serialised schema 2 documents in UTF-8 bytes.
