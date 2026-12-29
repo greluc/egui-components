@@ -596,3 +596,53 @@ fn disabling_a_group_suppresses_its_mnemonics_and_direct_accessibility_clicks() 
     host.run();
     assert!(host.state().events.is_empty(), "disabled menu stays inert");
 }
+
+#[test]
+fn an_empty_group_forgets_its_open_menu_and_preserves_the_new_focus() {
+    let mut host = Harness::new_ui_state(
+        |ui, available: &mut bool| {
+            ui.button("Workspace").on_hover_text("Workspace");
+            let commands = [Item::command(1, "Save")];
+            let menus = [Item::submenu(2, "File", &commands)];
+            let entries = if *available { menus.as_slice() } else { &[] };
+            let event = Bar::new(Id::unique("commands"), "Commands", entries).menu_bar(ui);
+            assert!(
+                event.is_none(),
+                "repopulating the menu must not run a command"
+            );
+        },
+        true,
+    );
+    host.get_by_role_and_label(Role::MenuItem, "File").click();
+    host.run();
+    assert!(
+        host.get_by_role_and_label(Role::MenuItem, "Save")
+            .is_focused(),
+        "the open menu has keyboard focus"
+    );
+    *host.state_mut() = false;
+    host.run();
+    assert!(
+        host.query_by_role(Role::MenuBar).is_none(),
+        "empty group is absent"
+    );
+    host.get_by_label("Workspace").focus();
+    host.run();
+    *host.state_mut() = true;
+    host.run();
+    assert!(
+        host.query_by_role(Role::Menu).is_none(),
+        "repopulated menu stays closed"
+    );
+    assert!(
+        host.get_by_label("Workspace").is_focused(),
+        "returning commands leave focus in the workspace"
+    );
+    host.get_by_role_and_label(Role::MenuItem, "File").click();
+    host.run();
+    assert!(
+        host.get_by_role_and_label(Role::MenuItem, "Save")
+            .is_focused(),
+        "the menu can be opened deliberately"
+    );
+}

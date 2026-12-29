@@ -56,6 +56,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     fn show(self, ui: &mut Ui, role: Role, selected: Option<K>) -> Option<Event<K>> {
+        let mut menu = Menu::take(ui, self.id);
         if self.items.is_empty() {
             return None;
         }
@@ -63,7 +64,6 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             .scope_id(self.id)
             .accessibility_role(role)
             .accessibility_label(self.name);
-        let mut menu = Menu::take(ui, self.id);
         let result = ui
             .scope_builder(group, |ui| {
                 if !ui.is_enabled() || !ui.memory(|m| m.allows_interaction(ui.layer_id())) {
