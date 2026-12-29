@@ -5,8 +5,10 @@ and [the tiles adapter](https://github.com/greluc/flieder/pull/5).
 The tested Flieder revisions are `1992016231b148d4b3fb5c056e24df7719bd089d0a44c2459ec005bd4181e88d`
 for documents, `75b1629eeac888818a9c07ae28e28afd25dfc0b963abe39394b3086c84f14ebe`
 for Fluent and `4cfc7bb64dca9f060af205745a4692fe069a66af547d0ed7ade5df4acce83d5a`
-for editor integration. Product adoption needs a separately tested stable
-release on crates.io. The existing stable release cannot read schema 2.
+for editor integration. Flieder 0.3.0 cannot read schema 2.
+The [registry comparison](profile-roundtrip.md) covers Flieder 0.4.0
+with one document per profile ID, five bundled profiles in each
+Spurwerk migration and a personal profile based on Dimmed.
 
 ## Public tests
 
