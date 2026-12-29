@@ -10,6 +10,14 @@ Only rendered rows need that test. Rows and cells expose the same selection to
 AccessKit, including after scrolling.
 
 ```rust
+use flieder_egui::navigation::{self, Bar, ContextMenuOutcome};
+
+if leaving_workspace {
+    navigation::close_context_menu(ui, menu_id);
+    *menu_target = None;
+    return;
+}
+
 let outcome = Collection::table(id, label, &columns)
     .removable()
     .with_menu()
@@ -18,19 +26,36 @@ let outcome = Collection::table(id, label, &columns)
 if let Some(menu) = outcome.menu {
     *menu_target = Some(menu.key);
 }
-let command = Bar::new(menu_id, actions_label, &items).context_menu_at(
+let result = Bar::new(menu_id, actions_label, &items).context_menu_outcome_at(
     ui,
     &outcome.response,
     outcome.menu.map(|menu| menu.place.anchor()),
 );
+if !matches!(result, ContextMenuOutcome::Open) {
+    let target = menu_target.take();
+    if let (Some(key), ContextMenuOutcome::Chosen(event)) = (target, result)
+        && objects.contains_key(&key)
+        && can_run(key, event)
+    {
+        dispatch(key, event);
+    }
+}
 ```
 
-Supply localised column names, actions and cell text. Keep the menu target until
-the command or dismissal, and check that it still exists before acting. Call
-`context_menu_at` every frame with the same opener and menu ID. A secondary click
+Supply localised column names, actions and cell text. Call
+`context_menu_outcome_at` every frame with the same opener and menu ID. A secondary click
 targets the pointed row. Shift+F10 and the Menu key target the visible part of the
 active row. An AccessKit menu request on a cell targets its row. Opening a menu
 leaves selection unchanged.
+
+Keep the stable row key across idle frames and sorting while the outcome
+is `Open`. On `Closed`, including Escape or a click outside the menu, clear
+the target. On `Chosen(event)`, take the key once and check that the object
+still exists and the action remains available before dispatch. When a
+shortcut changes workspace or the target disappears, call
+`navigation::close_context_menu` with the bar ID and clear the key even if
+the table will no longer be drawn. This leaves focus to the new view.
+Callers that need only the event can keep using `Bar::context_menu_at`.
 
 Apply `outcome.requests` in order **before** changing the projected rows.
 
@@ -51,9 +76,12 @@ new order with `set_rows`.
 
 ## Consumer checks
 
-Run `cargo test --locked -p flieder-egui --test collection_selection --test collections --test navigation`.
+Run `cargo test --locked -p flieder-egui --test collection_selection --test collections --test context_menu --test navigation`.
 The [public tests](../../crates/flieder-egui/tests/collection_selection.rs) cover
 the shared selection, filtered ranges, virtual rows and the live menu.
+The [context menu tests](../../crates/flieder-egui/tests/context_menu.rs)
+check the original key after sorting, selection, dismissal and returning
+to a workspace after a keyboard shortcut.
 
 For the Spurwerk comparison the original UI kit passed all 11 table tests on
 each revision with `cargo +1.101.0 test --offline --locked -p spwk-ui-kit --lib table::tests`.
@@ -73,3 +101,31 @@ zero. Reversing the projection and filtering out key 40 kept the selection,
 reported 99,999 rows and required fewer than 80 text lookups per checked frame.
 This check exercised the UI kit in isolation. Adoption in the application and
 native screen reader checks remain separate.
+
+### Context menu lifetime in Spurwerk #396
+
+The Windows comparison used the #396 revision above, Rust 1.101.0, egui
+and egui_kittest 0.38.1 and a local Flieder build. Five original UI kit
+tests and ten application tests passed, including the shortcut that
+leaves the workspace and returns. Run these commands on a separate export
+to repeat the behavioural checks without the image snapshot.
+
+```powershell
+cargo test --locked --offline -p spwk-ui-kit --lib -- context_menu::tests
+cargo test --locked --offline -p spwk-ui --lib -- context_menu::tests workbench::tests::menus:: --skip looks_like
+```
+
+In an isolated consumer, compare Spurwerk's `Table` and `ContextMenu`
+with Flieder's `Collection` and `Bar`. Use the host's bundled translations,
+Noto fonts and reduced motion. The 108 pairs covered de-DE and en-GB,
+the five supplied themes and a personal accent based on Dimmed, at
+1, 1.5 and 2 pixels per point with 100%, 200% and 300% text.
+
+Both tables retained the requested key across idle frames. Shift+F10
+followed by Enter chose Copy on key 10. A secondary click on the second
+row followed by a click on Delete chose key 20. The Menu key and Escape,
+an outside click and a round trip with Ctrl+3 and Ctrl+1 left no
+pending action. Enter on return sent no further menu event. AccessKit reported
+both translated commands within the viewport in every case.
+The checks used simulated input. Repeat the comparison against the stable
+package before adoption.

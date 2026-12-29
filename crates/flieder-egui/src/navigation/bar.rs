@@ -6,7 +6,7 @@ use super::menu::Menu;
 use super::strip::{MenuSpace, Presentation, Strip};
 use super::target::Target;
 use super::tile::{self, Tile};
-use super::{Event, Item, keyboard};
+use super::{ContextMenuOutcome, Event, Item, keyboard};
 use crate::ControlLayout;
 
 /// One labelled group with a single keyboard tab stop.
@@ -69,10 +69,12 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     #[must_use]
     pub fn context_menu(self, ui: &Ui, opener: &Response) -> Option<Event<K>> {
         self.show_context(ui, opener, || Menu::context_position(ui, opener))
+            .event()
     }
 
     /// Opens a composite control's menu at a requested anchor.
     /// Pass the same opener and `None` on subsequent frames to keep the menu interactive.
+    /// Use [`Self::context_menu_outcome_at`] to distinguish dismissal from an open menu.
     #[must_use]
     pub fn context_menu_at(
         self,
@@ -80,6 +82,18 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         opener: &Response,
         request: Option<Pos2>,
     ) -> Option<Event<K>> {
+        self.context_menu_outcome_at(ui, opener, request).event()
+    }
+
+    /// Reports whether a context menu remains open, closes or returns a choice.
+    /// Pass the anchor once and keep the same opener and menu ID while open.
+    /// Call [`crate::navigation::close_context_menu`] before switching views.
+    pub fn context_menu_outcome_at(
+        self,
+        ui: &Ui,
+        opener: &Response,
+        request: Option<Pos2>,
+    ) -> ContextMenuOutcome<K> {
         self.show_context(ui, opener, || request)
     }
 
@@ -88,20 +102,26 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         ui: &Ui,
         opener: &Response,
         position: impl FnOnce() -> Option<Pos2>,
-    ) -> Option<Event<K>> {
+    ) -> ContextMenuOutcome<K> {
         let mut menu = Menu::take(ui, self.id);
         if !opener.enabled()
             || self.items.is_empty()
             || !ui.memory(|m| m.allows_interaction(opener.layer_id))
         {
-            return None;
+            return ContextMenuOutcome::Closed;
         }
         if let Some(position) = position() {
             menu.open_context(opener.id, self.stop(ui, None), position);
         }
-        let result = menu.show(ui, opener, self, None);
-        menu.store(ui, self.id);
-        result
+        if let Some(event) = menu.show(ui, opener, self, None) {
+            return ContextMenuOutcome::Chosen(event);
+        }
+        if menu.open == Some(opener.id) {
+            menu.store(ui, self.id);
+            ContextMenuOutcome::Open
+        } else {
+            ContextMenuOutcome::Closed
+        }
     }
 
     fn show(
