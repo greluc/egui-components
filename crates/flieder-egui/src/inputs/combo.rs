@@ -41,6 +41,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         let value = current.map_or(fallback, |item| item.label);
         let field =
             Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
+        let field = if self.side { field.side_label() } else { field };
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");
         let open = Popup::is_id_open(ui.ctx(), popup);

@@ -7,9 +7,9 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::design::{Mode, Palette, Rgb};
 use flieder_egui::inputs::{self, Choice, Choices, Scale, Setting, ShortcutField, Slider};
 use flieder_egui::segmented::PreviewState;
-use flieder_egui::{Density, Motion, ViewTheme};
+use flieder_egui::{Density, Field, Motion, ViewTheme};
 
-const FIELDS: [(Role, &str); 7] = [
+const FIELDS: [(Role, &str); 8] = [
     (Role::CheckBox, "Grid"),
     (Role::Switch, "Labels"),
     (Role::RadioButton, "Lines"),
@@ -17,6 +17,7 @@ const FIELDS: [(Role, &str); 7] = [
     (Role::ComboBox, "View"),
     (Role::Slider, "Zoom"),
     (Role::Button, "Binding"),
+    (Role::SearchInput, "Search"),
 ];
 
 fn crop(shapes: &[ClippedShape], rect: Rect) -> impl Iterator<Item = &ClippedShape> {
@@ -35,6 +36,19 @@ fn controls(ui: &mut Ui, scale: Scale) {
         Setting::new(Id::unique("labels"), "Labels").switch(ui, true),
         None,
         "switch"
+    );
+    let mut query = String::new();
+    assert!(
+        Field::search_with_results(
+            ui,
+            Id::unique("search"),
+            "Search",
+            &mut query,
+            "Clear",
+            "None"
+        )
+        .is_none(),
+        "no search event"
     );
     let items = [Choice::new(0, "Lines"), Choice::new(1, "Other")];
     let group = Choices::new(Id::unique("type"), "Type", &items);
@@ -76,7 +90,7 @@ fn gallery_paints_each_state_without_taking_focus() -> Result<(), Box<dyn std::e
         .chain([system_palette()])
     {
         let builder = Harness::builder()
-            .with_size(egui::vec2(460.0, 860.0))
+            .with_size(egui::vec2(460.0, 1100.0))
             .with_pixels_per_point(1.5);
         #[cfg(feature = "noto-sans")]
         let builder = builder.with_context_setup(|ctx| {
@@ -118,6 +132,7 @@ fn gallery_paints_each_state_without_taking_focus() -> Result<(), Box<dyn std::e
             PreviewState::Hovered,
             PreviewState::Pressed,
             PreviewState::Focused,
+            PreviewState::Disabled,
         ] {
             *host.state_mut() = state;
             host.run();
@@ -129,6 +144,16 @@ fn gallery_paints_each_state_without_taking_focus() -> Result<(), Box<dyn std::e
             for (role, label) in FIELDS {
                 let field = host.get_by_role_and_label(role, label);
                 let area = field.rect().expand(4.0);
+                if role == Role::SearchInput {
+                    assert!(
+                        crop(&host.output().shapes, field.rect())
+                            .any(|s| matches!(s.shape, Shape::Circle(_))),
+                        "search lens"
+                    );
+                }
+                if state == PreviewState::Disabled {
+                    continue;
+                }
 
                 assert!(
                     crop(&rest, area).ne(crop(&host.output().shapes, area)),

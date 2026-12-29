@@ -45,11 +45,7 @@ fn radio_bounds_include_caption_and_children() {
             "contains options"
         );
         assert!(
-            bounds.top()
-                < group
-                    .get_by_role_and_label(Role::RadioButton, "Next")
-                    .rect()
-                    .top(),
+            bounds.contains_rect(group.get_by_role(Role::Label).rect()),
             "caption and options"
         );
     }

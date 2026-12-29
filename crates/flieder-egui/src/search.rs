@@ -2,8 +2,8 @@ use std::time::Duration;
 
 use egui::accesskit::Role;
 use egui::{
-    Align2, EventFilter, Id, InnerResponse, Key, KeyboardShortcut, Modifiers, TextBuffer, TextEdit,
-    Ui,
+    Align2, EventFilter, Id, InnerResponse, Key, KeyboardShortcut, Margin, Modifiers, Response,
+    TextBuffer, TextEdit, Ui,
 };
 use flieder_design::ControlRole;
 
@@ -68,13 +68,20 @@ impl Field<'_, TextEdit<'_>> {
         let cancel = focused && Action::take_cancel(ui);
         let down = focused
             && Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::ArrowDown));
-        let control = editor(ui, query).id(input_id).event_filter(EventFilter {
-            horizontal_arrows: true,
-            vertical_arrows: true,
-            tab: false,
-            escape: true,
-        });
+        let control = editor(ui, query)
+            .margin(Margin {
+                left: LENS_SPACE,
+                ..Margin::symmetric(4, 2)
+            })
+            .id(input_id)
+            .event_filter(EventFilter {
+                horizontal_arrows: true,
+                vertical_arrows: true,
+                tab: false,
+                escape: true,
+            });
         let response = ui.add(Field::new(id, label, control));
+        paint_lens(ui, &response);
         ui.ctx()
             .accesskit_node_builder(input_id, |node| node.set_role(Role::SearchInput));
         let clicked = !query.is_empty() && ui.add(Action::new(id.with("clear"), clear)).clicked();
@@ -101,6 +108,18 @@ impl Field<'_, TextEdit<'_>> {
             response,
         }
     }
+}
+
+const LENS_SPACE: i8 = 24;
+
+fn paint_lens(ui: &Ui, response: &Response) {
+    let centre = response.rect.left_center() + egui::vec2(f32::from(LENS_SPACE) * 0.5, -1.0);
+    let radius = f32::from(LENS_SPACE) * 0.2;
+    let stroke = ui.visuals().widgets.inactive.fg_stroke;
+    ui.painter().circle_stroke(centre, radius, stroke);
+    let diagonal = egui::Vec2::splat(radius * std::f32::consts::FRAC_1_SQRT_2);
+    ui.painter()
+        .line_segment([centre + diagonal, centre + diagonal * 2.0], stroke);
 }
 
 #[derive(Clone, Default)]

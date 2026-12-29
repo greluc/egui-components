@@ -31,6 +31,7 @@ pub enum ShortcutEvent<T, E> {
 pub struct ShortcutField<'copy> {
     id: Id,
     label: &'copy str,
+    side: bool,
     prompt: &'copy str,
     error: Option<&'copy str>,
 }
@@ -41,9 +42,16 @@ impl<'copy> ShortcutField<'copy> {
         Self {
             id,
             label,
+            side: false,
             prompt,
             error: None,
         }
+    }
+
+    /// Places the caption beside the field when both fit on one line.
+    pub const fn side_label(mut self) -> Self {
+        self.side = true;
+        self
     }
 
     /// Describes a rejected binding on the field and below it.
@@ -107,7 +115,8 @@ impl<'copy> ShortcutField<'copy> {
         let control = Button::new(RichText::new(value).font(layout.font))
             .wrap()
             .min_size(layout.minimum);
-        let response = ui.add(Field::new(self.id, self.label, control).with_error(self.error));
+        let field = Field::new(self.id, self.label, control).with_error(self.error);
+        let response = ui.add(if self.side { field.side_label() } else { field });
         ui.ctx().accesskit_node_builder(response.id, |node| {
             node.clear_label();
             node.set_value(value);

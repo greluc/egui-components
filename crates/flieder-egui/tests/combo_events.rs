@@ -163,3 +163,21 @@ fn empty_refresh_cannot_confirm_or_submit() {
     assert!(host.state().confirmed.is_empty(), "empty list");
     assert_eq!(host.state().submits, 0, "list owns the key while closing");
 }
+
+#[test]
+fn reordered_values_keep_the_focused_key() -> Result<(), &'static str> {
+    let mut host = window();
+    host.query_all_by_role(Role::ComboBox)
+        .last()
+        .ok_or("last field")?
+        .click();
+    host.run();
+    host.key_press(Key::ArrowDown);
+    host.run();
+    host.state_mut().items.reverse();
+    host.run();
+    host.key_press(Key::Enter);
+    host.run();
+    assert_eq!(host.state().confirmed, [2], "selection follows the key");
+    Ok(())
+}
