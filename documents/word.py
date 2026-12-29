@@ -1,6 +1,6 @@
 """WordprocessingML templates and examples with native styles, tables and fields."""
 
-from model import COLUMN_MM, MARGIN_MM, PAGE_MM, STYLES, TEXT_MM, Table
+from model import PORTRAIT, SIDE_MM, Table
 from pack import add, root
 from theme import theme
 
@@ -22,10 +22,10 @@ def twips(mm):
     return round(mm * 1440 / 25.4)
 
 
-def styles(palette):
+def styles(palette, page):
     """Set named styles, automatic outline levels and the right edge tab stop."""
     sheet = root("w:styles", SPACES)
-    for name, style in STYLES.items():
+    for name, style in page.styles.items():
         default = {"default": 1} if name == "Normal" else {}
         entry = w(sheet, "style", type="paragraph", styleId=name, **default)
         w(entry, "name", val=NAMES.get(name, name))
@@ -38,7 +38,7 @@ def styles(palette):
             w(para, "keepNext")
         w(para, "widowControl")
         if name in ("Sender", "Footer"):
-            w(w(para, "tabs"), "tab", val="right", pos=twips(TEXT_MM))
+            w(w(para, "tabs"), "tab", val="right", pos=twips(page.text_mm))
         w(para, "spacing", before=style.before * 20, after=style.after * 20,
           line=style.leading * 20, lineRule="atLeast")
         if style.level:
@@ -82,17 +82,18 @@ def paragraph(parent, style, text):
     return node
 
 
-def table(parent, rows, palette):
+def table(parent, rows, palette, page):
     """Build a native table whose first row repeats after a page break."""
     grid = w(parent, "tbl")
     props = w(grid, "tblPr")
-    w(props, "tblW", type="dxa", w=twips(TEXT_MM))
+    w(props, "tblW", type="dxa", w=twips(page.text_mm))
     w(props, "tblLayout", type="fixed")
     padding = w(props, "tblCellMar")
-    for side, value in (("top", 100), ("left", 140), ("bottom", 100), ("right", 140)):
+    vertical = page.cell_padding_pt * 20
+    for side, value in (("top", vertical), ("left", 140), ("bottom", vertical), ("right", 140)):
         w(padding, side, type="dxa", w=value)
     columns = w(grid, "tblGrid")
-    for mm in COLUMN_MM:
+    for mm in page.columns_mm:
         w(columns, "gridCol", w=twips(mm))
     for index, values in enumerate(rows):
         row = w(grid, "tr")
@@ -100,7 +101,7 @@ def table(parent, rows, palette):
         w(row_properties, "cantSplit")
         if not index:
             w(row_properties, "tblHeader")
-        for mm, text in zip(COLUMN_MM, values, strict=True):
+        for mm, text in zip(page.columns_mm, values, strict=True):
             cell = w(row, "tc")
             properties = w(cell, "tcPr")
             w(properties, "tcW", type="dxa", w=twips(mm))
@@ -113,7 +114,7 @@ def table(parent, rows, palette):
             paragraph(cell, "BodyCell" if index else "HeaderCell", text)
 
 
-def body(document, palette):
+def body(document, palette, page):
     """Set the A4 page and one reading order, independent of the application window."""
     part = root("w:document", SPACES)
     w(part, "background", color=palette["paper"][1:])
@@ -123,14 +124,15 @@ def body(document, palette):
     w(w(first, "r"), "t").text = document.date
     for block in document.blocks:
         if isinstance(block, Table):
-            table(main, block.rows, palette)
+            table(main, block.rows, palette, page)
         else:
             paragraph(main, block.role, block.text)
     section = w(main, "sectPr")
     add(section, "w:footerReference", **{"w:type": "default", "r:id": "footer1"})
-    w(section, "pgSz", h=twips(PAGE_MM[1]), w=twips(PAGE_MM[0]))
-    margin = twips(MARGIN_MM)
-    w(section, "pgMar", top=margin, right=margin, bottom=margin, left=margin,
+    direction = {"orient": page.orientation} if page.landscape else {}
+    w(section, "pgSz", h=twips(page.height_mm), w=twips(page.width_mm), **direction)
+    margin = twips(SIDE_MM)
+    w(section, "pgMar", top=twips(page.top_mm), right=margin, bottom=margin, left=margin,
       header=twips(10), footer=twips(10), gutter=0)
     return part
 
@@ -147,7 +149,7 @@ def footer(document):
     return part
 
 
-def parts(document, palette, template):
+def parts(document, palette, template, page=PORTRAIT):
     """Assemble a macro-free Word file with the correct template or document main part."""
     kind = "template" if template else "document"
     types = root(":Types", {None: PACKAGE + "/content-types"})
@@ -168,12 +170,12 @@ def parts(document, palette, template):
     settings = root("w:settings", SPACES)
     w(settings, "displayBackgroundShape")
     parts = {"[Content_Types].xml": types, "_rels/.rels": entry, "docProps/core.xml": meta,
-             "word/_rels/document.xml.rels": links, "word/document.xml": body(document, palette)}
+             "word/_rels/document.xml.rels": links, "word/document.xml": body(document, palette, page)}
     add(types, ":Override", PartName="/word/document.xml",
         ContentType=CONTENT + f"wordprocessingml.{kind}.main+xml")
     for key, name, part in (
         ("settings", "settings", settings),
-        ("styles", "styles", styles(palette)),
+        ("styles", "styles", styles(palette, page)),
         ("numbering", "numbering", numbering()),
         ("footer1", "footer", footer(document)),
         ("theme/theme1", "theme", theme(palette)),
