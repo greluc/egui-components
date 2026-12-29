@@ -1,0 +1,44 @@
+schema = 2
+id = "coast"
+name = "Coast"
+accent = "#008478"
+
+[dark]
+canvas = "#121314"
+
+[light]
+canvas = "#FFFFFF"
+
+[dark-contrast]
+canvas = "#000000"
+
+[light-contrast]
+canvas = "#FFFFFF"
+
+[extensions."org.example.reader"]
+version = 1
+
+[extensions."org.example.reader".data]
+columns = 2
+captions = { de = "Lesen", en = "Read" }
+
+[extensions."org.example.map"]
+version = 3
+required = false
+
+[extensions."org.example.map".data]
+columns = 5
+layers = ["contours", "paths"]
+widths = [0.75, 1.25]
+
+[extensions."org.example.map".data.dark]
+canvas = "paper"
+accent = "sea"
+
+[[extensions."org.example.map".data.lines]]
+name = "coast"
+pattern = [4, 2]
+
+[[extensions."org.example.map".data.lines]]
+name = "river"
+pattern = [1, 3]

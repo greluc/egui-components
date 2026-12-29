@@ -1,5 +1,23 @@
 # Verification and migration
 
+## Flieder UI 0.4.0
+
+Review the [release changes](../../CHANGELOG.md#040) and test the
+features used by the host. For native panels with an existing window
+manager, use the [hosted tiles comparison](tiles-comparison.md).
+Check [menu space and panel focus](navigation.md), [gallery states](density.md#gallery-previews),
+[input changes](input-switching.md) and [protected controls](protected-surface.md)
+in each viewport. Test [long choices](choice-popup.md) and
+[external selection](collection-selection.md) with the host's data.
+
+Run the [profile and catalogue checks](portable-acceptance.md) before
+adopting the [new schema](../portable-themes.md). Keep the original
+profiles, application preferences and lockfile for rollback. Compare
+the verified [release packages](../release.md) against the same cases
+before switching a product to the new pins.
+
+## Flieder UI 0.3.0
+
 See [host acceptance](host-acceptance.md) for the 0.3.0 changes
 based on 0.2.0, including native size comparisons, the input and system
 report matrices and the isolated consumer checks.

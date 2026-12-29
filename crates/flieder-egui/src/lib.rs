@@ -18,6 +18,7 @@ pub mod mode_picker;
 pub mod navigation;
 mod notice;
 pub mod progress;
+pub mod protected_surface;
 pub mod responsive;
 pub mod segmented;
 pub mod selection;

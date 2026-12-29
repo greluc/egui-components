@@ -73,6 +73,18 @@ pub fn workspace<R>(
     fixed: impl FnOnce(&mut Ui) -> R,
     work: impl FnOnce(&mut Ui),
 ) -> R {
+    workspace_at(ui, id, height, readouts, Order::Foreground, fixed, work)
+}
+
+pub(crate) fn workspace_at<R>(
+    ui: &mut Ui,
+    id: Id,
+    height: f32,
+    readouts: &[&str],
+    order: Order,
+    fixed: impl FnOnce(&mut Ui) -> R,
+    work: impl FnOnce(&mut Ui),
+) -> R {
     let available = ui.available_rect_before_wrap();
     let strip = Rect::from_min_size(
         available.min,
@@ -105,7 +117,7 @@ pub fn workspace<R>(
     });
     let area = Area::new(id.with("commands"))
         .info(ViewTheme::detached_info(ui, UiKind::TopPanel))
-        .order(Order::Foreground)
+        .order(order)
         .movable(false)
         .fixed_pos(strip.min)
         .constrain(false)

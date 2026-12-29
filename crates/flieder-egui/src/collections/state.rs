@@ -4,10 +4,11 @@ use std::hash::Hash;
 
 use egui::Modifiers;
 
+use super::collection::Changes;
 use super::keyboard::Search;
 use super::projection::Projection;
 use super::viewport::Viewport;
-use super::{DataError, Direction, Sort};
+use super::{DataError, Direction, RangeMode, Request, Sort};
 
 /// Which rows may be selected at once.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -110,6 +111,12 @@ impl<K: Copy + Eq + Hash> State<K> {
         true
     }
 
+    /// Returns both endpoints and the intervening visible keys in display order.
+    /// A missing endpoint produces an empty range.
+    pub fn range(&self, anchor: K, focused: K) -> impl Iterator<Item = K> + '_ {
+        self.rows.range(anchor, focused)
+    }
+
     /// Reports selection even when the object is filtered out.
     #[must_use]
     pub fn is_selected(&self, key: K) -> bool {
@@ -173,31 +180,66 @@ impl<K: Copy + Eq + Hash> State<K> {
         self.header = None;
         self.index = index.min(self.rows.len().saturating_sub(1));
         self.preferred = self.current();
+        self.anchor = self.preferred;
         self.viewport.reveal = true;
     }
 
-    pub(super) fn choose(&mut self, index: usize, modifiers: Modifiers) {
+    pub(super) fn choose(
+        &mut self,
+        index: usize,
+        modifiers: Modifiers,
+        changes: &mut Changes<'_, K>,
+    ) {
         let previous = self.current();
+        let anchor = self.anchor;
         self.move_to(index);
         let Some(key) = self.current() else { return };
-        if self.selection == Selection::None {
-            return;
-        }
-        let multiple = self.selection == Selection::Multiple;
-        if !multiple || !modifiers.command {
-            self.selected.clear();
-        }
-        if multiple && modifiers.shift {
-            let anchor = self.anchor.or(previous).unwrap_or(key);
-            self.anchor = Some(anchor);
-            let start = self.rows.find(anchor).unwrap_or(self.index);
-            for i in start.min(self.index)..=start.max(self.index) {
-                if let Some(row) = self.rows.get(i) {
-                    self.selected.insert(row.key);
+        let request = match self.selection {
+            Selection::None => Request::Focus(key),
+            Selection::Multiple if modifiers.shift => {
+                let anchor = anchor
+                    .filter(|&key| self.rows.find(key).is_some())
+                    .or(previous)
+                    .unwrap_or(key);
+                self.anchor = Some(anchor);
+                let mode = if modifiers.command {
+                    RangeMode::Add
+                } else {
+                    RangeMode::Replace
+                };
+                Request::Extend {
+                    anchor,
+                    focused: key,
+                    mode,
                 }
             }
-        } else {
-            self.set_selected(key, !self.is_selected(key));
+            Selection::Multiple if modifiers.command => Request::Toggle(key),
+            Selection::Single | Selection::Multiple => Request::Choose(key),
+        };
+        if changes.external.is_none() {
+            self.select(request);
+        }
+        changes.requests.push(request);
+    }
+
+    fn select(&mut self, request: Request<K>) {
+        match request {
+            Request::Choose(key) => {
+                self.selected.clear();
+                self.selected.insert(key);
+            }
+            Request::Toggle(key) => self.set_selected(key, !self.is_selected(key)),
+            Request::Extend {
+                anchor,
+                focused,
+                mode,
+            } => {
+                if mode == RangeMode::Replace {
+                    self.selected.clear();
+                }
+                self.selected.extend(self.rows.range(anchor, focused));
+            }
+            Request::Focus(_) | Request::Remove => {}
         }
     }
 }

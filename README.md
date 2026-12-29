@@ -4,11 +4,18 @@ Flieder is the design system for **greluc**. Flieder UI supplies the Rust
 libraries for applications across brands. Violet is the greluc default.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
-See the [egui theme guide](docs/design/personal-themes.md) for the 0.3.0
-API, the Spurwerk role mapping and the migration from 0.2.0.
+See the [egui theme guide](docs/design/personal-themes.md) for the
+Spurwerk role mapping and migration from earlier versions.
 See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
+
+**Flieder UI 0.4.0** adds [portable themes](docs/portable-themes.md)
+and [Fluent extensions](docs/fluent-extensions.md). A theme editor can change
+its own settings while preserving other applications' data. See the
+[consumer checks](docs/design/portable-acceptance.md) before adoption.
+The [0.3.0 release](https://github.com/greluc/flieder/tree/v0.3.0) reads
+schema 1 themes. Keep a compatible copy for those readers.
 
 Apps and websites start in **System**. They use **Dark** when the platform
 supplies no colour scheme. Dark is also the starting edition for templates,
@@ -41,20 +48,23 @@ and the host's accessibility checks separate from adoption of these examples.
 | [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes, optional icons and Noto Sans |
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
 
-Pin the three registry crates to the same release. The adapter brings in
-the design core and, with `fluent`, the localisation runtime.
-This configuration for 0.3.0 assumes the application already supplies Noto Sans.
-Otherwise add `noto-sans`. Omit `dock` and `icons` if unused.
+Pin direct dependencies on the three Flieder crates to the same version.
+The adapter brings in the design core and, with `fluent`, the localisation
+runtime. This example uses the host's Noto Sans faces. Add `noto-sans`
+if Flieder supplies them.
 
 ```toml
 [dependencies]
-flieder-egui = { version = "=0.3.0", features = ["fluent", "theme-file", "icons", "dock"] }
+egui = { version = "=0.38.1", default-features = false }
+flieder-egui = { version = "=0.4.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
-The [source checkout after 0.3.0](docs/design/integrations.md#adoption)
-adds an independent `tiles` feature to `flieder-egui`. Use it for fixed
-panes or panels with your own headers and splitters. To try the fixed
-panes in Studio, run the example from the workspace root.
+Enable [`tiles` independently of `dock`](docs/design/integrations.md#adoption)
+for fixed panes or panels with host-drawn headers and splitters. The
+[responsive menu bar](docs/design/navigation.md), [external table selection](docs/design/collection-selection.md)
+and `density_picker::preview` need no optional features. To try fixed panes
+in Studio, run the example from the workspace root.
 
 ```powershell
 cargo run --locked -p flieder-egui-integrations --features studio --example studio

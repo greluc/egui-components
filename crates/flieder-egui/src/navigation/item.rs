@@ -18,6 +18,8 @@ pub enum Event<K> {
     Activate(K),
     /// Ask to close this document, subject to the host's unsaved-work checks.
     Close(K),
+    /// Begin dragging a panel by its stable key without selecting it.
+    Drag(K),
 }
 
 /// A borrowed, translated entry with a stable key among its siblings.

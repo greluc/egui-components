@@ -44,17 +44,21 @@ impl Loader {
         let locale = tag
             .parse::<LanguageIdentifier>()
             .map_err(|_| Error::Locale(tag.to_owned()))?;
+        Ok(Self::for_locale(locale, options))
+    }
+
+    pub(crate) fn for_locale(locale: LanguageIdentifier, options: Options) -> Self {
         let mut bundle = FluentBundle::new_concurrent(vec![locale.clone()]);
         bundle.set_use_isolating(options.isolate);
         bundle.set_formatter(options.formatter);
-        Ok(Self {
+        Self {
             bundle,
             locale,
             fallback: options.fallback,
             builtins: Builtins::default(),
             shared: SharedLabels::default(),
             sources: Sources::default(),
-        })
+        }
     }
 
     /// Chooses the functions Fluent may register automatically.
@@ -82,7 +86,7 @@ impl Loader {
     {
         self.bundle
             .add_function(name, function)
-            .map_err(|error| Error::Resource(vec![error]))?;
+            .map_err(|error| self.sources.resource_error(vec![error]))?;
         self.sources.function(name);
         Ok(self)
     }
@@ -92,9 +96,20 @@ impl Loader {
     /// # Errors
     /// Rejects oversized, malformed or duplicate entries.
     pub fn source(self, name: impl AsRef<Path>, text: &str) -> Result<Self, Error> {
-        let path = name.as_ref();
+        self.add_text(name.as_ref(), text, false)
+    }
+
+    /// Applies a named in-memory correction without opening a file.
+    ///
+    /// # Errors
+    /// Rejects syntax errors, limits, duplicates, kind changes and function collisions.
+    pub fn correction_source(self, name: impl AsRef<Path>, text: &str) -> Result<Self, Error> {
+        self.add_text(name.as_ref(), text, true)
+    }
+
+    fn add_text(self, path: &Path, text: &str, correction: bool) -> Result<Self, Error> {
         self.sources.check(path, text.len())?;
-        self.named(path, text.to_owned(), false)
+        self.named(path, text.to_owned(), correction)
     }
 
     /// Reads one UTF-8 Fluent file into the candidate catalogue.
@@ -125,16 +140,8 @@ impl Loader {
             })
             .map_err(|error| Error::Io(error).at(path, 1))?;
         self.sources.check(path, bytes.len())?;
-        let text = String::from_utf8(bytes).map_err(|error| {
-            let line = error
-                .as_bytes()
-                .iter()
-                .take(error.utf8_error().valid_up_to())
-                .filter(|&&b| b == b'\n')
-                .count()
-                + 1;
-            Error::Encoding.at(path, line)
-        })?;
+        let text = String::from_utf8(bytes)
+            .map_err(|error| Error::encoding(path, error.as_bytes(), error.utf8_error()))?;
         self.named(path, text, correction)
     }
 
@@ -166,17 +173,20 @@ impl Loader {
     }
 
     pub(crate) fn add(&mut self, source: String) -> Result<(), Error> {
-        Self::insert(&mut self.bundle, source)
+        Self::insert(&mut self.bundle, source, &self.sources)
     }
 
     pub(crate) fn insert(
         bundle: &mut FluentBundle<FluentResource>,
         source: String,
+        sources: &Sources,
     ) -> Result<(), Error> {
         let resource = FluentResource::try_new(source).map_err(|(_, errors)| {
             Error::Resource(errors.into_iter().map(FluentError::from).collect())
         })?;
-        bundle.add_resource(resource).map_err(Error::Resource)
+        bundle
+            .add_resource(resource)
+            .map_err(|errors| sources.resource_error(errors))
     }
 
     /// Validates shared labels and returns the immutable language pack.
@@ -194,7 +204,7 @@ impl Loader {
         if self.builtins == Builtins::Standard {
             self.bundle
                 .add_builtins()
-                .map_err(|error| Error::Resource(vec![error]))?;
+                .map_err(|error| self.sources.resource_error(vec![error]))?;
         }
         Catalogue::assemble(
             self.bundle,

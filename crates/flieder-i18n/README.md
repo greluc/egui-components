@@ -3,7 +3,16 @@
 Use the [Flieder UI](https://github.com/greluc/flieder) Fluent runtime without a renderer.
 Load one catalogue per language with `Catalogue::try_new`. Configure a fallback
 catalogue and host formatting through `Catalogue::try_new_with_options`.
-The [integration guide](https://github.com/greluc/flieder/blob/v0.3.0/docs/hosting.md) describes the language rules.
+The [integration guide](https://github.com/greluc/flieder/blob/v0.4.0/docs/hosting.md) describes the language rules.
+
+Version 0.4.0 adds versioned product and plug-in catalogues without
+requiring a feature flag. An egui host can enable `fluent` on `flieder-egui` 0.4.0
+and import the same API through `flieder_egui::i18n`.
+
+```toml
+[dependencies]
+flieder-i18n = "=0.4.0"
+```
 
 ## Files and corrections
 
@@ -12,7 +21,7 @@ single concurrently readable bundle per language. Keep the active catalogue
 until the replacement passes the application's own checks.
 
 ```rust
-use flieder_i18n::{Builtins, Catalogue, Options, SharedLabels};
+use flieder_i18n::{Catalogue, Options};
 
 let labels = Catalogue::loader("fr", Options::default())?
     .file("fr.ftl")?
@@ -22,13 +31,16 @@ let original = labels.location("heading");
 # Ok::<(), flieder_i18n::Error>(())
 ```
 
+Named sources reject repeated attribute names within each message or
+term, including in corrections. If a function or shared label conflicts
+with a named definition, the diagnostic identifies its source and line.
 Ordinary files reject duplicate definitions. A correction can add entries
 or replace a whole message including its attributes, or a whole term.
 Fluent uses one name for `brand` and `-brand`. A correction cannot change
 a message into a term, replace a term with a message, or overwrite a host
 function. References within the same language see the replacement.
-Use `source(name, text)` when the host
-already has the bytes as UTF-8. Prefer `Options::fallback` for another
+Use `source(name, text)` and `correction_source(name, text)` for in-memory
+UTF-8 sources. Prefer `Options::fallback` for another
 locale. Only missing values and attributes consult that chain. A formatting
 error returns no partial text. Use a reviewed application fallback for
 protected terms.
@@ -48,5 +60,18 @@ and one-based line. For a formatting error, use `location("heading")` for
 the value or `attribute_location("heading", "hint")` for its attribute.
 Each returns the entry's starting line in the file supplying that pattern.
 A local translation can supply the value while a fallback supplies its hint.
+
+## Product and plug-in extensions
+
+Keep the main `Catalogue` and add a separate `CatalogueExtensions` set.
+Use `ExtensionId` for each product or plug-in. Insert a versioned
+`CatalogueExtension` with its own ordered languages, then activate the
+exact version the application supports. Each language takes ordinary
+FTL sources and optional corrections. Duplicate message IDs across
+extensions are independent.
+
+Use `replace` for a checked edit and `sources` to save the complete set,
+including inactive versions. See the [extension guide](https://github.com/greluc/flieder/blob/v0.4.0/docs/fluent-extensions.md)
+and the runnable example on `CatalogueExtensions`.
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

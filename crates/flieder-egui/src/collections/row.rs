@@ -5,13 +5,14 @@ use flieder_design::metrics;
 use super::collection::{Changes, Kind};
 use super::geometry::{self, Geometry};
 use super::projection::Entry;
-use super::{Collection, Selection, State};
+use super::{Collection, MenuPlace, Request, RowMenu, Selection, State};
 use crate::{ViewTheme, appearance};
 
 pub(super) struct Row<'a, K> {
     pub view: &'a Collection<'a>,
     pub layout: &'a Geometry,
     pub item: Entry<K>,
+    pub selected: bool,
     pub index: usize,
     pub rect: Rect,
 }
@@ -29,11 +30,10 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         if self.view.kind == Kind::Tree {
             let symbol = self.layout.branch(&mut self.rect, self.item.depth);
             if self.item.branch {
-                self.disclosure(ui, state, symbol, id);
+                self.disclosure(ui, state, changes, symbol, id);
             }
         }
         let label = text(key, 0);
-        let selected = state.is_selected(key);
         let role = match self.view.kind {
             Kind::Tree => Role::TreeItem,
             Kind::Table => Role::Row,
@@ -54,7 +54,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             // Only the full virtual stride may advance the parent's cursor.
             let mut row = ui.new_child(builder);
             row.expand_to_include_rect(self.rect);
-            let ink = self.background(&row, selected);
+            let ink = self.background(&row);
             if self.view.kind == Kind::Table {
                 self.cell(&row, state, 0, label.as_ref(), ink);
                 for index in 1..self.view.columns.len() {
@@ -97,11 +97,14 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                 }
             }
             if state.selection != Selection::None {
-                node.set_selected(state.is_selected(self.item.key));
+                node.set_selected(self.selected);
             }
             if ui.is_enabled() {
                 node.add_action(Action::Focus);
                 node.add_action(Action::ScrollIntoView);
+                if self.view.menu {
+                    node.add_action(Action::ShowContextMenu);
+                }
             }
         });
     }
@@ -113,7 +116,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         changes: &mut Changes<K>,
         response: &Response,
     ) {
-        if !ui.is_enabled() {
+        if !ui.is_enabled() || !ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
             return;
         }
         let requested = |action| {
@@ -126,24 +129,48 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                     })
             })
         };
-        if response.clicked() || requested(Action::Click) {
-            state.choose(self.index, ui.input(|input| input.modifiers));
-            if response.double_clicked() {
-                changes.opened = Some(self.item.key);
+        let menu = self.view.menu
+            && (requested(Action::ShowContextMenu)
+                || ui.input(|input| {
+                    input.has_accesskit_action_request(response.id, Action::ShowContextMenu)
+                })
+                || changes.keyboard_menu && self.index == state.index);
+        if self.view.menu && response.secondary_clicked() {
+            let Some(point) = response
+                .interact_pointer_pos()
+                .or_else(|| response.hover_pos())
+            else {
+                return;
+            };
+            changes.menu = Some(RowMenu {
+                key: self.item.key,
+                place: MenuPlace::Pointer(point),
+            });
+        } else if menu {
+            let rect = response.rect.intersect(ui.clip_rect());
+            if rect.is_positive() {
+                changes.menu = Some(RowMenu {
+                    key: self.item.key,
+                    place: MenuPlace::Keyboard(rect),
+                });
             }
+        } else if response.double_clicked() {
+            changes.opened = Some(self.item.key);
+        } else if response.clicked() || requested(Action::Click) {
+            state.choose(self.index, ui.input(|input| input.modifiers), changes);
         } else if requested(Action::Focus)
             || ui.input(|input| input.has_accesskit_action_request(response.id, Action::Focus))
         {
             state.move_to(self.index);
+            changes.requests.push(Request::Focus(self.item.key));
         } else {
             return;
         }
-        ui.memory_mut(|memory| memory.request_focus(self.view.id));
-        ui.ctx().request_repaint();
+        changes.request_focus = true;
     }
 
-    fn background(&self, ui: &Ui, selected: bool) -> Color32 {
-        if selected {
+    fn background(&self, ui: &Ui) -> Color32 {
+        if self.selected {
             let pack = ViewTheme::controls(ui.stack());
             let mut marker = self.rect;
             marker.max.x = marker.min.x + f32::from(metrics::SELECTION_WIDTH);
@@ -184,9 +211,12 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             if ui.is_enabled() {
                 node.add_action(Action::Focus);
                 node.add_action(Action::Click);
+                if self.view.menu {
+                    node.add_action(Action::ShowContextMenu);
+                }
             }
             if state.selection != Selection::None {
-                node.set_selected(state.is_selected(self.item.key));
+                node.set_selected(self.selected);
             }
         });
         let numeric = self
@@ -197,7 +227,14 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         self.layout.text(ui, &response, label, rect, ink, numeric);
     }
 
-    fn disclosure(&self, ui: &Ui, state: &mut State<K>, rect: Rect, id: Id) {
+    fn disclosure(
+        &self,
+        ui: &Ui,
+        state: &mut State<K>,
+        changes: &mut Changes<K>,
+        rect: Rect,
+        id: Id,
+    ) {
         let expanded = state.is_expanded(self.item.key);
         geometry::chevron(ui, rect, if expanded { Vec2::DOWN } else { Vec2::RIGHT });
         let response = ui.interact(rect, id.with("disclosure"), Sense::CLICK);
@@ -207,13 +244,14 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             Action::Expand
         };
         if ui.is_enabled()
+            && ui.memory(|memory| memory.allows_interaction(ui.layer_id()))
             && (response.clicked()
                 || ui.input(|input| input.has_accesskit_action_request(id, request)))
         {
             state.move_to(self.index);
             state.set_expanded(self.item.key, !expanded);
-            ui.memory_mut(|memory| memory.request_focus(self.view.id));
-            ui.ctx().request_repaint();
+            changes.requests.push(Request::Focus(self.item.key));
+            changes.request_focus = true;
         }
     }
 }

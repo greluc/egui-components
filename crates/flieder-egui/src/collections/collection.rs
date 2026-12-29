@@ -2,7 +2,7 @@ use egui::accesskit::Role;
 use egui::{AsIdSalt, Id, Layout, Rect, Response, ScrollArea, Sense, Ui, UiBuilder};
 
 use super::geometry::Geometry;
-use super::{Column, Selection, Sort, State, header, keyboard, row};
+use super::{Column, Request, RowMenu, Selection, Sort, State, header, keyboard, row};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Kind {
@@ -18,6 +18,8 @@ pub struct Collection<'a> {
     pub(super) kind: Kind,
     pub(super) columns: &'a [Column<'a>],
     pub(super) max_height: f32,
+    pub(super) removable: bool,
+    pub(super) menu: bool,
     label: &'a str,
 }
 
@@ -30,9 +32,18 @@ pub struct Outcome<K> {
     pub opened: Option<K>,
     /// Requested order to apply with [`State::sort_by`].
     pub sort: Option<Sort>,
+    /// Focus, selection and removal gestures in input order.
+    pub requests: Vec<Request<K>>,
+    /// Requested menu placement when [`Collection::with_menu`] is enabled.
+    pub menu: Option<RowMenu<K>>,
 }
 
-pub(super) struct Changes<K> {
+pub(super) struct Changes<'frame, K> {
+    pub external: Option<&'frame dyn Fn(K) -> bool>,
+    pub requests: Vec<Request<K>>,
+    pub menu: Option<RowMenu<K>>,
+    pub keyboard_menu: bool,
+    pub request_focus: bool,
     pub opened: Option<K>,
     pub sort: Option<Sort>,
     pub active: Option<Rect>,
@@ -55,6 +66,8 @@ impl<'a> Collection<'a> {
             kind: Kind::List,
             columns: &[],
             max_height: f32::INFINITY,
+            removable: false,
+            menu: false,
             label,
         }
     }
@@ -70,6 +83,18 @@ impl<'a> Collection<'a> {
     /// Limits logical height, with room for at least one full row.
     pub const fn max_height(mut self, height: f32) -> Self {
         self.max_height = height;
+        self
+    }
+
+    /// Enables Delete and Backspace requests for selectable rows.
+    pub const fn removable(mut self) -> Self {
+        self.removable = true;
+        self
+    }
+
+    /// Enables context menu requests by pointer, keyboard and assistive technology.
+    pub const fn with_menu(mut self) -> Self {
+        self.menu = true;
         self
     }
 
@@ -96,6 +121,29 @@ impl<'a> Collection<'a> {
         self,
         ui: &mut Ui,
         state: &mut State<K>,
+        text: impl FnMut(K, usize) -> T,
+    ) -> Outcome<K> {
+        self.render(ui, state, None, text)
+    }
+
+    /// Draws selection from the host, querying only the rendered rows.
+    /// Apply [`Outcome::requests`] after drawing. The view tracks focus and the
+    /// range anchor independently of the selection stored in [`State`].
+    pub fn show_external<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
+        self,
+        ui: &mut Ui,
+        state: &mut State<K>,
+        selected: impl Fn(K) -> bool,
+        text: impl FnMut(K, usize) -> T,
+    ) -> Outcome<K> {
+        self.render(ui, state, Some(&selected), text)
+    }
+
+    fn render<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
+        self,
+        ui: &mut Ui,
+        state: &mut State<K>,
+        external: Option<&dyn Fn(K) -> bool>,
         mut text: impl FnMut(K, usize) -> T,
     ) -> Outcome<K> {
         let group = UiBuilder::new()
@@ -105,6 +153,11 @@ impl<'a> Collection<'a> {
             .sense(Sense::focusable_noninteractive())
             .layout(Layout::top_down(egui::Align::Min));
         let mut changes = Changes {
+            external,
+            requests: Vec::new(),
+            menu: None,
+            keyboard_menu: false,
+            request_focus: false,
             opened: None,
             sort: None,
             active: None,
@@ -144,6 +197,11 @@ impl<'a> Collection<'a> {
             });
             reveal || state.viewport.reveal
         });
+        // The composite response can surrender focus to a clicked child as the scope ends.
+        if changes.request_focus {
+            response.response.request_focus();
+            ui.ctx().request_repaint();
+        }
         if response.inner
             && let Some(rect) = changes.active
             && !ui.clip_rect().contains_rect(rect)
@@ -154,6 +212,8 @@ impl<'a> Collection<'a> {
             response: response.response,
             opened: changes.opened,
             sort: changes.sort,
+            requests: changes.requests,
+            menu: changes.menu,
         }
     }
 
@@ -177,6 +237,11 @@ impl<'a> Collection<'a> {
                             view: self,
                             layout,
                             item,
+                            selected: state.selection != Selection::None
+                                && changes.external.map_or_else(
+                                    || state.is_selected(item.key),
+                                    |selected| selected(item.key),
+                                ),
                             index,
                             rect,
                         }

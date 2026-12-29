@@ -4,6 +4,7 @@ mod contrast;
 mod control_colours;
 mod control_size;
 mod density_preference;
+mod extension_id;
 mod input;
 mod message;
 pub mod metrics;
@@ -15,6 +16,8 @@ mod surfaces;
 mod symbol_ink;
 mod theme;
 #[cfg(feature = "theme-file")]
+pub mod theme_document;
+#[cfg(feature = "theme-file")]
 mod theme_file;
 #[cfg(feature = "theme-file")]
 mod theme_file_error;
@@ -24,6 +27,7 @@ pub use contrast::{ContrastError, Foreground, Surface};
 pub use control_colours::{ControlColours, ControlSurfaces, Focus, Selection};
 pub use control_size::{ControlRole, ControlSize};
 pub use density_preference::DensityPreference;
+pub use extension_id::{ExtensionId, InvalidExtensionId};
 pub use input::{Capabilities, Input};
 pub use message::Message;
 pub use mode::{Mode, Preference, SystemMode};
@@ -33,6 +37,10 @@ pub use rgb::Rgb;
 pub use surfaces::Surfaces;
 pub use symbol_ink::SymbolInk;
 pub use theme::Theme;
+#[cfg(feature = "theme-file")]
+pub use theme_document::{
+    ThemeDocument, ThemeDocumentError, ThemeExtension, ThemeRegistry, ThemeRole,
+};
 #[cfg(feature = "theme-file")]
 pub use theme_file::ThemeFile;
 #[cfg(feature = "theme-file")]

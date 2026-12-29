@@ -49,6 +49,49 @@ The trigger elides long names to keep its arrow visible. It exposes the full
 current name as its accessible value. Returning
 to a wider layout restores the corresponding keyboard target.
 
+## Leave a complete work target visible
+
+Use `Bar::responsive_menu_bar` for in-window menus that must keep every
+title in view or within horizontal reach. Pass the area after insets,
+the combined height of fixed controls and status, and the minimum height
+of the next task. Include gaps within the fixed area. The bar accounts
+for the gap after its last row and the measured control height.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item, MenuSpace};
+
+fn menu(ui: &mut Ui, items: &[Item<'_, u8>], title: &str,
+        fixed: f32, first_target: f32) -> Option<Event<u8>> {
+    let space = MenuSpace {
+        available: ui.available_size(),
+        fixed_height: fixed,
+        content_height: first_target,
+    };
+    Bar::new(Id::unique("window.menu"), title, items).responsive_menu_bar(ui, space)
+}
+```
+
+Whole titles wrap in order while all rows fit the budget. Otherwise one
+scrollable row keeps the same names, font, targets and IDs. A single
+title wider than the viewport can be panned. Keep at least one row,
+the reserved area and one complete task target available in the window.
+The host owns the native macOS menu and independent protected actions.
+
+Up opens at the last enabled entry. Down opens at the first. Left and
+Right cycle the open top-level menus. Nested menus take precedence.
+Moving the pointer across titles switches an open menu. Escape backs
+out one level. Tab and Shift+Tab leave the active menu and restore the
+invoker. Keep dispatch and global key registration in the application.
+
+The [small-window tests](../../crates/flieder-egui/tests/responsive_menu.rs)
+use the German and English title sequences from Spurwerk #396 and #397.
+They check the visible part of a 48-point task in a scrolling workspace,
+12-point gaps, all four modes, 400 × 300 logical points at two pixels per
+point, text up to 300%, fractional widths and resizing with a menu open.
+They include synthetic touch, mouse, keyboard and AccessKit input.
+The default `menu_bar`, tab and toolbar overflow trigger remains available.
+
 ## Commands and keys
 
 Pass the same command keys to `Bar::menu_bar`, `Bar::toolbar` and
@@ -84,6 +127,63 @@ gaps, and a 400 by 300 point viewport at twice the pixel density. The tests
 use egui's default fonts. Verify the application's actual fonts, clipping,
 native focus order, platform menu integration and reader announcements on
 the target devices before adoption.
+
+## Host-rendered panel tabs
+
+Use `Bar::panel_tabs` inside the render callback of
+[`tiles::hosted`](integrations.md) when the window owns its tab order.
+Enable `tiles` to use that adapter. The title row itself only needs
+`flieder-egui`. Supply `Item::tab` with a stable host key and the full
+translated title. The row scrolls horizontally when the titles exceed
+its width. The view retains the same tab IDs as it changes size.
+
+Consume F6 and Shift+F6 at window level. When the destination is this
+group, call `bar.focus_item(ui, active)` immediately before drawing
+`bar.panel_tabs(ui, active)`. Route `Event::Select` through the host's
+existing activation logic. A separate `Event::Drag(key)` identifies
+the dragged tab, which can differ from the active pane. Before calling
+`tree.ui`, map each pane key to `tile_id.egui_id(tree.id())`. Set the
+matching ID with `ui.set_dragged_id` on a drag request. Only use
+`UiResponse::DragStarted` when dragging the rendered pane itself.
+
+The host still owns release outside the viewport, cancellation, window
+placement, focus order, restoring the arrangement and a keyboard route to
+move panels. Keep its separator and drop-preview policy. There is no
+additional dock tree or window manager.
+
+The [panel tests](../../crates/flieder-egui/tests/panel_tabs.rs) exercise
+a real tile tree with an initially inactive drag source and cancellation.
+They check the selected tab, focus, AccessKit identity and visibility to
+half a physical pixel at 1.25, 1.5, 1.75 and 2 pixels per point. Run
+`cargo test --locked -p flieder-egui --features tiles --test panel_tabs --test tiles`.
+
+### Workbench comparison
+
+The isolated checks used [both pinned Spurwerk revisions](portable-acceptance.md#isolated-product-comparison)
+on Windows with Rust 1.101.0. On each revision 21 original UI kit tests
+and 18 original workbench and focus-cycle tests passed. Each comparison
+rebuilt the product crates before switching exports. The two revisions
+use identical package names and versions.
+
+```powershell
+cargo test --locked --offline -p spwk-ui-kit --lib -- panel_group::tests tabs::tests menu_bar::tests
+cargo test --locked --offline -p spwk-ui --lib -- docking::focus_cycle::tests workbench::tests::docking
+```
+
+In separate copies, replace only the local `egui_tiles::Behavior` adapter
+in `DockView` with `tiles::hosted`. Pass the same panel minimum, hairline
+gap and selection stroke. Use `Stroke::NONE` outside the viewport.
+Keep the host's `PanelGroup`, input mapping, F6 cycle, release handling
+and window model. Repeat the workbench command. All 18 cases per revision
+also passed this way, including drag, cancellation, release outside the
+window, moving between groups, F6 and restoring an arrangement.
+
+The workbench comparison exercises the adapter with the original host
+headers. The Flieder panel tests exercise the opt-in replacement header.
+See the [tile rendering comparison](tiles-comparison.md) for the
+per-frame output and clipping checks.
+The checks used simulated input and window descriptions. Physical monitor
+moves and platform focus delivery still need native checks.
 
 ## Fixed dock groups
 

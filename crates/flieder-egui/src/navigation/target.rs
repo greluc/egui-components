@@ -12,6 +12,7 @@ pub(super) struct Target {
     pub(super) rect: Rect,
     pub(super) stop: Option<Id>,
     pub(super) role: Role,
+    pub(super) draggable: bool,
 }
 
 impl Target {
@@ -21,6 +22,7 @@ impl Target {
             rect,
             stop,
             role,
+            draggable,
         } = self;
         let enabled = item.enabled && ui.is_enabled();
         let sense = if !enabled {
@@ -29,6 +31,11 @@ impl Target {
             Sense::click()
         } else {
             Sense::CLICK
+        };
+        let sense = if enabled && draggable {
+            sense | Sense::DRAG
+        } else {
+            sense
         };
         let response = ui.interact(rect, id, sense);
 

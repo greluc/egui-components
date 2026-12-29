@@ -24,6 +24,11 @@ than the hit area. Keep adjacent targets disjoint and include all row
 actions in the measured row height. Apply [system reports](design/system.md)
 on any change to the host's accessibility settings.
 
+Use the [gallery previews](design/density.md#gallery-previews) to show a
+specific option at rest, hovered, pressed, focused or disabled. Keep a
+separate practice value for an interactive example. For detached windows
+see [input changes between frames](design/input-switching.md).
+
 ## Notice
 
 Set `Notice::with_id` with a stable, viewport-unique ID per condition. The message
@@ -53,8 +58,13 @@ Allow three clear points around each focusable control, including at scroll edge
 Use `Action::destructive` with an explicit verb. `Action::command` binds
 a keyboard chord and its localised description. Use [navigation](design/navigation.md)
 for bars, tabs, document close commands, shortcuts and nested menus.
+For small windows use [responsive menu titles](design/navigation.md#leave-a-complete-work-target-visible)
+and reserve the [host-controlled surface](design/protected-surface.md)
+before sizing the task area. Route F6 to
+[panel tabs](design/navigation.md#host-rendered-panel-tabs) from the window.
 Enable `icons` for [Tabler outlines](../icons/README.md). Provide a localised
 name for every icon button. The host retains its own protected symbols.
+Use [a tinted raster mask](design/rotated-icons.md) for a rotated outline.
 
 Use `Action::on_press` or `first_presses` on a custom response only for an
 explicitly immediate action. Handle its count once and skip click dispatch.
@@ -101,6 +111,7 @@ and ensure at least one usable task target fits after the readouts.
 
 Use [input controls](design/inputs.md) for composition, read-only selection,
 mixed state, radio and combo choices, numeric entry and sliders.
+See [long values and keyboard search](design/choice-popup.md) for combo boxes.
 
 Give `Field::new` an ID, a visible label and one native editor. Call
 `with_error` with an actionable localised correction only while invalid.
@@ -136,6 +147,8 @@ Only one new event reaches the live node per frame.
 
 Use [collections](design/collections.md) for virtual tables, lists and trees.
 Keep the projection, selection, sort and expansion state alongside the data.
+Use [host-controlled selection](design/collection-selection.md) when
+multiple views share selected objects or require a row context menu.
 Supply stable keys and complete accessible names for off-screen records.
 
 Text editing and row selection use distinct fills. Call `appearance::apply`

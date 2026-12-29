@@ -5,10 +5,9 @@ use std::path::Path;
 use toml::{Table, Value};
 
 use crate::{
-    ControlColours, ControlSurfaces, Focus, Mode, Palette, Rgb, Selection, Surfaces, ThemeFileError,
+    ControlColours, ControlSurfaces, Focus, Mode, Palette, Rgb, Selection, Surfaces, ThemeDocument,
+    ThemeFileError, ThemeRole,
 };
-
-const MAX_BYTES: usize = 64 * 1024;
 
 /// A validated, named theme covering every common mode.
 #[derive(Clone, Debug)]
@@ -23,7 +22,10 @@ pub struct ThemeFile {
 }
 
 impl ThemeFile {
-    /// Reads a local UTF-8 TOML file of at most 64 KiB.
+    /// Maximum byte length of a legacy schema 1 file.
+    pub const LEGACY_MAX_BYTES: usize = 64 * 1024;
+
+    /// Reads a local UTF-8 theme for display, including optional extension envelopes.
     ///
     /// # Errors
     /// Reports file errors, unsupported schema, invalid roles and failing contrast.
@@ -32,9 +34,9 @@ impl ThemeFile {
 
         let mut bytes = Vec::new();
         File::open(path.as_ref())?
-            .take(MAX_BYTES as u64 + 1)
+            .take(ThemeDocument::MAX_BYTES as u64 + 1)
             .read_to_end(&mut bytes)?;
-        if bytes.len() > MAX_BYTES {
+        if bytes.len() > ThemeDocument::MAX_BYTES {
             return Err(ThemeFileError::TooLarge);
         }
         let text = str::from_utf8(&bytes).map_err(|_| ThemeFileError::Encoding)?;
@@ -46,16 +48,27 @@ impl ThemeFile {
     /// # Errors
     /// Rejects oversized or malformed TOML, unknown fields and insufficient contrast.
     pub fn parse(text: &str) -> Result<Self, ThemeFileError> {
-        if text.len() > MAX_BYTES {
+        let mut data = Self::decode(text)?;
+        if data.get("schema").and_then(Value::as_integer) == Some(ThemeDocument::SCHEMA) {
+            return ThemeDocument::common(&data).map_err(ThemeFileError::Document);
+        }
+        data.remove("schema");
+        Self::resolve(data)
+    }
+
+    pub(crate) fn decode(text: &str) -> Result<Table, ThemeFileError> {
+        if text.len() > ThemeDocument::MAX_BYTES {
             return Err(ThemeFileError::TooLarge);
         }
-        let mut data = text
-            .trim_start_matches('\u{feff}')
-            .parse::<Table>()
-            .map_err(ThemeFileError::Syntax)?;
-        if data.remove("schema").and_then(|v| v.as_integer()) != Some(1) {
-            return Err(ThemeFileError::Schema);
+        let data = text.parse::<Table>().map_err(ThemeFileError::Syntax)?;
+        match data.get("schema").and_then(Value::as_integer) {
+            Some(1) if text.len() > Self::LEGACY_MAX_BYTES => Err(ThemeFileError::TooLarge),
+            Some(1 | ThemeDocument::SCHEMA) => Ok(data),
+            _ => Err(ThemeFileError::Schema),
         }
+    }
+
+    pub(crate) fn resolve(mut data: Table) -> Result<Self, ThemeFileError> {
         let id = string(&mut data, "id")?;
         if !id
             .bytes()
@@ -130,17 +143,27 @@ struct Variant {
 impl Variant {
     fn resolve(data: &mut Table, mode: Mode, seed: Rgb) -> Result<Self, ThemeFileError> {
         let key = mode.token_name();
-        let mut values = match data.remove(key) {
+        let values = match data.remove(key) {
             Some(Value::Table(table)) => table,
             None => Table::new(),
             Some(_) => return Err(ThemeFileError::Field(key.into())),
         };
+        Self::from_values(values, mode, seed).map_err(|error| {
+            if let ThemeFileError::Field(field) = error {
+                ThemeFileError::Field(format!("{key}.{field}"))
+            } else {
+                error
+            }
+        })
+    }
+
+    fn from_values(mut values: Table, mode: Mode, seed: Rgb) -> Result<Self, ThemeFileError> {
         let mut surfaces = Surfaces::for_mode(mode);
-        surfaces.selection = colour(&mut values, "selection")?;
+        surfaces.selection = colour(&mut values, ThemeRole::Selection.key())?;
         for (role, current) in [
-            ("canvas", &mut surfaces.canvas),
-            ("panel", &mut surfaces.panel),
-            ("control", &mut surfaces.control),
+            (ThemeRole::Canvas.key(), &mut surfaces.canvas),
+            (ThemeRole::Panel.key(), &mut surfaces.panel),
+            (ThemeRole::Control.key(), &mut surfaces.control),
         ] {
             if let Some(value) = colour(&mut values, role)? {
                 *current = value;
@@ -148,15 +171,15 @@ impl Variant {
         }
         let mut palette = Palette::from_surfaces(mode, seed, surfaces);
         for (role, current) in [
-            ("text", &mut palette.text),
-            ("secondary", &mut palette.secondary),
-            ("border", &mut palette.border),
-            ("accent", &mut palette.accent),
-            ("accent-fill", &mut palette.accent_fill),
-            ("on-accent", &mut palette.on_accent),
-            ("warning", &mut palette.warning),
-            ("error", &mut palette.error),
-            ("success", &mut palette.success),
+            (ThemeRole::Text.key(), &mut palette.text),
+            (ThemeRole::Secondary.key(), &mut palette.secondary),
+            (ThemeRole::Border.key(), &mut palette.border),
+            (ThemeRole::Accent.key(), &mut palette.accent),
+            (ThemeRole::AccentFill.key(), &mut palette.accent_fill),
+            (ThemeRole::OnAccent.key(), &mut palette.on_accent),
+            (ThemeRole::Warning.key(), &mut palette.warning),
+            (ThemeRole::Error.key(), &mut palette.error),
+            (ThemeRole::Success.key(), &mut palette.success),
         ] {
             if let Some(value) = colour(&mut values, role)? {
                 *current = value;
@@ -173,23 +196,23 @@ impl Variant {
 
 fn control_colours(values: &mut Table, p: &Palette) -> Result<ControlColours, ThemeFileError> {
     let focus = Focus::new(
-        colour(values, "focus-ring")?.unwrap_or(p.accent),
-        colour(values, "focus-inner")?.unwrap_or(p.on_accent),
+        colour(values, ThemeRole::FocusRing.key())?.unwrap_or(p.accent),
+        colour(values, ThemeRole::FocusInner.key())?.unwrap_or(p.on_accent),
     );
     let selection = Selection::new(
-        colour(values, "item-fill")?.unwrap_or(p.selection),
-        colour(values, "item-ink")?.unwrap_or(p.text),
-        colour(values, "indicator")?.unwrap_or(p.accent),
+        colour(values, ThemeRole::ItemFill.key())?.unwrap_or(p.selection),
+        colour(values, ThemeRole::ItemInk.key())?.unwrap_or(p.text),
+        colour(values, ThemeRole::Indicator.key())?.unwrap_or(p.accent),
     );
     let controls = ControlColours::new(
-        colour(values, "link")?.unwrap_or(p.accent),
-        colour(values, "edge")?.unwrap_or(p.accent),
+        colour(values, ThemeRole::Link.key())?.unwrap_or(p.accent),
+        colour(values, ThemeRole::Edge.key())?.unwrap_or(p.accent),
         focus,
         selection,
     );
-    let raised = colour(values, "raised")?;
-    let hovered = colour(values, "hovered")?;
-    let pressed = colour(values, "pressed")?;
+    let raised = colour(values, ThemeRole::Raised.key())?;
+    let hovered = colour(values, ThemeRole::Hovered.key())?;
+    let pressed = colour(values, ThemeRole::Pressed.key())?;
     if raised.is_none() && hovered.is_none() && pressed.is_none() {
         return Ok(controls);
     }

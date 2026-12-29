@@ -51,10 +51,9 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
             ui.visuals().weak_text_color(),
             column.numeric,
         );
-        if response.clicked() {
-            ui.memory_mut(|memory| memory.request_focus(view.id));
+        if response.clicked() && ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
+            changes.request_focus = true;
             changes.sort = Some(Sort::next(index, state.sort));
-            ui.ctx().request_repaint();
         }
         if state.header == Some(index) {
             view.active(ui, changes, &response);
