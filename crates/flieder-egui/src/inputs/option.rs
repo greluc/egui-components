@@ -73,7 +73,7 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
             dashed(ui, rect);
         }
         if available || (item.enabled && item.key == active.key && preview::state(ui).is_some()) {
-            ViewTheme::paint_input(ui, &response);
+            ViewTheme::paint_input(ui, &response, false);
         }
         if response.gained_focus() {
             response.scroll_to_me(None);

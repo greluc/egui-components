@@ -39,8 +39,9 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
     ) -> ComboResponse<K> {
         let current = self.items.iter().find(|item| Some(item.key) == selected);
         let value = current.map_or(fallback, |item| item.label);
-        let field =
-            Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
+        let field = Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value))
+            .native_frame(ui.visuals().button_frame)
+            .with_hint(self.hint);
         let field = if self.side { field.side_label() } else { field };
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");

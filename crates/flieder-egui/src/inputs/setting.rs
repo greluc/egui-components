@@ -83,7 +83,7 @@ impl<'copy> Setting<'copy> {
             }
             ui.ctx()
                 .accesskit_node_builder(response.id, |node| node.set_toggled(state));
-            ViewTheme::paint_input(ui, &response);
+            ViewTheme::paint_input(ui, &response, false);
             ViewTheme::paint_hint(ui, &response, self.hint);
             InnerResponse {
                 inner: (response.enabled() && response.clicked()).then_some(state != Toggled::True),

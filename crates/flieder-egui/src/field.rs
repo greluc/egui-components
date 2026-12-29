@@ -11,6 +11,7 @@ pub struct Field<'copy, Control> {
     id: Id,
     label: &'copy str,
     side: bool,
+    framed: bool,
     control: Control,
     hint: Option<&'copy str>,
     error: Option<&'copy str>,
@@ -23,10 +24,16 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
             id,
             label,
             side: false,
+            framed: false,
             control,
             hint: None,
             error: None,
         }
+    }
+
+    pub(crate) const fn native_frame(mut self, framed: bool) -> Self {
+        self.framed = framed;
+        self
     }
 
     /// Places the caption beside the field when both fit on one line.
@@ -87,7 +94,7 @@ impl<Control: Widget> Widget for Field<'_, Control> {
             } else {
                 draw(ui)
             };
-            ViewTheme::paint_input(ui, &response);
+            ViewTheme::paint_input(ui, &response, self.framed);
             let hint = ViewTheme::paint_hint(ui, &response, self.hint);
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);

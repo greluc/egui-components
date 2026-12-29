@@ -57,7 +57,7 @@ pub(super) fn unavailable(ui: &Ui) -> bool {
 }
 
 impl ViewTheme {
-    pub(crate) fn paint_input(ui: &Ui, response: &Response) {
+    pub(crate) fn paint_input(ui: &Ui, response: &Response, framed: bool) {
         let sample = state(ui);
         let pressed = sample.map_or_else(
             || response.is_pointer_button_down_on(),
@@ -65,9 +65,17 @@ impl ViewTheme {
         );
         let hovered = sample.map_or_else(|| response.hovered(), |s| s == PreviewState::Hovered);
         let widgets = &ui.visuals().widgets;
-        if pressed || hovered {
+        let focus = sample.map_or_else(|| response.has_focus(), |s| s == PreviewState::Focused);
+        let rest = resting(ui);
+        let distinct_border =
+            widgets.hovered.bg_stroke != rest.bg_stroke && !widgets.hovered.bg_stroke.is_empty();
+        let native_hover =
+            framed && !focus && (distinct_border || widgets.hovered.bg_fill != rest.bg_fill);
+        if pressed || (hovered && !native_hover) {
             let ink = if pressed {
                 widgets.active.fg_stroke.color
+            } else if !distinct_border {
+                widgets.hovered.fg_stroke.color
             } else {
                 widgets.hovered.bg_stroke.color
             };
@@ -83,7 +91,7 @@ impl ViewTheme {
                 StrokeKind::Inside,
             );
         }
-        if sample.map_or_else(|| response.has_focus(), |s| s == PreviewState::Focused) {
+        if focus {
             Self::paint_focus(
                 ui,
                 response,

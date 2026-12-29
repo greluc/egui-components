@@ -80,7 +80,7 @@ impl Field<'_, TextEdit<'_>> {
                 tab: false,
                 escape: true,
             });
-        let response = ui.add(Field::new(id, label, control));
+        let response = ui.add(Field::new(id, label, control).native_frame(true));
         paint_lens(ui, &response);
         ui.ctx()
             .accesskit_node_builder(input_id, |node| node.set_role(Role::SearchInput));

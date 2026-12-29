@@ -115,7 +115,9 @@ impl<'copy> ShortcutField<'copy> {
         let control = Button::new(RichText::new(value).font(layout.font))
             .wrap()
             .min_size(layout.minimum);
-        let field = Field::new(self.id, self.label, control).with_error(self.error);
+        let field = Field::new(self.id, self.label, control)
+            .native_frame(ui.visuals().button_frame)
+            .with_error(self.error);
         let response = ui.add(if self.side { field.side_label() } else { field });
         ui.ctx().accesskit_node_builder(response.id, |node| {
             node.clear_label();

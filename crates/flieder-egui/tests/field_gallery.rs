@@ -189,7 +189,11 @@ fn pointer_and_focus_outlines_coexist() {
     let node = host.get_by_label("Grid");
     assert!(node.is_focused(), "still focused");
     for kind in [StrokeKind::Inside, StrokeKind::Outside] {
-        assert!(host.output().shapes.iter().any(|s|matches!(&s.shape,Shape::Rect(r) if r.rect==node.rect() && r.stroke_kind==kind && r.stroke.width>0.0)),"{kind:?}");
+        let outlined = host.output().shapes.iter().any(|shape| {
+            matches!(&shape.shape, Shape::Rect(r)
+                if r.rect == node.rect() && r.stroke_kind == kind && r.stroke.width > 0.0)
+        });
+        assert!(outlined, "{kind:?}");
     }
 }
 
@@ -246,6 +250,35 @@ fn simultaneous_examples_match_a_live_hover() -> Result<(), Box<dyn std::error::
             crop(&sample, rect).eq(crop(&host.output().shapes, rect)),
             "same hover paint for {label}"
         );
+    }
+    Ok(())
+}
+
+#[test]
+fn framed_fields_paint_one_system_highlight() -> Result<(), Box<dyn std::error::Error>> {
+    let scale = Scale::try_new(0.0..=1.0, 0.1)?;
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(460.0, 1100.0))
+        .build_ui(move |ui| {
+            ViewTheme::new(system_palette(), Density::Touch, Motion::Reduced).scope(
+                ui,
+                Id::unique("live"),
+                |ui| controls(ui, scale),
+            );
+        });
+    let colour = flieder_egui::appearance::colour(system_palette().accent);
+    for role in [Role::Button, Role::SearchInput, Role::ComboBox] {
+        let field = host.get_by_role(role);
+        let rect = field.rect().shrink(1.0);
+        field.hover();
+        host.run();
+        let count = crop(&host.output().shapes, rect)
+            .filter(|shape| {
+                matches!(&shape.shape, Shape::Rect(r)
+                    if r.stroke.color == colour && r.stroke.width > 0.0)
+            })
+            .count();
+        assert_eq!(count, 1, "{role:?} has one outline");
     }
     Ok(())
 }
