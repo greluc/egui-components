@@ -7,7 +7,7 @@ mod readout;
 mod toast;
 
 pub use queue::Queue;
-pub use readout::{details, line, show};
+pub use readout::{details, line, show, show_named};
 pub use toast::ToastOutcome;
 
 pub(crate) fn read_message(

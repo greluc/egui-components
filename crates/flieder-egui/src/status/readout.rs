@@ -10,11 +10,20 @@ use crate::ViewTheme;
 /// Shows a complete localised message without a timer or continuous repaint.
 /// Keep the identifier stable while work is in progress.
 pub fn show(ui: &mut Ui, id: Id, message: &str) -> Response {
+    show_named(ui, id, message, message)
+}
+
+/// Shows a short message with a distinct name for polite announcements.
+pub fn show_named(ui: &mut Ui, id: Id, message: &str, name: &str) -> Response {
     ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
         let response = ui.add(Label::new(message).wrap());
         ui.ctx().accesskit_node_builder(response.id, |node| {
             node.set_role(Role::Status);
-            node.set_label(message);
+            node.set_label(if name.trim().is_empty() {
+                message
+            } else {
+                name
+            });
             node.set_live(Live::Polite);
         });
         response

@@ -1,3 +1,4 @@
+use egui::accesskit::Live;
 use egui::epaint::RectShape;
 use egui::{
     Button, Color32, Id, Response, RichText, Shape, Stroke, StrokeKind, Ui, UiBuilder, Widget,
@@ -21,6 +22,7 @@ pub struct Action<'label> {
     id: Id,
     label: &'label str,
     name: Option<&'label str>,
+    polite: bool,
     kind: Kind,
 }
 
@@ -31,6 +33,7 @@ impl<'label> Action<'label> {
             id,
             label,
             name: None,
+            polite: false,
             kind: Kind::Standard,
         }
     }
@@ -38,6 +41,12 @@ impl<'label> Action<'label> {
     /// Supplies the full localised name for a shortened or line-broken caption.
     pub const fn accessible_name(mut self, name: &'label str) -> Self {
         self.name = Some(name);
+        self
+    }
+
+    /// Requests polite announcements when this button changes.
+    pub const fn polite(mut self) -> Self {
+        self.polite = true;
         self
     }
 
@@ -175,6 +184,10 @@ impl Widget for Action<'_> {
             if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
                 ui.ctx()
                     .accesskit_node_builder(response.id, |node| node.set_label(name));
+            }
+            if self.polite {
+                ui.ctx()
+                    .accesskit_node_builder(response.id, |node| node.set_live(Live::Polite));
             }
             if matches!(self.kind, Kind::Toggle(true)) {
                 let edge = response.rect.shrink(4.0);
