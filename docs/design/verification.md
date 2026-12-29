@@ -1,5 +1,26 @@
 # Verification and migration
 
+## Flieder UI 0.4.1
+
+Keep the [0.4.0 checks](#flieder-ui-040). Pin all three public crates
+to 0.4.1 and retain the host's existing features. The menu APIs require
+no additional feature. Use the same theme documents and catalogues.
+
+1. Forward explicit left Alt press and release events or use F10.
+   Verify [one Tab stop](navigation.md) in both directions. Check that
+   Escape returns to the editor after a pointer click or an access key,
+   including after scrolling and resizing.
+2. Opt into [focus on disabled commands](disabled-commands.md) where
+   applicable. Check the visible reason and its accessible description.
+   Activation must leave the menu open without dispatching a command.
+3. Keep the original [row menu target](collection-selection.md) only
+   while the menu is open. Close the menu before a workspace switch.
+
+Run `cargo test --locked -p flieder-egui --test menu_keyboard --test disabled_commands --test context_menu --test responsive_menu`.
+For rollback, revert calls to the new APIs and restore the host's
+tested 0.4.0 pins and lockfile. Check native assistive technology and
+physical input on the installed host.
+
 ## Flieder UI 0.4.0
 
 Review the [release changes](../../CHANGELOG.md#040) and test the

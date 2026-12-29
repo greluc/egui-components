@@ -1,6 +1,6 @@
 # Portable theme format
 
-Flieder UI 0.4.0 reads schemas 1 and 2 and writes schema 2. Readers using
+Flieder UI 0.4.1 reads schemas 1 and 2 and writes schema 2. Readers using
 the 0.3.0 packages accept schema 1. See the
 [compatibility decision](adr/0008-portable-extensions.md) and
 [consumer checks](design/portable-acceptance.md). The design core needs
@@ -13,7 +13,7 @@ For a renderer-independent editor, use this pin. For an egui application use the
 
 ```toml
 [dependencies]
-flieder-design = { version = "=0.4.0", features = ["theme-file"] }
+flieder-design = { version = "=0.4.1", features = ["theme-file"] }
 ```
 
 ## Common profile

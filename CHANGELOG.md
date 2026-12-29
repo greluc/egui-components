@@ -4,6 +4,32 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.4.1
+
+### Added
+
+- Call `Bar::focus_disabled()` to include disabled commands in menu
+  navigation. Use `Item::disabled_with_reason` to show a localised
+  explanation in the menu and its AccessKit description. Disabled
+  commands remain unavailable and are skipped by default.
+- Use `Bar::context_menu_outcome_at` to distinguish an open menu from
+  dismissal or a choice. Clear its target and call
+  `navigation::close_context_menu` before switching workspaces.
+  `Bar::context_menu_at` still returns the optional event.
+
+### Fixed
+
+- Keep one Tab stop for a responsive menu bar and return focus to the
+  previous control after keyboard or pointer entry. Only an uninterrupted
+  left Alt press and release toggles the bar alongside F10.
+
+### Migration
+
+- Pin all three public crates at 0.4.1. The Rust minima, egui 0.38.1,
+  egui_tiles 0.19.0, features and theme format are unchanged.
+  Follow the [host checks](docs/design/verification.md#flieder-ui-041)
+  for access keys, focus and context menus.
+
 ## 0.4.0
 
 ### Added
