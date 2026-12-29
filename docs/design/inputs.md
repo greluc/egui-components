@@ -72,6 +72,10 @@ fn preferences(ui: &mut Ui, colour: &mut u8, visible: &mut Toggled) {
 
 `Toggled::Mixed` exposes a bar and switches to checked on activation.
 Radio groups have one Tab stop. Arrows select and move focus in one step.
+Use `group.radio_wrapped(ui, selected)` to place short options side by
+side. Options wrap at the available width. A caption longer than one
+row wraps within its own target. Arrows follow the original order across
+row breaks. Use `group.radio(ui, selected)` for a single column.
 Use `Choice::disabled()` to retain unavailable values. Use
 `group.combo(ui, selected)` for a drop-down with the same keys. Space,
 Enter and Alt+Down open at the current choice. Arrows and typing move the
@@ -121,6 +125,19 @@ Page Up and Page Down take ten steps. A slider also supports Left and Right,
 Home and End. Its page increment is one tenth of the span, with a minimum
 of one step. Dragging starts only on the thumb. A track click moves towards
 the pointer by up to one page. Use `.vertical()` to increase upwards.
+
+For a discrete slider, use `Scale::try_new(0.0..=126.0, 1.0)?.with_step_aligned_pages()`.
+The page keys, track clicks and AccessKit use a jump of 13 steps on this
+scale. Starting at 50, Page Up reaches 63. Keep the unmodified scale for
+an exact tenth of 12.6. A number field still pages by ten steps.
+
+The [print settings example](../../crates/flieder-egui/examples/print_settings.rs)
+combines a wrapping radio group and a discrete slider with
+`progress::show_task(ui, fraction, name, status)`. Keep `name` stable,
+provide a translated `status` for the visible caption and accessible
+value, and pass a fraction between zero and one. AccessKit reports the
+numeric percentage separately. Run it without a window using
+`cargo run --locked -p flieder-egui --example print_settings`.
 
 ## Position previews and reversible sliders
 
