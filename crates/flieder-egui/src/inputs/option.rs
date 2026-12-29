@@ -1,0 +1,105 @@
+use egui::accesskit::{Action, Role};
+use egui::{AsIdSalt, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, WidgetInfo};
+use flieder_design::ControlRole;
+
+use super::{Choice, Choices};
+use crate::{ControlLayout, ViewTheme};
+
+pub(super) fn show<K: Copy + Eq + AsIdSalt>(
+    ui: &mut Ui,
+    group: &Choices<'_, K>,
+    role: Role,
+    active: &Choice<'_, K>,
+    selected: K,
+) -> Option<K> {
+    let layout = ControlLayout::new(ui, ControlRole::Action);
+    let mut activated = None;
+    for (index, item) in group.items.iter().enumerate() {
+        let available = item.enabled && ui.is_enabled();
+        let sense = if !available {
+            Sense::hover()
+        } else if active.key == item.key {
+            Sense::click()
+        } else {
+            Sense::CLICK
+        };
+        let checked = item.key == selected;
+        let gutter = ui.spacing().icon_width + ui.spacing().icon_spacing;
+        let width = ui.available_width().max(layout.minimum.x);
+        let text = ui.painter().layout(
+            item.label.to_owned(),
+            layout.font.clone(),
+            ui.visuals().text_color(),
+            (width - gutter).max(1.0),
+        );
+        let size = egui::vec2(width, text.size().y.max(layout.minimum.y));
+        let (_, rect) = ui.allocate_space(size);
+        let response = ui.interact(rect, group.id.with(item.key), sense);
+        response.widget_info(|| WidgetInfo::labeled(role, available, item.label));
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_selected(checked);
+            if role == Role::RadioButton {
+                node.set_toggled(checked.into());
+            }
+            node.set_size_of_set(group.items.len());
+            node.set_position_in_set(index + 1);
+            if available {
+                node.add_action(Action::Focus);
+            }
+        });
+        if available && response.clicked() {
+            response.request_focus();
+            activated = Some(item.key);
+        }
+        marker(ui, &response, role, checked);
+        let origin = rect.left_center() + egui::vec2(gutter, -text.size().y * 0.5);
+        ui.painter().galley(origin, text, ui.visuals().text_color());
+        if !available {
+            dashed(ui, rect);
+        }
+        if response.has_focus() {
+            ViewTheme::paint_focus(
+                ui,
+                &response,
+                ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
+            );
+            if response.gained_focus() {
+                response.scroll_to_me(None);
+            }
+        }
+    }
+    activated
+}
+
+fn dashed(ui: &Ui, rect: Rect) {
+    ui.painter().extend(Shape::dashed_line(
+        &[rect.left_top(), rect.right_top()],
+        Stroke::new(1.0, ui.visuals().text_color()),
+        4.0,
+        3.0,
+    ));
+}
+
+fn marker(ui: &Ui, response: &Response, role: Role, checked: bool) {
+    let radius = ui.spacing().icon_width * 0.5;
+    let centre: Pos2 = response.rect.left_center() + egui::vec2(radius, 0.0);
+    let visual = ui.style().interact(response);
+    if role == Role::RadioButton {
+        ui.painter()
+            .circle(centre, radius, visual.bg_fill, visual.bg_stroke);
+    }
+    if checked {
+        ui.painter().circle_filled(
+            centre,
+            radius * 0.6,
+            ui.visuals().widgets.active.bg_stroke.color,
+        );
+    }
+    if response.hovered() {
+        ui.painter().hline(
+            response.rect.x_range(),
+            response.rect.bottom(),
+            visual.bg_stroke,
+        );
+    }
+}

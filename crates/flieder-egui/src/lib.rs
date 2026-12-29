@@ -10,6 +10,7 @@ pub mod dialog;
 mod field;
 #[cfg(feature = "icons")]
 pub mod icons;
+pub mod inputs;
 pub mod mode_picker;
 pub mod navigation;
 mod notice;
