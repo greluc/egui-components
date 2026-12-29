@@ -4,14 +4,31 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
+The following pins target Flieder UI 0.4.0. This host supplies its own fonts.
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.4.0/docs/hosting.md)
+for application setup.
+
+```toml
+[dependencies]
+egui = { version = "=0.38.1", default-features = false }
+flieder-egui = { version = "=0.4.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+egui_tiles = { version = "=0.19.0", default-features = false }
+```
+
 The `theme-file` feature enables validated colour packs with `ThemeFile::load`
 and [portable documents](#portable-theme-documents) with `ThemeDocument`.
 With `fluent`, use `Catalogue::loader` and its
-`file` and `correction` methods to build a replacement snapshot. The
+`file` and `correction` methods to build a replacement snapshot. Add
+`CatalogueExtensions` for independent, versioned plug-in translations. The
 `icons` feature provides named Tabler button and painting APIs. Distribute
 the [Tabler notice](assets/tabler/LICENSE) with those assets.
 Enable `dock` for `dock::show_fixed` with `egui_dock` 0.23.0. The host
 owns the arrangement and supplies localised titles and panel content.
+
+No optional feature is needed for `navigation::Bar::responsive_menu_bar`,
+`collections::Collection::show_external` or `protected_surface::pair`.
+Use `density_picker::preview` for an inert gallery sample with independent
+selection and feedback. Keep `density_picker::show` for actual input.
 
 ## Shared type
 
@@ -67,7 +84,7 @@ total is known.
 
 ## Tiled panels
 
-The source tree after 0.3.0 offers `tiles` independently of `dock`.
+In 0.4.0 the `tiles` and `dock` features are independent.
 Enable `tiles` and add `egui_tiles` 0.19.0 to the application. Keep the
 tree and its stable identity in the host. Use `tiles::behaviour` for
 Studio's fixed panes or `tiles::hosted` for your own headers and splitters.

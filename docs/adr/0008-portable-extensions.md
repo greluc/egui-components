@@ -1,6 +1,6 @@
 # 0008 · Portable themes and independent language extensions
 
-**Status** Proposed for review. Implemented locally after 0.3.0. No automatic migration or distribution change.
+**Status** Proposed for review in 0.4.0. Applications control migration and distribution.
 
 ## Context
 

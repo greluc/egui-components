@@ -5,7 +5,12 @@ or install a pack. Keep theme identity separate from mode, language,
 density, text scale and motion. [Decision 0006](../adr/0006-personal-themes.md)
 sets the boundary between the shared controls and the application.
 
-**Availability.** The APIs below target Flieder UI 0.3.0. The published
+**Availability.** The published
+[0.3.0](https://github.com/greluc/flieder/tree/v0.3.0) supports schema 1
+packs, a complete palette change and independent views. Version 0.4.0
+adds schema 2 and a portable editor. See the [dependency pins](../../README.md#flieder-ui)
+and [consumer checks](portable-acceptance.md) before adopting it.
+
 [0.2.0](https://github.com/greluc/flieder/tree/v0.2.0) includes the
 [profile and accent APIs](../hosting.md#personal-themes). Its complete
 style builds the violet palette internally. Layering a personal palette
@@ -16,9 +21,10 @@ release passes the same checks.
 ## Resolve and apply a choice
 
 For the optional `theme-file` format see [loading local themes](../files.md).
-The [portable document API](../portable-themes.md) in the source after
-0.3.0 keeps other applications' data through edits. Retain the document
-in the editor and pass its validated snapshot to each view.
+The [portable document API](../portable-themes.md) in 0.4.0 keeps other
+applications' data through edits. Retain the `ThemeDocument` in the
+editor and pass `document.theme()` to `ViewTheme::from_file` for each view.
+Keep a schema 1 copy for readers pinned to 0.3.0.
 Check all stable IDs with `theme_picker::validate_packs` before installing
 a catalogue. `DuplicatePack::key` identifies a collision. For a changing
 list, `try_show_packs` checks before drawing. Use `ViewTheme::update` in

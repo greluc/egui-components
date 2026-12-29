@@ -3,7 +3,16 @@
 Use the [Flieder UI](https://github.com/greluc/flieder) Fluent runtime without a renderer.
 Load one catalogue per language with `Catalogue::try_new`. Configure a fallback
 catalogue and host formatting through `Catalogue::try_new_with_options`.
-The [integration guide](https://github.com/greluc/flieder/blob/v0.3.0/docs/hosting.md) describes the language rules.
+The [integration guide](https://github.com/greluc/flieder/blob/v0.4.0/docs/hosting.md) describes the language rules.
+
+Version 0.4.0 adds versioned product and plug-in catalogues without
+requiring a feature flag. An egui host can enable `fluent` on `flieder-egui` 0.4.0
+and import the same API through `flieder_egui::i18n`.
+
+```toml
+[dependencies]
+flieder-i18n = "=0.4.0"
+```
 
 ## Files and corrections
 
@@ -12,7 +21,7 @@ single concurrently readable bundle per language. Keep the active catalogue
 until the replacement passes the application's own checks.
 
 ```rust
-use flieder_i18n::{Builtins, Catalogue, Options, SharedLabels};
+use flieder_i18n::{Catalogue, Options};
 
 let labels = Catalogue::loader("fr", Options::default())?
     .file("fr.ftl")?
@@ -62,7 +71,7 @@ FTL sources and optional corrections. Duplicate message IDs across
 extensions are independent.
 
 Use `replace` for a checked edit and `sources` to save the complete set,
-including inactive versions. See the [extension guide](https://github.com/greluc/flieder/blob/main/docs/fluent-extensions.md)
+including inactive versions. See the [extension guide](https://github.com/greluc/flieder/blob/v0.4.0/docs/fluent-extensions.md)
 and the runnable example on `CatalogueExtensions`.
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

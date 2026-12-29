@@ -1,6 +1,14 @@
 # flieder-design
 
 Use the dependency-free default profile, colour and language contracts without an egui renderer.
+Version 0.4.0 adds schema 2 documents with application extensions and retains
+support for reading schema 1. Pin the crate in your application's manifest.
+
+```toml
+[dependencies]
+flieder-design = { version = "=0.4.0", features = ["theme-file"] }
+```
+
 Enable `theme-file` for [local TOML themes](examples/harbour.theme.toml).
 Load the selected path with `ThemeFile::load` or use `ThemeFile::parse`
 for host-managed sources. A candidate is available only after resolving
@@ -31,6 +39,6 @@ assert_eq!(reopened.theme().accent(), Rgb::SKY);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The [design system](https://github.com/greluc/flieder/blob/v0.3.0/docs/design/README.md) defines role semantics and host responsibilities.
-All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.3.0/docs/development.md).
+The [design system](https://github.com/greluc/flieder/blob/v0.4.0/docs/design/README.md) defines role semantics and host responsibilities.
+All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.4.0/docs/development.md).
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

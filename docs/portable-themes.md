@@ -1,11 +1,20 @@
 # Portable theme format
 
-This source revision adds schema 2 after Flieder 0.3.0. See the
+Flieder UI 0.4.0 reads schemas 1 and 2 and writes schema 2. Readers using
+the 0.3.0 packages accept schema 1. See the
 [compatibility decision](adr/0008-portable-extensions.md) and
 [consumer checks](design/portable-acceptance.md). The design core needs
 the `theme-file` feature. The same feature on `flieder-egui` exposes the
 types through `flieder_egui::design`. The built-in palettes and control
 roles remain available without a parser.
+
+For a renderer-independent editor, use this pin. For an egui application use the
+[`flieder-egui` feature](../README.md#flieder-ui) instead.
+
+```toml
+[dependencies]
+flieder-design = { version = "=0.4.0", features = ["theme-file"] }
+```
 
 ## Common profile
 
@@ -94,7 +103,7 @@ shows two applications taking turns with the same file.
 5. Call `to_toml` outside the paint loop. The host checks warnings, handles
    concurrent file changes and commits its own storage transaction. Only
    after success should it replace the displayed snapshot and notify
-   affected views. See the [editor example](../crates/flieder-egui/README.md).
+   affected views. See the [editor example](../crates/flieder-egui/README.md#portable-theme-documents).
 
 The writer preserves TOML values, types, arrays and table membership.
 Formatting, comments and ordering of table keys are outside the contract.

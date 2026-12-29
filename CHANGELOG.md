@@ -4,6 +4,50 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.4.0
+
+### Added
+
+- Read and edit [schema 2 themes](docs/portable-themes.md) with
+  `ThemeDocument`. Keep four common palettes under one profile ID.
+  Register typed validators with `ThemeRegistry` and preserve unknown
+  optional application data when saving.
+- Give each product or plug-in a [versioned Fluent catalogue](docs/fluent-extensions.md)
+  with its own fallback languages and corrections using `CatalogueExtensions`.
+  Apply in-memory corrections with `Loader::correction_source`.
+- Enable `tiles` independently of `dock`. Use `tiles::hosted` for custom
+  headers and splitters or `tiles::behaviour` for fixed panes. The
+  `flieder_egui_integrations::tiles` imports remain available in Studio.
+- Use `Bar::panel_tabs` to report a drag by stable key and `Bar::focus_item`
+  to restore focus. The host manages window changes and F6 order.
+- Use `Bar::responsive_menu_bar` to wrap titles or scroll them horizontally
+  while reserving space for fixed controls and a complete work target.
+- Drive table, list and tree selection with `Collection::show_external`.
+  Handle focus, selection, toggle, range and removal requests by object
+  key. Place a row menu with `Bar::context_menu_at`.
+- Show five read-only states with `density_picker::preview` and
+  `segmented::preview`. Select and illustrate options independently
+  without moving keyboard focus. Keep `show` for interactive controls.
+- Reserve accessible host controls above work-area dialogs with
+  `protected_surface::show`. Fit two independent actions with `pair` and
+  up to three translated captions per action. The host handles activation
+  and release. Ordinary commands retain their modal interaction rules.
+
+### Fixed
+
+- Keep long combo values and their lists inside small windows at large
+  text sizes. Type a prefix or use Home and End to preview an option.
+  Assign an Alt shortcut with `Choices::access_key`.
+
+### Migration
+
+- Pin all three public crates together at 0.4.0. Keep egui 0.38.1,
+  egui_tiles 0.19.0 and the Rust minima of 1.99 for design and Fluent
+  and 1.100 for the adapter. See the [host checks](docs/design/verification.md).
+- Schema 1 themes remain readable. Export schema 2 to a separate file
+  and keep the original for 0.3.0 readers. The complete portable document
+  must fit 512 KiB. Preserve the active profile if validation fails.
+
 ## 0.3.0
 
 ### Added
