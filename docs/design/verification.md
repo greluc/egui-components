@@ -1,5 +1,28 @@
 # Verification and migration
 
+## Flieder UI 0.6.0
+
+Pin all direct Flieder dependencies to `=0.6.0` together and repeat the
+[0.5.1 checks](#flieder-ui-051). Keep egui 0.38.1, egui_tiles 0.19.0 and
+the existing Rust minima. Themes and Fluent catalogues use the same formats.
+
+1. Test [host-managed forms](inputs.md#fields-in-a-host-managed-window)
+   with keyboard, pointer and assistive activation. Keep Enter in an open
+   list and check the return focus when the trigger has disappeared.
+   Use `Edit::show_response` to distinguish submission from validation.
+2. Check both Tab directions at large text sizes, including the complete
+   focus ring. Compare field previews with the system palette and reduced
+   motion. Remove any duplicate focus or hover decoration in the host.
+3. Exercise key release, cancellation and window focus loss before binding
+   a shortcut. Verify distinct accessible names in repeated rows and check
+   that a missing meter value is distinguishable from zero.
+4. Verify whole and fractional progress, separate numeric drafts and units,
+   and stable row identities after filtering and sorting. Repeat with a
+   native screen reader. Check the announcements in the host language.
+
+To roll back, remove uses of the added APIs, restore the 0.5.1 pins and
+lockfile, and repeat the menu checks. No stored data conversion is required.
+
 ## Flieder UI 0.5.1
 
 Pin all direct Flieder dependencies to `=0.5.1` together. Keep the
