@@ -6,6 +6,7 @@ body { margin: 0; }
     background: var(--flieder-field);
     color: var(--flieder-on-field);
     --focus: var(--flieder-on-field);
+    --hover-edge: var(--flieder-highlight);
     --link: var(--flieder-on-field);
     padding-block: 1.5rem;
 }

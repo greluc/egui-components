@@ -110,6 +110,46 @@ async function downloads(page) {
     await page.selectOption('#publication', 'slides');
 }
 
+async function keyboardFocus(page, mode, size) {
+    await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
+    await page.focus('#acknowledge');
+    await page.keyboard.press('Tab');
+    const outline = await page.locator('#preview:focus-visible').evaluate(node => {
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        const width = parseFloat(style.outlineWidth);
+        const gap = parseFloat(style.outlineOffset);
+        return {
+            width, gap, colour: style.outlineColor, edge: style.borderTopColor,
+            fits: box.left >= width + gap && box.right + width + gap <= innerWidth
+        };
+    });
+    const label = mode + ' keyboard focus at ' + size;
+    assert.ok(outline.fits && outline.width >= 2 && outline.gap >= 1, label);
+    assert.equal(outline.colour, outline.edge, label);
+}
+
+async function controlColours(browser) {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.goto(gallery);
+    for (const mode of modes) {
+        await page.selectOption('#mode', mode);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await keyboardFocus(page, mode, '100%');
+        await page.setViewportSize({ width: 320, height: 800 });
+        for (const size of ['150%', '200%']) await keyboardFocus(page, mode, size);
+        const highlight = await page.locator('.masthead h1').evaluate(node => getComputedStyle(node).color);
+        assert.equal(highlight, 'rgb(178, 236, 94)', mode + ' lime heading');
+        for (const id of ['language', 'mode']) {
+            const select = page.locator('#' + id);
+            await select.hover();
+            const edge = await select.evaluate(node => getComputedStyle(node).borderTopColor);
+            assert.equal(edge, highlight, mode + ' hover on the violet masthead');
+        }
+    }
+    await page.close();
+}
+
 async function pointer(browser) {
     const page = await browser.newPage({ colorScheme: 'dark', contrast: 'more' });
     await page.goto(gallery);
@@ -211,6 +251,7 @@ async function verify(engine) {
     try {
         await signature(browser, 'signature.html', 'rgb(34, 37, 42)');
         await signature(browser, 'signature-light.html', 'rgb(255, 255, 255)');
+        await controlColours(browser);
         await fallback(browser);
         if (engine === chromium) await pointer(browser);
         await radio(browser);

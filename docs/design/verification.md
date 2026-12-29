@@ -17,6 +17,32 @@ This local change follows [decision 0009](../adr/0009-lime.md). The published
 
 The local checks covered Windows egui and WebView2, the three browser
 engines, handbook and document PDFs, Office templates and drawing proofs.
+
+### Colour checks
+
+The minima below use the unrounded sRGB values exported from the four
+brand palettes. Each column reports the lowest ratio on the canvas,
+panel, control and selection. Text includes the primary and secondary
+labels, links and all three status inks. Values are rounded for display.
+
+| Mode | Text | Border | Focus |
+| --- | --- | --- | --- |
+| Dark | 4.66∶1 | 3.62∶1 | 4.77∶1 |
+| Light | 4.95∶1 | 5.35∶1 | 6.11∶1 |
+| Dark high contrast | 7.18∶1 | 18.29∶1 | 7.32∶1 |
+| Light high contrast | 7.42∶1 | 16.29∶1 | 7.81∶1 |
+
+In Chromium, Firefox and WebKit the primary label on lime and the
+hovered selector edge on the violet masthead each measured 9.53∶1.
+The disabled primary label measured at least 11.97∶1. The
+[gallery](../../web/tests/gallery.cjs) checks the focused primary action
+at 1280 CSS pixels with 100% font size and at 320 with 150% and 200%.
+The [slide checks](../../presentations/test_slides.cjs) cover controls
+and table rules in both the linked and self-contained presentations.
+High contrast uses two-pixel edges.
+
+### Personal themes
+
 An isolated host check found two equality tests pinned to the earlier
 brand. The host also relied on the brand's error colour as a fallback
 on custom hover surfaces. The saturated red works on the default surfaces
@@ -26,6 +52,7 @@ contrast checks. With that change and the four bundled defaults updated,
 the host passed all 71 theme tests. The review covered the form, controls,
 dialog, menu, table, notification and context menu. Personal packs stayed
 unchanged.
+
 Physical print, screen readers and native macOS and Linux rendering
 remain separate acceptance checks.
 
