@@ -1,7 +1,10 @@
 use std::time::Duration;
 
 use egui::accesskit::Role;
-use egui::{Align2, EventFilter, Id, Key, KeyboardShortcut, Modifiers, TextBuffer, TextEdit, Ui};
+use egui::{
+    Align2, EventFilter, Id, InnerResponse, Key, KeyboardShortcut, Modifiers, TextBuffer, TextEdit,
+    Ui,
+};
 use flieder_design::ControlRole;
 
 use crate::{Action, ControlLayout, Field, status};
@@ -45,6 +48,19 @@ impl Field<'_, TextEdit<'_>> {
         clear: &str,
         results: &str,
     ) -> Option<SearchEvent> {
+        Self::search_response(ui, id, label, query, clear, results).inner
+    }
+
+    /// Returns the search editor for host-managed scrolling alongside the search event.
+    #[must_use]
+    pub fn search_response(
+        ui: &mut Ui,
+        id: Id,
+        label: &str,
+        query: &mut String,
+        clear: &str,
+        results: &str,
+    ) -> InnerResponse<Option<SearchEvent>> {
         let input_id = id.with("editor");
         let focused = ui.is_enabled()
             && ui.input(|input| input.focused)
@@ -80,7 +96,10 @@ impl Field<'_, TextEdit<'_>> {
             results,
             event == Some(SearchEvent::Changed),
         );
-        event
+        InnerResponse {
+            inner: event,
+            response,
+        }
     }
 }
 

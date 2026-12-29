@@ -1,5 +1,5 @@
-use egui::accesskit::Role;
-use egui::{AsIdSalt, Id, Key, Label, Memory, Ui, UiBuilder};
+use egui::accesskit::{Rect as Bounds, Role};
+use egui::{AsIdSalt, Id, Key, Label, Memory, Rect, Ui, UiBuilder};
 
 use super::{option, roving};
 
@@ -124,15 +124,18 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             .scope_id(self.id)
             .accessibility_role(Role::RadioGroup)
             .accessibility_label(self.label);
-        ui.scope_builder(group, |ui| {
+        let result = ui.scope_builder(group, |ui| {
             ui.add(Label::new(self.label).wrap());
             let draw = |ui: &mut Ui| self.choose(ui, selected, Role::RadioButton);
             match self.radio_layout {
                 RadioLayout::Column => draw(ui),
                 RadioLayout::Wrapped => ui.horizontal_wrapped(draw).inner,
             }
-        })
-        .inner
+        });
+        ui.ctx().accesskit_node_builder(result.response.id, |node| {
+            node.set_bounds(bounds(result.response.rect))
+        });
+        result.inner
     }
 
     pub(super) fn choose(&self, ui: &mut Ui, selected: K, role: Role) -> Option<K> {
@@ -147,5 +150,14 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
                 && ui.memory(|mem| mem.has_focus(target)))
             .then_some(active.key)
         })
+    }
+}
+
+pub(super) fn bounds(rect: Rect) -> Bounds {
+    Bounds {
+        x0: rect.min.x.into(),
+        y0: rect.min.y.into(),
+        x1: rect.max.x.into(),
+        y1: rect.max.y.into(),
     }
 }

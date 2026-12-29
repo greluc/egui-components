@@ -1,11 +1,11 @@
-use egui::accesskit::{Action, HasPopup, Rect as Bounds, Role};
+use egui::accesskit::{Action, HasPopup, Role};
 use egui::{
     AsIdSalt, Button, Frame, Id, Key, Modifiers, Popup, PopupCloseBehavior, Response, ScrollArea,
     Shape, Style, Ui, UiBuilder, UiKind,
 };
 use flieder_design::ControlRole;
 
-use super::{Bridge, Choice, Choices, option, roving};
+use super::{Bridge, Choice, Choices, choices, option, roving};
 use crate::{ControlLayout, Field, ViewTheme};
 
 const ROWS: f32 = 12.0;
@@ -172,12 +172,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             let rect = result.response.rect;
             node.set_role(Role::ListBox);
             node.set_label(self.label);
-            node.set_bounds(Bounds {
-                x0: rect.min.x.into(),
-                y0: rect.min.y.into(),
-                x1: rect.max.x.into(),
-                y1: rect.max.y.into(),
-            });
+            node.set_bounds(choices::bounds(rect));
             node.set_clips_children();
         });
         if result.inner.is_some() || result.response.should_close() {

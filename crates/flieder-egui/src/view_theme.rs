@@ -137,6 +137,14 @@ impl ViewTheme {
             .flatten()
     }
 
+    /// Returns the control bounds including the full outer keyboard focus ring.
+    #[must_use]
+    pub fn focus_rect(response: &Response) -> egui::Rect {
+        response
+            .rect
+            .expand(f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH))
+    }
+
     pub(crate) fn paint_focus(ui: &Ui, response: &Response, tones: Option<Focus>) {
         let (inner, highlight) = tones.map_or_else(
             || {
