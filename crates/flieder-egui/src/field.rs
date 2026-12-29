@@ -60,13 +60,7 @@ impl<Control: Widget> Widget for Field<'_, Control> {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
             let caption = ui.add(Label::new(self.label).wrap());
             let response = ui.add(self.control).labelled_by(caption.id);
-            if response.has_focus() {
-                ViewTheme::paint_focus(
-                    ui,
-                    &response,
-                    ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-                );
-            }
+            ViewTheme::paint_input(ui, &response);
             let hint = ViewTheme::paint_hint(ui, &response, self.hint);
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);

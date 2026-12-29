@@ -4,7 +4,7 @@ use egui::{
 };
 use flieder_design::ControlRole;
 
-use super::option;
+use super::{option, preview};
 use crate::{ControlLayout, ViewTheme, appearance};
 
 /// Shows a two-state or mixed checkbox and returns the requested binary state.
@@ -80,13 +80,7 @@ impl<'copy> Setting<'copy> {
             let response = draw(ui, layout);
             ui.ctx()
                 .accesskit_node_builder(response.id, |node| node.set_toggled(state));
-            if response.has_focus() {
-                ViewTheme::paint_focus(
-                    ui,
-                    &response,
-                    ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-                );
-            }
+            ViewTheme::paint_input(ui, &response);
             ViewTheme::paint_hint(ui, &response, self.hint);
             InnerResponse {
                 inner: (response.enabled() && response.clicked()).then_some(state != Toggled::True),
@@ -152,7 +146,7 @@ fn switch(ui: &mut Ui, layout: ControlLayout, label: &str, on: bool) -> Response
         visuals.bg_stroke.width.mul_add(-2.0, radius).max(1.0),
         thumb,
     );
-    if !response.enabled() {
+    if preview::unavailable(ui) {
         option::dashed(ui, row);
     }
     response
