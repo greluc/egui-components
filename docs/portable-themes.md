@@ -134,6 +134,14 @@ expanded form. Keep the original file and report the error.
 
 ## Migration and rollback
 
+For an application starting with schema 2, create one document per
+profile ID directly. [Spurwerk](design/profile-roundtrip.md) uses
+`profile.theme.toml` and the optional `org.spurwerk.spurwerk` extension.
+The host chooses the variant independently of the profile default.
+Folders and ZIP archives carry the document and its accompanying files.
+
+The following steps apply to hosts with existing files to migrate.
+
 1. Preserve the original schema 1 bytes. Parse with the document API.
    Validation keeps the original ID, seed and explicit role overrides.
    Conversion to schema 2 takes place in memory. Loading alone never saves.
@@ -144,8 +152,8 @@ expanded form. Keep the original file and report the error.
 3. Export to a separate destination. Reopen with each intended reader,
    compare all four modes and the product's typed state, then let the host
    commit its copy and preserve the selected ID and mode. A repeat migration
-   keeps the same schema and values. The [Spurwerk migration scenario](design/portable-acceptance.md#first-launch)
-   covers an automatic first copy, a restart and an interrupted save.
+   keeps the same schema and values. The [migration experiment](design/portable-acceptance.md#first-launch)
+   covers an interrupted save in an isolated test host.
 4. Keep schema 1 or the original product pack for readers pinned to 0.3.0.
    On failure or rollback, restore the previous selection and source.
    Never strip an extension to make a file readable by an older application.

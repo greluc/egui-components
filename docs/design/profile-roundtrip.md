@@ -1,12 +1,60 @@
 # One portable document per profile ID
 
+## Direct schema 2 consumer check
+
+Spurwerk uses one new `profile.theme.toml` per ID. The optional
+`org.spurwerk.spurwerk` extension has version 1. This Windows check used
+the [crates.io release](https://crates.io/crates/flieder-design/0.4.0)
+with `theme-file` and the new synthetic `dusk-study` document.
+
+Two external tests passed against an isolated M1b working copy based on
+`2f51429c` with local reader changes. The default inherited from `dimmed`
+in dark mode. Each of the four explicit palette choices followed the
+shared canvas and link colours. After a foreign editor changed the name
+and accent, both optional payloads survived. Spurwerk still reported one
+Stop colour substitution and 17 contrast findings. All measured ratios
+remained bit-identical, including 4.49900026652150853 against 4.5.
+Installation rejected five reserved IDs and one case collision.
+The reader accepted 524,288 bytes and rejected 524,289. The original
+source stayed unchanged.
+
+In this development snapshot 64 of 65 original M1b tests passed.
+`refuses_values_of_the_wrong_form` expected a value error for `nan`.
+Flieder rejected it at `tokens.space.1` and the host mapped the diagnostic
+to a syntax error. The M0c snapshot based on `002fcf7b` had no direct
+reader yet. These checks cover the resolver. Display of simultaneous
+warnings, saved per-setting choices and filesystem naming remain host
+integration checks.
+
+### Independent reader
+
+The published `flieder-egui` adapter exposed the same document API with
+`theme-file`. Three external tests used `ThemeDocument::parse` without
+registering the product namespace. After each save, the optional table,
+version, base, mode and original colours were intact. The link
+`#6B88A9` on `#1D1F22` and the separate ratio 4.499 both failed the
+unrounded comparison despite displaying as 4.50. The personal colours
+`#404040` and `#FFFFFF00` remained unchanged.
+
+An oversized edit and an unknown required namespace left the last valid
+document intact. A non-finite value produced a field path ending in
+`tokens.space.1`. Four [structure tests](../../crates/flieder-design/tests/theme_limits.rs)
+from the published design archive covered envelope validation, key
+and namespace limits, depth and node counts, and expansion beyond
+the byte limit on serialisation.
+
+## Earlier test model
+
+The remaining measurements describe a separate experimental projection.
+Spurwerk's direct format requires no conversion of earlier test packs.
+
 [Flieder Design 0.4.0](https://crates.io/crates/flieder-design/0.4.0) is the
 first stable release with the [schema 2 document API](../portable-themes.md).
 Both Spurwerk migration branches passed an isolated read, edit and save
 comparison. The five bundled profiles and one personal profile each kept
 their own ID through all four common palettes.
 
-## Inputs and checks
+### Inputs and checks
 
 The comparison used Windows, Rust 1.101.0 and TOML 1.2.3. In each isolated
 workspace the original `crates/theme` sources used
@@ -31,7 +79,7 @@ includes 13 TOML files across five bundled profiles. The
 [earlier comparison](portable-acceptance.md#measured-limits) used a
 Dark-only revision of #397.
 
-## Round trip
+### Round trip
 
 The fixture uses the following model. Its extension names and fields
 describe the test only.
@@ -78,7 +126,7 @@ to `palette.mine` resolved to `#B9BCC1`. The two-step base chain and
 personal values survived the shared accent change from `#126851` to
 `#008478`.
 
-## Whole-document limit
+### Whole-document limit
 
 Both resolvers accepted `large-a` and `large-b` together as distinct
 personal packs based on Dimmed. Each pack uses eight token files with

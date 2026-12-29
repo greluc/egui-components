@@ -6,9 +6,10 @@ The tested Flieder revisions are `1992016231b148d4b3fb5c056e24df7719bd089d0a44c2
 for documents, `75b1629eeac888818a9c07ae28e28afd25dfc0b963abe39394b3086c84f14ebe`
 for Fluent and `4cfc7bb64dca9f060af205745a4692fe069a66af547d0ed7ade5df4acce83d5a`
 for editor integration. Flieder 0.3.0 cannot read schema 2.
-The [registry comparison](profile-roundtrip.md) covers Flieder 0.4.0
-with one document per profile ID, five bundled profiles in each
-Spurwerk migration and a personal profile based on Dimmed.
+The [registry comparison](profile-roundtrip.md) distinguishes new
+schema 2 documents from the earlier migration experiments below.
+Spurwerk starts with one `profile.theme.toml` per profile ID.
+It has no released personal themes to convert or copy on first launch.
 
 ## Public tests
 
