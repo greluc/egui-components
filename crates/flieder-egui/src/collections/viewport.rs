@@ -1,0 +1,80 @@
+use egui::{ScrollArea, Ui};
+
+#[derive(Clone, Debug, Default)]
+pub(super) struct Viewport {
+    first: usize,
+    offset: f32,
+    stride: f32,
+    height: f32,
+    restore: bool,
+    pub reveal: bool,
+}
+
+impl Viewport {
+    pub(super) const fn first(&self) -> usize {
+        self.first
+    }
+
+    pub(super) const fn restore(&mut self, first: Option<usize>) {
+        if let Some(first) = first {
+            self.first = first;
+        }
+        self.restore = true;
+    }
+
+    pub(super) fn area(
+        &mut self,
+        ui: &mut Ui,
+        height: f32,
+        stride: f32,
+        index: usize,
+        total: usize,
+    ) -> ScrollArea {
+        let area = ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .min_scrolled_height(height)
+            .max_height(height);
+        if self.restore || self.reveal || (stride - self.stride).abs() > f32::EPSILON {
+            // egui's kinetic bounds refer to the preceding projection.
+            ui.spacing_mut().scroll.kinetic.rubber_band = false;
+            let maximum = (points(total, stride) - height).max(0.0);
+            let mut offset = points(self.first, stride) + self.offset;
+            if self.reveal {
+                let top = points(index, stride);
+                offset = offset.min(top).max(top + stride - height);
+            }
+            self.restore = false;
+            self.reveal = false;
+            return area.vertical_scroll_offset(offset.clamp(0.0, maximum));
+        }
+        area
+    }
+
+    pub(super) fn record(&mut self, offset: f32, height: f32, stride: f32) {
+        self.first = lines(offset, stride);
+        self.offset = offset - points(self.first, stride);
+        self.height = height;
+        self.stride = stride;
+    }
+
+    pub(super) fn page(&self) -> usize {
+        lines(self.height, self.stride).max(1)
+    }
+}
+
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "egui show_rows computes virtual row offsets in f32 logical points"
+)]
+pub(super) fn points(count: usize, stride: f32) -> f32 {
+    (count as f32) * stride
+}
+
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "egui show_rows floors a non-negative logical offset to a virtual row index"
+)]
+fn lines(offset: f32, stride: f32) -> usize {
+    (offset / stride) as usize
+}

@@ -1,0 +1,109 @@
+# Virtual tables, lists and trees
+
+Keep one `collections::State<Key>` in the host for each view. Supply stable
+object keys and a viewport-unique egui ID. The key must implement `Copy`,
+`Eq`, `Hash` and `Debug`. Localised names, values and sorting rules belong
+to the host. A translated label or a row number makes a poor object key
+because it can change whenever the view updates.
+
+## Table
+
+Build the initial projection once, then replace it only when the data or
+filter changes. A filter may temporarily hide a selection or the current
+object. Restoring the filter brings the preferred object back unless the
+user has moved the cursor elsewhere. Remove a deleted key from selection
+with `set_selected(key, false)`. Keep the current sort order when supplying
+a filtered projection, or reapply `state.sort()` with the host comparison.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::collections::{Collection, Column, DataError, Selection, State};
+
+fn initial_view() -> Result<State<u32>, DataError> {
+    let mut state = State::new(Selection::Multiple);
+    state.set_rows(0..100_000)?;
+    Ok(state)
+}
+
+fn draw(ui: &mut Ui, state: &mut State<u32>, label: &str, name: &str,
+        number: &str, ascending: &str, descending: &str,
+        name_for: impl Fn(u32) -> String) -> Option<u32> {
+    let columns = [Column::new(name), Column::new(number).numeric()
+        .sortable(ascending, descending)];
+    let result = Collection::table(Id::unique("catalogue"), label, &columns)
+        .max_height(240.0)
+        .show(ui, state, |key, column| {
+            if column == 0 { name_for(key) } else { key.to_string() }
+        });
+    if let Some(sort) = result.sort {
+        state.sort_by(sort, u32::cmp);
+    }
+    result.opened
+}
+```
+
+Pass full translated names for the sorted header, including the direction.
+With several sortable columns choose a comparison using `sort.column`.
+Supply the ascending comparison for both directions. The widget applies the
+requested direction. Sorts preserve equal-key order within each sibling group.
+The first cell names its row. Numeric cells align to the end of the column.
+
+## List and tree
+
+A list takes the same flat projection as a table. Trees take the keys in
+preorder with zero-based depths. A child follows its parent or an earlier
+sibling's subtree. Duplicate keys and depth jumps leave the prior view intact.
+New branches start collapsed. The host can restore saved expansion by key.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::collections::{Collection, DataError, Selection, State};
+
+fn groups() -> Result<State<u32>, DataError> {
+    let mut tree = State::new(Selection::Single);
+    tree.set_tree([(20, 0), (31, 1), (32, 1), (40, 0)])?;
+    tree.set_expanded(20, true);
+    Ok(tree)
+}
+
+fn draw(ui: &mut Ui, tree: &mut State<u32>, flat: &mut State<u32>,
+        group_label: &str, item_label: &str, name_for: impl Fn(u32) -> String) {
+    Collection::tree(Id::unique("groups"), group_label)
+        .max_height(180.0)
+        .show(ui, tree, |key, _| name_for(key));
+    Collection::list(Id::unique("items"), item_label)
+        .max_height(180.0)
+        .show(ui, flat, |key, _| name_for(key));
+}
+```
+
+The host queries `current()` for the cursor and `selected()` for the selected
+keys. A tree indents each level by 16 logical points. Its disclosure control
+expands or collapses a branch independently of selection.
+
+## Input and accessibility
+
+| Input | Result |
+| --- | --- |
+| Tab | Enter or leave the composite control |
+| Up, Down, Home, End, Page Up, Page Down | Move by a row, to an end or by a page |
+| Type a prefix | Find a matching first-column label |
+| Space or click | Select the active row |
+| Shift with movement or click | Extend a multiple selection |
+| Platform command modifier with Space or click | Toggle a member of a multiple selection |
+| Enter or double click | Return the object key in `opened` |
+| Up from the first row | Focus a sortable header if present |
+| Left and Right on headers, Enter or Space, Down | Choose a heading, request sorting, return to rows |
+| Right and Left in a tree | Expand or enter a branch, collapse it or return to its parent |
+
+Selectable tables expose an AccessKit grid with selected rows and cells.
+`Selection::None` exposes a table with ordinary cells. Lists use list box
+options or plain list items. Trees expose item levels and disclosure state.
+AccessKit keeps focus on the composite and names the active descendant.
+The count covers all rows in the current projection, including the rows
+outside the viewport. Row indices and positions in the set start at zero.
+
+Row height follows the current density and enlarged font metrics. Drawing
+queries the visible range plus egui's overscan. Type-ahead can inspect more
+labels. Keep the callback local and inexpensive. Text that does not fit is
+ellipsised, with its full value in the tooltip and accessible name.
