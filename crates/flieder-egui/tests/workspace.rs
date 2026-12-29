@@ -12,6 +12,7 @@ struct State {
     clicks: usize,
     modal: bool,
     end: bool,
+    dismissal: Option<&'static str>,
 }
 
 fn workspace(ui: &mut Ui, state: &mut State) {
@@ -36,8 +37,11 @@ fn workspace(ui: &mut Ui, state: &mut State) {
         |ui| {
             let open = ui.add(Action::new(id.with("dialog"), "Open"));
             state.modal |= open.clicked();
-            state.modal = dialog::preview(ui, &open, state.modal, "Details", "Dismiss", |ui| {
+            let dismiss = state.dismissal.unwrap_or("Dismiss");
+            state.modal = dialog::preview(ui, &open, state.modal, "Details", dismiss, |ui| {
                 ui.label("Contents");
+                ui.add_space(120.0);
+                ui.label("Preview end");
             });
             ui.add_space(900.0);
             let last = ui.add(Action::new(id.with("last"), "Last"));
@@ -49,6 +53,93 @@ fn workspace(ui: &mut Ui, state: &mut State) {
     );
     state.presses += presses;
     state.clicks += clicks;
+}
+
+fn visible(host: &Harness<'_, State>, label: &str) -> bool {
+    host.output().shapes.iter().any(|clip| {
+        let Shape::Text(text) = &clip.shape else {
+            return false;
+        };
+        let ink = text.visual_bounding_rect();
+        text.galley.text() == label
+            && clip.clip_rect.contains_rect(ink)
+            && ink.top() >= 204.0
+            && ink.bottom() <= 300.0
+    })
+}
+
+#[test]
+fn short_preview_keeps_keyboard_reading_and_dismissal_below_the_strip() {
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(400.0, 300.0))
+        .with_pixels_per_point(2.0)
+        .build_ui_state(workspace, State::default());
+    host.run();
+    host.state_mut().modal = true;
+    host.run();
+    assert!(visible(&host, "Details"), "heading fully painted");
+    assert!(visible(&host, "Contents"), "first line fully painted");
+    let dismiss = host.get_by_label("Dismiss").rect();
+    host.key_press(Key::PageDown);
+    host.run();
+    assert!(!visible(&host, "Details"), "page down moves the preview");
+    host.key_press(Key::PageUp);
+    host.run();
+    assert!(visible(&host, "Details"), "page up returns to the heading");
+    for (key, line) in [(Key::End, "Preview end"), (Key::Home, "Contents")] {
+        host.key_press(key);
+        host.run();
+        assert!(visible(&host, line), "read {line} with {key:?}");
+        let close = host.get_by_label("Dismiss");
+        assert!(close.is_focused(), "dismiss retains focus");
+        assert_eq!(close.rect(), dismiss, "dismiss stays in place");
+        assert!(visible(&host, "Dismiss"), "dismiss remains visible");
+        assert!(
+            host.get_by_label("Switch").rect().bottom() <= 204.0,
+            "strip remains reserved"
+        );
+    }
+    host.key_press(Key::Enter);
+    host.run();
+    assert!(!host.state().modal, "Enter dismisses preview");
+    assert!(
+        host.get_by_label("Open").is_focused(),
+        "focus returns to opener"
+    );
+}
+
+#[test]
+fn wrapping_dismissal_can_share_the_preview_scroll_area() {
+    let dismiss =
+        "Druckvorschau schließen und zum Bearbeiten des ursprünglichen Entwurfs zurückkehren";
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(400.0, 300.0))
+        .build_ui_state(
+            workspace,
+            State {
+                dismissal: Some(dismiss),
+                ..State::default()
+            },
+        );
+    host.run();
+    host.state_mut().modal = true;
+    host.run();
+    assert!(
+        host.get_by_label(dismiss).is_focused(),
+        "dismiss initially focused"
+    );
+    host.key_press(Key::End);
+    host.run();
+    assert!(visible(&host, "Preview end"), "last line visible");
+    host.key_press(Key::Home);
+    host.run();
+    assert!(visible(&host, dismiss), "dismissal visible again");
+    host.key_press(Key::Escape);
+    host.run();
+    assert!(
+        host.get_by_label("Open").is_focused(),
+        "focus returns to opener"
+    );
 }
 
 #[test]
