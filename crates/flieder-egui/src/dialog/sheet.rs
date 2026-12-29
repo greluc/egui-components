@@ -2,7 +2,7 @@ use egui::accesskit::Node;
 use egui::{Frame, Modal, Response, ScrollArea, Ui, UiKind};
 
 use super::Outcome;
-use crate::{Action, ViewTheme};
+use crate::{Action, ViewTheme, responsive};
 
 const MAX_WIDTH: f32 = 560.0;
 
@@ -53,14 +53,15 @@ pub(super) fn show<K>(
         }
         return Outcome::Pending;
     }
+    let bounds = responsive::modal_bounds(parent);
     let area = base
+        .constrain_to(bounds)
         .info(ViewTheme::detached_info(parent, UiKind::Modal))
         .accessible_name(title)
         .fade_in(false);
     let frame = Frame::popup(parent.style());
-    let available = ctx.content_rect().size()
-        - frame.total_margin().sum()
-        - parent.spacing().item_spacing * 2.0;
+    let available =
+        bounds.size() - frame.total_margin().sum() - parent.spacing().item_spacing * 2.0;
     let result = Modal::new(id).area(area).frame(frame).show(ctx, |ui| {
         ui.set_style(parent.style().clone());
         ui.set_width(available.x.clamp(1.0, MAX_WIDTH));
