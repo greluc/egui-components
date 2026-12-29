@@ -51,6 +51,19 @@ impl Mode {
     }
 }
 
+/// A report from the host, separate from the user's saved choice.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum SystemMode {
+    /// The platform supplied no scheme information.
+    #[default]
+    Unreported,
+    /// The platform explicitly permits either scheme.
+    NoPreference,
+    /// The platform provided a resolved colour mode.
+    Preferred(Mode),
+}
+
 /// A stored choice independent of the current desktop appearance.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Preference {
@@ -62,6 +75,19 @@ pub enum Preference {
 }
 
 impl Preference {
+    /// Applies distinct host choices for an unavailable signal and an explicitly neutral scheme.
+    #[must_use]
+    pub const fn resolve_report(self, report: SystemMode, unreported: Mode, neutral: Mode) -> Mode {
+        match self {
+            Self::Fixed(mode) => mode,
+            Self::System => match report {
+                SystemMode::Unreported => unreported,
+                SystemMode::NoPreference => neutral,
+                SystemMode::Preferred(mode) => mode,
+            },
+        }
+    }
+
     /// Applies a host fallback only when the system has no preference.
     #[must_use]
     pub fn resolve(self, system: Option<Mode>, fallback: Mode) -> Mode {

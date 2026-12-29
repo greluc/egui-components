@@ -25,7 +25,7 @@ pub use control_size::{ControlRole, ControlSize};
 pub use density_preference::DensityPreference;
 pub use input::{Capabilities, Input};
 pub use message::Message;
-pub use mode::{Mode, Preference};
+pub use mode::{Mode, Preference, SystemMode};
 pub use palette::Palette;
 pub use profile::{Density, Profile};
 pub use rgb::Rgb;
