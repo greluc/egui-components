@@ -14,6 +14,42 @@ use crate::theme_settings::ThemeSettings;
 use crate::workspace::{View, Workspace};
 
 #[test]
+fn theme_settings_also_reflow_the_live_controls_independently_of_colour()
+-> Result<(), flieder_egui::i18n::Error> {
+    let labels = Catalogue::try_new("en-GB", [])?;
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(720.0, 900.0))
+        .build_ui_state(
+            |ui, settings: &mut ThemeSettings| {
+                settings.resolve(Mode::Dark).apply(ui.style_mut());
+                settings.show(ui, &labels);
+            },
+            ThemeSettings::default(),
+        );
+    let original = host.state_mut().resolve(Mode::Dark);
+    assert_eq!(original.density, Density::Touch, "automatic hybrid");
+    host.get_by_role_and_label(Role::RadioButton, "Compact")
+        .click();
+    host.run();
+    let compact = host.state_mut().resolve(Mode::Dark);
+    assert_eq!(
+        compact.density,
+        Density::Compact,
+        "use the saved preference"
+    );
+    assert_eq!(compact.palette, original.palette, "retain the same colours");
+    assert_eq!(compact.motion, original.motion, "retain reduced motion");
+    host.get_by_label("Reset").click();
+    host.run();
+    assert_eq!(
+        host.state_mut().resolve(Mode::Light).density,
+        Density::Compact,
+        "independent of theme reset and mode"
+    );
+    Ok(())
+}
+
+#[test]
 fn theme_settings_keep_custom_seeds_across_preset_and_preview_changes()
 -> Result<(), flieder_egui::i18n::Error> {
     let labels = Catalogue::try_new("en-GB", [])?;

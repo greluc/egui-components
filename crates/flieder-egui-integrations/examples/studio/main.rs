@@ -4,16 +4,19 @@
 mod checks;
 pub mod controls;
 pub mod handbook;
+#[path = "../shared/native.rs"]
+pub mod native;
 pub mod report;
+#[path = "../shared/sizing.rs"]
+pub mod sizing;
 pub mod smoke;
+#[path = "../shared/snapshot.rs"]
+pub mod snapshot;
 pub mod studio;
 pub mod theme_settings;
 pub mod workspace;
 
-use std::env;
 use std::error::Error;
-use std::fs;
-use std::path::PathBuf;
 
 use eframe::{NativeOptions, Renderer};
 use egui::ViewportBuilder;
@@ -23,15 +26,7 @@ use crate::studio::Studio;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let _runtime = Runtime::new();
-    let mut args = env::args_os().skip(1);
-    let output = match (args.next(), args.next(), args.next()) {
-        (None, None, None) => None,
-        (Some(flag), Some(path), None) if flag == "--evidence" => {
-            fs::create_dir(&path)?;
-            Some(PathBuf::from(path))
-        }
-        _ => return Err("Usage: studio [--evidence NEW_DIRECTORY]".into()),
-    };
+    let output = native::evidence("studio")?;
     let mut outcome = Err(String::from("The native run ended before the last capture"));
     let checking = output.is_some();
     let viewport = ViewportBuilder::default()

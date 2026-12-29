@@ -48,5 +48,9 @@ egui_kittest = "=0.38.1"
 name = "studio"
 required-features = ["studio"]
 
+[[example]]
+name = "density"
+required-features = ["studio"]
+
 [lints]
 workspace = true

@@ -1,14 +1,15 @@
 //! Personal accents and an in-session report preview.
 
 use egui::{Id, Ui};
-use flieder_egui::design::{Message, Mode, Palette, Rgb, Theme};
+use flieder_egui::design::{DensityPreference, Message, Mode, Palette, Rgb, Theme};
 use flieder_egui::i18n::Catalogue;
 use flieder_egui::theme_editor::{self, Draft, Edit};
-use flieder_egui::{Action, Density, Motion, ViewTheme, dialog, theme_picker};
+use flieder_egui::{Action, Motion, ViewTheme, dialog, theme_picker};
 
-use crate::report;
+use crate::{report, sizing};
 
 pub(super) struct ThemeSettings {
+    density: DensityPreference,
     draft: Draft,
     custom: Option<Rgb>,
     applied_seed: Rgb,
@@ -19,6 +20,7 @@ pub(super) struct ThemeSettings {
 impl Default for ThemeSettings {
     fn default() -> Self {
         Self {
+            density: DensityPreference::Automatic,
             draft: Draft::default(),
             custom: None,
             applied_seed: Rgb::VIOLET,
@@ -49,7 +51,7 @@ impl ThemeSettings {
             self.palette = Palette::new(mode, seed);
             self.applied_seed = seed;
         }
-        ViewTheme::new(self.palette, Density::Touch, Motion::Reduced)
+        ViewTheme::new(self.palette, sizing::resolve(self.density), Motion::Reduced)
     }
 
     pub(super) fn show(&mut self, ui: &mut Ui, labels: &Catalogue) {
@@ -90,5 +92,8 @@ impl ThemeSettings {
             label(Message::Close),
             report::values,
         );
+        ui.heading("Control size");
+        ui.label("This example models a screen with both touch and a precise pointer.");
+        sizing::choose(ui, &mut self.density);
     }
 }
