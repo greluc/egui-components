@@ -5,7 +5,8 @@ controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
 The `theme-file` feature enables validated colour packs with `ThemeFile::load`
-and `ViewTheme::from_file`. With `fluent`, use `Catalogue::loader` and its
+and [portable documents](#portable-theme-documents) with `ThemeDocument`.
+With `fluent`, use `Catalogue::loader` and its
 `file` and `correction` methods to build a replacement snapshot. The
 `icons` feature provides named Tabler button and painting APIs. Distribute
 the [Tabler notice](assets/tabler/LICENSE) with those assets.
@@ -141,6 +142,53 @@ for mode in Mode::ALL {
 }
 # Ok::<(), ContrastError>(())
 ```
+
+### Portable theme documents
+
+Enable `theme-file` and parse the bytes with `ThemeDocument::parse` before
+drawing. For product rules, register your validators with `ThemeRegistry`
+and use its `parse` method. Keep the whole document so other applications'
+data survives edits. Start the editor with
+`Draft::new(Theme::Custom(document.theme().accent()))`.
+
+Collect the command from `theme_editor::show` during drawing. After the
+frame, apply it to the document and update the chosen view. Cancel keeps
+the saved profile. A rejected edit restores the last valid seed.
+
+```rust
+# #[cfg(feature = "theme-file")] {
+use egui::{Context, ViewportId};
+use flieder_egui::design::{Theme, ThemeDocument, ThemeDocumentError};
+use flieder_egui::theme_editor::{Draft, Edit};
+use flieder_egui::ViewTheme;
+
+fn confirm(
+    command: Option<Edit>,
+    draft: &mut Draft,
+    document: &mut ThemeDocument,
+    view: &mut ViewTheme,
+    context: &Context,
+    viewport: ViewportId,
+) -> Result<(), ThemeDocumentError> {
+    if !matches!(command, Some(Edit::Apply | Edit::Reset)) {
+        return Ok(());
+    }
+    if let Err(error) = document.set_accent(draft.saved().accent()) {
+        *draft = Draft::new(Theme::Custom(document.theme().accent()));
+        return Err(error);
+    }
+    let next = ViewTheme::from_file(document.theme(), view.palette.mode, view.density, view.motion);
+    view.update(context, viewport, next);
+    Ok(())
+}
+# }
+```
+
+For file-backed settings, prepare a separate candidate from the saved bytes.
+Serialise it with `to_toml` and complete the host's save before replacing
+the live document or updating views. On failure report the error and keep
+the last working document, file and views. Give each view a stable ID of
+its own even when several views select the same profile.
 
 ### Independent views
 

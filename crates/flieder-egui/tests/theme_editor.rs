@@ -6,6 +6,8 @@ use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::appearance;
 use flieder_egui::design::{Message, Mode, Palette, Rgb, Theme};
+#[cfg(feature = "theme-file")]
+use flieder_egui::design::{ThemeDocument, ThemeDocumentError};
 use flieder_egui::theme_editor::{self, Draft, Edit};
 
 const ERROR: &str = "Enter a colour in the form #RRGGBB.";
@@ -31,13 +33,13 @@ fn editor(ui: &mut Ui, host: &mut Host) {
     }
 }
 
-fn settings() -> Harness<'static, Host> {
+fn settings(initial: Theme) -> Harness<'static, Host> {
     Harness::builder()
         .with_context_setup(appearance::install)
         .build_ui_state(
             editor,
             Host {
-                draft: Draft::new(Theme::Orange),
+                draft: Draft::new(initial),
                 last: None,
             },
         )
@@ -53,9 +55,104 @@ fn replace(host: &mut Harness<'_, Host>, text: &str) {
     host.run();
 }
 
+#[cfg(feature = "theme-file")]
+fn reconcile(host: &mut Host, document: &mut ThemeDocument) -> Result<(), ThemeDocumentError> {
+    if !matches!(host.last.take(), Some(Edit::Apply | Edit::Reset)) {
+        return Ok(());
+    }
+    let edit = document.set_accent(host.draft.saved().accent());
+    if edit.is_err() {
+        host.draft = Draft::new(Theme::Custom(document.theme().accent()));
+    }
+    edit
+}
+
+#[cfg(feature = "theme-file")]
+#[test]
+fn only_a_confirmed_edit_changes_the_portable_theme() -> Result<(), ThemeDocumentError> {
+    let source = br##"schema = 2
+id = "coast"
+name = "Coast"
+accent = "#E77E23"
+[extensions."org.example.product"]
+version = 1
+[extensions."org.example.product".data]
+accent = "#ABCDEF"
+"##;
+    let original = ThemeDocument::parse(source)?;
+    let mut candidate = ThemeDocument::parse(source)?;
+    let mut host = settings(Theme::Custom(original.theme().accent()));
+    replace(&mut host, "#008478");
+    assert_eq!(host.state().draft.preview().accent(), Rgb::TEAL, "preview");
+    host.get_by_label("Cancel").click_accesskit();
+    host.run();
+    assert_eq!(host.state().last, Some(Edit::Cancel), "cancel command");
+    reconcile(host.state_mut(), &mut candidate)?;
+    assert_eq!(candidate.theme().accent(), Rgb::ORANGE, "discarded edit");
+
+    replace(&mut host, "#008478");
+    host.get_by_label("Apply").focus();
+    host.run();
+    host.key_press(Key::Enter);
+    host.run();
+    assert_eq!(host.state().last, Some(Edit::Apply), "confirmed edit");
+    reconcile(host.state_mut(), &mut candidate)?;
+    let encoded = candidate.to_toml()?;
+    let saved = ThemeDocument::parse(encoded.as_bytes())?;
+    assert_eq!(saved.theme().accent(), Rgb::TEAL, "confirmed seed");
+    assert_eq!(saved.theme().id(), original.theme().id(), "profile choice");
+    let extension = "org.example.product";
+    assert!(saved.data(extension).is_some(), "unregistered extension");
+    assert_eq!(
+        saved.data(extension),
+        original.data(extension),
+        "independent accent"
+    );
+    Ok(())
+}
+
+#[cfg(feature = "theme-file")]
+#[test]
+fn a_contrast_failure_in_an_inactive_mode_restores_the_editor() -> Result<(), ThemeDocumentError> {
+    let mut document = ThemeDocument::parse(
+        br##"schema = 2
+id = "coast"
+name = "Coast"
+accent = "#E77E23"
+[light-contrast]
+on-accent = "#000000"
+"##,
+    )?;
+    let original = document.to_toml()?;
+    let mut host = settings(Theme::Custom(document.theme().accent()));
+    replace(&mut host, "#000000");
+    host.get_by_label("Apply").click_accesskit();
+    host.run();
+    let result = reconcile(host.state_mut(), &mut document);
+    assert_eq!(
+        result.as_ref().err().map(ThemeDocumentError::location),
+        Some(Mode::LightContrast.token_name()),
+        "black on black in the inactive mode"
+    );
+    host.run();
+    assert_eq!(document.to_toml()?, original, "preserve all four modes");
+    let field = host.get_by_role_and_label(Role::TextInput, "Accent colour");
+    assert_eq!(
+        field.accesskit_node().value().as_deref(),
+        Some("#E77E23"),
+        "restored field"
+    );
+    assert_eq!(
+        host.state().draft.preview().accent(),
+        Rgb::ORANGE,
+        "restored preview"
+    );
+    Ok(())
+}
+
 #[test]
 fn applying_the_preview_commits_the_exact_seed_once() {
-    let mut host = settings();
+    let mut host = settings(Theme::Orange);
     replace(&mut host, "#Ab03fE");
     assert_eq!(
         host.state().draft.preview(),
@@ -85,7 +182,7 @@ fn applying_the_preview_commits_the_exact_seed_once() {
 
 #[test]
 fn malformed_input_is_explained_and_cancel_restores_the_original_preset() {
-    let mut host = settings();
+    let mut host = settings(Theme::Orange);
     for bad in [
         "#ABC",
         "AABBCC",
@@ -154,7 +251,7 @@ fn malformed_input_is_explained_and_cancel_restores_the_original_preset() {
 
 #[test]
 fn resetting_an_applied_choice_uses_the_host_default() {
-    let mut host = settings();
+    let mut host = settings(Theme::Orange);
     replace(&mut host, "#AB03FE");
     host.get_by_label("Apply").click_accesskit();
     host.run();
