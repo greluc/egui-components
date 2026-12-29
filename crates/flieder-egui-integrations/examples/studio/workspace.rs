@@ -16,6 +16,7 @@ pub(super) enum View {
     Tiles,
     Guide,
     Controls,
+    Theme,
 }
 
 impl View {
@@ -29,6 +30,7 @@ impl View {
                 (Self::Tiles, "Tiles"),
                 (Self::Guide, "Counting rules"),
                 (Self::Controls, "Controls"),
+                (Self::Theme, "Theme"),
             ] {
                 let button = Action::toggle(Id::unique(("view", view)), title, active == view);
                 if ui.add(button).clicked() {
@@ -128,7 +130,7 @@ impl Workspace {
                 );
                 self.tiles.ui(&mut arrangement, ui);
             }
-            View::Guide | View::Controls => {}
+            View::Guide | View::Controls | View::Theme => {}
         }
         Ok(())
     }

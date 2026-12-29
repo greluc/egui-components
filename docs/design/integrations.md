@@ -5,7 +5,11 @@ uses one set of illustrative review counts to show a chart, a short table,
 a virtual table, two workspace layouts and an offline help page. Open
 **Controls** to try English and German Fluent labels, a reversible byline
 preview, validation, disabled and primary actions, and a polite status.
-The shell and sample report use British English.
+Open **Theme** to select a preset or preview an accent in `#RRGGBB` form.
+**Apply** retains the accent for this session. **Cancel** restores the
+confirmed choice and **Reset** returns to violet. The saved colour stays
+available under **Custom**. Use **Preview report** to check the table
+in a modal. The shell and sample report use British English.
 
 ```text
 cargo test --locked -p flieder-egui-integrations --all-features --all-targets
@@ -29,9 +33,13 @@ flieder-egui-integrations = { path = "../flieder/crates/flieder-egui-integration
 
 Match the versions below in application code. Keep one egui version in the
 dependency tree. Follow [the hosting guide](../hosting.md) for fonts,
-language and identity. Call `appearance::install` at context setup and
-`appearance::brand` on each style when the resolved mode, density or
-motion changes. Give the plot and each table stable, distinct identities.
+language and identity. Call `appearance::install` at context setup. Studio
+uses [`ViewTheme::apply`](../../crates/flieder-egui/src/view_theme.rs)
+on both egui styles before creating panels. Compare the resolved theme
+when updating styles. The same pack and mode can supply a new palette,
+density or motion setting. Pass the same palette to custom painting,
+actions and [embedded pages](#native-runtimes).
+Give the plot and each table stable, distinct identities.
 The application owns the model, sorting, pane state, commands, rendering
 backend and any storage. Neither the core nor `flieder-egui` depends on
 these integrations.
@@ -44,7 +52,7 @@ these integrations.
 | [table · egui_table 0.12.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_table) | `table::builder` sets a density-aware header. Give the delegate a finite visible area, column widths and row heights. Give each editable cell a stable record and field identity across sorting and virtualisation. |
 | [dock · egui_dock 0.23.0](https://github.com/anhosh/egui_dock/tree/6b5fb2e52d0f4708d35395321c0a6d1609bb2325) | Pass `dock::style(ui.style())` to the dock area on each draw. Keep tab IDs independent of translated titles. Studio uses fixed tabs and separate actions for selection. |
 | [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` receives localised title and content callbacks. It keeps keyboard cycling and fixes pane positions and sizes. Provide explicit commands for any additional arrangement operations. |
-| [webview · egui_webview 0.3.0](https://github.com/rerun-io/egui_crates/tree/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview) | `webview::apply_mode` writes the resolved `Mode::token_name()` to the root element of an app-owned page. Send it on load and on mode changes. Preserve input, expanded sections and scroll position. |
+| [webview · egui_webview 0.3.0](https://github.com/rerun-io/egui_crates/tree/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview) | Send `webview::apply_palette` on load and on palette changes. Use `webview::apply_mode` to restore the stylesheet defaults. Both preserve the document, input, expanded sections and scroll position. |
 | [studio · eframe 0.38.1](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/eframe) | Runs all adapters with wgpu, AccessKit, Noto Sans, the host clipboard and Fluent. Initialises the browser runtime before eframe, places embedded views from `output_hook` and keeps page errors visible. |
 
 A [chart needs a text equivalent](https://www.w3.org/WAI/tutorials/images/complex/).
@@ -61,7 +69,14 @@ visible rows are exposed.
 The [page](../../crates/flieder-egui-integrations/examples/studio/report.html)
 and [CSS](../../web/tokens.css) are compiled into the example. No network
 resource or external navigation is needed. The host scopes its messages
-to that trusted page. The mode bridge only sets predefined selectors.
+to that trusted page. The [palette bridge](../../crates/flieder-egui-integrations/src/webview.rs)
+uses the token stylesheet's mode key and thirteen colour variables.
+It writes fixed role names and hex channels into one dedicated style
+element. The override applies only to screens without forced colours.
+For an initial personal palette put `webview::palette_css(&palette)`
+in `<style data-flieder-palette>` and set `data-mode` on the root.
+Check the page identity before calling the bridge. Process load and
+command errors returned by the native view.
 Follow the [upstream backend requirements](https://github.com/rerun-io/egui_crates/blob/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview/README.md).
 
 - **Windows** uses Wry and a [WebView2 runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).
@@ -91,18 +106,21 @@ mismatch, capture error or timeout fails the run.
 cargo run --locked -p flieder-egui-integrations --features studio --example studio -- --evidence NEW_DIRECTORY
 ```
 
-For each mode, [the check](../../crates/flieder-egui-integrations/examples/studio/smoke.rs)
-records the backend, scale and CSS computed canvas and text colours from
-the page's IPC message. It compares both colours with `Palette::brand`
-and captures the native overview separately. The PNG shows the egui
-framebuffer. The browser surface is checked through IPC.
+The [check](../../crates/flieder-egui-integrations/examples/studio/smoke.rs)
+starts with two personal accents under the same custom ID in Dark, then
+restores the brand default and exercises all four modes. It checks the
+CSS canvas, body text and summary accent from the same document against
+the resolved palette. The page reports computed colours through IPC.
+The PNGs show the separate egui framebuffer.
 
-| Mode | Canvas and text reported by WebView2 | Native overview |
-| --- | --- | --- |
-| Dark | `#14121B` and `#F8F6FF` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
-| Light | `#F6F5FA` and `#1E192A` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
-| Dark high contrast | `#000000` and `#FFFFFF` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
-| Light high contrast | `#FFFFFF` and `#000000` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
+| Mode and seed | Canvas and text reported by WebView2 | Summary accent | Native overview |
+| --- | --- | --- | --- |
+| Dark · custom `#008478` | `#14121B` and `#F8F6FF` | `#55AEA5` | [Teal with a white heading](../../crates/flieder-egui-integrations/evidence/custom-teal.png) |
+| Dark · custom `#E77E23` | `#14121B` and `#F8F6FF` | `#EA8F3F` | [Orange with a black heading](../../crates/flieder-egui-integrations/evidence/custom-orange.png) |
+| Dark | `#14121B` and `#F8F6FF` | `#AB91CE` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
+| Light | `#F6F5FA` and `#1E192A` | `#58279C` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
+| Dark high contrast | `#000000` and `#FFFFFF` | `#B69FD5` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
+| Light high contrast | `#FFFFFF` and `#000000` | `#58279C` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
 
 Weekly reviews in the captures rise from 14 to 32. The six counts are
 14, 21, 17, 26, 22 and 32. The selected appearance and view are underlined.
@@ -111,8 +129,10 @@ The recorded Windows run used WebView2 159.0.4402.78, wgpu, 1.5 pixels
 per point, a 1,080 × 760 point viewport and Noto Sans for egui.
 The page requests Noto Sans and falls back to the local sans-serif face.
 The chart tests exercise all modes and widths of 320, 825 and 1,024 points.
-Headless tests cover keyboard, pointer, translated errors, selection and
-status semantics. Linux and macOS have Cargo feature checks only.
+[Headless tests](../../crates/flieder-egui-integrations/examples/studio/checks.rs)
+cover keyboard, pointer, translated errors, selection, status semantics,
+preview focus and live appearance changes in an additional egui window.
+Repeat the native run on Linux and macOS before adoption.
 
 Use the colour comparison in a standard environment. Check forced system
 colours separately and preserve them when they override authored RGB.

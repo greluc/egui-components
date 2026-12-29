@@ -92,7 +92,14 @@ pub fn apply(style: &mut Style, palette: &Palette) {
 #[must_use]
 pub fn brand(style: &mut Style, mode: Mode, density: Density, motion: Motion) -> Palette {
     let palette = Palette::brand(mode);
-    apply(style, &palette);
+    complete(style, &palette, density, motion);
+    palette
+}
+
+/// Applies a resolved palette to every Flieder style role, retaining fonts and cursor preferences.
+/// Validate host overrides before switching the active palette.
+pub fn complete(style: &mut Style, palette: &Palette, density: Density, motion: Motion) {
+    apply(style, palette);
     layout(style, density, motion);
     let visuals = &mut style.visuals;
     let border = visuals.window_stroke;
@@ -116,7 +123,6 @@ pub fn brand(style: &mut Style, mode: Mode, density: Density, motion: Motion) ->
     table.column_stroke = border;
     table.resize_stroke = Some(focus);
     table.corner_radius = RADIUS;
-    palette
 }
 
 /// Pairs the live message's severity with a legible surface.

@@ -7,14 +7,15 @@ use egui::{
     Align2, CentralPanel, Context, FontDefinitions, FontId, Frame, FullOutput, Id, RichText,
     ScrollArea, Theme, Ui, Vec2, ViewportCommand,
 };
-use flieder_egui::design::{Mode, Palette, Preference, Rgb};
+use flieder_egui::design::{Mode, Palette, Preference};
 use flieder_egui::i18n::Catalogue;
-use flieder_egui::{Density, Motion, appearance, mode_picker, typography};
+use flieder_egui::{ViewTheme, appearance, mode_picker, typography};
 use flieder_egui_integrations::icons;
 
 use crate::controls::Controls;
 use crate::handbook::Handbook;
 use crate::smoke::Capture;
+use crate::theme_settings::ThemeSettings;
 use crate::workspace::{View, Workspace};
 
 const INFO: &str = "\u{E001}";
@@ -24,7 +25,8 @@ pub(super) struct Studio<'report> {
     labels: Catalogue,
     controls: Controls,
     preference: Preference,
-    applied: Option<Mode>,
+    themes: ThemeSettings,
+    applied: Option<ViewTheme>,
     view: View,
     workspace: Workspace,
     guide: Handbook,
@@ -48,6 +50,7 @@ impl<'report> Studio<'report> {
             labels: Catalogue::try_new("en-GB", [])?,
             controls: Controls::try_new()?,
             preference: Preference::System,
+            themes: ThemeSettings::default(),
             applied: None,
             view: View::Overview,
             workspace: Workspace::new(),
@@ -65,13 +68,13 @@ impl<'report> Studio<'report> {
         self.preference.resolve(system, Mode::Dark)
     }
 
-    fn navigation(&mut self, ui: &mut Ui) {
+    fn navigation(&mut self, ui: &mut Ui, palette: &Palette) {
         Frame::new()
-            .fill(appearance::colour(Rgb::AUBERGINE))
+            .fill(appearance::colour(self.themes.header_fill()))
             .inner_margin(20)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                let ink = appearance::colour(Rgb::WHITE);
+                let ink = appearance::colour(palette.on_accent);
                 ui.label(RichText::new("greluc    /    Flieder").color(ink));
                 ui.label(
                     RichText::new("Review activity")
@@ -97,20 +100,25 @@ impl<'report> Studio<'report> {
         self.view.choose(ui);
     }
 
-    fn content(&mut self, ui: &mut Ui, mode: Mode) -> Result<(), String> {
+    fn content(&mut self, ui: &mut Ui, palette: &Palette) -> Result<(), String> {
         ScrollArea::vertical()
             .id_salt("navigation")
             .max_height(ui.available_height() * 0.5)
             .auto_shrink([false, true])
-            .show(ui, |ui| self.navigation(ui));
+            .show(ui, |ui| self.navigation(ui, palette));
         ui.separator();
         match self.view {
-            View::Guide => self.guide.show(ui, mode),
+            View::Guide => self.guide.show(ui, palette),
+            View::Theme => {
+                ScrollArea::vertical()
+                    .id_salt("theme-settings")
+                    .show(ui, |ui| self.themes.show(ui, &self.labels));
+                Ok(())
+            }
             View::Controls => {
-                let colour = Palette::brand(mode);
                 ScrollArea::vertical()
                     .id_salt("controls")
-                    .show(ui, |ui| self.controls.show(ui, &colour));
+                    .show(ui, |ui| self.controls.show(ui, palette));
                 Ok(())
             }
             View::Overview | View::Archive | View::Dock | View::Tiles => {
@@ -120,10 +128,18 @@ impl<'report> Studio<'report> {
     }
 }
 
+pub(super) fn sync(ctx: &Context, applied: &mut Option<ViewTheme>, next: ViewTheme) {
+    if *applied != Some(next) {
+        ctx.all_styles_mut(|style| next.apply(style));
+        *applied = Some(next);
+    }
+}
+
 impl App for Studio<'_> {
     fn logic(&mut self, ctx: &Context, _frame: &mut AppFrame) {
         if let Some(check) = &self.capture {
             self.preference = Preference::Fixed(check.mode());
+            self.themes.select(check.theme());
             self.view = if check.show_page() {
                 View::Guide
             } else {
@@ -132,23 +148,20 @@ impl App for Studio<'_> {
             ctx.send_viewport_cmd(ViewportCommand::Visible(false));
             ctx.send_viewport_cmd(ViewportCommand::RequestPaintWhileHidden);
         }
-        let mode = self.mode(ctx);
-        if self.applied != Some(mode) {
-            ctx.all_styles_mut(|style| {
-                let _palette = appearance::brand(style, mode, Density::Touch, Motion::Reduced);
-            });
-            self.applied = Some(mode);
-        }
+        let next = self.themes.resolve(self.mode(ctx));
+        sync(ctx, &mut self.applied, next);
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut AppFrame) {
-        let mode = self.mode(ui.ctx());
+        let Some(active) = self.applied else {
+            return;
+        };
         let result = CentralPanel::default()
             .show(ui, |ui| {
                 if let Some(message) = &self.error {
                     ui.colored_label(ui.visuals().error_fg_color, message);
                 }
-                self.content(ui, mode)
+                self.content(ui, &active.palette)
             })
             .inner;
         if let Some(check) = &mut self.capture {

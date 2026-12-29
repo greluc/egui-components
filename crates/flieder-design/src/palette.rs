@@ -41,7 +41,7 @@ impl Default for Palette {
 }
 
 impl Palette {
-    /// Resolves the shared greluc identity independently of legacy product profiles.
+    /// Resolves the greluc default for a mode. Use [`Self::new`] for a personal accent.
     #[must_use]
     pub fn brand(mode: Mode) -> Self {
         Self::new(mode, Rgb::VIOLET)

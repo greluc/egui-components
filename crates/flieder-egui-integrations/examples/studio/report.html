@@ -31,8 +31,9 @@
     <script>
         function report() {
             const style = getComputedStyle(document.body);
+            const summary = getComputedStyle(document.querySelector('summary'));
             const mode = document.documentElement.dataset.mode;
-            if (mode) window.ipc.postMessage([mode, style.backgroundColor, style.color].join(' '));
+            if (mode) window.ipc.postMessage([mode, style.backgroundColor, style.color, summary.color].join(' '));
         }
         new MutationObserver(report).observe(document.documentElement, {
             attributes: true, attributeFilter: ['data-mode']

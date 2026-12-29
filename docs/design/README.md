@@ -15,7 +15,7 @@ external requirements from the greluc choices below.
 | Web | [Ready CSS](../../web/README.md), [working form](../../web/index.html) |
 | Rust | [Components](../components.md), [host contract](../hosting.md), [egui matrix](egui.md), [native integrations](integrations.md) |
 | Office and print | [Slides](../../presentations/README.md), [reports, references and manuals](../../documents/README.md), [drawings](../../drawings/README.md), [email](../../email/README.md) |
-| Adoption | [Owner decision](../adr/0005-flieder.md), [evidence and release checks](verification.md) |
+| Adoption | [Brand](../adr/0005-flieder.md), [personal themes in egui](../adr/0006-personal-themes.md), [evidence and release checks](verification.md) |
 
 ## Resolve appearance
 
@@ -33,6 +33,11 @@ external requirements from the greluc choices below.
 4. Choose density from simultaneous input capabilities and personal preference.
    Language, mode, commands and permissions are independent of density.
 
+In egui, resolve the [personal theme](../hosting.md#personal-themes) for
+the current view and mode. Use the application's brand default when no
+personal or team choice applies. The colours below describe the greluc
+default. Check contrast, focus, selection and non-colour cues with every theme.
+
 Use **Dark** as the default for fixed editions, including the handbook,
 email signature, Office templates and PDFs. In System, export HTML in Dark
 or Dark high contrast when increased contrast is active. Preserve a fixed
@@ -46,7 +51,7 @@ for physical checks at actual size.
 | `dark-contrast` | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
 | `light-contrast` | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
 
-**One identity.** Use `brand.field` (#3C1F66) with `brand.on-field` (white)
+**greluc default.** Use `brand.field` (#3C1F66) with `brand.on-field` (white)
 for a substantial area such as a title, section break or navigation surface.
 Use `accent-fill` (#58279C) with `on-accent` (white) for the main action.
 Use the mode's `accent` for links, focus and a visible edge around a dark

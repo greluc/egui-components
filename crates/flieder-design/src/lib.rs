@@ -1,6 +1,7 @@
 //! Renderer-independent design roles, contrast and language keys.
 
 mod contrast;
+mod control_colours;
 mod input;
 mod message;
 pub mod metrics;
@@ -13,6 +14,7 @@ mod theme;
 mod viewport;
 
 pub use contrast::{ContrastError, Foreground, Surface};
+pub use control_colours::{ControlColours, ControlSurfaces, Focus, Selection};
 pub use input::Input;
 pub use message::Message;
 pub use mode::{Mode, Preference};

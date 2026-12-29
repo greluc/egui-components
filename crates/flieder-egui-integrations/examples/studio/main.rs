@@ -7,6 +7,7 @@ pub mod handbook;
 pub mod report;
 pub mod smoke;
 pub mod studio;
+pub mod theme_settings;
 pub mod workspace;
 
 use std::env;

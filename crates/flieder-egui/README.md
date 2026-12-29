@@ -24,7 +24,7 @@ context.all_styles_mut(typography::apply);
 # }
 ```
 
-## greluc controls
+## greluc default
 
 Install the provider once and apply the resolved mode and input policy
 before creating panels. The host tracks input capabilities, the draft and
@@ -55,10 +55,12 @@ call `responsive::panes` with the minimum translated pane width and stable
 IDs. Use `status::show` for static activity and `progress::show` when the
 total is known.
 
-## External and migration profiles
+## Personal themes
 
-Keep these options available to unbranded hosts and migration tools.
-Use the mode picker alone in a greluc application.
+Applications can offer personal themes alongside the brand default. Use
+`mode_picker::show` for System or a fixed mode and `theme_picker::show` for
+four presets and one optional custom accent. Keep a named pack's ID and
+original values in the host. Several packs can share the same accent.
 
 ```rust
 # #[cfg(feature = "fluent")] {
@@ -75,10 +77,66 @@ assert!(palette.validate().is_ok());
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+Keep the original seed when switching modes. For example, a person can
+choose an accent and change the dark canvas without changing the other
+three backgrounds.
+
+```rust
+use flieder_egui::design::{ContrastError, Density, Mode, Rgb, Surfaces, Theme};
+
+let seed = Rgb::new(0x00, 0x71, 0x65);
+let profile = Theme::Custom(seed).profile(Density::Comfortable);
+for mode in Mode::ALL {
+    let mut surfaces = Surfaces::for_mode(mode);
+    if mode == Mode::Dark {
+        surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
+    }
+    let palette = profile.palette_with_surfaces(mode, surfaces)?;
+    assert_eq!(palette.canvas, surfaces.canvas, "chosen canvas in {mode:?}");
+}
+# Ok::<(), ContrastError>(())
+```
+
+### Independent views
+
+Use `appearance::complete` for a single resolved palette. For named packs,
+pass stable host keys to `theme_picker::show_packs`. To edit an accent,
+keep a `theme_editor::Draft` across frames. Draw each view and detached
+pop-up with its own validated colours. Keep the view and control IDs
+stable when the theme changes.
+
+```rust
+use egui::{Id, Popup, Ui};
+use flieder_egui::design::{ContrastError, ControlColours, Palette};
+use flieder_egui::{Action, Density, Motion, ViewTheme};
+
+fn resolve(palette: Palette, controls: ControlColours, density: Density, motion: Motion)
+    -> Result<ViewTheme, ContrastError>
+{
+    controls.validate(&palette)?;
+    Ok(ViewTheme::new(palette, density, motion).with_controls(controls))
+}
+
+fn tools(ui: &mut Ui, id: Id, theme: &ViewTheme, label: &str, detail: &str) {
+    theme.scope(ui, id, |ui| {
+        let open = ui.add(Action::new(id.with("details"), label));
+        theme.popup(Popup::menu(&open), |ui| ui.label(detail));
+    });
+}
+```
+
+Resolve each candidate once when its inputs change. Use `theme.apply`
+before constructing the window panels and `theme.scope` for pack-specific
+controls. `selection::row` applies the item colours and marker to row content.
+The host supplies the selection semantics and handles commands.
+
 ## Lower-level style application
 
 Install the text edit provider once per context, then apply the palette to each style.
 This replaces egui’s text edit provider. A custom field frame owns its focus outline.
+In 0.2.0, `appearance::apply` and `appearance::layout` leave some settings
+to the host, including table edges and IME underlines. Calling
+`appearance::brand` first can leave those colours tied to the default.
 
 ```rust
 use egui::{Context, Id, Ui};
@@ -89,8 +147,13 @@ fn setup(context: &Context) {
     appearance::install(context);
 }
 
-fn settings(ui: &mut Ui, choice: &mut Preference, system: Option<Mode>, tag: &str) {
-    let profile = Profile::default();
+fn settings(
+    ui: &mut Ui,
+    profile: &Profile,
+    choice: &mut Preference,
+    system: Option<Mode>,
+    tag: &str,
+) {
     let palette = profile.palette(choice.resolve(system, Mode::Dark));
     appearance::apply(ui.style_mut(), &palette);
     appearance::layout(ui.style_mut(), profile.density, Motion::Reduced);

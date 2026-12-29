@@ -43,18 +43,25 @@ before the next frame and reapply the style. Keep native events and settings wri
 out of the callback. Follow the [shared design contract](design/README.md) for sizing,
 font fallback, platform preferences and host boundaries.
 
-Only external hosts and migration tools use `theme_picker::show`. Pass the original custom
-colour and localised labels from [the shared catalogue](hosting.md). When a
-colour is already selected it stays visible even without a new suggestion.
-Selections survive language changes. Keep language loading outside the widget.
+Use `theme_picker::show` for [personal accents](hosting.md#personal-themes)
+independently of the mode picker. Give the two pickers distinct stable IDs.
+Pass the original custom colour and localised labels from the shared catalogue.
+The picker offers four presets and one optional custom colour. The active
+custom colour takes precedence over a different or absent suggestion.
+For multiple packs, pass stable keys and localised names to
+`theme_picker::show_packs`. Keep the chosen key across language changes.
+For labelled hex entry, keep a `theme_editor::Draft` across frames and call
+`theme_editor::show`. Preview its candidate and persist the saved choice
+only on Apply or Reset. See [personal themes](design/personal-themes.md).
 
 ## Responsive forms and previews
 
-Use `appearance::brand` for complete greluc styling. It sets flat windows,
+Use `appearance::brand` for the complete greluc default or
+`appearance::complete` for a resolved palette. Both set flat windows,
 table and code edges, IME underlines and full disabled text opacity. Disabled
 Flieder actions carry a dashed mark. Give disabled native controls an explicit
 visible explanation as well as a disabled role. The lower-level calls below
-let external consumers preserve their custom geometry.
+let applications preserve their custom geometry.
 
 Use `responsive::panes` with stable, distinct viewport-wide IDs, padding and
 a measured content minimum. The callback draws one pane at a time in input
@@ -99,12 +106,20 @@ A host with a custom field provider or explicit frame must check its own
 focus behaviour. The provider uses the `experimental` theme API of the
 pinned egui 0.38.1. Recheck it when upgrading egui.
 
-For validated palettes the selection uses the resolved accent as its fill
+For validated palettes marked text uses the resolved accent as its fill
 and the control colour as its ink. Both the marked text and the fill against
 the field meet 4.5∶1 in standard modes and 7∶1 in contrast modes. Check focus
 against the field and the surrounding surface at 3∶1 or better. Selected
 toggles retain their fill and underline even when button frames are hidden.
 Do not rely on the fill as the sole status cue.
+
+Use `ViewTheme::scope` for pack-specific action outlines, toggle colours
+and focus rings on actions and fields. In that scope, `selection::row`
+paints the selected pair and a leading marker. Supply the interactive
+control, selected state and accessible name in the row. Use
+`selection::selected_cell` inside a selected `egui_extras` cell. Call
+`ViewTheme::popup` for a detached pop-up. Modal previews inherit the
+opener's view.
 
 ## Verification
 

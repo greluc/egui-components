@@ -1,9 +1,9 @@
 # Host integration
 
 Prepare the selected theme and locale on a preference change. Draw using
-the immutable result. Keep the system signal, settings store and team identity
-in the host. greluc uses one violet identity in every product.
-Contrast choice, language, density and reduced motion remain personal.
+the immutable result. The application owns the brand default, settings
+store and system signals. [Personal themes](adr/0006-personal-themes.md)
+are supported in egui applications, including greluc products.
 
 ## Typography
 
@@ -18,29 +18,47 @@ Include the font licence in the distributed application.
 Install `appearance::install(&context)` once per egui context alongside the
 font setup. Start with `Preference::System` unless a choice is stored.
 Call `preference.resolve(system, Mode::Dark)` whenever the system changes.
-Keep the preference separate from the resolved result. Apply forced platform
-colours and use `Density::for_input` for all available inputs. Call
-`appearance::brand` on the active styles before creating panels and whenever
-mode, density or motion changes. A system palette takes precedence. Use
-`Palette::brand` for host drawing and keep only the appearance picker.
+Keep the preference separate from the resolved result. Forced platform
+colours take precedence. Use `Density::for_input` for all available inputs.
+Before creating panels, apply the chosen style to each affected view.
+Repeat on palette, mode, density or motion changes, including live reloads.
+Pass the same palette to primary actions, notices and custom painting.
 Read the [selection and focus contract](components.md#selection-and-progress)
 before providing a custom text edit frame.
 
-### External hosts and migration tools
+## Personal themes
 
-The profile APIs remain available for saved settings and external users.
-Use `appearance::apply` and `appearance::layout` for this path.
-Use `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use a stable product
-identifier for each named custom theme. A translated name or the word `custom`
-alone cannot distinguish two team colours. Pass the theme's profile to
-`Profile::resolve` and keep `Preference` separate.
+The **theme** supplies colours. The **mode** determines lightness and
+contrast. A person can keep a custom theme while following the system,
+or switch between packs in the same mode. Store the original accent or
+stable pack ID separately from `Preference`. Translated names can change
+and `Theme::id` returns `custom` for every custom accent.
 
-The default Sky accent shares the library's neutral surfaces. For product-specific
-surfaces start at `Surfaces::for_mode`, override only the intended slots and call
-`Profile::palette_with_surfaces` before applying the style. For a fully specified
-pack, validate its resolved `Palette` after assigning the roles. Report the failing
-pair to the settings view and retain the current palette on failure. Independently
-check native colour overrides, compositing and states drawn by the product.
+| Choice | Flieder UI 0.2.0 |
+| --- | --- |
+| greluc default | Call `appearance::brand` for the complete violet style and use its returned palette. `Palette::brand` supplies the colours alone. |
+| Personal accent | Start with `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use `theme.profile(density).palette(mode)`. Retain the seed when colours adapt to contrast. |
+| Custom surfaces | Start at `Surfaces::for_mode`, set the desired backgrounds and call `Profile::palette_with_surfaces`. See the [tested example](../crates/flieder-egui/README.md#personal-themes). |
+| User pack | Resolve inheritance in the host. Assign all mapped roles before calling `Palette::validate` on the final palette. Check host-specific roles and compositing separately. |
+
+`Profile::resolve` selects a whole profile in personal, team, then product
+order. Use the same effective density for a colour-only change. A reset
+to the brand default must leave saved packs and accessibility choices intact.
+
+**Development API.** Use `appearance::complete` with the resolved palette,
+density and motion whenever any of them changes. For independent views
+or distinct control roles use [`ViewTheme`](design/personal-themes.md).
+The lower-level `appearance::apply` and `appearance::layout` preserve some
+host settings. In 0.2.0, layering them over `appearance::brand` can leave
+old grid, table and IME colours. Keep the affected host adapter until
+a release with the complete API passes the consumer checks.
+
+Prepare each candidate before switching. Check the final roles in every
+mode the pack supports. Report contrast issues with the mode and failing
+pair. Preserve the host's warning and safety rules.
+If loading or activation fails, retain the last working appearance. If a
+saved pack is unavailable at startup, use a compatible default and keep
+the saved ID for recovery. Never persist a temporary system override.
 
 ## Languages
 
@@ -68,13 +86,14 @@ Pass `FluentArgs` to `format` or `attribute` for parameterised values.
 
 ## Compatibility checks
 
-The following inputs describe existing fixtures. Use [the migration plan](design/verification.md)
-for the violet target. Never restore an old accent as a greluc override.
+The following inputs describe existing fixtures. Compare the brand default
+and explicit personal choices [during migration](design/verification.md).
+Distinguish a saved choice from an old product default.
 
 | Host | Load through this library | Compare against existing behaviour |
 | --- | --- | --- |
 | P4KX | Shared picker and catalogue, German and English FTL | Orange, Noto Sans, window chrome, archive commands and density |
-| Spurwerk | User packs, formatter and language chain through the runtime | Dimmed and system contrast, canvas colours, signals and safety inputs |
+| Spurwerk | Resolved pack roles, formatter and language chain | Dimmed and system contrast, canvas colours, signals and safety inputs |
 | Tallyline | Sky, Violet and embedded Fluent resources | Slate surfaces, approved wording, verification order and test indicator |
 | AnotherCrewLink | Named themes, shared Fluent labels from existing translations | Desktop keys, prompts, device and voice rules, overlay and reading direction |
 

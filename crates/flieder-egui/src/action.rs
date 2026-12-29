@@ -1,10 +1,10 @@
 use egui::{
-    Button, Color32, CornerRadius, Id, Response, RichText, Shape, Stroke, StrokeKind, TextStyle,
-    Ui, UiBuilder, Vec2, Widget,
+    Button, Color32, Id, Response, RichText, Shape, Stroke, StrokeKind, TextStyle, Ui, UiBuilder,
+    Vec2, Widget,
 };
-use flieder_design::{Palette, metrics};
+use flieder_design::{ControlColours, Palette};
 
-use crate::appearance;
+use crate::{ViewTheme, appearance};
 
 const MINIMUM_TARGET: f32 = 24.0;
 
@@ -52,6 +52,41 @@ impl<'label> Action<'label> {
         }
     }
 
+    fn button(&self, ui: &Ui, controls: Option<ControlColours>) -> (Button<'label>, Color32) {
+        let visuals = ui.visuals();
+        let normal = visuals.widgets.inactive.text_color();
+        match self.kind {
+            Kind::Standard => (Button::new(self.label), normal),
+            Kind::Toggle(selected) => {
+                let (button, ink) = match (selected, controls) {
+                    (true, Some(pack)) => {
+                        let ink = appearance::colour(pack.selection.ink);
+                        let button = Button::new(RichText::new(self.label).color(ink))
+                            .fill(appearance::colour(pack.selection.fill));
+                        (button, ink)
+                    }
+                    (true, None) => (Button::new(self.label), visuals.selection.stroke.color),
+                    (false, _) => (Button::new(self.label), normal),
+                };
+                let button = button
+                    .selected(selected)
+                    .frame(true)
+                    .frame_when_inactive(selected || visuals.button_frame);
+                (button, ink)
+            }
+            Kind::Primary { fill, ink } => {
+                let mut edge = visuals.widgets.active.bg_stroke;
+                if let Some(pack) = controls {
+                    edge.color = appearance::colour(pack.edge);
+                }
+                let button = Button::new(RichText::new(self.label).color(ink))
+                    .fill(fill)
+                    .stroke(edge);
+                (button, ink)
+            }
+        }
+    }
+
     pub(crate) fn pick<Choice: Copy + Eq>(
         ui: &mut Ui,
         selection: &mut Choice,
@@ -80,27 +115,17 @@ impl Widget for Action<'_> {
             .at_least(Vec2::splat(MINIMUM_TARGET));
         wrap_row(ui, self.label, size.x);
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
-            let accent = ui.visuals().widgets.active.bg_stroke;
-            let button = match self.kind {
-                Kind::Standard => Button::new(self.label),
-                Kind::Toggle(selected) => Button::new(self.label)
-                    .selected(selected)
-                    .frame(true)
-                    .frame_when_inactive(selected || ui.visuals().button_frame),
-                Kind::Primary { fill, ink } => Button::new(RichText::new(self.label).color(ink))
-                    .fill(fill)
-                    .stroke(accent),
-            };
-
+            let controls = ViewTheme::controls(ui.stack());
+            let (button, ink) = self.button(ui, controls);
             let response = ui.add(button.wrap().min_size(size));
             if matches!(self.kind, Kind::Toggle(true)) {
                 let edge = response.rect.shrink(4.0);
                 ui.painter().line_segment(
                     [edge.left_bottom(), edge.right_bottom()],
-                    Stroke::new(2.0, ui.visuals().selection.stroke.color),
+                    Stroke::new(2.0, ink),
                 );
             }
-            if let Kind::Primary { ink, .. } = self.kind
+            if matches!(self.kind, Kind::Primary { .. })
                 && (response.hovered() || response.is_pointer_button_down_on())
             {
                 let width = if response.is_pointer_button_down_on() {
@@ -116,39 +141,21 @@ impl Widget for Action<'_> {
                 );
             }
             if !response.enabled() {
-                let colour = match self.kind {
-                    Kind::Primary { ink, .. } => ink,
-                    Kind::Standard | Kind::Toggle(_) => ui.visuals().text_color(),
-                };
                 let edge = response.rect.shrink(4.0);
                 ui.painter().extend(Shape::dashed_line(
                     &[edge.left_top(), edge.right_top()],
-                    Stroke::new(1.0, colour),
+                    Stroke::new(1.0, ink),
                     4.0,
                     3.0,
                 ));
             }
             if response.has_focus() {
-                focus(ui, &response, accent.color);
+                ViewTheme::paint_focus(ui, &response, controls.map(|pack| pack.focus));
             }
             response
         })
         .inner
     }
-}
-
-fn focus(ui: &Ui, response: &Response, highlight: Color32) {
-    let radius: CornerRadius = ui.visuals().widgets.active.corner_radius;
-    let clearance = f32::from(metrics::FOCUS_GAP);
-    let gap = Stroke::new(clearance, ui.visuals().panel_fill);
-    ui.painter()
-        .rect_stroke(response.rect, radius, gap, StrokeKind::Outside);
-    ui.painter().rect_stroke(
-        response.rect.expand(clearance),
-        radius,
-        Stroke::new(f32::from(metrics::FOCUS_WIDTH), highlight),
-        StrokeKind::Outside,
-    );
 }
 
 // An explicit identity scope starts at the current cursor, even when the row is full.

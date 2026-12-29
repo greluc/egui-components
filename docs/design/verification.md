@@ -20,13 +20,15 @@ establish the accessibility of an application using the system.
 
 Comparisons used local copies or read-only inputs. Keep assets, product
 commands, translations, native integrations and eligibility rules in their
-own repositories. The target for **all four** is the shared violet palette.
+own repositories. Test the greluc default separately from users' saved
+choices. [Personal themes](personal-themes.md) remain available during
+migration. Record gaps before switching any affected component.
 
 | Consumer and source revision | Actual comparison | Migration and outstanding evidence |
 | --- | --- | --- |
-| AnotherCrewLink · `39cf7d8deb162f32f09c9a5642d51edf367b4cfc031bbd3aa41b639249062cb5` | 38 tests in the isolated `acl-interface` suite, including its 37-language labels, egui states, palette and accessibility checks. | Replace named colour choices in the branded UI while keeping typed intents and stored settings readable. Verify the installed desktop and overlay, device and audio paths, Slint delivery, fonts and spoken order. |
+| AnotherCrewLink · `39cf7d8deb162f32f09c9a5642d51edf367b4cfc031bbd3aa41b639249062cb5` | 38 tests in the isolated `acl-interface` suite, including its 37-language labels, egui states, palette and accessibility checks. | Preserve named choices, typed intents and stored settings. Verify the installed desktop and overlay, device and audio paths, Slint delivery, fonts and spoken order. |
 | P4KX · `2d67a079ab9e4e8c469624ec58138ef676450bf4` | Four profile fixture tests plus strict Clippy. German and English Fluent, plural and number handling, the orange fallback, keyboard pickers and notices in AccessKit. | Migrate orange UI and native frame together. Preserve logo, archive workflow and number formatting. Increase mixed-input targets and measure each control. |
-| Spurwerk · `76d7ee0c846f3b031c46842e170895b43bdc1b98017865153421b5810939a0fa` | 20 German and 20 English resources. Resolved `settings-general` and all shared keys. Four sets of existing canvas, panel and text roles from the theme packs combined with Flieder and checked for contrast. | Reuse #3C1F66 for large fields. Keep safety meanings, canvas alternatives and platform colours. Review Dimmed, pack schema and safety inputs in the host. |
+| Spurwerk · `edb699c39ed187fbf284f584a6e22070ce1453d2048eb20cacc92a01c943e410` and an isolated working copy | All five packs, personal overrides, settings, two catalogues, control states and simulated system colours. See [measurements and exceptions](personal-themes.md#spurwerk-acceptance). | Repeat with a released dependency in the application. Check the real system override, independent windows, safety controls and canvas alternatives. |
 | Tallyline · `46a27e605d08771227b1a6ee841bf2f253386edf` | 22 German and 22 English resources. Resolved `action-close` and all shared keys. Four sets of existing canvas, panel and text from its egui tokens combined with Flieder and checked for contrast. | Migrate Sky and slate UI. Preserve verification order, signed changes, the test indicator and mono data. Map the saved dark contrast key and add light contrast through a reviewed schema change. |
 
 To repeat the comparison, export each exact revision to an isolated build
@@ -36,19 +38,20 @@ crates and keep its existing egui version. For AnotherCrewLink run
 For P4KX run the `profiles` integration test from its profile-check manifest.
 For the two catalogue checks, pass every FTL source for one locale together
 to `Catalogue::try_new`. Check the product key and all `Message::ALL`
-labels, then repeat for the other locale. In each mode copy the three
+labels, then repeat for the other locale. For Tallyline copy the three
 original surface roles onto `Palette::brand(mode)` and call `validate`.
-These two checks cover loaded strings and selected pairs only. Repeat
+For Spurwerk run the [complete role mapping](personal-themes.md#spurwerk-adapter). Repeat
 within the complete product before switching themes. Keep the application
 checkout and its pinned dependency unchanged throughout evaluation.
 
 ## Tested surfaces
 
 The Windows Rust run passed formatting, both Clippy configurations,
-57 default-feature tests, 67 tests with all features and nine documentation
-tests. The 1.99.0 run passed 36 core and localisation checks. The full
-workspace passed the 1.100.0 check. These sets overlap. The native
-WebView2 call returned each of the four expected colour pairs.
+73 default-feature tests, 87 tests with all features and 13 documentation
+tests with all features. The 1.99.0 run passed 38 core and localisation
+checks. The full workspace passed the 1.100.0 check. These sets overlap.
+WebView2 reported the expected canvas, text and accent for all four modes
+and two personal accents within Dark.
 
 | Area | Evidence | Still required for a product release |
 | --- | --- | --- |

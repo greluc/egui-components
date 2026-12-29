@@ -1,6 +1,6 @@
 //! Opt-in adapters for the egui ecosystem.
 //!
-//! Apply `flieder_egui::appearance::brand` before drawing.
+//! Apply the view's palette before drawing. Use `appearance::brand` for the greluc default.
 //! Enable individual features by module name. The `studio` feature also builds the native host.
 
 #[cfg(feature = "dock")]

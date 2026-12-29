@@ -1,6 +1,8 @@
 use egui::accesskit::Invalid;
 use egui::{Id, Label, Response, RichText, Ui, UiBuilder, Widget};
 
+use crate::ViewTheme;
+
 /// A visible wrapping label and optional correction for one editable native widget.
 /// The widget must return the response of the focusable control.
 #[must_use]
@@ -34,6 +36,11 @@ impl<Control: Widget> Widget for Field<'_, Control> {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
             let caption = ui.add(Label::new(self.label).wrap());
             let response = ui.add(self.control).labelled_by(caption.id);
+            if response.has_focus()
+                && let Some(pack) = ViewTheme::controls(ui.stack())
+            {
+                ViewTheme::paint_focus(ui, &response, Some(pack.focus));
+            }
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 let text = RichText::new(message).color(ui.visuals().error_fg_color);
                 ui.add(Label::new(text).wrap());
