@@ -66,6 +66,55 @@ the host's catalogue. In a full application apply the resolved size to
 both styles before creating panels, preserving each view's palette and
 motion policy. Studio demonstrates this in **Theme → Control size**.
 
+## Gallery previews
+
+Use [`density_picker::preview`](../../crates/flieder-egui/src/density_picker.rs)
+with the same arguments as `density_picker::show`, replacing the saved
+preference with a `segmented::Preview`. Likewise `segmented::preview`
+accepts the same options and kind as `segmented::show`. Both require
+only the base adapter.
+
+```rust
+use flieder_egui::design::{Capabilities, DensityPreference as Choice};
+use flieder_egui::segmented::{Preview, PreviewState};
+use flieder_egui::{Density, density_picker};
+
+fn example(ui: &mut egui::Ui, name: &str, label: impl Fn(Choice) -> &'static str) {
+    let sample = Preview {
+        selected: Choice::Automatic,
+        target: Choice::Compact,
+        state: PreviewState::Focused,
+    };
+    density_picker::preview(ui, egui::Id::unique("keyboard"), name, sample,
+        Capabilities::Hybrid, Density::Comfortable, label);
+}
+```
+
+Give each sample a distinct ID and a localised name describing the
+illustrated state. The target receives the feedback, the selected option
+keeps its indicator. Unavailable options remain disabled. Other enabled
+options appear at rest, including when the target key is absent.
+The read-only group exposes full names and selection through AccessKit
+with unavailable radio buttons. It has no tab stop, returns no command
+and never scrolls to the illustrated focus. Use `show` with separate
+example state for practice.
+
+Run the [native gallery](../../crates/flieder-egui-integrations/examples/density_gallery.rs)
+with `cargo run --locked -p flieder-egui-integrations --features studio --example density_gallery`.
+It stacks the five samples, wraps their options to fit and includes
+one interactive group. The optional Studio dependencies belong to this
+example only. The [public tests](../../crates/flieder-egui/tests/density_preview.rs)
+compare the painted output of each sample with pointer, keyboard or
+disabled controls and a second view in the same frame.
+
+On Windows an isolated Rust 1.101.0 host also rendered both sides with
+`egui_kittest` 0.38.1 and wgpu. It reused Noto Sans Regular and SemiBold
+via `install_host` and hid the cursor. At 1.5 pixels per point each
+315 × 930 RGBA image matched its live counterpart byte for byte across
+five states, four modes and two languages. The disabled reference used
+the same segments with only the target unavailable. The input events
+were synthetic.
+
 ## Measure once per layout
 
 The [design tokens](../../crates/flieder-design/src/control_size.rs)

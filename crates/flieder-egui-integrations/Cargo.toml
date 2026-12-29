@@ -52,5 +52,9 @@ required-features = ["studio"]
 name = "density"
 required-features = ["studio"]
 
+[[example]]
+name = "density_gallery"
+required-features = ["studio"]
+
 [lints]
 workspace = true

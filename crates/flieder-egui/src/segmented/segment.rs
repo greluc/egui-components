@@ -2,6 +2,7 @@ use egui::accesskit::{Action, Role};
 use egui::{AsIdSalt, EventFilter, Id, Key, Modifiers, Response, Sense, Ui, UiBuilder, WidgetInfo};
 
 use super::segment_layout::SegmentLayout;
+use super::{Preview, PreviewState};
 use crate::ViewTheme;
 
 /// How the group measures its options.
@@ -66,6 +67,39 @@ pub fn show<K: Copy + Eq + AsIdSalt>(
     selected: K,
     options: &[Segment<'_, K>],
 ) -> Option<K> {
+    draw(ui, id, label, kind, selected, options, None)
+}
+
+/// Paints a labelled sample with no activation, keyboard stop or focus request.
+/// Supply distinct group IDs and stable keys as for [`show`].
+pub fn preview<K: Copy + Eq + AsIdSalt>(
+    ui: &mut Ui,
+    id: Id,
+    label: &str,
+    kind: Kind,
+    sample: Preview<K>,
+    options: &[Segment<'_, K>],
+) {
+    let _change = draw(
+        ui,
+        id,
+        label,
+        kind,
+        sample.selected,
+        options,
+        Some((sample.target, sample.state)),
+    );
+}
+
+fn draw<K: Copy + Eq + AsIdSalt>(
+    ui: &mut Ui,
+    id: Id,
+    label: &str,
+    kind: Kind,
+    selected: K,
+    options: &[Segment<'_, K>],
+    sample: Option<(K, PreviewState)>,
+) -> Option<K> {
     if options.is_empty() {
         return None;
     }
@@ -74,13 +108,27 @@ pub fn show<K: Copy + Eq + AsIdSalt>(
         .accessibility_role(Role::RadioGroup)
         .accessibility_label(label);
     ui.scope_builder(group, |ui| {
-        let focus = tab_stop(ui, id, selected, options);
+        let focus = if sample.is_none() {
+            tab_stop(ui, id, selected, options)
+        } else {
+            None
+        };
         let layout = SegmentLayout::allocate(ui, kind, options);
         let mut change = None;
         let mut ring = None;
         for (index, (option, cell)) in options.iter().zip(&layout.cells).enumerate() {
             let item = id.with(option.key);
-            let enabled = option.enabled && ui.is_enabled();
+            let available = option.enabled && ui.is_enabled();
+            let state = sample.map(|(target, state)| {
+                if !available {
+                    PreviewState::Disabled
+                } else if target == option.key {
+                    state
+                } else {
+                    PreviewState::Rest
+                }
+            });
+            let enabled = available && state.is_none();
             let sense = if !enabled {
                 Sense::hover()
             } else if Some(item) == focus {
@@ -105,8 +153,8 @@ pub fn show<K: Copy + Eq + AsIdSalt>(
                     change = Some(option.key);
                 }
             }
-            cell.paint(ui, enabled, checked, &response);
-            if response.has_focus() {
+            cell.paint(ui, available, checked, &response, state);
+            if state.map_or_else(|| response.has_focus(), |s| s == PreviewState::Focused) {
                 ring = Some(response);
             }
         }
@@ -118,8 +166,10 @@ pub fn show<K: Copy + Eq + AsIdSalt>(
                 ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
             );
             let clip = ui.clip_rect();
-            if response.gained_focus()
-                || (response.rect.height() <= clip.height() && !clip.contains_rect(response.rect))
+            if sample.is_none()
+                && (response.gained_focus()
+                    || (response.rect.height() <= clip.height()
+                        && !clip.contains_rect(response.rect)))
             {
                 response.scroll_to_me(None);
             }

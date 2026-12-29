@@ -4,7 +4,7 @@ use egui::text::LayoutJob;
 use egui::{Align, Color32, Galley, Rect, Response, Shape, Stroke, StrokeKind, Ui, Vec2};
 use flieder_design::ControlRole;
 
-use super::{Kind, Segment};
+use super::{Kind, PreviewState, Segment};
 use crate::{ControlLayout, ViewTheme, appearance};
 
 pub(super) struct SegmentLayout {
@@ -142,8 +142,28 @@ fn measure<K>(
 }
 
 impl Cell {
-    pub(super) fn paint(&self, ui: &Ui, enabled: bool, checked: bool, response: &Response) {
-        let visuals = ui.style().interact(response);
+    pub(super) fn paint(
+        &self,
+        ui: &Ui,
+        available: bool,
+        checked: bool,
+        response: &Response,
+        state: Option<PreviewState>,
+    ) {
+        let widgets = &ui.visuals().widgets;
+        let visuals = match state {
+            None => ui.style().interact(response),
+            Some(PreviewState::Rest) => &widgets.inactive,
+            Some(PreviewState::Hovered) => &widgets.hovered,
+            Some(PreviewState::Pressed | PreviewState::Focused) => &widgets.active,
+            Some(PreviewState::Disabled) => &widgets.noninteractive,
+        };
+        let enabled = available && state != Some(PreviewState::Disabled);
+        let hovered = state.map_or_else(|| response.hovered(), |s| s == PreviewState::Hovered);
+        let pressed = state.map_or_else(
+            || response.is_pointer_button_down_on(),
+            |s| s == PreviewState::Pressed,
+        );
         let (fill, ink) = if checked {
             ViewTheme::controls(ui.stack()).map_or_else(
                 || {
@@ -164,12 +184,8 @@ impl Cell {
         };
         let painter = ui.painter();
         painter.rect_filled(self.surface, 0, fill);
-        if enabled && (response.hovered() || response.is_pointer_button_down_on()) {
-            let width = if response.is_pointer_button_down_on() {
-                2.0
-            } else {
-                1.0
-            };
+        if enabled && (hovered || pressed) {
+            let width = if pressed { 2.0 } else { 1.0 };
             painter.rect_stroke(
                 self.surface.shrink(2.0),
                 0,
