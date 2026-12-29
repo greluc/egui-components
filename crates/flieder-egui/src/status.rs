@@ -2,10 +2,12 @@
 
 use egui::{Align, Id, Key, Modifiers, Response, TextStyle, Ui};
 
+mod activity;
 mod queue;
 mod readout;
 mod toast;
 
+pub use activity::activity;
 pub use queue::Queue;
 pub use readout::{details, line, show, show_named};
 pub use toast::ToastOutcome;
