@@ -261,3 +261,17 @@ fn a_long_toast_leaves_the_close_button_visible_at_triple_text_size() {
         );
     }
 }
+
+#[test]
+fn queued_or_visible_toasts_keep_the_focus_route() {
+    let mut host = window();
+    assert!(!host.state().queue.is_empty(), "visible");
+    host.state_mut().queue.push(MESSAGE);
+    host.get_by_label("Close").click();
+    host.run();
+    assert!(!host.state().queue.is_empty(), "second survives dismissal");
+    host.hover_at(egui::pos2(1.0, 1.0));
+    host.run();
+    advance(&mut host, 6.0);
+    assert!(host.state().queue.is_empty(), "expired");
+}

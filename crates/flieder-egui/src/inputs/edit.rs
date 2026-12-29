@@ -18,6 +18,16 @@ pub enum EditEvent {
     Revert,
 }
 
+/// Validation and deliberate submission are independent decisions.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[must_use]
+pub struct EditResponse {
+    /// A validation request or a cancellation.
+    pub event: Option<EditEvent>,
+    /// An explicit single-line Enter outside input composition.
+    pub submitted: bool,
+}
+
 /// A named editor for a host-owned draft and its last accepted value.
 #[derive(Clone, Copy, Debug)]
 #[must_use]
@@ -27,6 +37,7 @@ pub struct Edit<'label> {
     hint: Option<&'label str>,
     error: Option<&'label str>,
     rows: Option<usize>,
+    pub(super) suffix: Option<&'label str>,
 }
 
 impl<'label> Edit<'label> {
@@ -38,6 +49,7 @@ impl<'label> Edit<'label> {
             hint: None,
             error: None,
             rows: None,
+            suffix: None,
         }
     }
 
@@ -62,13 +74,34 @@ impl<'label> Edit<'label> {
     /// Returns a host decision only for a changed draft or a cancellation.
     #[must_use]
     pub fn show(self, ui: &mut Ui, draft: &mut String, saved: &str) -> Option<EditEvent> {
+        self.show_response(ui, draft, saved).event
+    }
+
+    /// Reports an explicit submission even for unchanged text. Validate before acting.
+    pub fn show_response(self, ui: &mut Ui, draft: &mut String, saved: &str) -> EditResponse {
         let response = self.draw(ui, draft, Align2::LEFT_CENTER, "");
-        let event = decision(ui, &response, self.rows.is_none(), draft != saved);
-        if event == Some(EditEvent::Revert) {
+        let outcome = decide(ui, &response, self.rows.is_none(), draft != saved);
+        if outcome.event == Some(EditEvent::Revert) {
             saved.clone_into(draft);
             ui.ctx().request_repaint();
         }
-        event
+        outcome
+    }
+
+    /// Edits a masked single line without retaining a separate saved value.
+    /// The host clears or restores its buffer on cancellation.
+    pub fn masked(self, ui: &mut Ui, draft: &mut dyn TextBuffer) -> EditResponse {
+        let control = TextEdit::singleline(draft)
+            .id(self.id.with("editor"))
+            .password(true)
+            .return_key(None)
+            .desired_width(f32::INFINITY);
+        let response = ui.add(
+            Field::new(self.id, self.label, control)
+                .with_hint(self.hint)
+                .with_error(self.error),
+        );
+        decide(ui, &response, true, true)
     }
 
     /// Shows selectable text with no value-changing actions.
@@ -92,10 +125,32 @@ impl<'label> Edit<'label> {
         .hint_text(placeholder)
         .interactive(ui.is_enabled())
         .desired_width(f32::INFINITY)
-        .font(metrics.font)
+        .font(metrics.font.clone())
         .min_size(metrics.minimum);
+        let draw = |ui: &mut Ui| {
+            let Some(unit) = self.suffix else {
+                return ui.add(editor);
+            };
+            let text = ui.painter().layout_no_wrap(
+                unit.to_owned(),
+                metrics.font,
+                ui.visuals().text_color(),
+            );
+            let width = ui.available_width() - text.size().x - ui.spacing().item_spacing.x;
+            if width < metrics.minimum.x {
+                let response = ui.add(editor);
+                ui.add(egui::Label::new(unit).wrap().selectable(false));
+                return response;
+            }
+            ui.horizontal(|ui| {
+                let response = ui.add(editor.desired_width(width));
+                ui.add(egui::Label::new(text).selectable(false));
+                response
+            })
+            .inner
+        };
         ui.add(
-            Field::new(self.id, self.label, editor)
+            Field::new(self.id, self.label, draw)
                 .with_hint(self.hint)
                 .with_error(self.error),
         )
@@ -108,8 +163,19 @@ pub(super) fn decision(
     single: bool,
     changed: bool,
 ) -> Option<EditEvent> {
+    decide(ui, response, single, changed).event
+}
+
+fn decide(ui: &Ui, response: &Response, single: bool, changed: bool) -> EditResponse {
+    let focused = response.has_focus();
+    let previous = response.id.with("focus");
+    let lost = ui.data_mut(|data| {
+        let was = data.get_temp::<bool>(previous).unwrap_or_default();
+        data.insert_temp(previous, focused);
+        was && !focused
+    });
     if !response.enabled() {
-        return None;
+        return EditResponse::default();
     }
     let replaced = ui.input(|input| {
         input
@@ -117,33 +183,47 @@ pub(super) fn decision(
             .any(|request| matches!(request.data, Some(ActionData::Value(_))))
     });
     if replaced && changed {
-        return Some(EditEvent::Commit);
+        return EditResponse {
+            event: Some(EditEvent::Commit),
+            submitted: false,
+        };
     }
-    if !(response.has_focus() || response.lost_focus()) {
-        return None;
+    if !focused && !lost {
+        return EditResponse::default();
     }
     let preedit = response.id.with("preedit");
     let composing = composing(ui, response.id, preedit);
-    let cancel = (changed || composing) && crate::Action::take_cancel(ui);
-    let accept =
-        crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Enter))
-            && single;
+    let cancel = (focused || ui.input(|input| input.key_pressed(Key::Escape)))
+        && (changed || composing)
+        && crate::Action::take_cancel(ui);
+    let enter = focused
+        && crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Enter));
+    let accept = single && enter;
+    if focused {
+        ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
+    }
     if cancel {
         ui.data_mut(|data| data.remove::<bool>(preedit));
         response.request_focus();
-        return Some(EditEvent::Revert);
+        return EditResponse {
+            event: Some(EditEvent::Revert),
+            submitted: false,
+        };
     }
     if composing {
         FormPass::block(ui);
-        return None;
+        return EditResponse::default();
     }
     if accept {
         FormPass::submit(ui);
     }
-    (changed && (accept || response.lost_focus())).then_some(EditEvent::Commit)
+    EditResponse {
+        event: (changed && (accept || lost)).then_some(EditEvent::Commit),
+        submitted: accept,
+    }
 }
 
-fn composing(ui: &Ui, id: Id, key: Id) -> bool {
+pub(super) fn composing(ui: &Ui, id: Id, key: Id) -> bool {
     let mut active = ui
         .data_mut(|data| data.get_temp::<bool>(key))
         .unwrap_or_default();

@@ -36,6 +36,7 @@ pub struct Choice<'label, K> {
     pub(crate) key: K,
     pub(crate) label: &'label str,
     pub(crate) enabled: bool,
+    pub(super) heading: Option<&'label str>,
 }
 
 impl<'label, K> Choice<'label, K> {
@@ -45,7 +46,14 @@ impl<'label, K> Choice<'label, K> {
             key,
             label,
             enabled: true,
+            heading: None,
         }
+    }
+
+    /// Places a passive group heading before this item in a combo popup.
+    pub const fn heading(mut self, heading: &'label str) -> Self {
+        self.heading = Some(heading);
+        self
     }
 
     /// Retains a visible but unavailable choice.
@@ -61,6 +69,7 @@ impl<'label, K> Choice<'label, K> {
 pub struct Choices<'items, K> {
     pub(super) id: Id,
     pub(super) label: &'items str,
+    pub(super) side: bool,
     pub(super) hint: Option<&'items str>,
     pub(super) items: &'items [Choice<'items, K>],
     pub(super) bridge: Bridge,
@@ -74,12 +83,19 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
         Self {
             id,
             label,
+            side: false,
             hint: None,
             items,
             bridge: Bridge::default(),
             access: None,
             radio_layout: RadioLayout::Column,
         }
+    }
+
+    /// Places the caption beside the field when both fit on one line.
+    pub const fn side_label(mut self) -> Self {
+        self.side = true;
+        self
     }
 
     /// Shows a localised hint below the combo box and in its accessible description.
@@ -124,20 +140,23 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             .scope_id(self.id)
             .accessibility_role(Role::RadioGroup)
             .accessibility_label(self.label);
-        ui.scope_builder(group, |ui| {
+        let result = ui.scope_builder(group, |ui| {
             ui.add(Label::new(self.label).wrap());
             let draw = |ui: &mut Ui| self.choose(ui, selected, Role::RadioButton);
             match self.radio_layout {
                 RadioLayout::Column => draw(ui),
                 RadioLayout::Wrapped => ui.horizontal_wrapped(draw).inner,
             }
-        })
-        .inner
+        });
+        ui.ctx().accesskit_node_builder(result.response.id, |node| {
+            node.set_bounds(crate::accesskit_bounds(result.response.rect));
+        });
+        result.inner
     }
 
     pub(super) fn choose(&self, ui: &mut Ui, selected: K, role: Role) -> Option<K> {
         let previous = ui.memory(Memory::focused);
-        let active = roving::current(ui, self, selected, role)?;
+        let active = roving::current(ui, self, Some(selected), role)?;
         let activated = option::show(ui, self, role, active, selected);
         activated.or_else(|| {
             let target = self.id.with(active.key);

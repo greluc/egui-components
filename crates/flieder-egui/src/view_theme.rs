@@ -137,7 +137,31 @@ impl ViewTheme {
             .flatten()
     }
 
+    /// Returns the control bounds including the full outer keyboard focus ring.
+    #[must_use]
+    pub fn focus_rect(response: &Response) -> egui::Rect {
+        response
+            .rect
+            .expand(f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH))
+    }
+
+    /// Paints the focus ring within a tightly clipped custom control.
+    pub fn focus_inside(ui: &Ui, response: &Response) {
+        if response.enabled() && response.has_focus() {
+            let rect = response
+                .rect
+                .shrink(f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH));
+            if rect.is_positive() {
+                Self::ring(ui, rect, Self::controls(ui.stack()).map(|pack| pack.focus));
+            }
+        }
+    }
+
     pub(crate) fn paint_focus(ui: &Ui, response: &Response, tones: Option<Focus>) {
+        Self::ring(ui, response.rect, tones);
+    }
+
+    fn ring(ui: &Ui, rect: egui::Rect, tones: Option<Focus>) {
         let (inner, highlight) = tones.map_or_else(
             || {
                 (
@@ -156,9 +180,9 @@ impl ViewTheme {
         let clearance = f32::from(metrics::FOCUS_GAP);
         let gap = Stroke::new(clearance, inner);
         ui.painter()
-            .rect_stroke(response.rect, radius, gap, StrokeKind::Outside);
+            .rect_stroke(rect, radius, gap, StrokeKind::Outside);
         ui.painter().rect_stroke(
-            response.rect.expand(clearance),
+            rect.expand(clearance),
             radius,
             Stroke::new(f32::from(metrics::FOCUS_WIDTH), highlight),
             StrokeKind::Outside,

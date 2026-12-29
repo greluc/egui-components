@@ -2,7 +2,7 @@ use egui::accesskit::Role;
 use egui::{Frame, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind, Vec2};
 use flieder_design::ControlRole;
 
-use super::Outcome;
+use super::{FormAnchor, Outcome};
 use crate::{Action, ControlLayout, ViewTheme, responsive, status};
 
 const MAX_WIDTH: f32 = 560.0;
@@ -28,7 +28,7 @@ pub fn preview(
 ) -> bool {
     let result = show(
         parent,
-        opener,
+        opener.into(),
         open,
         title,
         Kind::Preview,
@@ -115,7 +115,7 @@ fn placement(ui: &Ui, height: f32, dismiss: &str) -> Placement {
 
 pub(super) fn show<K>(
     parent: &Ui,
-    opener: &Response,
+    opener: FormAnchor,
     open: bool,
     title: &str,
     kind: Kind,
@@ -127,7 +127,7 @@ pub(super) fn show<K>(
     let active = ctx.memory(|memory| memory.top_modal_layer() == Some(base.layer()));
     if !open {
         if active {
-            opener.request_focus();
+            ctx.memory_mut(|mem| mem.request_focus(opener.return_focus));
             ctx.request_repaint();
         }
         return Outcome::Pending;

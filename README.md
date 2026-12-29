@@ -10,6 +10,12 @@ See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
 
+**Flieder UI 0.6.0** adds [host-managed fields](docs/design/inputs.md#fields-in-a-host-managed-window),
+compact [scrollable menus](docs/design/navigation.md), optional cancellation
+of overlapping shortcut presses and [desktop controls](crates/flieder-egui/README.md#desktop-composition)
+for indexed tables, virtual reports, previews and counted progress.
+See the [upgrade checks](docs/design/verification.md#flieder-ui-060).
+
 **Flieder UI 0.5.1** adds [scrollable explanations](docs/design/disabled-commands.md)
 for disabled menu commands when their tooltips cannot fit. See the
 [upgrade checks](docs/design/verification.md#flieder-ui-051).
@@ -68,7 +74,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.5.1", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.6.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

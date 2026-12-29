@@ -12,6 +12,7 @@ use crate::{ControlLayout, Field};
 pub struct Slider<'label> {
     id: Id,
     label: &'label str,
+    name: Option<&'label str>,
     scale: Scale,
     axis: Orientation,
     track_press: TrackPress,
@@ -23,10 +24,17 @@ impl<'label> Slider<'label> {
         Self {
             id,
             label,
+            name: None,
             scale,
             axis: Orientation::Horizontal,
             track_press: TrackPress::Page,
         }
+    }
+
+    /// Supplies a distinct accessible name while keeping the visible caption.
+    pub const fn accessible_name(mut self, name: &'label str) -> Self {
+        self.name = Some(name);
+        self
     }
 
     /// Increases the value towards the top of a vertical track.
@@ -152,7 +160,14 @@ impl<'label> Slider<'label> {
                 .accesskit_node_builder(response.id, |node| node.set_orientation(self.axis));
             response
         };
-        ui.add(Field::new(self.id, self.label, track))
+        let response = ui.add(Field::new(self.id, self.label, track));
+        if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
+            ui.ctx().accesskit_node_builder(response.id, |node| {
+                node.clear_labelled_by();
+                node.set_label(name);
+            });
+        }
+        response
     }
 
     pub(super) fn pointer(self, ui: &Ui, response: &Response, value: f64) -> Option<Change<f64>> {

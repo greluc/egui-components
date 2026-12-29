@@ -104,7 +104,7 @@ pub fn decide<K: Copy + AsIdSalt>(
         });
     sheet::show(
         parent,
-        opener,
+        opener.into(),
         open,
         title,
         sheet::Kind::Preview,

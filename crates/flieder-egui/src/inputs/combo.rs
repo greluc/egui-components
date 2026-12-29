@@ -1,4 +1,4 @@
-use egui::accesskit::{Action, HasPopup, Rect as Bounds, Role};
+use egui::accesskit::{Action, HasPopup, Role};
 use egui::{
     AsIdSalt, Button, Frame, Id, Key, Modifiers, Popup, PopupCloseBehavior, Response, ScrollArea,
     Shape, Style, Ui, UiBuilder, UiKind,
@@ -8,21 +8,65 @@ use flieder_design::ControlRole;
 use super::{Bridge, Choice, Choices, option, roving};
 use crate::{ControlLayout, Field, ViewTheme};
 
+/// Independent selection and adjacent command results.
+#[must_use]
+pub struct PickerResponse<K> {
+    /// The combo's opening and confirmation.
+    pub list: ComboResponse<K>,
+    /// Whether the separate command was activated.
+    pub action: bool,
+}
+
 const ROWS: f32 = 12.0;
 
+/// The opener and the independent events produced by one combo box.
+#[must_use]
+pub struct ComboResponse<K> {
+    /// The closed field, including its focus and geometry.
+    pub response: Response,
+    /// The list transitioned from closed to open in this pass.
+    pub opened: bool,
+    /// The user explicitly accepted this key, possibly the current one.
+    pub confirmed: Option<K>,
+}
+
 impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
+    /// Places a one-shot command after a selector without adding a selectable sentinel.
+    pub fn combo_with_action(
+        self,
+        ui: &mut Ui,
+        selected: Option<K>,
+        fallback: &str,
+        label: &str,
+    ) -> PickerResponse<K> {
+        let list = self.combo_response(ui, selected, fallback);
+        let action = ui
+            .add(crate::Action::new(self.id.with("command"), label))
+            .clicked();
+        PickerResponse { list, action }
+    }
+
     /// Opens a named list at the current choice and returns a key only on confirmation.
     /// Confirming the current choice returns `Some(selected)`.
     #[must_use]
     pub fn combo(self, ui: &mut Ui, selected: K) -> Option<K> {
-        self.combo_response(ui, selected).1
+        self.combo_response(ui, Some(selected), "").confirmed
     }
 
-    pub(super) fn combo_response(self, ui: &mut Ui, selected: K) -> (Response, Option<K>) {
-        let current = self.items.iter().find(|item| item.key == selected);
-        let value = current.map_or("", |item| item.label);
-        let field =
-            Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
+    /// Shows a fallback for an absent key and reports opening and confirmation separately.
+    /// Draw before handling the host's default action.
+    pub fn combo_response(
+        self,
+        ui: &mut Ui,
+        selected: Option<K>,
+        fallback: &str,
+    ) -> ComboResponse<K> {
+        let current = self.items.iter().find(|item| Some(item.key) == selected);
+        let value = current.map_or(fallback, |item| item.label);
+        let field = Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value))
+            .native_frame(ui.visuals().button_frame)
+            .with_hint(self.hint);
+        let field = if self.side { field.side_label() } else { field };
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");
         let open = Popup::is_id_open(ui.ctx(), popup);
@@ -45,9 +89,18 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                 || ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Tab)));
         let toggle = response.clicked() || shortcut;
         let mut chosen = None;
+        let lost = open
+            && ui
+                .data(|data| data.get_temp::<Id>(popup))
+                .is_some_and(|id| {
+                    !self
+                        .items
+                        .iter()
+                        .any(|item| item.enabled && self.id.with(item.key) == id)
+                });
         if open && !enabled {
             Popup::close_id(ui.ctx(), popup);
-        } else if open && (cancel || collapsed || toggle) {
+        } else if open && (lost || cancel || collapsed || toggle) {
             close(&response, popup);
         } else if enabled && (open || expanded || toggle) {
             if !open {
@@ -55,6 +108,9 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                 Popup::open_id(ui.ctx(), popup);
             }
             chosen = self.list(ui, &response, popup, selected);
+        }
+        if open || (enabled && focused) {
+            ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
         }
         let visible = Popup::is_id_open(ui.ctx(), popup);
         ui.ctx().accesskit_node_builder(response.id, |node| {
@@ -79,7 +135,11 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         {
             self.closed_value(ui, &response, item);
         }
-        (response, chosen)
+        ComboResponse {
+            response,
+            opened: !open && visible,
+            confirmed: chosen,
+        }
     }
 
     fn closed_value(self, ui: &mut Ui, response: &Response, item: &Choice<'_, K>) {
@@ -95,7 +155,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             .accesskit_node_builder(value.unique_id(), |node| node.set_selected(true));
     }
 
-    fn list(self, parent: &Ui, field: &Response, popup: Id, selected: K) -> Option<K> {
+    fn list(self, parent: &Ui, field: &Response, popup: Id, selected: Option<K>) -> Option<K> {
         let style = parent.style().clone();
         let size = parent.ctx().content_rect().size();
         let width = field.rect.width().min(size.x);
@@ -127,6 +187,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                         {
                             ui.memory_mut(|mem| mem.request_focus(self.id.with(active.key)));
                         }
+                        ui.data_mut(|data| data.insert_temp(popup, self.id.with(active.key)));
                         option::show(ui, &self, role, active, active.key)
                     })
                     .inner
@@ -135,12 +196,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             let rect = result.response.rect;
             node.set_role(Role::ListBox);
             node.set_label(self.label);
-            node.set_bounds(Bounds {
-                x0: rect.min.x.into(),
-                y0: rect.min.y.into(),
-                x1: rect.max.x.into(),
-                y1: rect.max.y.into(),
-            });
+            node.set_bounds(crate::accesskit_bounds(rect));
             node.set_clips_children();
         });
         if result.inner.is_some() || result.response.should_close() {

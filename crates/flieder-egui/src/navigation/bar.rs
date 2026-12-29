@@ -72,6 +72,34 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         self.show(ui, Role::TabList, Some(selected), Presentation::Panels)
     }
 
+    /// Reserves a trailing command area outside the scrollable tab strip.
+    pub fn panel_tabs_with<R>(
+        self,
+        ui: &mut Ui,
+        selected: K,
+        width: f32,
+        actions: impl FnOnce(&mut Ui) -> R,
+    ) -> (Option<Event<K>>, R) {
+        let gap = ui.spacing().item_spacing.x;
+        let space = ui.available_width() - width - gap;
+        if space
+            < ControlLayout::new(ui, flieder_design::ControlRole::Toolbar)
+                .minimum
+                .x
+        {
+            return (self.panel_tabs(ui, selected), actions(ui));
+        }
+        ui.horizontal(|ui| {
+            let tabs = ui
+                .allocate_ui(egui::vec2(space, ui.spacing().interact_size.y), |ui| {
+                    self.panel_tabs(ui, selected)
+                })
+                .inner;
+            (tabs, actions(ui))
+        })
+        .inner
+    }
+
     /// Routes a host focus request to an enabled title before drawing its row.
     pub fn focus_item(&self, ui: &Ui, key: K) {
         if ui.is_enabled()

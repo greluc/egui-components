@@ -24,18 +24,18 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-Flieder UI 0.5.1 provides independent `tiles` and `dock`
+Flieder UI 0.6.0 provides independent `tiles` and `dock`
 features on `flieder-egui`. For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 use the following pins.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.5.1", features = ["tiles"] }
+flieder-egui = { version = "=0.6.0", features = ["tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
-To evaluate a neighbouring checkout, replace `version = "=0.5.1"` with
+To evaluate a neighbouring checkout, replace `version = "=0.6.0"` with
 `path = "../flieder/crates/flieder-egui"`. Add `icons` for shared outlines.
 The [panel comparison](tiles-comparison.md) covers the host's own window
 management and the adapter's drawing and input responses.

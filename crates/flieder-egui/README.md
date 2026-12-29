@@ -4,14 +4,14 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-The following pins target Flieder UI 0.5.1. This host supplies its own fonts.
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.5.1/docs/hosting.md)
+The following pins target Flieder UI 0.6.0. This host supplies its own fonts.
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.6.0/docs/hosting.md)
 for application setup.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.5.1", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.6.0", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
@@ -283,5 +283,129 @@ Set the window style before creating a panel to include its background.
 Use the host's catalogue and provide a unique ID for every live condition.
 The existing `Notice::new` and `NoticeStyle` APIs remain available.
 
+## Host-managed forms and passive values
+
+Use a distinct ID for each example. Draw the fields before checking the
+window's default action. Keep the saved value separate from the draft.
+
+```rust
+use egui::{Id, Key, Ui};
+use flieder_egui::inputs::{CapturedKey, Choice, Choices, Edit, EscapeKey, ShortcutEvent, ShortcutField};
+
+fn source(ui: &mut Ui, current: Option<u8>, refresh: &mut bool) -> Option<u8> {
+    let items = [Choice::new(1, "Local"), Choice::new(2, "Shared")];
+    let list = Choices::new(Id::unique("source"), "Source", &items)
+        .side_label()
+        .combo_response(ui, current, "—");
+    *refresh |= list.opened;
+    list.confirmed
+}
+
+fn binding(ui: &mut Ui) -> Option<ShortcutEvent<CapturedKey, Key>> {
+    ShortcutField::new(Id::unique("binding"), "Key", "Press and release")
+        .side_label()
+        .show_on_release(ui, "F8", EscapeKey::Capture, |key| {
+            if key.logical == Key::F1 { Err(key.logical) } else { Ok(key) }
+        })
+}
+
+fn alternative(ui: &mut Ui, current: u8) -> Option<u8> {
+    let keys = [Choice::new(0, "None"), Choice::new(1, "Extra key")];
+    Choices::new(Id::unique("alternative"), "Other keys", &keys).combo(ui, current)
+}
+
+fn submit(ui: &mut Ui, draft: &mut String, saved: &str) -> bool {
+    let result = Edit::new(Id::unique("title"), "Title").show_response(ui, draft, saved);
+    result.submitted && !draft.trim().is_empty()
+}
+```
+
+The host decides whether to apply a confirmed key, validates a submitted
+draft and supplies alternatives for keys the window cannot distinguish.
+Use `EscapeKey::Cancel` to discard a recording with Escape. Check
+`EditResponse::event` for validation or cancellation independently.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::inputs::{self, InvalidScale, Scale, Setting, Slider};
+use flieder_egui::segmented::PreviewState;
+use flieder_egui::{Action, ViewTheme, progress, status};
+
+fn row(ui: &mut Ui, active: bool) -> Result<(), InvalidScale> {
+    let scale = Scale::try_new(0.0..=100.0, 1.0)?;
+    let slider = Slider::new(Id::unique("level"), "Level", scale)
+        .accessible_name("Level · First row");
+    let _change = slider.show(ui, 40.0, |step| format!("{step}%"));
+    status::show_named(ui, Id::unique("state"), "Ready", "Ready · First row");
+    ui.add(Action::toggle(Id::unique("mode"), "Automatic", active).polite());
+    status::activity(ui, Id::unique("active"), active, "Active · First row");
+    progress::meter(ui, Id::unique("reading"), "Level", Some(0.25), "25%");
+    Ok(())
+}
+
+fn gallery(ui: &mut Ui) {
+    inputs::preview(ui, PreviewState::Hovered, |ui| {
+        let _sample = Setting::new(Id::unique("sample"), "Show grid").switch(ui, true);
+    });
+    let field = Setting::new(Id::unique("live"), "Show grid").switch_response(ui, true);
+    if field.response.has_focus() {
+        ui.scroll_to_rect(ViewTheme::focus_rect(&field.response), None);
+    }
+}
+```
+
+A field with a separate unit keeps the editable draft free of the suffix.
+For a transient action, retain the previous focus ID while the form is open.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::dialog::{self, Choice, FormAnchor, Outcome};
+use flieder_egui::inputs::Number;
+use flieder_egui::progress;
+
+fn properties(ui: &Ui, previous: Id, open: bool, draft: &mut String) -> Outcome<u8> {
+    let anchor = FormAnchor::new(Id::unique("properties"), previous);
+    dialog::form_at(ui, anchor, open, "Properties", &[Choice::cancel(1, "Close")], |ui| {
+        let field = Number::unbounded(Id::unique("length"), "Length").unit("mm");
+        let _event = field.show(ui, draft, 5.0, |text| text.parse().ok(), |n| n.to_string());
+        progress::show_task(ui, 0.57, "Printing", "57 %");
+        true
+    })
+}
+```
+
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for the code.
 The optional fonts retain their [Open Font License](assets/noto-sans/OFL.txt).
+
+## Desktop composition
+
+Use translated labels and stable IDs for each target. Measure a group in the
+current style before passing it to [`responsive::Toolbar`]. Keep the host's
+confirmed value separate from a drag preview. [`inputs::Number`] accepts
+typed values and [`inputs::Slider::show_phased`] provides a separate drag
+target with cancellation and keyboard access.
+
+Use [`progress::Count`] to derive the visible whole percentage and the fill
+from the same source. The application supplies the translated text and
+decides when a task can be cancelled.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::progress::{self, Count, Task};
+
+fn report(ui: &mut Ui, id: Id, name: &str, done: u64, total: u64,
+          waiting: &str, format: impl FnOnce(u8) -> String) {
+    if let Some(count) = Count::new(done, total) {
+        let text = format(count.percent());
+        progress::task(ui, id, name, Task::Running(count, &text));
+    } else {
+        progress::task(ui, id, name, Task::Waiting(waiting));
+    }
+}
+```
+
+For large sources use [`collections::State::set_indexed`] with matching
+lookups on one immutable snapshot. Supply only loaded branches with
+[`collections::State::set_loaded_tree`]. For variable heights pass measured
+offsets to [`reading::Report`]. A [`reading::LayoutKey`] describes the display
+conditions. Include the data revision and font changes in the host cache.

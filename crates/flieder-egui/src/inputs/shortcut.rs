@@ -1,7 +1,18 @@
-use egui::{Button, Event, EventFilter, Id, Key, KeyboardShortcut, Modifiers, RichText, Ui};
+use egui::{
+    Button, Event, EventFilter, Id, InnerResponse, Key, KeyboardShortcut, Modifiers, RichText, Ui,
+};
 use flieder_design::ControlRole;
 
+use super::capture::{self, Capture, CapturedKey, EscapeKey, KeyOverlap};
 use crate::{Action, ControlLayout, Field};
+
+#[derive(Clone, Copy, Default)]
+struct Recording {
+    pass: u64,
+    overlap: KeyOverlap,
+    pending: Option<CapturedKey>,
+    escape: Option<EscapeKey>,
+}
 
 /// A decision about a binding owned and validated by the application.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -21,6 +32,8 @@ pub enum ShortcutEvent<T, E> {
 pub struct ShortcutField<'copy> {
     id: Id,
     label: &'copy str,
+    side: bool,
+    overlap: KeyOverlap,
     prompt: &'copy str,
     error: Option<&'copy str>,
 }
@@ -31,9 +44,34 @@ impl<'copy> ShortcutField<'copy> {
         Self {
             id,
             label,
+            side: false,
+            overlap: KeyOverlap::KeepFirst,
             prompt,
             error: None,
         }
+    }
+
+    /// Sets how [`Self::show_on_release`] handles overlapping keys.
+    /// The default keeps the first key. Cancellation leaves the confirmed value unchanged.
+    ///
+    /// ```
+    /// use flieder_egui::inputs::{CapturedKey, EscapeKey, KeyOverlap, ShortcutEvent, ShortcutField};
+    ///
+    /// fn binding(ui: &mut egui::Ui, value: &str) -> Option<ShortcutEvent<CapturedKey, ()>> {
+    ///     ShortcutField::new(egui::Id::unique("binding"), "Binding", "Listening")
+    ///         .overlap(KeyOverlap::Cancel)
+    ///         .show_on_release(ui, value, EscapeKey::Capture, Ok)
+    /// }
+    /// ```
+    pub const fn overlap(mut self, policy: KeyOverlap) -> Self {
+        self.overlap = policy;
+        self
+    }
+
+    /// Places the caption beside the field when both fit on one line.
+    pub const fn side_label(mut self) -> Self {
+        self.side = true;
+        self
     }
 
     /// Describes a rejected binding on the field and below it.
@@ -51,43 +89,128 @@ impl<'copy> ShortcutField<'copy> {
         binding: &str,
         validate: impl FnOnce(KeyboardShortcut) -> Result<T, E>,
     ) -> Option<ShortcutEvent<T, E>> {
-        let pass = ui.ctx().cumulative_pass_nr();
-        let recording = ui.data(|data| data.get_temp::<u64>(self.id)) == Some(pass);
-        let value = if recording { self.prompt } else { binding };
+        self.show_response(ui, binding, validate).inner
+    }
+
+    /// Returns the recording button for host-managed scrolling.
+    #[must_use]
+    pub fn show_response<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        validate: impl FnOnce(KeyboardShortcut) -> Result<T, E>,
+    ) -> InnerResponse<Option<ShortcutEvent<T, E>>> {
+        self.record(ui, binding, None, |key| {
+            validate(KeyboardShortcut::new(key.modifiers, key.logical))
+        })
+    }
+
+    /// Validates a press only when the matching key is released in this focused field.
+    #[must_use]
+    pub fn show_on_release<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        escape: EscapeKey,
+        validate: impl FnOnce(CapturedKey) -> Result<T, E>,
+    ) -> Option<ShortcutEvent<T, E>> {
+        self.record(ui, binding, Some(escape), validate).inner
+    }
+
+    fn button(self, ui: &mut Ui, value: &str) -> egui::Response {
         let layout = ControlLayout::new(ui, ControlRole::Action);
         let control = Button::new(RichText::new(value).font(layout.font))
             .wrap()
             .min_size(layout.minimum);
-        let response = ui.add(Field::new(self.id, self.label, control).with_error(self.error));
-        ui.ctx().accesskit_node_builder(response.id, |node| {
-            node.clear_label();
-            node.set_value(value);
-        });
+        let field = Field::new(self.id, self.label, control)
+            .native_frame(ui.visuals().button_frame)
+            .with_error(self.error);
+        ui.add(if self.side { field.side_label() } else { field })
+    }
+
+    fn record<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        escape: Option<EscapeKey>,
+        validate: impl FnOnce(CapturedKey) -> Result<T, E>,
+    ) -> InnerResponse<Option<ShortcutEvent<T, E>>> {
+        let pass = ui.ctx().cumulative_pass_nr();
+        let state = ui
+            .data_mut(|data| data.remove_temp::<Recording>(self.id))
+            .filter(|saved| {
+                saved.pass == pass
+                    && saved.escape == escape
+                    && (escape.is_none() || saved.overlap == self.overlap)
+            });
+        let recording = state.is_some();
+        let mut pending = state.and_then(|saved| saved.pending);
+        let value = if recording { self.prompt } else { binding };
+        let response = self.button(ui, value);
         let enabled = response.enabled()
             && ui.input(|input| input.focused)
             && ui.memory(|mem| mem.allows_interaction(response.layer_id));
-        let activated = enabled && !recording && response.clicked();
+        let strict = escape.is_some() && self.overlap == KeyOverlap::Cancel;
+        let activated = enabled
+            && !recording
+            && response.clicked()
+            && !(strict && response.has_focus() && repeated_activation(ui));
         let focused = enabled && response.has_focus();
         let mut keep = activated;
         let mut result = None;
         if activated {
             response.request_focus();
-        } else if focused && !(recording && Action::take_cancel(ui)) {
-            if erase(ui) {
+            ui.input_mut(|input| {
+                input.consume_key(Modifiers::NONE, Key::Enter);
+                if strict {
+                    input.consume_key(Modifiers::NONE, Key::Space);
+                }
+            });
+        } else if focused
+            && !(recording && escape != Some(EscapeKey::Capture) && Action::take_cancel(ui))
+        {
+            if escape.is_none() && erase(ui) {
                 result = Some(ShortcutEvent::Cleared);
-            } else if recording {
-                if let Some(keys) = take_combination(ui) {
-                    result = Some(match validate(keys) {
+            } else if recording
+                && !response.clicked_by(egui::PointerButton::Primary)
+                && !ui.input(|input| input.key_pressed(Key::Tab))
+            {
+                let capture = if escape.is_some() {
+                    CapturedKey::take_release(ui, &mut pending, self.overlap)
+                } else {
+                    take_combination(ui).map_or(Capture::Waiting, |key| {
+                        Capture::Ready(CapturedKey {
+                            logical: key.logical_key,
+                            physical: None,
+                            modifiers: key.modifiers,
+                        })
+                    })
+                };
+                keep = matches!(capture, Capture::Waiting);
+                if let Capture::Ready(key) = capture {
+                    result = Some(match validate(key) {
                         Ok(binding) => ShortcutEvent::Recorded(binding),
                         Err(error) => ShortcutEvent::Rejected(error),
                     });
-                } else {
-                    keep = !ui.input(|input| input.key_pressed(Key::Tab));
                 }
             }
         }
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.clear_label();
+            node.set_value(if strict && !keep { binding } else { value });
+        });
         if keep {
-            ui.data_mut(|data| data.insert_temp(self.id, pass + 1));
+            ui.data_mut(|data| {
+                data.insert_temp(
+                    self.id,
+                    Recording {
+                        pass: pass + 1,
+                        overlap: self.overlap,
+                        pending,
+                        escape,
+                    },
+                )
+            });
         }
         if keep != recording {
             ui.ctx().request_repaint();
@@ -105,8 +228,33 @@ impl<'copy> ShortcutField<'copy> {
                 );
             });
         }
-        result
+        InnerResponse {
+            inner: result,
+            response,
+        }
     }
+}
+
+fn repeated_activation(ui: &Ui) -> bool {
+    ui.input_mut(|input| {
+        let mut repeated = false;
+        let mut fresh = false;
+        input.events.retain(|event| {
+            if let Event::Key {
+                key: Key::Enter | Key::Space,
+                repeat,
+                pressed: true,
+                ..
+            } = event
+            {
+                repeated |= *repeat;
+                fresh |= !*repeat;
+                return !*repeat;
+            }
+            true
+        });
+        repeated && !fresh
+    })
 }
 
 fn erase(ui: &Ui) -> bool {
@@ -136,18 +284,7 @@ const fn combination(event: &Event) -> Option<KeyboardShortcut> {
         ..
     } = event
     {
-        if matches!(
-            key,
-            Key::Tab
-                | Key::ControlLeft
-                | Key::ControlRight
-                | Key::SuperLeft
-                | Key::SuperRight
-                | Key::ShiftLeft
-                | Key::ShiftRight
-                | Key::AltLeft
-                | Key::AltRight
-        ) {
+        if capture::ignored(*key) {
             return None;
         }
         return Some(KeyboardShortcut::new(*modifiers, *key));

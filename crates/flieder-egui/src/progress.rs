@@ -1,6 +1,11 @@
 //! Static progress with a separate, localised label.
 
-use egui::{ProgressBar, Response, Ui};
+mod counted;
+
+pub use counted::{Count, Task, task};
+
+use egui::accesskit::Role;
+use egui::{Id, ProgressBar, Response, Ui, UiBuilder};
 
 /// Shows a fraction from zero to one with the supplied status above the bar.
 /// Include the formatted value in the label when it is needed visually.
@@ -23,6 +28,40 @@ pub fn show_task(ui: &mut Ui, fraction: f32, name: &str, status: &str) -> Respon
     indicator(ui, fraction, status, Some(name))
 }
 
+/// Displays a passive measurement in the range zero to one with host-formatted text.
+/// Finite samples are clamped. Supply missing-value text for absent or non-finite samples.
+pub fn meter(ui: &mut Ui, id: Id, name: &str, sample: Option<f32>, text: &str) -> Response {
+    let fraction = sample.filter(|v| v.is_finite()).map(|v| v.clamp(0.0, 1.0));
+    ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
+        let response = indicator(ui, fraction.unwrap_or_default(), text, Some(name));
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_role(Role::Meter);
+            node.set_max_numeric_value(1.0);
+            if let Some(value) = fraction {
+                node.set_numeric_value(f64::from(value));
+            } else {
+                node.clear_numeric_value();
+            }
+        });
+        response
+    })
+    .inner
+}
+
+fn percentage(fraction: f32) -> f64 {
+    let fraction = if fraction.is_nan() {
+        0.0
+    } else {
+        fraction.clamp(0.0, 1.0)
+    };
+    let whole = (fraction * 100.0).round();
+    if fraction.eq(&(whole / 100.0)) {
+        f64::from(whole)
+    } else {
+        f64::from(fraction) * 100.0
+    }
+}
+
 fn indicator(ui: &mut Ui, fraction: f32, label: &str, name: Option<&str>) -> Response {
     ui.vertical(|ui| {
         let caption = ui.label(label);
@@ -33,11 +72,14 @@ fn indicator(ui: &mut Ui, fraction: f32, label: &str, name: Option<&str>) -> Res
             .desired_width(ui.available_width())
             .corner_radius(0);
         let response = ui.add(bar);
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_min_numeric_value(0.0);
+            node.set_max_numeric_value(100.0);
+            node.set_numeric_value(percentage(fraction));
+        });
         if let Some(task) = name {
             ui.ctx().accesskit_node_builder(response.id, |node| {
                 node.set_label(task);
-                node.set_min_numeric_value(0.0);
-                node.set_max_numeric_value(100.0);
                 node.set_value(label);
             });
             response

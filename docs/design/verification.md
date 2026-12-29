@@ -1,5 +1,41 @@
 # Verification and migration
 
+## Flieder UI 0.6.0
+
+Pin all direct Flieder dependencies to `=0.6.0` together and repeat the
+[0.5.1 checks](#flieder-ui-051). Keep egui 0.38.1, egui_tiles 0.19.0 and
+the existing Rust minima. Themes and Fluent catalogues use the same formats.
+
+1. Test [host-managed forms](inputs.md#fields-in-a-host-managed-window)
+   with keyboard, pointer and assistive activation. Keep Enter in an open
+   list and check the return focus when the trigger has disappeared.
+   Use `Edit::show_response` to distinguish submission from validation.
+2. Check both Tab directions at large text sizes, including the complete
+   focus ring. Compare field previews with the system palette and reduced
+   motion. Remove any duplicate focus or hover decoration in the host.
+3. Exercise key release, cancellation and window focus loss before binding
+   a shortcut. Verify distinct accessible names in repeated rows and check
+   that a missing meter value is distinguishable from zero.
+4. Verify whole and fractional progress, separate numeric drafts and units,
+   and stable row identities after filtering and sorting. Repeat with a
+   native screen reader. Check the announcements in the host language.
+5. Review [context menus](navigation.md) with the actual application
+   catalogue. Open near each edge, scroll with a wheel and use End to
+   reach the final command. Verify the named menu bounds at both 100%
+   and 150% scaling. Review changed reference images before accepting them.
+6. If a second key should cancel recording, select
+   `ShortcutField::overlap(KeyOverlap::Cancel)` with `show_on_release`.
+   Confirm the old binding survives both release orders and that a fresh
+   recording still works. Existing callers retain the first key by default.
+7. For [desktop composition](../../crates/flieder-egui/README.md#desktop-composition),
+   remeasure wrapped groups and report rows after changes of language,
+   font or width. Verify independent row actions and preview input. Use
+   `Count::percent()` for translated whole percentages and check that
+   progress below the total never announces completion.
+
+To roll back, remove uses of the added APIs, restore the 0.5.1 pins and
+lockfile, and repeat the menu checks. No stored data conversion is required.
+
 ## Flieder UI 0.5.1
 
 Pin all direct Flieder dependencies to `=0.5.1` together. Keep the

@@ -1,8 +1,10 @@
 use egui::accesskit::{Role, Toggled};
-use egui::{Checkbox, Id, Rect, Response, Sense, StrokeKind, Ui, UiBuilder, WidgetInfo};
+use egui::{
+    Checkbox, Id, InnerResponse, Rect, Response, Sense, StrokeKind, Ui, UiBuilder, WidgetInfo,
+};
 use flieder_design::ControlRole;
 
-use super::option;
+use super::{option, preview};
 use crate::{ControlLayout, ViewTheme, appearance};
 
 /// Shows a two-state or mixed checkbox and returns the requested binary state.
@@ -39,6 +41,12 @@ impl<'copy> Setting<'copy> {
     /// Returns the requested binary state when a checkbox is activated, selecting a mixed value.
     #[must_use]
     pub fn check(self, ui: &mut Ui, state: Toggled) -> Option<bool> {
+        self.check_response(ui, state).inner
+    }
+
+    /// Returns the focusable checkbox and the requested change.
+    #[must_use]
+    pub fn check_response(self, ui: &mut Ui, state: Toggled) -> InnerResponse<Option<bool>> {
         self.show(ui, state, |ui, layout| {
             ui.spacing_mut().interact_size = layout.minimum;
             ui.style_mut().override_font_id = Some(layout.font);
@@ -50,6 +58,12 @@ impl<'copy> Setting<'copy> {
     /// Returns the requested on or off state for a setting that takes effect immediately.
     #[must_use]
     pub fn switch(self, ui: &mut Ui, on: bool) -> Option<bool> {
+        self.switch_response(ui, on).inner
+    }
+
+    /// Returns the focusable switch and the requested change.
+    #[must_use]
+    pub fn switch_response(self, ui: &mut Ui, on: bool) -> InnerResponse<Option<bool>> {
         self.show(ui, on.into(), |ui, layout| {
             switch(ui, layout, self.label, on)
         })
@@ -60,21 +74,21 @@ impl<'copy> Setting<'copy> {
         ui: &mut Ui,
         state: Toggled,
         draw: impl FnOnce(&mut Ui, ControlLayout) -> Response,
-    ) -> Option<bool> {
+    ) -> InnerResponse<Option<bool>> {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
             let layout = ControlLayout::new(ui, ControlRole::Action);
             let response = draw(ui, layout);
+            if response.enabled() && response.clicked() {
+                response.request_focus();
+            }
             ui.ctx()
                 .accesskit_node_builder(response.id, |node| node.set_toggled(state));
-            if response.has_focus() {
-                ViewTheme::paint_focus(
-                    ui,
-                    &response,
-                    ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-                );
-            }
+            ViewTheme::paint_input(ui, &response, false);
             ViewTheme::paint_hint(ui, &response, self.hint);
-            (response.enabled() && response.clicked()).then_some(state != Toggled::True)
+            InnerResponse {
+                inner: (response.enabled() && response.clicked()).then_some(state != Toggled::True),
+                response,
+            }
         })
         .inner
     }
@@ -135,7 +149,7 @@ fn switch(ui: &mut Ui, layout: ControlLayout, label: &str, on: bool) -> Response
         visuals.bg_stroke.width.mul_add(-2.0, radius).max(1.0),
         thumb,
     );
-    if !response.enabled() {
+    if preview::unavailable(ui) {
         option::dashed(ui, row);
     }
     response

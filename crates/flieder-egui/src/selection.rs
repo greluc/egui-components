@@ -1,7 +1,9 @@
 //! Row decoration independent of text selection and keyboard focus.
 
+mod row;
 use egui::{Frame, Id, InnerResponse, Margin, Ui, UiBuilder};
 use flieder_design::metrics;
+pub use row::{Row, RowEvent};
 
 use crate::{ViewTheme, appearance};
 

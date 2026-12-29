@@ -1,7 +1,11 @@
 //! Related work areas that reflow with the available space.
 
+mod split;
+mod toolbar;
 use egui::{Area, Id, Order, Rect, ScrollArea, Sense, Ui, UiBuilder, UiKind, UiStackInfo};
 use flieder_design::Viewport;
+pub use split::{Axis, Panes, Split};
+pub use toolbar::{Toolbar, ToolbarLayout};
 
 use crate::{ViewTheme, status};
 
@@ -134,4 +138,11 @@ pub(crate) fn workspace_at<R>(
         fixed(ui)
     })
     .inner
+}
+
+/// Returns the available extent after reserving both non-overlay scroll bars.
+#[must_use]
+pub fn scroll_space(ui: &Ui) -> egui::Vec2 {
+    let width = ui.spacing().scroll.allocated_width();
+    (ui.available_size() - egui::Vec2::splat(width)).max(egui::Vec2::ZERO)
 }

@@ -67,6 +67,21 @@ impl<K: Copy + Eq + Hash> State<K> {
         self.set_tree(keys.into_iter().map(|key| (key, 0)))
     }
 
+    /// Installs a flat snapshot with unique keys and a reverse lookup, retaining focus by key.
+    /// Replace the snapshot after sorting or filtering. Both lookups must agree for its lifetime.
+    pub fn set_indexed(
+        &mut self,
+        count: usize,
+        key: impl Fn(usize) -> K + Send + Sync + 'static,
+        position: impl Fn(K) -> Option<usize> + Send + Sync + 'static,
+        sort: Option<Sort>,
+    ) {
+        self.update(|state| {
+            state.rows = Projection::indexed(count, key, position);
+            state.sort = sort;
+        });
+    }
+
     /// Supplies nodes in preorder with zero-based depths and initially collapsed branches.
     ///
     /// # Errors
@@ -76,12 +91,24 @@ impl<K: Copy + Eq + Hash> State<K> {
         &mut self,
         nodes: impl IntoIterator<Item = (K, usize)>,
     ) -> Result<(), DataError> {
+        self.set_loaded_tree(nodes.into_iter().map(|(key, depth)| (key, depth, false)))
+    }
+
+    /// Sets loaded nodes in preorder with a branch flag for children supplied on expansion.
+    ///
+    /// # Errors
+    /// Returns an error for duplicate keys or a missing parent, leaving the view unchanged.
+    pub fn set_loaded_tree(
+        &mut self,
+        nodes: impl IntoIterator<Item = (K, usize, bool)>,
+    ) -> Result<(), DataError> {
         let rows = Projection::from_preorder(nodes)?;
         self.update(|state| state.rows = rows);
         Ok(())
     }
 
     /// Sorts each sibling group using the host's ascending comparison.
+    /// This materialises an indexed view. Use [`Self::set_indexed`] to retain external ordering.
     pub fn sort_by(&mut self, sort: Sort, mut compare: impl FnMut(&K, &K) -> Ordering) {
         self.update(|state| {
             state.rows.sort(|left, right| match sort.direction {
@@ -152,6 +179,7 @@ impl<K: Copy + Eq + Hash> State<K> {
     /// Expands or collapses a branch without discarding its selected descendants.
     pub fn set_expanded(&mut self, key: K, expanded: bool) {
         if expanded != self.is_expanded(key) {
+            let current = self.current();
             self.update(|state| {
                 if expanded {
                     state.expanded.insert(key);
@@ -159,6 +187,13 @@ impl<K: Copy + Eq + Hash> State<K> {
                     state.expanded.remove(&key);
                 }
             });
+            if !expanded
+                && current.is_some_and(|active| self.rows.find(active).is_none())
+                && let Some(parent) = self.rows.find(key)
+            {
+                self.index = parent;
+                self.viewport.reveal = true;
+            }
         }
     }
 

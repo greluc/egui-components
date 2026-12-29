@@ -10,6 +10,8 @@ use crate::dialog::FormPass;
 pub struct Field<'copy, Control> {
     id: Id,
     label: &'copy str,
+    side: bool,
+    framed: bool,
     control: Control,
     hint: Option<&'copy str>,
     error: Option<&'copy str>,
@@ -21,10 +23,23 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
         Self {
             id,
             label,
+            side: false,
+            framed: false,
             control,
             hint: None,
             error: None,
         }
+    }
+
+    pub(crate) const fn native_frame(mut self, framed: bool) -> Self {
+        self.framed = framed;
+        self
+    }
+
+    /// Places the caption beside the field when both fit on one line.
+    pub const fn side_label(mut self) -> Self {
+        self.side = true;
+        self
     }
 
     /// Adds a visible hint to the editor's accessible description.
@@ -58,15 +73,28 @@ impl ViewTheme {
 impl<Control: Widget> Widget for Field<'_, Control> {
     fn ui(self, ui: &mut Ui) -> Response {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
-            let caption = ui.add(Label::new(self.label).wrap());
-            let response = ui.add(self.control).labelled_by(caption.id);
-            if response.has_focus() {
-                ViewTheme::paint_focus(
-                    ui,
-                    &response,
-                    ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
+            let beside = self.side && {
+                let font = egui::TextStyle::Body.resolve(ui.style());
+                let label = ui.painter().layout_no_wrap(
+                    self.label.to_owned(),
+                    font,
+                    ui.visuals().text_color(),
                 );
-            }
+                label.size().x + ui.spacing().item_spacing.x + ui.spacing().text_edit_width
+                    <= ui.available_width()
+            };
+            let draw = |ui: &mut Ui| {
+                let caption = ui.add(Label::new(self.label).wrap());
+                ui.add(self.control).labelled_by(caption.id)
+            };
+            let response = if beside {
+                ui.horizontal(draw).inner
+            } else if self.side {
+                ui.vertical(draw).inner
+            } else {
+                draw(ui)
+            };
+            ViewTheme::paint_input(ui, &response, self.framed);
             let hint = ViewTheme::paint_hint(ui, &response, self.hint);
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);
