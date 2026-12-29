@@ -11,6 +11,7 @@ mod field;
 #[cfg(feature = "icons")]
 pub mod icons;
 pub mod mode_picker;
+pub mod navigation;
 mod notice;
 pub mod progress;
 pub mod responsive;

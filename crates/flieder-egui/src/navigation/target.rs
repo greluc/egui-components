@@ -1,0 +1,90 @@
+use egui::accesskit::{Action, HasPopup, Role};
+use egui::{Align, Id, Key, Modifiers, Rect, Response, Sense, Ui, WidgetInfo};
+use flieder_design::metrics;
+
+use super::Item;
+use super::item::Kind;
+use crate::ViewTheme;
+
+#[derive(Clone, Copy)]
+pub(super) struct Target {
+    pub(super) id: Id,
+    pub(super) rect: Rect,
+    pub(super) stop: Option<Id>,
+    pub(super) role: Role,
+}
+
+impl Target {
+    pub(super) fn interact<K>(self, ui: &Ui, item: &Item<'_, K>, active: bool) -> Response {
+        let Self {
+            id,
+            rect,
+            stop,
+            role,
+        } = self;
+        let enabled = item.enabled && ui.is_enabled();
+        let sense = if !enabled {
+            Sense::hover()
+        } else if stop == Some(id) {
+            Sense::click()
+        } else {
+            Sense::CLICK
+        };
+        let response = ui.interact(rect, id, sense);
+
+        response.widget_info(|| WidgetInfo::labeled(role, enabled, item.label));
+        ui.ctx().accesskit_node_builder(id, |node| {
+            if role == Role::Tab {
+                node.set_selected(active);
+            }
+            if matches!(role, Role::MenuItemRadio | Role::MenuItemCheckBox)
+                || matches!(item.kind, Kind::Check(_) | Kind::Radio(_))
+            {
+                node.set_toggled(active.into());
+            }
+            if let Some(shortcut) = item.shortcut {
+                node.set_keyboard_shortcut(shortcut);
+            }
+            if let Some(key) = item.access {
+                node.set_access_key(key.name());
+            }
+            if enabled {
+                node.add_action(Action::Focus);
+            }
+            if let Kind::Submenu(children) = item.kind
+                && !children.is_empty()
+            {
+                node.set_has_popup(HasPopup::Menu);
+            }
+        });
+
+        if response.clicked() {
+            ui.input_mut(|input| {
+                input.consume_key(Modifiers::NONE, Key::Enter);
+                input.consume_key(Modifiers::NONE, Key::Space);
+            });
+            response.request_focus();
+        }
+
+        response
+    }
+}
+
+pub(super) fn paint_focus(ui: &Ui, response: &Response) {
+    if response.has_focus() {
+        ViewTheme::paint_focus(
+            ui,
+            response,
+            ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
+        );
+        let clip = ui.clip_rect();
+        let clearance = f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH);
+        let height = clearance.mul_add(2.0, response.rect.height());
+        let tolerance = 0.5 / ui.ctx().pixels_per_point();
+        let outside = response.rect.top() < clip.top() - tolerance
+            || response.rect.bottom() > clip.bottom() + tolerance;
+        if response.gained_focus() || (outside && height <= clip.height()) {
+            ui.scroll_to_rect(response.rect.expand(clearance), Some(Align::Center));
+        }
+    }
+}

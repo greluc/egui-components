@@ -28,7 +28,7 @@ pub enum IconSize {
 }
 
 impl IconSize {
-    const fn points(self) -> f32 {
+    pub(crate) const fn points(self) -> f32 {
         match self {
             Self::Small => 16.0,
             Self::Medium => 20.0,
@@ -149,7 +149,7 @@ impl Icon {
             .ok_or_else(|| format!("Unsupported scale for {self:?}"))
     }
 
-    fn texture(self, ui: &Ui, size: IconSize) -> Result<TextureHandle, String> {
+    pub(crate) fn texture(self, ui: &Ui, size: IconSize) -> Result<TextureHandle, String> {
         let id = Id::unique(("flieder.icon", self, size));
         let scale = ui.ctx().pixels_per_point();
         if let Some(texture) = ui.data_mut(|data| data.get_temp::<TextureHandle>(id))

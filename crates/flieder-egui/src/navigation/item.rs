@@ -1,0 +1,171 @@
+use super::Bar;
+#[cfg(feature = "icons")]
+use crate::icons::Icon;
+use egui::accesskit::Role;
+use egui::{AsIdSalt, Id, Key};
+
+pub(super) fn id(parent: Id, key: impl AsIdSalt) -> Id {
+    parent.with("entries").with(key)
+}
+
+/// A requested change to the host model.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum Event<K> {
+    /// Switch the visible panel to this tab.
+    Select(K),
+    /// Dispatch this command.
+    Activate(K),
+    /// Ask to close this document, subject to the host's unsaved-work checks.
+    Close(K),
+}
+
+/// A borrowed, translated entry with a stable key among its siblings.
+#[derive(Clone, Copy, Debug)]
+#[must_use]
+pub struct Item<'a, K> {
+    pub(super) key: K,
+    pub(super) label: &'a str,
+    pub(super) kind: Kind<'a, K>,
+    pub(super) enabled: bool,
+    pub(super) shortcut: Option<&'a str>,
+    pub(super) access: Option<Key>,
+    pub(super) separate: bool,
+    pub(super) close: Option<&'a str>,
+    #[cfg(feature = "icons")]
+    pub(super) icon: Option<Icon>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Kind<'a, K> {
+    Tab,
+    Command,
+    Check(bool),
+    Radio(bool),
+    Submenu(&'a [Item<'a, K>]),
+}
+
+impl<'a, K: Copy> Item<'a, K> {
+    /// Creates a command.
+    pub const fn command(key: K, label: &'a str) -> Self {
+        Self {
+            key,
+            label,
+            kind: Kind::Command,
+            enabled: true,
+            shortcut: None,
+            access: None,
+            separate: false,
+            close: None,
+            #[cfg(feature = "icons")]
+            icon: None,
+        }
+    }
+
+    /// Creates a panel tab.
+    pub const fn tab(key: K, label: &'a str) -> Self {
+        Self {
+            kind: Kind::Tab,
+            ..Self::command(key, label)
+        }
+    }
+
+    /// Creates a document tab with its own localised close action and Delete handling.
+    pub const fn document(key: K, label: &'a str, close: &'a str) -> Self {
+        Self {
+            close: Some(close),
+            ..Self::tab(key, label)
+        }
+    }
+
+    /// Opens a named child menu.
+    pub const fn submenu(key: K, label: &'a str, children: &'a [Self]) -> Self {
+        Self {
+            kind: Kind::Submenu(children),
+            enabled: !children.is_empty(),
+            ..Self::command(key, label)
+        }
+    }
+
+    /// Keeps the item visible and excludes it from keyboard traversal and activation.
+    pub const fn disabled(mut self) -> Self {
+        self.enabled = false;
+        self
+    }
+
+    /// Creates a toggle command reflecting the host's current state.
+    pub const fn check(key: K, label: &'a str, checked: bool) -> Self {
+        Self {
+            kind: Kind::Check(checked),
+            ..Self::command(key, label)
+        }
+    }
+
+    /// Creates a mutually exclusive command reflecting the host's current selection.
+    pub const fn radio(key: K, label: &'a str, selected: bool) -> Self {
+        Self {
+            kind: Kind::Radio(selected),
+            ..Self::command(key, label)
+        }
+    }
+
+    /// Describes a shortcut registered by the host in platform notation.
+    pub const fn shortcut(mut self, text: &'a str) -> Self {
+        self.shortcut = Some(text);
+        self
+    }
+
+    /// Assigns a localised mnemonic, unique within this menu.
+    pub const fn access_key(mut self, key: Key) -> Self {
+        self.access = Some(key);
+        self
+    }
+
+    /// Separates this group from preceding commands.
+    pub const fn group_start(mut self) -> Self {
+        self.separate = true;
+        self
+    }
+
+    /// Shows a toolbar outline with the command's full name in its tooltip and overflow.
+    #[cfg(feature = "icons")]
+    pub const fn icon(mut self, icon: Icon) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    pub(super) const fn role(&self, parent: Role) -> Role {
+        if matches!(parent, Role::Menu | Role::MenuBar) {
+            match self.kind {
+                Kind::Tab | Kind::Radio(_) => Role::MenuItemRadio,
+                Kind::Check(_) => Role::MenuItemCheckBox,
+                Kind::Command | Kind::Submenu(_) => Role::MenuItem,
+            }
+        } else if matches!(parent, Role::TabList) && matches!(self.kind, Kind::Tab) {
+            Role::Tab
+        } else {
+            Role::Button
+        }
+    }
+
+    pub(super) const fn event(&self) -> Option<Event<K>> {
+        match self.kind {
+            Kind::Tab => Some(Event::Select(self.key)),
+            Kind::Check(_) | Kind::Radio(_) | Kind::Command => Some(Event::Activate(self.key)),
+            Kind::Submenu(_) => None,
+        }
+    }
+
+    pub(super) const fn child(&self, id: Id) -> Option<Bar<'a, K>>
+    where
+        K: Eq + AsIdSalt,
+    {
+        if self.enabled
+            && let Kind::Submenu(children) = self.kind
+        {
+            Some(Bar::new(id, self.label, children))
+        } else {
+            None
+        }
+    }
+}
