@@ -1,16 +1,25 @@
 use egui::accesskit::Action;
-use egui::{AsIdSalt, EventFilter, FocusDirection, Id, Key, Memory, Modifiers, Ui};
+use egui::{AsIdSalt, Event, EventFilter, FocusDirection, Id, Key, Memory, Modifiers, Ui};
 
-use super::{Item, item};
+use super::{Bar, Item, item};
 
 fn enabled(ui: &Ui) -> bool {
     ui.is_enabled() && ui.memory(|mem| mem.allows_interaction(ui.layer_id()))
 }
 
 pub(super) fn take(ui: &Ui, key: Key) -> bool {
-    ui.input_mut(|input| input.events.iter().any(|event| matches!(event,
-        egui::Event::Key { key: pressed, pressed: true, modifiers, .. } if *pressed == key && modifiers.is_none()
-    )) && input.consume_key(Modifiers::NONE, key))
+    take_with(ui, key, Modifiers::NONE)
+}
+
+fn take_with(ui: &Ui, key: Key, required: Modifiers) -> bool {
+    ui.input_mut(|input| {
+        let before = input.events.len();
+        input.events.retain(|event| {
+            !matches!(event, Event::Key { key: pressed, pressed: true, modifiers, .. }
+                if *pressed == key && *modifiers == required)
+        });
+        input.events.len() != before
+    })
 }
 
 pub(super) fn access<K: Copy + AsIdSalt>(ui: &Ui, id: Id, items: &[Item<'_, K>]) -> Option<Id> {
@@ -24,12 +33,9 @@ pub(super) fn access<K: Copy + AsIdSalt>(ui: &Ui, id: Id, items: &[Item<'_, K>])
     });
     let item = items.iter().find(|item| {
         item.enabled
-            && item.access.is_some_and(|key| {
-                ui.input_mut(|input| {
-                    input.consume_key(Modifiers::ALT, key)
-                        || (active && input.consume_key(Modifiers::NONE, key))
-                })
-            })
+            && item
+                .access
+                .is_some_and(|key| take_with(ui, key, Modifiers::ALT) || (active && take(ui, key)))
     })?;
     Some(item::id(id, item.key))
 }
@@ -39,47 +45,58 @@ pub(super) enum Alt {
     #[default]
     Idle,
     Pressed,
-    Chord,
 }
 
 impl Alt {
     pub(super) fn enters_bar(&mut self, ui: &Ui) -> bool {
-        ui.input(|input| {
-            let mut released = false;
-            let mut explicit = false;
-            for event in &input.events {
-                if let egui::Event::Key {
-                    key: Key::AltLeft | Key::AltRight,
-                    pressed,
-                    modifiers,
-                    ..
-                } = event
-                {
-                    explicit = true;
-                    if *pressed && !modifiers.ctrl && !modifiers.command {
-                        *self = Self::Pressed;
-                    } else {
-                        released = *self == Self::Pressed;
-                        *self = Self::Idle;
-                    }
-                } else if matches!(
-                    event,
-                    egui::Event::Key { .. } | egui::Event::PointerButton { .. }
-                ) && (input.modifiers.alt || *self == Self::Pressed)
-                {
-                    *self = Self::Chord;
-                }
+        let released = ui.input(|input| {
+            if !input.focused || !Self::alone(input.modifiers) {
+                *self = Self::Idle;
+                return false;
             }
-            if !explicit {
-                if input.modifiers == Modifiers::ALT && *self == Self::Idle {
-                    *self = Self::Pressed;
-                } else if !input.modifiers.alt {
-                    released = *self == Self::Pressed && input.modifiers.is_none();
-                    *self = Self::Idle;
-                }
+            let mut released = false;
+            // Earlier controls may already have consumed an intervening key.
+            for event in &input.raw.events {
+                released |= self.follow(event);
             }
             released
-        }) || take(ui, Key::F10)
+        });
+        take(ui, Key::F10) || released
+    }
+
+    fn alone(modifiers: Modifiers) -> bool {
+        modifiers.is_none() || modifiers == Modifiers::ALT
+    }
+
+    fn follow(&mut self, event: &Event) -> bool {
+        if let Event::Key {
+            key: Key::AltLeft,
+            pressed,
+            repeat: false,
+            modifiers,
+            ..
+        } = event
+            && Self::alone(*modifiers)
+        {
+            let released = !pressed && *self == Self::Pressed;
+            *self = if *pressed { Self::Pressed } else { Self::Idle };
+            return released;
+        }
+        if matches!(event, Event::ModifiersChanged(modifiers) if !Self::alone(*modifiers))
+            || matches!(
+                event,
+                Event::Key { .. }
+                    | Event::Text(_)
+                    | Event::Paste(_)
+                    | Event::Ime(_)
+                    | Event::PointerButton { .. }
+                    | Event::MouseWheel { .. }
+                    | Event::WindowFocused(false)
+            )
+        {
+            *self = Self::Idle;
+        }
+        false
     }
 }
 
@@ -90,17 +107,25 @@ pub(super) fn focus(ui: &Ui, id: Id) {
     });
 }
 
-pub(super) fn navigate<K: AsIdSalt + Copy>(
+pub(super) fn navigate<K: AsIdSalt + Copy + Eq>(
     ui: &Ui,
-    id: Id,
-    items: &[Item<'_, K>],
+    bar: &Bar<'_, K>,
     vertical: bool,
 ) -> Option<Id> {
     if !enabled(ui) {
         return None;
     }
+    let id = bar.id;
+    let items = bar.items;
+    let eligible = |item: &Item<'_, K>| {
+        if vertical {
+            bar.menu_eligible(item)
+        } else {
+            item.enabled
+        }
+    };
     if let Some(item) = items.iter().find(|item| {
-        item.enabled
+        eligible(item)
             && ui.input(|input| {
                 input.has_accesskit_action_request(item::id(id, item.key), Action::Focus)
             })
@@ -110,7 +135,7 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     let current = ui.memory(Memory::focused)?;
     let index = items
         .iter()
-        .position(|item| item.enabled && item::id(id, item.key) == current)?;
+        .position(|item| eligible(item) && item::id(id, item.key) == current)?;
     ui.memory_mut(|mem| {
         mem.set_focus_lock_filter(
             current,
@@ -127,15 +152,14 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     } else {
         (Key::ArrowRight, Key::ArrowLeft)
     };
-    let enabled = |item: &Item<'_, K>| item.enabled;
     let next = if take(ui, forward) {
-        neighbour(items, index, true, enabled)
+        neighbour(items, index, true, eligible)
     } else if take(ui, backward) {
-        neighbour(items, index, false, enabled)
+        neighbour(items, index, false, eligible)
     } else if take(ui, Key::Home) {
-        items.iter().find(|i| i.enabled)
+        items.iter().find(|item| eligible(item))
     } else if take(ui, Key::End) {
-        items.iter().rev().find(|i| i.enabled)
+        items.iter().rfind(|item| eligible(item))
     } else {
         None
     }?;

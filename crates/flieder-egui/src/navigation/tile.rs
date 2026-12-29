@@ -31,6 +31,7 @@ pub(super) struct Tile {
     text: Arc<Galley>,
     chevron: f32,
     shortcut: Option<Arc<Galley>>,
+    reason: Option<Arc<Galley>>,
     stacked: bool,
     #[cfg(feature = "icons")]
     icon: Option<TextureHandle>,
@@ -51,6 +52,7 @@ impl Tile {
             text,
             chevron: 0.0,
             shortcut: None,
+            reason: None,
             stacked: false,
             #[cfg(feature = "icons")]
             icon: None,
@@ -84,14 +86,13 @@ impl Tile {
 
     pub(super) fn menu<K>(ui: &Ui, layout: &ControlLayout, item: &Item<'_, K>, width: f32) -> Self {
         let padding = ui.spacing().button_padding * 2.0;
-        if matches!(item.kind, Kind::Submenu(_)) {
-            let mut tile = Self::new(ui, layout, item.label, width - layout.font.size);
-            tile.chevron = -layout.font.size;
-            return tile;
-        }
-        let mut tile = Self::new(ui, layout, item.label, width);
-        if let Some(shortcut) = item.shortcut {
-            let content = (width - padding.x).max(1.0);
+        let submenu = matches!(item.kind, Kind::Submenu(_));
+        let chevron = if submenu { layout.font.size } else { 0.0 };
+        let mut tile = Self::new(ui, layout, item.label, width - chevron);
+        let content = (width - padding.x).max(1.0);
+        if submenu {
+            tile.chevron = -chevron;
+        } else if let Some(shortcut) = item.shortcut {
             let text = ui.painter().layout(
                 shortcut.to_owned(),
                 layout.font.clone(),
@@ -105,6 +106,16 @@ impl Tile {
                     .max(layout.minimum.y);
             }
             tile.shortcut = Some(text);
+        }
+        if let Some(reason) = item.reason {
+            let text = ui.painter().layout(
+                reason.to_owned(),
+                layout.font.clone(),
+                Color32::PLACEHOLDER,
+                content,
+            );
+            tile.size.y += text.size().y.ceil();
+            tile.reason = Some(text);
         }
         tile
     }
@@ -162,8 +173,17 @@ impl Tile {
         response
     }
 
-    fn caption(&self, ui: &Ui, rect: Rect, ink: Color32) {
+    fn caption(&self, ui: &Ui, mut rect: Rect, ink: Color32) {
         let painter = ui.painter();
+        if let Some(reason) = &self.reason {
+            rect.max.y -= reason.size().y.ceil();
+            let padding = ui.spacing().button_padding;
+            painter.galley(
+                rect.left_bottom() + egui::vec2(padding.x, -padding.y),
+                Arc::clone(reason),
+                ink,
+            );
+        }
         let offset = egui::vec2(self.chevron.abs() * 0.5, 0.0);
         if let Some(shortcut) = &self.shortcut {
             let padding = ui.spacing().button_padding.x;

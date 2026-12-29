@@ -6,7 +6,7 @@ use super::menu::Menu;
 use super::strip::{MenuSpace, Presentation, Strip};
 use super::target::Target;
 use super::tile::{self, Tile};
-use super::{Event, Item, keyboard};
+use super::{ContextMenuOutcome, Event, Item, keyboard};
 use crate::ControlLayout;
 
 /// One labelled group with a single keyboard tab stop.
@@ -16,13 +16,25 @@ pub struct Bar<'a, K> {
     pub(super) id: Id,
     pub(super) name: &'a str,
     pub(super) items: &'a [Item<'a, K>],
+    pub(super) focus_disabled: bool,
 }
 
 impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     /// Borrows the group name and items for this frame.
     /// Use a unique viewport ID and distinct stable keys for sibling entries.
     pub const fn new(id: Id, name: &'a str, items: &'a [Item<'a, K>]) -> Self {
-        Self { id, name, items }
+        Self {
+            id,
+            name,
+            items,
+            focus_disabled: false,
+        }
+    }
+
+    /// Includes disabled commands in open menus' focus order without enabling activation.
+    pub const fn focus_disabled(mut self) -> Self {
+        self.focus_disabled = true;
+        self
     }
 
     /// Shows the current selection and returns a request to change tabs or invoke a command.
@@ -69,10 +81,12 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     #[must_use]
     pub fn context_menu(self, ui: &Ui, opener: &Response) -> Option<Event<K>> {
         self.show_context(ui, opener, || Menu::context_position(ui, opener))
+            .event()
     }
 
     /// Opens a composite control's menu at a requested anchor.
     /// Pass the same opener and `None` on subsequent frames to keep the menu interactive.
+    /// Use [`Self::context_menu_outcome_at`] to distinguish dismissal from an open menu.
     #[must_use]
     pub fn context_menu_at(
         self,
@@ -80,6 +94,18 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         opener: &Response,
         request: Option<Pos2>,
     ) -> Option<Event<K>> {
+        self.context_menu_outcome_at(ui, opener, request).event()
+    }
+
+    /// Reports whether a context menu remains open, closes or returns a choice.
+    /// Pass the anchor once and keep the same opener and menu ID while open.
+    /// Call [`crate::navigation::close_context_menu`] before switching views.
+    pub fn context_menu_outcome_at(
+        self,
+        ui: &Ui,
+        opener: &Response,
+        request: Option<Pos2>,
+    ) -> ContextMenuOutcome<K> {
         self.show_context(ui, opener, || request)
     }
 
@@ -88,20 +114,26 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         ui: &Ui,
         opener: &Response,
         position: impl FnOnce() -> Option<Pos2>,
-    ) -> Option<Event<K>> {
+    ) -> ContextMenuOutcome<K> {
         let mut menu = Menu::take(ui, self.id);
         if !opener.enabled()
             || self.items.is_empty()
             || !ui.memory(|m| m.allows_interaction(opener.layer_id))
         {
-            return None;
+            return ContextMenuOutcome::Closed;
         }
         if let Some(position) = position() {
-            menu.open_context(opener.id, self.stop(ui, None), position);
+            menu.open_context(opener.id, self.menu_stop(ui, None), position);
         }
-        let result = menu.show(ui, opener, self, None);
-        menu.store(ui, self.id);
-        result
+        if let Some(event) = menu.show(ui, opener, self, None) {
+            return ContextMenuOutcome::Chosen(event);
+        }
+        if menu.open == Some(opener.id) {
+            menu.store(ui, self.id);
+            ContextMenuOutcome::Open
+        } else {
+            ContextMenuOutcome::Closed
+        }
     }
 
     fn show(
@@ -227,7 +259,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         let extent = egui::vec2(ui.clip_rect().width(), size.x);
         let scrollable = !matches!(presentation, Presentation::Overflow);
         let resized = scrollable && menu.title_extent.replace(extent) != Some(extent);
-        let moved = keyboard::navigate(ui, self.id, self.items, false);
+        let moved = keyboard::navigate(ui, self, false);
         let access = (role == Role::MenuBar && menu.open.is_none())
             .then(|| keyboard::access(ui, self.id, self.items))
             .flatten();
@@ -267,7 +299,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             }
             if response.drag_started() {
                 event = Some(Event::Drag(item.key));
-            } else if let Some(children) = item.child(id) {
+            } else if let Some(children) = item.child(id, self.focus_disabled) {
                 menu.title(
                     ui,
                     &response,
@@ -297,7 +329,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     pub(super) fn submenu(&self, id: Id) -> Option<Self> {
         self.items.iter().find_map(|item| {
             if item::id(self.id, item.key) == id {
-                item.child(id)
+                item.child(id, self.focus_disabled)
             } else {
                 None
             }
@@ -305,8 +337,27 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     pub(super) fn stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {
+        self.stop_matching(ui, selected, |item| item.enabled)
+    }
+
+    pub(super) const fn menu_eligible(&self, item: &Item<'_, K>) -> bool {
+        item.enabled
+            || (self.focus_disabled
+                && matches!(item.kind, Kind::Command | Kind::Check(_) | Kind::Radio(_)))
+    }
+
+    pub(super) fn menu_stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {
+        self.stop_matching(ui, selected, |item| self.menu_eligible(item))
+    }
+
+    fn stop_matching(
+        &self,
+        ui: &Ui,
+        selected: Option<K>,
+        eligible: impl Fn(&Item<'_, K>) -> bool,
+    ) -> Option<Id> {
         let focused = ui.memory(Memory::focused);
-        let mut available = self.items.iter().filter(|item| item.enabled);
+        let mut available = self.items.iter().filter(|item| eligible(item));
         available
             .clone()
             .find(|item| Some(item::id(self.id, item.key)) == focused)
