@@ -21,7 +21,7 @@ mod shortcut;
 mod slider;
 mod suggestions;
 
-pub use capture::{CapturedKey, EscapeKey};
+pub use capture::{CapturedKey, EscapeKey, KeyOverlap};
 pub use change::Change;
 pub use channels::Channels;
 pub use choices::{Bridge, Choice, Choices};
