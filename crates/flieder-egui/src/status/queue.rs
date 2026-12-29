@@ -16,6 +16,12 @@ pub struct Queue {
 }
 
 impl Queue {
+    /// Returns true when no message is visible or waiting.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.current.is_none() && self.pending.is_empty()
+    }
+
     /// Appends a localised event, including a distinct occurrence with identical text.
     pub fn push(&mut self, message: impl Into<String>) {
         self.pending.push_back(message.into());
@@ -35,7 +41,7 @@ impl Queue {
 
     /// Moves focus to the current toast's close action when it is next shown.
     pub fn focus_toast(&mut self) {
-        if self.current.is_some() || !self.pending.is_empty() {
+        if !self.is_empty() {
             self.toast.focus = true;
         }
     }
