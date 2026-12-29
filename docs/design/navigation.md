@@ -84,3 +84,22 @@ gaps, and a 400 by 300 point viewport at twice the pixel density. The tests
 use egui's default fonts. Verify the application's actual fonts, clipping,
 native focus order, platform menu integration and reader announcements on
 the target devices before adoption.
+
+## Fixed dock groups
+
+The optional [dock integration](../../crates/flieder-egui-integrations/src/dock.rs)
+offers `dock::show_fixed` for a host-owned `egui_dock::DockState`. Pass
+distinct keys across the whole dock, a localised group name, the minimum
+usable width of a pane, a title lookup and a drawing callback. Apply a
+panel's own `ViewTheme::scope` and scroll controls in the callback.
+
+The switcher stays available in every layout. Below 840 logical points
+or when the measured panes cannot fit, only the selected task is drawn.
+Changing tasks updates the active tab and focused leaf. Returning to the
+wide view draws the same dock tree, including its split positions. The
+adapter names otherwise unlabelled dock handles after their group. It
+reserves the active target size around each split and keeps the visible
+line thin. Use Shift and an arrow key to resize a focused split. The
+[dock test](../../crates/flieder-egui-integrations/tests/responsive_dock.rs)
+checks panel colours, focus, long names, task switching, hit areas and dock
+paths. Check touch hardware separately.
