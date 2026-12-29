@@ -41,18 +41,18 @@ or switch between packs in the same mode. Store the original accent or
 stable pack ID separately from `Preference`. Translated names can change
 and `Theme::id` returns `custom` for every custom accent.
 
-| Choice | Flieder UI 0.2.0 |
+| Choice | Flieder UI 0.3.0 |
 | --- | --- |
 | greluc default | Call `appearance::brand` for the complete violet style and use its returned palette. `Palette::brand` supplies the colours alone. |
 | Personal accent | Start with `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use `theme.profile(density).palette(mode)`. Retain the seed when colours adapt to contrast. |
 | Custom surfaces | Start at `Surfaces::for_mode`, set the desired backgrounds and call `Profile::palette_with_surfaces`. See the [tested example](../crates/flieder-egui/README.md#personal-themes). |
-| User pack | Resolve inheritance in the host. Assign all mapped roles before calling `Palette::validate` on the final palette. Check host-specific roles and compositing separately. |
+| User pack | Enable `theme-file` and call `ThemeFile::load` and `ViewTheme::from_file`. For another format, resolve inheritance and map all roles in the host before calling `Palette::validate`. Check host-specific roles and compositing separately. |
 
 `Profile::resolve` selects a whole profile in personal, team, then product
 order. Use the same effective density for a colour-only change. A reset
 to the brand default must leave saved packs and accessibility choices intact.
 
-**Development API.** Use `appearance::complete` with the resolved palette,
+Use `appearance::complete` with the resolved palette,
 density and motion whenever any of them changes. For independent views
 or distinct control roles use [`ViewTheme`](design/personal-themes.md).
 The lower-level `appearance::apply` and `appearance::layout` preserve some

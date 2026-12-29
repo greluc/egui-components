@@ -1,12 +1,12 @@
-# Host acceptance for the next Flieder UI release
+# Host acceptance for Flieder UI 0.3.0
 
 ## Scope and compatibility
 
 The comparison starts at [0.2.0](https://github.com/greluc/flieder/tree/v0.2.0)
 (`26b9c1e8`). The implementation includes [personal themes](personal-themes.md)
-at `42138209`. The workspace still carries the release's version numbers.
-Plan a coordinated [0.3.0 release](../adr/0007-control-size.md) of the three
-public crates. Run the [release checks](../release.md) and review the published
+at `42138209`. The three public crates share the
+[0.3.0 version](../adr/0007-control-size.md). The native Studio remains
+source-only. Run the [release checks](../release.md) and review the published
 checksums before changing a product's dependency. Keep the product lockfile
 and saved settings on the accepted version until then.
 

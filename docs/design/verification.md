@@ -1,6 +1,6 @@
 # Verification and migration
 
-See [host acceptance](host-acceptance.md) for the development branch
+See [host acceptance](host-acceptance.md) for the 0.3.0 changes
 based on 0.2.0, including native size comparisons, the input and system
 report matrices and the isolated consumer checks.
 
@@ -52,7 +52,7 @@ checkout and its pinned dependency unchanged throughout evaluation.
 
 ## Tested surfaces
 
-The [development branch](host-acceptance.md) passed formatting and
+The [0.3.0 implementation](host-acceptance.md) passed formatting and
 both Clippy configurations on Windows with Rust 1.101.0. The workspace
 passed 151 tests with default features and 177 with all features. The
 adapter passed eight default documentation tests and the workspace

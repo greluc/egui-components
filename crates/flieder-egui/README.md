@@ -143,9 +143,9 @@ The host supplies the selection semantics and handles commands.
 
 Install the text edit provider once per context, then apply the palette to each style.
 This replaces egui’s text edit provider. A custom field frame owns its focus outline.
-In 0.2.0, `appearance::apply` and `appearance::layout` leave some settings
-to the host, including table edges and IME underlines. Calling
-`appearance::brand` first can leave those colours tied to the default.
+Use `appearance::apply` and `appearance::layout` to preserve host settings
+such as table edges and IME underlines. Use `appearance::complete` for a
+full palette change, including when switching away from the brand default.
 
 ```rust
 use egui::{Context, Id, Ui};

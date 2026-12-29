@@ -8,6 +8,9 @@ license = "(MIT OR Apache-2.0) AND OFL-1.1 AND MIT"
 repository.workspace = true
 description = "Flieder UI widgets, themes and accessibility for egui desktop applications"
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 dock = ["dep:egui_dock"]
 icons = ["dep:egui_extras", "egui_extras/svg"]

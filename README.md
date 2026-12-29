@@ -4,11 +4,11 @@ Flieder is the design system for **greluc**. Flieder UI supplies the Rust
 libraries for applications across brands. Violet is the greluc default.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
-See the [egui theme guide](docs/design/personal-themes.md) for the development
-API, the Spurwerk role mapping and the limits of the published 0.2.0 release.
+See the [egui theme guide](docs/design/personal-themes.md) for the 0.3.0
+API, the Spurwerk role mapping and the migration from 0.2.0.
 See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
-for the current development interfaces.
+for examples and verification results.
 
 Apps and websites start in **System**. They use **Dark** when the platform
 supplies no colour scheme. Dark is also the starting edition for templates,
@@ -44,12 +44,13 @@ and the host's accessibility checks separate from adoption of these examples.
 Pin the three registry crates to the same release. The adapter brings in
 the design core and, with `fluent`, the localisation runtime. For Studio
 and the native integrations use the [source checkout](docs/design/integrations.md).
-The following example targets the published 0.2.0 API. The new `dock`,
-`theme-file` and `icons` features and language file loader require a later release.
+Use the following configuration once the 0.3.0 packages are published
+and verified. It assumes the application already supplies Noto Sans.
+Otherwise add `noto-sans`. Omit `dock` and `icons` if unused.
 
 ```toml
 [dependencies]
-flieder-egui = { version = "=0.2.0", features = ["fluent", "noto-sans"] }
+flieder-egui = { version = "=0.3.0", features = ["fluent", "theme-file", "icons", "dock"] }
 ```
 
 ```powershell

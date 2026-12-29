@@ -5,7 +5,7 @@ or install a pack. Keep theme identity separate from mode, language,
 density, text scale and motion. [Decision 0006](../adr/0006-personal-themes.md)
 sets the boundary between the shared controls and the application.
 
-**Availability.** The APIs below are in the development tree. The published
+**Availability.** The APIs below target Flieder UI 0.3.0. The published
 [0.2.0](https://github.com/greluc/flieder/tree/v0.2.0) includes the
 [profile and accent APIs](../hosting.md#personal-themes). Its complete
 style builds the violet palette internally. Layering a personal palette
