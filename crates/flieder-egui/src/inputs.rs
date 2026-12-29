@@ -19,6 +19,7 @@ mod slider;
 
 pub use change::Change;
 pub use choices::{Bridge, Choice, Choices};
+pub use combo::ComboResponse;
 pub use edit::{Edit, EditEvent};
 pub use number::{Number, NumberError, NumberEvent};
 pub use position::Position;

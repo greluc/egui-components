@@ -10,17 +10,35 @@ use crate::{ControlLayout, Field, ViewTheme};
 
 const ROWS: f32 = 12.0;
 
+/// The opener and the independent events produced by one combo box.
+#[must_use]
+pub struct ComboResponse<K> {
+    /// The closed field, including its focus and geometry.
+    pub response: Response,
+    /// The list transitioned from closed to open in this pass.
+    pub opened: bool,
+    /// The user explicitly accepted this key, possibly the current one.
+    pub confirmed: Option<K>,
+}
+
 impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
     /// Opens a named list at the current choice and returns a key only on confirmation.
     /// Confirming the current choice returns `Some(selected)`.
     #[must_use]
     pub fn combo(self, ui: &mut Ui, selected: K) -> Option<K> {
-        self.combo_response(ui, selected).1
+        self.combo_response(ui, Some(selected), "").confirmed
     }
 
-    pub(super) fn combo_response(self, ui: &mut Ui, selected: K) -> (Response, Option<K>) {
-        let current = self.items.iter().find(|item| item.key == selected);
-        let value = current.map_or("", |item| item.label);
+    /// Shows a fallback for an absent key and reports opening and confirmation separately.
+    /// Draw before handling the host's default action.
+    pub fn combo_response(
+        self,
+        ui: &mut Ui,
+        selected: Option<K>,
+        fallback: &str,
+    ) -> ComboResponse<K> {
+        let current = self.items.iter().find(|item| Some(item.key) == selected);
+        let value = current.map_or(fallback, |item| item.label);
         let field =
             Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
@@ -45,7 +63,18 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                 || ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Tab)));
         let toggle = response.clicked() || shortcut;
         let mut chosen = None;
-        if open && !enabled {
+        let lost = open
+            && ui
+                .data(|data| data.get_temp::<Id>(popup))
+                .is_some_and(|id| {
+                    !self
+                        .items
+                        .iter()
+                        .any(|item| item.enabled && self.id.with(item.key) == id)
+                });
+        if open && lost {
+            close(&response, popup);
+        } else if open && !enabled {
             Popup::close_id(ui.ctx(), popup);
         } else if open && (cancel || collapsed || toggle) {
             close(&response, popup);
@@ -55,6 +84,9 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                 Popup::open_id(ui.ctx(), popup);
             }
             chosen = self.list(ui, &response, popup, selected);
+        }
+        if enabled && (open || focused) {
+            ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
         }
         let visible = Popup::is_id_open(ui.ctx(), popup);
         ui.ctx().accesskit_node_builder(response.id, |node| {
@@ -79,7 +111,11 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         {
             self.closed_value(ui, &response, item);
         }
-        (response, chosen)
+        ComboResponse {
+            response,
+            opened: !open && visible,
+            confirmed: chosen,
+        }
     }
 
     fn closed_value(self, ui: &mut Ui, response: &Response, item: &Choice<'_, K>) {
@@ -95,7 +131,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             .accesskit_node_builder(value.unique_id(), |node| node.set_selected(true));
     }
 
-    fn list(self, parent: &Ui, field: &Response, popup: Id, selected: K) -> Option<K> {
+    fn list(self, parent: &Ui, field: &Response, popup: Id, selected: Option<K>) -> Option<K> {
         let style = parent.style().clone();
         let size = parent.ctx().content_rect().size();
         let width = field.rect.width().min(size.x);
@@ -127,6 +163,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                         {
                             ui.memory_mut(|mem| mem.request_focus(self.id.with(active.key)));
                         }
+                        ui.data_mut(|data| data.insert_temp(popup, self.id.with(active.key)));
                         option::show(ui, &self, role, active, active.key)
                     })
                     .inner

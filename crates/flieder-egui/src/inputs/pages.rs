@@ -36,13 +36,14 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             .iter()
             .any(|item| Some(self.id.with(item.key)) == focused);
         let Some(width) = self.tab_width(ui, minimum_width) else {
-            let (field, chosen) = self.combo_response(ui, selected);
+            let result = self.combo_response(ui, Some(selected), "");
+            let field = result.response;
             if previous.is_none() && on_item && field.enabled() {
                 field.request_focus();
             }
             ui.data_mut(|data| data.insert_temp(selector, Some(field.id)));
             page(ui);
-            return chosen;
+            return result.confirmed;
         };
         if let Some(field) = previous {
             Popup::close_id(ui.ctx(), self.id.with("popup"));

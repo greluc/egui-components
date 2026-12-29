@@ -84,7 +84,7 @@ fn move_focus<K>(items: &[Choice<'_, K>], index: &mut usize, role: Role, key: Ke
 pub(super) fn current<'items, K: Copy + Eq + AsIdSalt>(
     ui: &Ui,
     group: &Choices<'items, K>,
-    selected: K,
+    selected: Option<K>,
     role: Role,
 ) -> Option<&'items Choice<'items, K>> {
     let focused = ui.memory(Memory::focused);
@@ -106,7 +106,7 @@ pub(super) fn current<'items, K: Copy + Eq + AsIdSalt>(
     let Some(mut index) = active else {
         return items
             .iter()
-            .find(|item| item.enabled && item.key == selected)
+            .find(|item| item.enabled && Some(item.key) == selected)
             .or_else(|| items.iter().find(|item| item.enabled))
             .or_else(|| items.first());
     };

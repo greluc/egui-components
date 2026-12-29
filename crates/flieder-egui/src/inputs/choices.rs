@@ -137,7 +137,7 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
 
     pub(super) fn choose(&self, ui: &mut Ui, selected: K, role: Role) -> Option<K> {
         let previous = ui.memory(Memory::focused);
-        let active = roving::current(ui, self, selected, role)?;
+        let active = roving::current(ui, self, Some(selected), role)?;
         let activated = option::show(ui, self, role, active, selected);
         activated.or_else(|| {
             let target = self.id.with(active.key);
