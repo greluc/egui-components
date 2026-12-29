@@ -1,5 +1,11 @@
 # Verification and migration
 
+See [host acceptance](host-acceptance.md) for the development branch
+based on 0.2.0, including native size comparisons, the input and system
+report matrices and the isolated consumer checks.
+
+## Initial implementation
+
 The working version starts from Flieder UI 0.1.0 at
 `9977f5d16864e38b60c75cf1c193750b0c0a655acdfa3f83cc7f51e23211f12a`.
 The checks ran on Windows. The following signed commits identify the initial implementation.
@@ -46,20 +52,24 @@ checkout and its pinned dependency unchanged throughout evaluation.
 
 ## Tested surfaces
 
-The Windows Rust run passed formatting, both Clippy configurations,
-73 default-feature tests, 87 tests with all features and 13 documentation
-tests with all features. The 1.99.0 run passed 38 core and localisation
-checks. The full workspace passed the 1.100.0 check. These sets overlap.
+The [development branch](host-acceptance.md) passed formatting and
+both Clippy configurations on Windows with Rust 1.101.0. The workspace
+passed 151 tests with default features and 177 with all features. The
+adapter passed eight default documentation tests and the workspace
+passed 13 with all features. Rust 1.99.0 passed 51 core and localisation
+checks by default and 53 with all features. The full workspace passed
+the Rust 1.100.0 check for all targets and features. These sets overlap.
 WebView2 reported the expected canvas, text and accent for all four modes
-and two personal accents within Dark.
+and two personal accents within Dark. All six Studio captures and three
+current control sizes matched the stored PNGs byte for byte.
 
 | Area | Evidence | Still required for a product release |
 | --- | --- | --- |
 | Rust API | [Required checks](../../CONTRIBUTING.md) on Windows, default and all features, docs and minimum compilers. [Headless tests](../../crates/flieder-egui/tests/) cover roles, state changes, errors, focus, selection, progress, disabled controls and long wrapping labels. | Linux CI, consumer-specific packages, native fonts and assistive technology. |
 | Native renderer | [Windows Studio evidence](integrations.md#reproduce-the-evidence) for all modes, 150% scale, wgpu and a WebView2 message from the local page. | Runtime tests on Linux and macOS, real mixed input, operating-system colour overrides, focus through the WebView and actual speech. |
 | Browser | [Offline tests](../../web/tests/gallery.cjs) on Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Widths 320, 390, 600, 768, 840, 1024, 1440, 1920, 3840 and 5120 CSS px across four modes. Touch emulation, long mixed input, language changes, validation, modal and reset. RTL and 200% plus spacing overrides at 320. Chromium adds pointer press, print, appearance preferences, forced colours and axe-core A/AA rule checks. | Real devices, actual 400% browser zoom, screen magnifier, keyboard-only and switch operation, assistive technology, CJK and RTL review by fluent readers. |
-| Appearance | Tested live system changes, missing colour scheme, explicit choices and PDF defaults. [Publication tests](../../web/tests/print.cjs) cover screen and print in three engines, including reading without scripts. Both handbook editions passed structure and colour checks. All twelve light drawing PDFs match the original print proofs byte for byte. | Check platform overrides, print settings and rendering with actual recipients. |
-| Gallery downloads | Checked all 93 distinct template download targets, including both drawing editions. Compared both HTML signatures with plain text and checked their mail links. Loaded the standalone slide deck with the network offline in all three engines. | Test actual client import, mail delivery and distribution paths. |
+| Appearance | Tested live system changes, missing colour scheme, explicit choices and PDF defaults. [Publication tests](../../web/tests/print.cjs) cover screen and print in three engines, including reading without scripts. Both handbook editions passed structure and colour checks. The twelve original light drawing PDFs retain their print proofs. All eighteen screen and paper pairs have matching geometry. | Check platform overrides, print settings and rendering with actual recipients. |
+| Gallery downloads | Checked 263 download targets and six local HTML articles, including all drawing formats and both document orientations. Compared both HTML signatures with plain text and checked their mail links. Loaded the standalone slide deck with the network offline in all three engines. | Test actual client import, mail delivery and distribution paths. |
 | Media | [Handbook](../../brand/README.md), [documents](../../documents/README.md), [HTML and XML](../../documents/site/README.md), [slides](../../presentations/README.md), [drawings](../../drawings/README.md) include format-specific checks. | Word and PowerPoint application tests, accessible PDF and office reading order in real readers, physical print and projection. Test the [signature](../../email/README.md) in actual mail clients before deployment. |
 
 ## Acceptance script
