@@ -8,6 +8,7 @@ use crate::{ControlLayout, ViewTheme, appearance};
 
 enum Kind {
     Standard,
+    Destructive,
     Toolbar,
     Toggle(bool),
     Primary { fill: Color32, ink: Color32 },
@@ -29,6 +30,14 @@ impl<'label> Action<'label> {
             id,
             label,
             kind: Kind::Standard,
+        }
+    }
+
+    /// Marks an irreversible command whose visible verb names its consequence.
+    pub const fn destructive(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::Destructive,
+            ..Self::new(id, label)
         }
     }
 
@@ -64,6 +73,13 @@ impl<'label> Action<'label> {
         let normal = visuals.widgets.inactive.text_color();
         match self.kind {
             Kind::Standard | Kind::Toolbar => (Button::new(self.label), normal),
+            Kind::Destructive => {
+                let ink = visuals.error_fg_color;
+                let button = Button::new(RichText::new(self.label).color(ink))
+                    .fill(visuals.widgets.inactive.weak_bg_fill)
+                    .stroke(Stroke::new(2.0, ink));
+                (button, ink)
+            }
             Kind::Toggle(selected) => {
                 let (button, ink) = match (selected, controls) {
                     (true, Some(pack)) => {
@@ -155,7 +171,7 @@ impl Widget for Action<'_> {
                     Stroke::new(2.0, ink),
                 );
             }
-            if matches!(self.kind, Kind::Primary { .. })
+            if matches!(self.kind, Kind::Primary { .. } | Kind::Destructive)
                 && (response.hovered() || response.is_pointer_button_down_on())
             {
                 let width = if response.is_pointer_button_down_on() {

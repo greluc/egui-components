@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 
 mod action;
+mod activation;
 pub mod appearance;
 mod control_layout;
 pub mod density_picker;
