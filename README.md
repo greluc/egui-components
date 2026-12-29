@@ -36,12 +36,13 @@ and the host's accessibility checks separate from adoption of these examples.
 | [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes and optional Noto Sans |
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
 
-Use a path dependency for this development version. Resolve the path from the
-consumer's manifest. The registry release has a separate API contract.
+Pin the three registry crates to the same release. The adapter brings in
+the design core and, with `fluent`, the localisation runtime. For Studio
+and the optional integrations use the [source checkout](docs/design/integrations.md).
 
 ```toml
 [dependencies]
-flieder-egui = { path = "../flieder/crates/flieder-egui", features = ["fluent", "noto-sans"] }
+flieder-egui = { version = "=0.2.0", features = ["fluent", "noto-sans"] }
 ```
 
 ```powershell

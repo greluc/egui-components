@@ -1638,11 +1638,11 @@ dependencies = [
 
 [[package]]
 name = "flieder-design"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "flieder-egui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
  "egui_kittest",
@@ -1652,7 +1652,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-egui-integrations"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui",
@@ -1669,7 +1669,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-i18n"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "flieder-design",
  "fluent-bundle",
