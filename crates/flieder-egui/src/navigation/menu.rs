@@ -278,8 +278,21 @@ impl Menu {
             tooltip: None,
         };
         let frame = Frame::popup(ui.style());
-        let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
-        let layout = ControlLayout::new(ui, ControlRole::Toolbar);
+        let screen = ui.ctx().content_rect();
+        let margins = frame.total_margin().sum();
+        let bounds = screen.size() - margins;
+        let mut layout = ControlLayout::new(ui, ControlRole::Toolbar);
+        let width = if self.context.is_some() {
+            layout.size.gap = f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH) + 1.0;
+            parent.map_or(layout.minimum.x, |name| {
+                layout
+                    .font
+                    .size
+                    .mul_add(2.0, Tile::new(ui, &layout, name, f32::INFINITY).size.x)
+            })
+        } else {
+            ui.spacing().menu_width
+        };
         let (popup, height) = if self.explanation.is_some() {
             (popup, bounds.y)
         } else {
@@ -294,7 +307,7 @@ impl Menu {
                 }
                 return None;
             }
-            let scroll = menu_area(ui, &bar, &layout, bounds, height);
+            let scroll = menu_area(ui, &bar, &layout, bounds, height, width, &reasons);
             let outer = ui.clip_rect();
             scroll
                 .show(ui, |ui| {
@@ -305,14 +318,7 @@ impl Menu {
                 })
                 .inner
         })?;
-        if self.popup_rect.replace(result.response.rect) != Some(result.response.rect) {
-            ui.ctx().request_repaint();
-        }
-        if ui.memory(|mem| mem.has_focus(popup_id)) {
-            // Register the focusable menu itself while no command has focus.
-            ui.ctx()
-                .check_for_id_clash(popup_id, result.response.rect, "menu");
-        }
+        self.record_bounds(ui, popup_id, result.response.rect);
         if result.response.should_close() || result.inner.is_some() {
             let target = if result.inner.is_some() {
                 self.restore.take().unwrap_or(opener.id)
@@ -324,6 +330,21 @@ impl Menu {
             tooltip.show(ui, result.response.rect);
         }
         result.inner
+    }
+
+    fn record_bounds(&mut self, ui: &Ui, popup_id: Id, rect: Rect) {
+        let visible = rect.intersect(ui.ctx().content_rect());
+        ui.ctx().accesskit_node_builder(popup_id, |node| {
+            node.set_bounds(crate::accesskit_bounds(visible));
+            node.set_clips_children();
+        });
+        if self.popup_rect.replace(rect) != Some(rect) {
+            ui.ctx().request_repaint();
+        }
+        if ui.memory(|mem| mem.has_focus(popup_id)) {
+            // Register the focusable menu itself while no command has focus.
+            ui.ctx().check_for_id_clash(popup_id, rect, "menu");
+        }
     }
 
     fn column<K: Copy + Eq + AsIdSalt>(
@@ -361,7 +382,12 @@ impl Menu {
             }
             let tip = ReasonTooltip::for_item(reasons.host, id, entry.reason);
             let help = tip.as_ref().is_some_and(|tip| reasons.needs_button(tip));
-            let MenuRow { tile, rect, help } = MenuRow::allocate(ui, layout, &entry, width, help);
+            let MenuRow {
+                mut tile,
+                rect,
+                help,
+            } = MenuRow::allocate(ui, layout, &entry, width, help);
+            tile.context = self.context.is_some();
             if index > 0 && item.separate {
                 tile::separator(ui, rect, layout.size.gap, true);
             }
@@ -425,29 +451,47 @@ impl Menu {
     }
 }
 
-fn menu_area<K>(
+fn menu_area<K: Copy + AsIdSalt>(
     ui: &mut Ui,
     bar: &Bar<'_, K>,
     layout: &ControlLayout,
     bounds: egui::Vec2,
     height: f32,
+    mut width: f32,
+    reasons: &Reasons<'_>,
 ) -> ScrollArea {
-    let mut width = ui.spacing().menu_width;
-    for text in bar.items.iter().flat_map(|item| {
-        std::iter::once(item.label).chain(item.reason.and_then(item::Reason::inline))
-    }) {
-        let tile = Tile::new(ui, layout, text, f32::INFINITY);
-        width = width.max(tile.size.x);
+    let mut minimum_height = -layout.size.gap;
+    for item in bar.items {
+        let tile = Tile::button(ui, layout, item, Role::Menu);
+        let owner = item::id(bar.id, item.key);
+        let help = ReasonTooltip::for_item(reasons.host, owner, item.reason)
+            .is_some_and(|tip| reasons.needs_button(&tip));
+        let extra = if help {
+            layout.minimum.x + layout.size.gap
+        } else {
+            0.0
+        };
+        width = width.max(tile.size.x + extra);
+        minimum_height += tile.size.y + layout.size.gap;
+        for text in item
+            .close
+            .into_iter()
+            .chain(item.reason.and_then(item::Reason::inline))
+        {
+            let extra = Tile::new(ui, layout, text, f32::INFINITY);
+            width = width.max(extra.size.x);
+            minimum_height += extra.size.y + layout.size.gap;
+        }
     }
     let width = width.min(bounds.x.floor()).max(layout.minimum.x);
     ui.set_width(width);
-    let scroll = ScrollArea::vertical()
-        .id_salt(bar.id)
-        .max_height(height)
-        .animated(false);
-    if height < bounds.y {
-        scroll.min_scrolled_height(layout.minimum.y)
-    } else {
-        scroll
+    // Retain a compact scroll area if even unwrapped rows cannot fit.
+    if height >= minimum_height && height > ui.available_height() {
+        ui.set_max_height(height);
     }
+    ScrollArea::vertical()
+        .id_salt(bar.id)
+        .max_height(height.max(0.0))
+        .min_scrolled_height(layout.minimum.y.min(height.max(0.0)))
+        .animated(false)
 }

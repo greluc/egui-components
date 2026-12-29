@@ -33,6 +33,7 @@ pub(super) struct Tile {
     shortcut: Option<Arc<Galley>>,
     reason: Option<Arc<Galley>>,
     stacked: bool,
+    pub(super) context: bool,
     #[cfg(feature = "icons")]
     icon: Option<TextureHandle>,
 }
@@ -54,6 +55,7 @@ impl Tile {
             shortcut: None,
             reason: None,
             stacked: false,
+            context: false,
             #[cfg(feature = "icons")]
             icon: None,
         }
@@ -208,6 +210,10 @@ impl Tile {
                 Arc::clone(shortcut),
                 ink,
             );
+        } else if self.context {
+            let start = rect.left_center()
+                + egui::vec2(ui.spacing().button_padding.x, -self.text.rect.center().y);
+            painter.galley(start, Arc::clone(&self.text), ink);
         } else {
             painter.galley(
                 rect.center() - offset - self.text.rect.center().to_vec2(),
@@ -259,13 +265,15 @@ impl Tile {
         } else {
             (visuals.weak_bg_fill, visuals.text_color())
         };
-        painter.rect(
-            rect,
-            visuals.corner_radius,
-            fill,
-            visuals.bg_stroke,
-            StrokeKind::Inside,
-        );
+        if !self.context || active || response.hovered() || response.is_pointer_button_down_on() {
+            painter.rect(
+                rect,
+                visuals.corner_radius,
+                fill,
+                visuals.bg_stroke,
+                StrokeKind::Inside,
+            );
+        }
         #[cfg(feature = "icons")]
         if let Some(texture) = &self.icon {
             let size = Vec2::splat(IconSize::Large.points());

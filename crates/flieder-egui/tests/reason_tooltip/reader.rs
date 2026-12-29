@@ -122,9 +122,27 @@ fn assert_end(host: &Harness<'_>, text: &str) {
     );
 }
 
+fn assert_visible_menu(host: &Harness<'_>, item: egui::Rect) {
+    let bounds = host.get_by_role(Role::Menu).rect();
+    assert!(
+        bounds.is_positive() && SCREEN.expand(1.0).contains_rect(bounds) && bounds.intersects(item),
+        "menu {bounds:?} owner {item:?}"
+    );
+    assert!(
+        host.output().shapes.iter().any(|clip| {
+            let Shape::Rect(frame) = &clip.shape else {
+                return false;
+            };
+            let painted = frame.rect.intersect(clip.clip_rect).intersect(SCREEN);
+            painted.expand(1.0).contains_rect(bounds) && bounds.expand(1.0).contains_rect(painted)
+        }),
+        "menu matches painted frame {bounds:?}"
+    );
+}
 fn exercise(menu: Menu, mode: Mode, label: &'static str, text: &'static str) {
     let mut host = open(menu, mode, label, text);
     let command = host.get_by_role_and_label(Role::MenuItem, label);
+    assert_visible_menu(&host, command.rect());
     let owner = command.accesskit_node().id();
     assert!(command.is_focused(), "focused command for {menu:?}");
     assert_eq!(
@@ -156,6 +174,7 @@ fn exercise(menu: Menu, mode: Mode, label: &'static str, text: &'static str) {
         }
         host.run();
         let restored = host.get_by_role_and_label(Role::MenuItem, label);
+        assert_visible_menu(&host, restored.rect());
         assert!(restored.is_focused(), "owner regains focus");
         assert_eq!(restored.accesskit_node().id(), owner, "stable owner");
         assert!(
