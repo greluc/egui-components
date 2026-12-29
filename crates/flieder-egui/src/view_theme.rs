@@ -112,8 +112,8 @@ impl ViewTheme {
         builder.ui_stack_info(UiStackInfo::default().with_tag_value(CONTROLS, self.controls))
     }
 
-    pub(crate) fn modal_info(parent: &Ui) -> UiStackInfo {
-        let info = UiStackInfo::new(UiKind::Modal);
+    pub(crate) fn detached_info(parent: &Ui, kind: UiKind) -> UiStackInfo {
+        let info = UiStackInfo::new(kind);
         match Self::controls(parent.stack()) {
             Some(controls) => info.with_tag_value(CONTROLS, Some(controls)),
             None => info,
