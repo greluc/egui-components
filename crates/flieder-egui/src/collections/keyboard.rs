@@ -1,7 +1,8 @@
+use egui::accesskit::Action;
 use egui::{AsIdSalt, Event, EventFilter, Key, Modifiers, Ui};
 
 use super::collection::{Changes, Kind};
-use super::{Collection, Selection, Sort, State};
+use super::{Collection, Request, Selection, Sort, State};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Search {
@@ -16,7 +17,22 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
     changes: &mut Changes<K>,
     text: &mut impl FnMut(K, usize) -> T,
 ) {
-    if !ui.is_enabled() || !ui.memory(|memory| memory.has_focus(view.id)) {
+    if !ui.is_enabled() || !ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
+        return;
+    }
+    let focused = ui.memory(|memory| memory.has_focus(view.id));
+    if view.menu && state.header.is_none() && state.current().is_some() {
+        ui.ctx()
+            .accesskit_node_builder(view.id, |node| node.add_action(Action::ShowContextMenu));
+        changes.keyboard_menu = ui.input_mut(|input| {
+            input.has_accesskit_action_request(view.id, Action::ShowContextMenu)
+                || focused
+                    && (input.consume_key(Modifiers::NONE, Key::Menu)
+                        || input.consume_key(Modifiers::SHIFT, Key::F10))
+        });
+        state.viewport.reveal |= changes.keyboard_menu;
+    }
+    if !focused {
         return;
     }
     ui.memory_mut(|memory| {
@@ -29,11 +45,19 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
             },
         );
     });
+    let can_remove = view.removable
+        && state.selection != Selection::None
+        && state.header.is_none()
+        && state.current().is_some();
     let events = ui.input_mut(|input| {
         input
             .events
             .extract_if(.., |event| {
-                matches!(event, Event::Text(input) if !input.trim().is_empty())
+                (can_remove
+                    && matches!(event, Event::Key {
+                    key: Key::Delete | Key::Backspace, pressed: true, repeat: false, modifiers, ..
+                } if modifiers.is_none()))
+                    || matches!(event, Event::Text(input) if !input.trim().is_empty())
                     || matches!(
                         event,
                         Event::Key {
@@ -55,10 +79,20 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
             .collect::<Vec<_>>()
     });
     for event in events {
+        let prior = state.current();
+        let was_header = state.header.is_some();
+        let count = changes.requests.len();
         if let Event::Key { key, modifiers, .. } = event {
             navigate(view, state, changes, key, modifiers);
         } else if let Event::Text(input) = event {
             search(state, text, &input, ui.input(|input| input.time));
+        }
+        if changes.requests.len() == count
+            && state.header.is_none()
+            && let Some(key) = state.current()
+            && (was_header || prior != Some(key))
+        {
+            changes.requests.push(Request::Focus(key));
         }
     }
 }
@@ -105,7 +139,9 @@ fn navigate<K: Copy + Eq + AsIdSalt>(
         index.saturating_add(state.viewport.page())
     } else {
         if key == Key::Space {
-            state.choose(index, modifiers);
+            state.choose(index, modifiers, changes);
+        } else if matches!(key, Key::Delete | Key::Backspace) {
+            changes.requests.push(Request::Remove);
         } else if key == Key::Enter {
             changes.opened = state.current();
         } else if view.kind == Kind::Tree {
@@ -114,7 +150,7 @@ fn navigate<K: Copy + Eq + AsIdSalt>(
         return;
     };
     if modifiers.shift && state.selection == Selection::Multiple {
-        state.choose(next, modifiers);
+        state.choose(next, modifiers, changes);
     } else {
         state.move_to(next);
     }

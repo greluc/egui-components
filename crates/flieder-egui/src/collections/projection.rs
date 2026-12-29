@@ -108,6 +108,14 @@ impl<K: Copy + Eq + Hash> Projection<K> {
             .copied()
     }
 
+    pub(super) fn range(&self, first: K, last: K) -> impl Iterator<Item = K> + '_ {
+        let indices = match (self.find(first), self.find(last)) {
+            (Some(a), Some(b)) => a.min(b)..a.max(b) + 1,
+            _ => 0..0,
+        };
+        indices.filter_map(|index| self.get(index).map(|row| row.key))
+    }
+
     pub(super) fn find(&self, key: K) -> Option<usize> {
         self.visible
             .iter()
