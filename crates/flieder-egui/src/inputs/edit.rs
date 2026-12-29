@@ -88,6 +88,22 @@ impl<'label> Edit<'label> {
         outcome
     }
 
+    /// Edits a masked single line without retaining a separate saved value.
+    /// The host clears or restores its buffer on cancellation.
+    pub fn masked(self, ui: &mut Ui, draft: &mut dyn TextBuffer) -> EditResponse {
+        let control = TextEdit::singleline(draft)
+            .id(self.id.with("editor"))
+            .password(true)
+            .return_key(None)
+            .desired_width(f32::INFINITY);
+        let response = ui.add(
+            Field::new(self.id, self.label, control)
+                .with_hint(self.hint)
+                .with_error(self.error),
+        );
+        decide(ui, &response, true, true)
+    }
+
     /// Shows selectable text with no value-changing actions.
     pub fn read_only(self, ui: &mut Ui, mut value: &str) -> Response {
         self.draw(ui, &mut value, Align2::LEFT_CENTER, "")
@@ -207,7 +223,7 @@ fn decide(ui: &Ui, response: &Response, single: bool, changed: bool) -> EditResp
     }
 }
 
-fn composing(ui: &Ui, id: Id, key: Id) -> bool {
+pub(super) fn composing(ui: &Ui, id: Id, key: Id) -> bool {
     let mut active = ui
         .data_mut(|data| data.get_temp::<bool>(key))
         .unwrap_or_default();

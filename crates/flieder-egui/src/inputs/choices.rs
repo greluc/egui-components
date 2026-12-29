@@ -36,6 +36,7 @@ pub struct Choice<'label, K> {
     pub(crate) key: K,
     pub(crate) label: &'label str,
     pub(crate) enabled: bool,
+    pub(super) heading: Option<&'label str>,
 }
 
 impl<'label, K> Choice<'label, K> {
@@ -45,7 +46,14 @@ impl<'label, K> Choice<'label, K> {
             key,
             label,
             enabled: true,
+            heading: None,
         }
+    }
+
+    /// Places a passive group heading before this item in a combo popup.
+    pub const fn heading(mut self, heading: &'label str) -> Self {
+        self.heading = Some(heading);
+        self
     }
 
     /// Retains a visible but unavailable choice.

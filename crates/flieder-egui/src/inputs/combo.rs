@@ -8,6 +8,15 @@ use flieder_design::ControlRole;
 use super::{Bridge, Choice, Choices, choices, option, roving};
 use crate::{ControlLayout, Field, ViewTheme};
 
+/// Independent selection and adjacent command results.
+#[must_use]
+pub struct PickerResponse<K> {
+    /// The combo's opening and confirmation.
+    pub list: ComboResponse<K>,
+    /// Whether the separate command was activated.
+    pub action: bool,
+}
+
 const ROWS: f32 = 12.0;
 
 /// The opener and the independent events produced by one combo box.
@@ -22,6 +31,21 @@ pub struct ComboResponse<K> {
 }
 
 impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
+    /// Places a one-shot command after a selector without adding a selectable sentinel.
+    pub fn combo_with_action(
+        self,
+        ui: &mut Ui,
+        selected: Option<K>,
+        fallback: &str,
+        label: &str,
+    ) -> PickerResponse<K> {
+        let list = self.combo_response(ui, selected, fallback);
+        let action = ui
+            .add(crate::Action::new(self.id.with("command"), label))
+            .clicked();
+        PickerResponse { list, action }
+    }
+
     /// Opens a named list at the current choice and returns a key only on confirmation.
     /// Confirming the current choice returns `Some(selected)`.
     #[must_use]

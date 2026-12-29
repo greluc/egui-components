@@ -2,6 +2,7 @@
 
 mod capture;
 mod change;
+mod channels;
 mod choices;
 mod combo;
 mod edit;
@@ -18,11 +19,13 @@ mod scale;
 mod setting;
 mod shortcut;
 mod slider;
+mod suggestions;
 
 pub use capture::{CapturedKey, EscapeKey};
 pub use change::Change;
+pub use channels::Channels;
 pub use choices::{Bridge, Choice, Choices};
-pub use combo::ComboResponse;
+pub use combo::{ComboResponse, PickerResponse};
 pub use edit::{Edit, EditEvent, EditResponse};
 pub use number::{Number, NumberError, NumberEvent};
 pub use position::Position;
@@ -32,3 +35,4 @@ pub use scale::{InvalidScale, Scale};
 pub use setting::{Setting, check};
 pub use shortcut::{ShortcutEvent, ShortcutField};
 pub use slider::Slider;
+pub use suggestions::{Completion, Proposition, Suggestions};

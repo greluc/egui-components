@@ -19,6 +19,11 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
     let available_width = ui.available_width().max(layout.minimum.x);
     let mut activated = None;
     for (index, item) in group.items.iter().enumerate() {
+        if role == Role::ListBoxOption
+            && let Some(title) = item.heading
+        {
+            ui.strong(title);
+        }
         let available = item.enabled && ui.is_enabled();
         let sense = if !available {
             Sense::hover()
