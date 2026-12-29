@@ -1,8 +1,9 @@
 use egui::accesskit::{Orientation, Role};
-use egui::{Id, Label, PointerButton, Pos2, Rect, Response, Sense, Stroke, Ui, Vec2, WidgetInfo};
+use egui::{Id, Label, Pos2, Rect, Response, Sense, Stroke, Ui, Vec2, WidgetInfo};
 use flieder_design::ControlRole;
 
-use super::Scale;
+use super::gesture::{self, TrackPress};
+use super::{Change, Scale};
 use crate::{ControlLayout, Field};
 
 /// A single focusable track with a visible, non-interactive value readout.
@@ -13,6 +14,7 @@ pub struct Slider<'label> {
     label: &'label str,
     scale: Scale,
     axis: Orientation,
+    track_press: TrackPress,
 }
 
 impl<'label> Slider<'label> {
@@ -23,6 +25,7 @@ impl<'label> Slider<'label> {
             label,
             scale,
             axis: Orientation::Horizontal,
+            track_press: TrackPress::Page,
         }
     }
 
@@ -32,11 +35,104 @@ impl<'label> Slider<'label> {
         self
     }
 
+    /// Moves directly to a track press and follows the pointer until release.
+    /// Pressing the thumb still preserves the grab offset.
+    pub const fn seek_on_press(mut self) -> Self {
+        self.track_press = TrackPress::Seek;
+        self
+    }
+
+    /// Returns a preview, a request to commit the final value or a cancellation.
+    /// Keep passing the confirmed value, accepting a proposal by replacing it on the next pass.
+    ///
+    /// ```
+    /// use egui::{Id, Ui};
+    /// use flieder_egui::inputs::{Change, InvalidScale, Scale, Slider};
+    ///
+    /// fn length(ui: &mut Ui, saved: &mut f64, draft: &mut Option<f64>) -> Result<(), InvalidScale> {
+    ///     let scale = Scale::try_new(0.0..=300.0, 2.0)?;
+    ///     let slider = Slider::new(Id::unique("length"), "Length", scale);
+    ///     match slider.show_phased(ui, *saved, |n| format!("{n} mm")) {
+    ///         Some(Change::Preview(value)) => *draft = Some(value),
+    ///         Some(Change::Commit { value, .. }) => {
+    ///             *saved = value;
+    ///             *draft = None;
+    ///         }
+    ///         Some(Change::Revert) => *draft = None,
+    ///         _ => {}
+    ///     }
+    ///     Ok(())
+    /// }
+    /// ```
+    #[must_use]
+    pub fn show_phased(
+        self,
+        ui: &mut Ui,
+        confirmed: f64,
+        format: impl FnOnce(f64) -> String,
+    ) -> Option<Change<f64>> {
+        self.render(ui, confirmed, format, Update::Phased)
+    }
+
     /// Returns an adjustment within the scale and displays the formatted value with its unit.
     #[must_use]
     pub fn show(self, ui: &mut Ui, value: f64, format: impl FnOnce(f64) -> String) -> Option<f64> {
-        let value = self.scale.bound(value);
-        let text = format(value);
+        match self.render(ui, value, format, Update::Immediate)? {
+            Change::Preview(next) | Change::Commit { value: next, .. } => Some(next),
+            Change::Revert => None,
+        }
+    }
+
+    fn render(
+        self,
+        ui: &mut Ui,
+        confirmed: f64,
+        format: impl FnOnce(f64) -> String,
+        update: Update,
+    ) -> Option<Change<f64>> {
+        let confirmed = self.scale.bound(confirmed);
+        let response = self.track(ui);
+        let draft = gesture::draft::<f64>(ui, response.id);
+        let input = self.pointer(ui, &response, confirmed).or_else(|| {
+            if draft.is_some() || response.is_pointer_button_down_on() {
+                return None;
+            }
+            self.scale
+                .adjustment(ui, &response, Role::Slider, || confirmed)
+                .map(|value| Change::Commit {
+                    value,
+                    changed: true,
+                })
+        });
+        let change = if update == Update::Phased
+            && let Some(Change::Commit { value, changed }) = input
+        {
+            let value = self.scale.snap(value);
+            value
+                .ne(&confirmed)
+                .then_some(Change::Commit { value, changed })
+        } else {
+            input
+        };
+        let display = match update {
+            Update::Immediate => confirmed,
+            Update::Phased => change.map_or_else(
+                || draft.unwrap_or(confirmed),
+                |event| event.display(confirmed),
+            ),
+        };
+        self.paint(ui, &response, display, format(display));
+        change
+    }
+
+    pub(super) fn paint(self, ui: &mut Ui, response: &Response, value: f64, text: String) {
+        self.scale.expose(ui, response, Role::Slider, value, &text);
+        let geometry = Track::new(response.rect, self.axis);
+        geometry.paint(ui, response, geometry.place(self.scale.fraction(value)));
+        ui.add(Label::new(text).selectable(false).wrap());
+    }
+
+    pub(super) fn track(self, ui: &mut Ui) -> Response {
         let track = |ui: &mut Ui| {
             let layout = ControlLayout::new(ui, ControlRole::Action);
             let diameter = layout.minimum.y.max(layout.minimum.x);
@@ -54,57 +150,35 @@ impl<'label> Slider<'label> {
                 .widget_info(|| WidgetInfo::labeled(Role::Slider, response.enabled(), self.label));
             ui.ctx()
                 .accesskit_node_builder(response.id, |node| node.set_orientation(self.axis));
-            self.scale.expose(ui, &response, Role::Slider, value, &text);
             response
         };
-        let response = ui.add(Field::new(self.id, self.label, track));
-        let geometry = Track::new(response.rect, self.axis);
-        let thumb = geometry.place(self.scale.fraction(value));
-        geometry.paint(ui, &response, thumb);
-        ui.add(Label::new(text).selectable(false).wrap());
-        self.scale
-            .adjustment(ui, &response, Role::Slider, || value)
-            .or_else(|| self.pointer(ui, &response, &geometry, thumb, value))
+        ui.add(Field::new(self.id, self.label, track))
     }
 
-    fn pointer(
-        self,
-        ui: &Ui,
-        response: &Response,
-        track: &Track,
-        thumb: Pos2,
-        value: f64,
-    ) -> Option<f64> {
-        if !response.enabled() {
-            return None;
-        }
-        let hit = Rect::from_center_size(thumb, Vec2::splat(track.diameter));
-        let key = response.id.with("grab");
-        if response.drag_started_by(PointerButton::Primary) {
-            let from = ui.input(|input| input.pointer.press_origin())?;
-            let transform = ui
-                .ctx()
-                .layer_transform_from_global(response.layer_id)
-                .unwrap_or_default();
-            let origin = transform * from;
-            let offset = hit.contains(origin).then_some(thumb - origin);
-            ui.data_mut(|data| data.insert_temp(key, offset));
-        }
-        let position = response.interact_pointer_pos()?;
-        if response.dragged_by(PointerButton::Primary)
-            || response.drag_stopped_by(PointerButton::Primary)
-        {
-            let offset = ui.data_mut(|data| data.get_temp::<Option<Vec2>>(key))??;
-            return Some(self.scale.at(track.fraction(position + offset)));
-        }
-        if response.clicked_by(PointerButton::Primary) && !hit.contains(position) {
-            response.request_focus();
-            let desired = self.scale.at(track.fraction(position));
-            let jump = self.scale.jump(Role::Slider);
-            return Some(desired.clamp(value - jump, value + jump));
-        }
-        None
+    pub(super) fn pointer(self, ui: &Ui, response: &Response, value: f64) -> Option<Change<f64>> {
+        let track = Track::new(response.rect, self.axis);
+        let thumb = track.place(self.scale.fraction(value));
+        let size = Vec2::splat(track.diameter);
+        gesture::drag(
+            ui,
+            response,
+            value,
+            Rect::from_center_size(thumb, size),
+            |grab, point| self.scale.at(track.fraction(point - grab + size * 0.5)),
+            |point| {
+                let desired = self.scale.at(track.fraction(point));
+                let jump = self.scale.jump(Role::Slider);
+                desired.clamp(value - jump, value + jump)
+            },
+            self.track_press,
+        )
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Update {
+    Immediate,
+    Phased,
 }
 
 struct Track {
@@ -138,9 +212,10 @@ impl Track {
         self.start + self.extent * fraction
     }
 
-    fn fraction(&self, position: Pos2) -> f32 {
-        ((position - self.start).dot(self.extent) / self.extent.length_sq().max(f32::EPSILON))
-            .clamp(0.0, 1.0)
+    fn fraction(&self, position: Pos2) -> f64 {
+        let projection = f64::from((position - self.start).dot(self.extent));
+        let denominator = f64::from(self.extent.length_sq()).max(f64::EPSILON);
+        (projection / denominator).clamp(0.0, 1.0)
     }
 
     fn paint(&self, ui: &Ui, response: &Response, thumb: Pos2) {
