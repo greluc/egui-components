@@ -1,5 +1,9 @@
 //! Static progress with a separate, localised label.
 
+mod counted;
+
+pub use counted::{Count, Task, task};
+
 use egui::accesskit::Role;
 use egui::{Id, ProgressBar, Response, Ui, UiBuilder};
 
