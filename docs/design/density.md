@@ -184,3 +184,4 @@ size. Remove manual DPI multiplication. Keep egui 0.38.1. Use a reviewed
 workspace revision for development. Registry consumers need a new
 Flieder release with the matching design and egui APIs before updating
 their dependency pins. The published 0.2.0 packages lack these APIs.
+The [compatibility decision](../adr/0007-control-size.md) proposes 0.3.0.
