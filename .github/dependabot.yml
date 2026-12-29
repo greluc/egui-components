@@ -6,8 +6,16 @@ updates:
       interval: weekly
     groups:
       egui:
-        patterns: ["egui", "egui_kittest"]
+        patterns: ["egui", "egui_*", "eframe"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+  - package-ecosystem: pip
+    directories: ["/brand", "/documents", "/drawings"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /web/tests
+    schedule:
+      interval: weekly

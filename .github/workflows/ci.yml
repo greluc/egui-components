@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, windows-2025]
+        runner: [ubuntu-26.04, windows-2025-vs2026]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     env:
@@ -31,5 +31,6 @@ jobs:
       - run: cargo doc --locked --workspace --no-deps --all-features
       - run: rustup toolchain install 1.99.0 --profile minimal
       - run: cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n
+      - run: cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n --all-features
       - run: rustup toolchain install 1.100.0 --profile minimal
       - run: cargo +1.100.0 check --locked --workspace --all-targets --all-features
