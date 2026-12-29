@@ -1,6 +1,6 @@
 //! Passive readouts, polite announcements, dismissible toasts and scrollable details.
 
-use egui::{Align, Key, Modifiers, TextStyle, Ui};
+use egui::{Align, Id, Key, Modifiers, Response, TextStyle, Ui};
 
 mod queue;
 mod readout;
@@ -9,6 +9,16 @@ mod toast;
 pub use queue::Queue;
 pub use readout::{details, line, show};
 pub use toast::ToastOutcome;
+
+pub(crate) fn read_message(
+    ui: &mut Ui,
+    id: Id,
+    name: &str,
+    message: &str,
+    opening: bool,
+) -> Response {
+    readout::reading_area(ui, id, name, &[message], opening.then_some(0.0))
+}
 
 fn page_step(page: f32, line: f32) -> f32 {
     // Overlap one line so a row split at the viewport edge can be read in full.

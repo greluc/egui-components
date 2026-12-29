@@ -2,9 +2,11 @@
 
 mod bar;
 mod context_menu_outcome;
+mod explanation;
 mod item;
 mod keyboard;
 mod menu;
+mod menu_row;
 mod reason_tooltip;
 mod strip;
 mod target;

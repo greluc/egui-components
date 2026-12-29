@@ -8,6 +8,9 @@ use flieder_egui::design::{Mode, metrics};
 use flieder_egui::navigation::{Bar, ContextMenuOutcome, Event, Item, MenuSpace};
 use flieder_egui::{Density, Motion, appearance};
 
+#[path = "reason_tooltip/reader.rs"]
+mod reader;
+
 const UNDO: &str = "Rückgängig";
 const REASON: &str = "Bisher ist nichts geändert.";
 const REDO: &str = "Wiederholen";
@@ -232,6 +235,17 @@ fn a_reason_too_tall_to_fit_stays_accessible() {
     host.run();
     let undo = host.get_by_label("Undo");
     assert!(undo.is_focused(), "the command keeps focus");
+    let ring = undo
+        .rect()
+        .expand(f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH));
+    assert!(
+        host.output().shapes.iter().any(|clip| {
+            matches!(&clip.shape, Shape::Rect(shape)
+            if shape.rect == undo.rect().expand(f32::from(metrics::FOCUS_GAP))
+                && clip.clip_rect.contains_rect(ring))
+        }),
+        "complete focus outline beside help"
+    );
     assert_eq!(
         undo.accesskit_node().description().as_deref(),
         Some(text),
@@ -241,6 +255,37 @@ fn a_reason_too_tall_to_fit_stays_accessible() {
         host.query_by_role(Role::Tooltip).is_none(),
         "avoid covering commands"
     );
+    let help = host.get_by_role_and_label(Role::Button, "?");
+    assert!(SCREEN.contains_rect(help.rect()), "visible help");
+    assert!(!undo.rect().intersects(help.rect()), "separate targets");
+    assert!(
+        help.accesskit_node().data().supports_action(Action::Click),
+        "assistive opening"
+    );
+    let owner = undo.accesskit_node().id();
+    host.key_press(Key::F1);
+    host.run();
+    assert!(
+        host.query_by_value(text).is_some(),
+        "F1 reveals the full reason"
+    );
+    host.key_press(Key::End);
+    host.run();
+    let region = host.get_by_role_and_label(Role::ScrollView, "Undo");
+    let scroll = region.accesskit_node().data();
+    assert!(
+        scroll.scroll_y_max().is_some_and(|end| end > 0.0),
+        "independent overflow"
+    );
+    assert_eq!(scroll.scroll_y(), scroll.scroll_y_max(), "last line");
+    host.key_press(Key::Escape);
+    host.run();
+    let restored = host.get_by_role_and_label(Role::MenuItem, "Undo");
+    assert_eq!(restored.accesskit_node().id(), owner, "same command");
+    assert!(restored.is_focused(), "focus returned to Undo");
+    host.key_press(Key::ArrowDown);
+    host.run();
+    assert!(host.get_by_label("B").is_focused(), "resume navigation");
 }
 
 #[test]
@@ -276,6 +321,10 @@ fn large_text_wraps_clear_of_the_menu_at_every_corner() -> Result<(), &'static s
                 let menu = menu.ok_or("missing command caption")?;
                 assert!(menu.contains_rect(row), "visible {undo} at {anchor:?}");
                 assert!(
+                    host.query_by_role_and_label(Role::Button, "?").is_none(),
+                    "no redundant help"
+                );
+                assert!(
                     host.query_by_role(Role::Tooltip).is_some(),
                     "tooltip at {anchor:?} for {undo}, menu {menu:?}"
                 );
@@ -309,4 +358,23 @@ fn large_text_wraps_clear_of_the_menu_at_every_corner() -> Result<(), &'static s
         }
     }
     Ok(())
+}
+
+#[test]
+fn disabled_without_a_reason_never_offers_help() {
+    let mut host = open();
+    for key in [Key::ArrowDown, Key::ArrowDown, Key::F1, Key::Enter] {
+        host.key_press(key);
+        host.run();
+    }
+    assert!(
+        host.get_by_label(REDO).is_focused(),
+        "stay on the disabled command"
+    );
+    assert!(
+        host.query_by_role(Role::Button).is_none(),
+        "no help or close action"
+    );
+    assert!(host.query_by_role(Role::Tooltip).is_none(), "no tooltip");
+    assert!(host.state().is_empty(), "disabled command");
 }
