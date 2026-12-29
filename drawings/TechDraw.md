@@ -1,6 +1,7 @@
 # FreeCAD TechDraw
 
-The SVG files in [A4](a4/) and [A3](a3/) are the reusable templates.
+Use the SVG templates in [A4 portrait](a4/),
+[A4 landscape](a4-landscape/) or [A3 landscape](a3/).
 A file ending in `-example.svg` also contains illustrative drawing
 geometry. These are [page backgrounds](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/TechDraw_Templates.md),
 so choose a template without that suffix when adding your own views.
@@ -78,10 +79,11 @@ techdraw.run()
 ## Evidence and limits
 
 Windows x86-64, [FreeCAD 26.3 portable](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3).
-The application read, saved, edited and reopened all twelve sheets.
-A4 pages measured 210 × 297 mm and A3 pages measured 420 × 297 mm.
+The application read, saved, edited and reopened all 18 sheets.
+A4 pages measured 210 × 297 mm in portrait and 297 × 210 mm in landscape.
+A3 pages measured 420 × 297 mm.
 Mechanical and circuit sheets each exposed 16 editable values and
-connector sheets exposed 30. All 248 edited values were read back
+connector sheets exposed 30. All 372 edited values were read back
 through the property map and the individual field API. The GUI
 check also verified those values in the exported SVG for each page.
 

@@ -79,6 +79,8 @@ python -B -m presentations.test_templates
 node presentations/test_slides.cjs
 python -B drawings/check.py
 python -B drawings/test_dxf.py
+python -B drawings/test_layouts.py
+python -B -m drawings.test_proofs
 ```
 
 Check affected outputs after every source change. Use the linked build

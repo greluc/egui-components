@@ -99,6 +99,9 @@ def content(page):
     sheet = ET.SubElement(drawing, "draw:page", {
         "draw:name": page.name, "draw:master-page-name": "Drawing",
     })
+    if page.a4_landscape:
+        ET.SubElement(sheet, "svg:title").text = page.name.replace("-", " ").capitalize()
+        ET.SubElement(sheet, "svg:desc").text = page.description
     names = {}
     for item in page.items:
         key = (item.ink, type(item), getattr(item, "stroke", None),

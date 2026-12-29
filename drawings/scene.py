@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 import json
 from pathlib import Path
 
+from sheet_sizes import A4_LANDSCAPE
+
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 INK = TOKENS["modes"]["light-contrast"]["text"]["$value"]["hex"]
@@ -54,11 +56,19 @@ class Box(Mark):
 
 @dataclass
 class Sheet:
-    name: str
+    path: Path
     width: float
     height: float
     items: list[Line | Circle | Label | Box] = field(default_factory=list)
     description: str = ""
+
+    @property
+    def name(self):
+        return "-".join(self.path.parts)
+
+    @property
+    def a4_landscape(self):
+        return self.path.parent.name == A4_LANDSCAPE
 
     def line(self, layer, x1, y1, x2, y2, stroke=0.25, ink=INK):
         self.items.append(Line(layer, ink, x1, y1, x2, y2, stroke))

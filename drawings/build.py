@@ -13,12 +13,11 @@ import svg
 def build(folder):
     paper.load_faces()
     for page in layouts.sheets():
-        size, name = page.name.split("-", 1)
-        path = folder / size / name
+        path = folder / page.path
         path.parent.mkdir(parents=True, exist_ok=True)
         svg.write(page, path.with_suffix(".svg"))
         paper.write_editions(page, path)
-        draw_odf.write(page, path.with_suffix(".odg" if name.endswith("-example") else ".otg"))
+        draw_odf.write(page, path.with_suffix(".odg" if path.name.endswith("-example") else ".otg"))
         dxf.write(page, path.with_suffix(".dxf"))
 
 

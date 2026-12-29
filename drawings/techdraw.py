@@ -10,9 +10,10 @@ import shutil
 import tempfile
 from xml.etree import ElementTree as ET
 
+from sheet_sizes import SIZES
+
 EDITABLE = "{http://www.freecad.org/wiki/index.php?title=Svg_Namespace}editable"
 EXPORTED = EDITABLE.replace("http://", "https://")
-SIZES = {"a4": (210, 297), "a3": (420, 297)}
 
 
 def fields(svg: Path) -> dict[str, str]:

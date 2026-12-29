@@ -10,11 +10,16 @@ specify a buildable product or an electrical installation.
 
 | Format | Mechanical | Circuit | Connections |
 | --- | --- | --- | --- |
-| A4 SVG / TechDraw | [Template](a4/mechanical.svg) · [Example](a4/mechanical-example.svg) | [Template](a4/circuit.svg) · [Example](a4/circuit-example.svg) | [Template](a4/connectors.svg) · [Example](a4/connectors-example.svg) |
-| A4 DXF | [Template](a4/mechanical.dxf) · [Example](a4/mechanical-example.dxf) | [Template](a4/circuit.dxf) · [Example](a4/circuit-example.dxf) | [Template](a4/connectors.dxf) · [Example](a4/connectors-example.dxf) |
-| A4 Draw | [Template](a4/mechanical.otg) · [Example](a4/mechanical-example.odg) | [Template](a4/circuit.otg) · [Example](a4/circuit-example.odg) | [Template](a4/connectors.otg) · [Example](a4/connectors-example.odg) |
-| A4 PDF | [Template](a4/mechanical.pdf) · [Example](a4/mechanical-example.pdf) | [Template](a4/circuit.pdf) · [Example](a4/circuit-example.pdf) | [Template](a4/connectors.pdf) · [Example](a4/connectors-example.pdf) |
-| A4 PDF · paper | [Template](a4/mechanical-light.pdf) · [Example](a4/mechanical-example-light.pdf) | [Template](a4/circuit-light.pdf) · [Example](a4/circuit-example-light.pdf) | [Template](a4/connectors-light.pdf) · [Example](a4/connectors-example-light.pdf) |
+| A4 portrait SVG / TechDraw | [Template](a4/mechanical.svg) · [Example](a4/mechanical-example.svg) | [Template](a4/circuit.svg) · [Example](a4/circuit-example.svg) | [Template](a4/connectors.svg) · [Example](a4/connectors-example.svg) |
+| A4 portrait DXF | [Template](a4/mechanical.dxf) · [Example](a4/mechanical-example.dxf) | [Template](a4/circuit.dxf) · [Example](a4/circuit-example.dxf) | [Template](a4/connectors.dxf) · [Example](a4/connectors-example.dxf) |
+| A4 portrait Draw | [Template](a4/mechanical.otg) · [Example](a4/mechanical-example.odg) | [Template](a4/circuit.otg) · [Example](a4/circuit-example.odg) | [Template](a4/connectors.otg) · [Example](a4/connectors-example.odg) |
+| A4 portrait PDF | [Template](a4/mechanical.pdf) · [Example](a4/mechanical-example.pdf) | [Template](a4/circuit.pdf) · [Example](a4/circuit-example.pdf) | [Template](a4/connectors.pdf) · [Example](a4/connectors-example.pdf) |
+| A4 portrait PDF · paper | [Template](a4/mechanical-light.pdf) · [Example](a4/mechanical-example-light.pdf) | [Template](a4/circuit-light.pdf) · [Example](a4/circuit-example-light.pdf) | [Template](a4/connectors-light.pdf) · [Example](a4/connectors-example-light.pdf) |
+| A4 landscape SVG / TechDraw | [Template](a4-landscape/mechanical.svg) · [Example](a4-landscape/mechanical-example.svg) | [Template](a4-landscape/circuit.svg) · [Example](a4-landscape/circuit-example.svg) | [Template](a4-landscape/connectors.svg) · [Example](a4-landscape/connectors-example.svg) |
+| A4 landscape DXF | [Template](a4-landscape/mechanical.dxf) · [Example](a4-landscape/mechanical-example.dxf) | [Template](a4-landscape/circuit.dxf) · [Example](a4-landscape/circuit-example.dxf) | [Template](a4-landscape/connectors.dxf) · [Example](a4-landscape/connectors-example.dxf) |
+| A4 landscape Draw | [Template](a4-landscape/mechanical.otg) · [Example](a4-landscape/mechanical-example.odg) | [Template](a4-landscape/circuit.otg) · [Example](a4-landscape/circuit-example.odg) | [Template](a4-landscape/connectors.otg) · [Example](a4-landscape/connectors-example.odg) |
+| A4 landscape PDF | [Template](a4-landscape/mechanical.pdf) · [Example](a4-landscape/mechanical-example.pdf) | [Template](a4-landscape/circuit.pdf) · [Example](a4-landscape/circuit-example.pdf) | [Template](a4-landscape/connectors.pdf) · [Example](a4-landscape/connectors-example.pdf) |
+| A4 landscape PDF · paper | [Template](a4-landscape/mechanical-light.pdf) · [Example](a4-landscape/mechanical-example-light.pdf) | [Template](a4-landscape/circuit-light.pdf) · [Example](a4-landscape/circuit-example-light.pdf) | [Template](a4-landscape/connectors-light.pdf) · [Example](a4-landscape/connectors-example-light.pdf) |
 | A3 SVG / TechDraw | [Template](a3/mechanical.svg) · [Example](a3/mechanical-example.svg) | [Template](a3/circuit.svg) · [Example](a3/circuit-example.svg) | [Template](a3/connectors.svg) · [Example](a3/connectors-example.svg) |
 | A3 DXF | [Template](a3/mechanical.dxf) · [Example](a3/mechanical-example.dxf) | [Template](a3/circuit.dxf) · [Example](a3/circuit-example.dxf) | [Template](a3/connectors.dxf) · [Example](a3/connectors-example.dxf) |
 | A3 Draw | [Template](a3/mechanical.otg) · [Example](a3/mechanical-example.odg) | [Template](a3/circuit.otg) · [Example](a3/circuit-example.odg) | [Template](a3/connectors.otg) · [Example](a3/connectors-example.odg) |
@@ -23,11 +28,20 @@ specify a buildable product or an electrical installation.
 
 ## Sheet and issue control
 
-A4 is portrait at 210 × 297 mm. A3 is landscape at 420 × 297 mm. Keep
+A4 is available in portrait at 210 × 297 mm and landscape at
+297 × 210 mm. A3 is landscape at 420 × 297 mm. Keep
 20 mm on the binding side and 10 mm on the other edges. The lower right
 title block is 180 × 45 mm. Drawing coordinates use a top-left origin in
 millimetres. Keep one scale designation per view. A scale of 1∶1 applies
 to the training plate only. Mark diagrams NTS for “not to scale”.
+
+On A4 landscape the binding edge stays on the left. The title block
+starts at (107, 155) mm. The right column takes the geometry notes,
+symbol key or terminal schedule. The plate and circuit move upwards as
+units. The mating faces keep their coordinates, key positions and pin
+order. Use the landscape SVG or Draw template as a starting point for
+another wide view and update the [text equivalent](#what-the-examples-communicate)
+when editing its geometry.
 
 Use the same reference on the sheet, in a parts list and in the related
 [technical reference](../documents/technical/template.md). Record the
@@ -87,17 +101,41 @@ and rebuild from the repository root. The generator replaces all masters.
 ```powershell
 python -m pip install -r drawings/requirements.txt
 python -B drawings/build.py drawings
+python -B drawings/test_layouts.py
 python -B drawings/check.py
 python -B drawings/test_dxf.py
+python -B -m drawings.test_proofs
 ```
 
 For ODF validation add `--schemas DIRECTORY` to `check.py` with the
 [OASIS ODF 1.3](https://docs.oasis-open.org/office/OpenDocument/v1.3/os/)
 schema and manifest RNG files. To check a Draw render, export each sheet
-to PDF preserving the `a4/` and `a3/` paths under a new folder. Pass
-`--rendered FOLDER` to compare text and page dimensions. All twelve
-Draw packages were schema checked and rendered with LibreOffice on Windows.
-Check print output, CAD editing and readability in the destination setup.
+to PDF preserving `a4/`, `a4-landscape/` and `a3/` under a new folder.
+Pass `--rendered FOLDER` to compare text and page dimensions. The last
+test command needs Poppler's `pdftoppm` on the executable search path.
+It reads the PDF colour operators and measures the A4 landscape
+renders at 254 dpi, ten pixels per millimetre.
+
+## Verification and limits
+
+- On Windows x86-64 all 18 Draw packages passed ODF 1.3 validation
+  and rendered in LibreOffice Draw 26.2.4.2 with Noto Sans. The
+  [TechDraw](TechDraw.md#evidence-and-limits) and [DXF](DXF.md)
+  checks use the same three paper geometries. All 60 A4 portrait
+  and A3 landscape files reproduced byte for byte.
+- All 18 screen and paper pairs have matching vector paths and text
+  anchors. Checks cover the media, crop and trim boxes, extracted text
+  order, field values and viewing directions. The lowest text contrast
+  was 6.78∶1. The lowest line contrast against the canvas was 17.33∶1.
+  These are rounded results. Tests compare unrounded values.
+- Each A4 landscape sheet carries its description in the SVG, Draw page
+  and PDF subject. Both PDFs embed the Noto Sans fonts and request
+  printing at actual size. The rendered plate measured 1,000 × 600 pixels
+  at 254 dpi. The frame edges were within one raster pixel of the nominal
+  offsets. A viewer can override the print setting.
+- Physical printers, assistive reading order in native readers and the
+  receiving editor's font substitutions remain to be checked. Keep a
+  dimensioned paper proof with the issue record.
 
 ## Engineering references
 

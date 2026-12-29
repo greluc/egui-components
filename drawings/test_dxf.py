@@ -56,8 +56,7 @@ class Drawings(unittest.TestCase):
                     self.check_document(sheet, drawing)
                     self.check_geometry(sheet, drawing)
                     self.check_edit(drawing)
-                    size, name = sheet.name.split("-", 1)
-                    shipped = ROOT / "drawings" / size / f"{name}.dxf"
+                    shipped = ROOT / "drawings" / sheet.path.with_suffix(".dxf")
                     self.assertEqual(source, shipped.read_text(encoding="utf-8"))
 
     def check_document(self, sheet, drawing):
@@ -166,7 +165,7 @@ class Drawings(unittest.TestCase):
             self.assertFalse(overlaps(box, second), (text, other))
 
     def test_duplicate_field_rejected_before_writing(self):
-        sheet = Sheet("duplicate", 210, 297)
+        sheet = Sheet(Path("duplicate"), 210, 297)
         sheet.label("FIELDS", 20, 20, "One", key="Title")
         sheet.label("FIELDS", 20, 30, "Two", key="title")
         with tempfile.TemporaryDirectory() as output:
