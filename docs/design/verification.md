@@ -20,13 +20,15 @@ establish the accessibility of an application using the system.
 
 Comparisons used local copies or read-only inputs. Keep assets, product
 commands, translations, native integrations and eligibility rules in their
-own repositories. The target for **all four** is the shared violet palette.
+own repositories. Test the greluc default separately from users' saved
+choices. [Personal themes](personal-themes.md) remain available during
+migration. Record gaps before switching any affected component.
 
 | Consumer and source revision | Actual comparison | Migration and outstanding evidence |
 | --- | --- | --- |
-| AnotherCrewLink · `39cf7d8deb162f32f09c9a5642d51edf367b4cfc031bbd3aa41b639249062cb5` | 38 tests in the isolated `acl-interface` suite, including its 37-language labels, egui states, palette and accessibility checks. | Replace named colour choices in the branded UI while keeping typed intents and stored settings readable. Verify the installed desktop and overlay, device and audio paths, Slint delivery, fonts and spoken order. |
+| AnotherCrewLink · `39cf7d8deb162f32f09c9a5642d51edf367b4cfc031bbd3aa41b639249062cb5` | 38 tests in the isolated `acl-interface` suite, including its 37-language labels, egui states, palette and accessibility checks. | Preserve named choices, typed intents and stored settings. Verify the installed desktop and overlay, device and audio paths, Slint delivery, fonts and spoken order. |
 | P4KX · `2d67a079ab9e4e8c469624ec58138ef676450bf4` | Four profile fixture tests plus strict Clippy. German and English Fluent, plural and number handling, the orange fallback, keyboard pickers and notices in AccessKit. | Migrate orange UI and native frame together. Preserve logo, archive workflow and number formatting. Increase mixed-input targets and measure each control. |
-| Spurwerk · `76d7ee0c846f3b031c46842e170895b43bdc1b98017865153421b5810939a0fa` | 20 German and 20 English resources. Resolved `settings-general` and all shared keys. Four sets of existing canvas, panel and text roles from the theme packs combined with Flieder and checked for contrast. | Reuse #3C1F66 for large fields. Keep safety meanings, canvas alternatives and platform colours. Review Dimmed, pack schema and safety inputs in the host. |
+| Spurwerk · `76d7ee0c846f3b031c46842e170895b43bdc1b98017865153421b5810939a0fa` | 20 German and 20 English resources. Resolved `settings-general` and all shared keys. Four sets of existing canvas, panel and text roles from the theme packs combined with Flieder and checked for contrast. | Follow the [pack acceptance cases](personal-themes.md#spurwerk-acceptance) for Dimmed, system contrast, user themes and safety controls. Preserve canvas alternatives. |
 | Tallyline · `46a27e605d08771227b1a6ee841bf2f253386edf` | 22 German and 22 English resources. Resolved `action-close` and all shared keys. Four sets of existing canvas, panel and text from its egui tokens combined with Flieder and checked for contrast. | Migrate Sky and slate UI. Preserve verification order, signed changes, the test indicator and mono data. Map the saved dark contrast key and add light contrast through a reviewed schema change. |
 
 To repeat the comparison, export each exact revision to an isolated build

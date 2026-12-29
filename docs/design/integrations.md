@@ -29,9 +29,10 @@ flieder-egui-integrations = { path = "../flieder/crates/flieder-egui-integration
 
 Match the versions below in application code. Keep one egui version in the
 dependency tree. Follow [the hosting guide](../hosting.md) for fonts,
-language and identity. Call `appearance::install` at context setup and
-`appearance::brand` on each style when the resolved mode, density or
-motion changes. Give the plot and each table stable, distinct identities.
+language and identity. Call `appearance::install` at context setup. Studio
+uses `appearance::brand` for the greluc default. For [personal themes](personal-themes.md)
+update each affected style when its palette, mode, density or motion changes.
+Give the plot and each table stable, distinct identities.
 The application owns the model, sorting, pane state, commands, rendering
 backend and any storage. Neither the core nor `flieder-egui` depends on
 these integrations.

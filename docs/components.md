@@ -43,18 +43,21 @@ before the next frame and reapply the style. Keep native events and settings wri
 out of the callback. Follow the [shared design contract](design/README.md) for sizing,
 font fallback, platform preferences and host boundaries.
 
-Only external hosts and migration tools use `theme_picker::show`. Pass the original custom
-colour and localised labels from [the shared catalogue](hosting.md). When a
-colour is already selected it stays visible even without a new suggestion.
-Selections survive language changes. Keep language loading outside the widget.
+Use `theme_picker::show` for [personal accents](hosting.md#personal-themes)
+independently of the mode picker. Give the two pickers distinct stable IDs.
+Pass the original custom colour and localised labels from the shared catalogue.
+The picker offers four presets and one optional custom colour. The active
+custom colour takes precedence over a different or absent suggestion.
+Keep the choice across language changes. For multiple named packs or colour
+editing see the [shared control plan](design/personal-themes.md).
 
 ## Responsive forms and previews
 
-Use `appearance::brand` for complete greluc styling. It sets flat windows,
+Use `appearance::brand` for the complete greluc default. It sets flat windows,
 table and code edges, IME underlines and full disabled text opacity. Disabled
 Flieder actions carry a dashed mark. Give disabled native controls an explicit
 visible explanation as well as a disabled role. The lower-level calls below
-let external consumers preserve their custom geometry.
+let applications preserve their custom geometry.
 
 Use `responsive::panes` with stable, distinct viewport-wide IDs, padding and
 a measured content minimum. The callback draws one pane at a time in input

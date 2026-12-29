@@ -1,9 +1,9 @@
 # Flieder
 
-Flieder is the design system for **greluc**. Its purpose is to keep people
-in control of complex work. One violet palette, readable typography and
-explicit interaction rules connect applications, websites and publications.
-Flieder UI supplies the Rust implementations.
+Flieder is the design system for **greluc**. Flieder UI supplies the Rust
+libraries for applications across brands. Violet is the greluc default.
+Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
+including user-created packs, while sharing the same controls and interaction rules.
 
 Apps and websites start in **System**. They use **Dark** when the platform
 supplies no colour scheme. Dark is also the starting edition for templates,

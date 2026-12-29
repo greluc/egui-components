@@ -42,7 +42,7 @@ Write greluc in lower case, including at the start of a sentence. Keep Flieder a
 
 #### Share the stage
 
-Preserve approved product and partner artwork, including its original colours. Use separate, optically balanced positions for partners. Confirm permission and ordering before distribution. Keep the rest of the design violet.
+Preserve approved product and partner artwork, including its original colours. Use separate, optically balanced positions for partners. Confirm permission and ordering before distribution. Use violet for the surrounding brand design.
 
 ### Sender and clear space
 
@@ -129,7 +129,7 @@ Use a broad, flat field for a cover, a chapter break or a site introduction. Kee
 
 #### Protect meaning
 
-Use this violet scale in every greluc product. Reserve other functional colours for status, safety and established domain meanings. Keep signal labels and shapes visible in monochrome. Preserve authentic colours in evidence, photography and supplied logos. Avoid a new product accent, decorative gradients and coloured shadows.
+Use violet as the greluc default. People can choose their own themes in egui applications. Keep status, safety and domain signals clear through labels and shapes. Preserve colours in evidence, photographs and supplied logos. Avoid new brand accents, decorative gradients and coloured shadows.
 
 [WCAG luminance calculation](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
 
@@ -514,11 +514,11 @@ Move one complete task at a time. A person should be able to finish it with the 
 
 #### Choose the source
 
-Use the versioned Flieder design tokens for hand-off to another language or design tool. Use the distributed CSS on the web and the branded Flieder UI entry point in Rust. Keep stable role names when mapping into native theme resources. Record the revision and the tested outputs.
+Use the versioned Flieder design tokens for hand-off to another language or design tool. Use the distributed CSS on the web. In egui, supply the brand default or the person’s chosen theme through Flieder UI. Keep stable role names and record the revision and tested outputs.
 
 #### Protect existing work
 
-Compare before and after with a real catalogue and the old palette. Preserve personal mode, language, text size, reduced motion and system preferences. Retain older accent APIs for migration and external applications. Keep free accent selection out of the greluc experience.
+Compare a real catalogue and saved themes before and after the change. Let people switch themes and restore the brand default without losing their own packs. Preserve mode, language, text size, reduced motion and system preferences. Check contrast and focus with each choice.
 
 #### Review a proposed change
 
