@@ -15,6 +15,13 @@ release passes the same checks.
 
 ## Resolve and apply a choice
 
+For the optional `theme-file` format see [loading local themes](../files.md).
+Check all stable IDs with `theme_picker::validate_packs` before installing
+a catalogue. `DuplicatePack::key` identifies a collision. For a changing
+list, `try_show_packs` checks before drawing. Use `ViewTheme::update` in
+the host notification path to wake an idle viewport on a changed snapshot.
+Apply [system settings](system.md) even when the colour mode stays fixed.
+
 1. Keep the pack ID and original accent. Pass host keys and translated
    names to [`theme_picker::show_packs`](../../crates/flieder-egui/src/theme_picker.rs).
    Several packs can share a seed. If the chosen pack disappears, keep

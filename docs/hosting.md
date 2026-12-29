@@ -7,9 +7,10 @@ are supported in egui applications, including greluc products.
 
 ## Typography
 
-Use Noto Sans Regular and SemiBold in every desktop profile. Enable
-`noto-sans` on the egui adapter. Call `typography::install` on the host's
-font definitions and `typography::apply` on each style. Keep script fallbacks
+Use Noto Sans Regular and SemiBold in every desktop profile. If the host
+already supplies the faces, use `typography::install_host` with their
+registered names. Otherwise enable `noto-sans` and call `typography::install`.
+Call `typography::apply` on each baseline style. Keep script fallbacks
 and fixed-width data faces. Change the palette independently of typography.
 Include the font licence in the distributed application.
 
@@ -19,7 +20,10 @@ Install `appearance::install(&context)` once per egui context alongside the
 font setup. Start with `Preference::System` unless a choice is stored.
 Call `preference.resolve(system, Mode::Dark)` whenever the system changes.
 Keep the preference separate from the resolved result. Forced platform
-colours take precedence. Use `Density::for_input` for all available inputs.
+colours take precedence. Use `Preference::resolve_report` for distinct
+unreported and neutral schemes. Apply [system reports](design/system.md)
+independently of the chosen colours. Resolve [control size](design/density.md)
+with `DensityPreference::resolve` and simultaneous capabilities.
 Before creating panels, apply the chosen style to each affected view.
 Repeat on palette, mode, density or motion changes, including live reloads.
 Pass the same palette to primary actions, notices and custom painting.
