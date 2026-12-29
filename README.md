@@ -63,4 +63,4 @@ Report problems using the [security policy](SECURITY.md) or public issue forms a
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for the code.
 Retain the [Noto Sans licence](crates/flieder-egui/assets/noto-sans/OFL.txt)
-and [Tabler notice](icons/tabler/LICENSE) with those assets.
+and [Tabler notice](crates/flieder-egui/assets/tabler/LICENSE) with those assets.

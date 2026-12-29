@@ -9,7 +9,7 @@ use flieder_egui_integrations::icons;
 
 #[test]
 fn shared_outlines_take_the_current_ink_at_multiple_scales() -> Result<(), String> {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../icons/tabler");
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../flieder-egui/assets/tabler");
     let mut count = 0;
     for file in fs::read_dir(directory).map_err(|error| error.to_string())? {
         let file = file.map_err(|error| error.to_string())?.path();

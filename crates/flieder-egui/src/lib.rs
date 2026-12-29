@@ -6,6 +6,8 @@ mod control_layout;
 pub mod density_picker;
 pub mod dialog;
 mod field;
+#[cfg(feature = "icons")]
+pub mod icons;
 pub mod mode_picker;
 mod notice;
 pub mod progress;

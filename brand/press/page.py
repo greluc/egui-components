@@ -11,7 +11,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from .structure import marked
 
 ROOT = Path(__file__).resolve().parents[2]
-ICONS = ROOT / "icons" / "tabler"
+ICONS = ROOT / "crates" / "flieder-egui" / "assets" / "tabler"
 WIDTH, HEIGHT = A4
 MARGIN = 52
 MEASURE = WIDTH - 2 * MARGIN

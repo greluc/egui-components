@@ -42,7 +42,7 @@ impl<'report> Studio<'report> {
         let mut fonts = FontDefinitions::default();
         typography::install(&mut fonts);
         cc.egui_ctx.set_fonts(fonts);
-        let info = icons::glyph(include_bytes!("../../../../icons/tabler/info-circle.svg"))?;
+        let info = icons::glyph(include_bytes!("../../../flieder-egui/assets/tabler/info-circle.svg"))?;
         cc.egui_ctx.add_glyph_rasterizer(info.into_rasterizer(INFO));
         cc.egui_ctx.all_styles_mut(typography::apply);
         appearance::install(&cc.egui_ctx);
