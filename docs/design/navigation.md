@@ -128,6 +128,35 @@ use egui's default fonts. Verify the application's actual fonts, clipping,
 native focus order, platform menu integration and reader announcements on
 the target devices before adoption.
 
+## Host-rendered panel tabs
+
+Use `Bar::panel_tabs` inside the render callback of
+[`tiles::hosted`](integrations.md) when the window owns its tab order.
+Enable `tiles` to use that adapter. The title row itself only needs
+`flieder-egui`. Supply `Item::tab` with a stable host key and the full
+translated title. The row scrolls horizontally when the titles exceed
+its width. The view retains the same tab IDs as it changes size.
+
+Consume F6 and Shift+F6 at window level. When the destination is this
+group, call `bar.focus_item(ui, active)` immediately before drawing
+`bar.panel_tabs(ui, active)`. Route `Event::Select` through the host's
+existing activation logic. A separate `Event::Drag(key)` identifies
+the dragged tab, which can differ from the active pane. Before calling
+`tree.ui`, map each pane key to `tile_id.egui_id(tree.id())`. Set the
+matching ID with `ui.set_dragged_id` on a drag request. Only use
+`UiResponse::DragStarted` when dragging the rendered pane itself.
+
+The host still owns release outside the viewport, cancellation, window
+placement, focus order, restoring the arrangement and a keyboard route to
+move panels. Keep its separator and drop-preview policy. There is no
+additional dock tree or window manager.
+
+The [panel tests](../../crates/flieder-egui/tests/panel_tabs.rs) exercise
+a real tile tree with an initially inactive drag source and cancellation.
+They check the selected tab, focus, AccessKit identity and visibility to
+half a physical pixel at 1.25, 1.5, 1.75 and 2 pixels per point. Run
+`cargo test --locked -p flieder-egui --features tiles --test panel_tabs --test tiles`.
+
 ## Fixed dock groups
 
 Enable the `dock` feature of `flieder-egui` for the

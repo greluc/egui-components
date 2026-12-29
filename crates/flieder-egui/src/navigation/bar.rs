@@ -3,7 +3,7 @@ use egui::{AsIdSalt, Id, InnerResponse, Key, Memory, Pos2, Rect, Response, Ui, U
 
 use super::item::{self, Kind};
 use super::menu::Menu;
-use super::strip::{MenuSpace, Strip};
+use super::strip::{MenuSpace, Presentation, Strip};
 use super::target::Target;
 use super::tile::{self, Tile};
 use super::{Event, Item, keyboard};
@@ -27,23 +27,42 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
 
     /// Shows the current selection and returns a request to change tabs or invoke a command.
     pub fn tabs(self, ui: &mut Ui, selected: K) -> Option<Event<K>> {
-        self.show(ui, Role::TabList, Some(selected), None)
+        self.show(ui, Role::TabList, Some(selected), Presentation::Overflow)
+    }
+
+    /// Keeps draggable panel titles in a scrollable row and reports the dragged key.
+    /// The host owns pane selection, drag IDs, drop policy and window focus order.
+    pub fn panel_tabs(self, ui: &mut Ui, selected: K) -> Option<Event<K>> {
+        self.show(ui, Role::TabList, Some(selected), Presentation::Panels)
+    }
+
+    /// Routes a host focus request to an enabled title before drawing its row.
+    pub fn focus_item(&self, ui: &Ui, key: K) {
+        if ui.is_enabled()
+            && ui.memory(|mem| mem.allows_interaction(ui.layer_id()))
+            && self
+                .items
+                .iter()
+                .any(|entry| entry.key == key && entry.enabled)
+        {
+            keyboard::focus(ui, item::id(self.id, key));
+        }
     }
 
     /// Draws the in-window menu bar with F10, Alt and mnemonic navigation.
     pub fn menu_bar(self, ui: &mut Ui) -> Option<Event<K>> {
-        self.show(ui, Role::MenuBar, None, None)
+        self.show(ui, Role::MenuBar, None, Presentation::Overflow)
     }
 
     /// Wraps complete titles when space permits and scrolls a single row otherwise.
     /// Reserve room for at least one menu row in addition to the fixed and work areas.
     pub fn responsive_menu_bar(self, ui: &mut Ui, space: MenuSpace) -> Option<Event<K>> {
-        self.show(ui, Role::MenuBar, None, Some(space))
+        self.show(ui, Role::MenuBar, None, Presentation::Titles(space))
     }
 
     /// Shows a named command region and accepts an unhandled F6 to focus it.
     pub fn toolbar(self, ui: &mut Ui) -> Option<Event<K>> {
-        self.show(ui, Role::Toolbar, None, None)
+        self.show(ui, Role::Toolbar, None, Presentation::Overflow)
     }
 
     /// Attaches a context menu to a focusable control drawn every frame.
@@ -90,7 +109,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         ui: &mut Ui,
         role: Role,
         selected: Option<K>,
-        space: Option<MenuSpace>,
+        presentation: Presentation,
     ) -> Option<Event<K>> {
         let mut menu = Menu::take(ui, self.id);
         if self.items.is_empty() {
@@ -105,7 +124,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 if !ui.is_enabled() || !ui.memory(|m| m.allows_interaction(ui.layer_id())) {
                     menu = Menu::default();
                 } else if role == Role::MenuBar {
-                    menu.keys(ui, &self, space.is_some());
+                    menu.keys(ui, &self, matches!(presentation, Presentation::Titles(_)));
                 } else if role == Role::Toolbar
                     && let Some(stop) = self.stop(ui, None)
                     && keyboard::take(ui, Key::F6)
@@ -113,17 +132,20 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                     keyboard::focus(ui, stop);
                 }
                 let mut strip = Strip::measure(ui, self.items, role);
-                if let Some(space) = space {
-                    return strip.responsive(ui, self.id, space, |ui, strip| {
-                        self.row(ui, strip, selected, &mut menu, true)
-                    });
-                }
-                strip.arrange(f32::INFINITY);
-                if strip.size.x > ui.available_width() {
-                    self.overflow(ui, selected, &strip.layout, &mut menu)
-                } else {
-                    self.row(ui, strip, selected, &mut menu, false)
-                }
+                let space = match presentation {
+                    Presentation::Overflow => {
+                        strip.arrange(f32::INFINITY);
+                        if strip.size.x > ui.available_width() {
+                            return self.overflow(ui, selected, &strip.layout, &mut menu);
+                        }
+                        return self.row(ui, strip, selected, &mut menu, presentation);
+                    }
+                    Presentation::Titles(space) => Some(space),
+                    Presentation::Panels => None,
+                };
+                strip.responsive(ui, self.id, space, |ui, strip| {
+                    self.row(ui, strip, selected, &mut menu, presentation)
+                })
             })
             .inner;
         menu.store(ui, self.id);
@@ -161,6 +183,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             rect,
             stop: Some(id),
             role: Role::Button,
+            draggable: false,
         };
         let response = tile.show(ui, target, &trigger, None);
         if response.clicked() || (response.has_focus() && keyboard::take(ui, Key::ArrowDown)) {
@@ -186,7 +209,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         strip: Strip,
         selected: Option<K>,
         menu: &mut Menu,
-        responsive: bool,
+        presentation: Presentation,
     ) -> Option<Event<K>> {
         let Strip {
             buttons,
@@ -202,7 +225,8 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         }
         let (_, strip) = ui.allocate_space(size);
         let extent = egui::vec2(ui.clip_rect().width(), size.x);
-        let resized = responsive && menu.title_extent.replace(extent) != Some(extent);
+        let scrollable = !matches!(presentation, Presentation::Overflow);
+        let resized = scrollable && menu.title_extent.replace(extent) != Some(extent);
         let moved = keyboard::navigate(ui, self.id, self.items, false);
         let access = (role == Role::MenuBar && menu.open.is_none())
             .then(|| keyboard::access(ui, self.id, self.items))
@@ -219,6 +243,8 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 rect,
                 stop,
                 role: item.role(role),
+                draggable: matches!(presentation, Presentation::Panels)
+                    && matches!(item.kind, Kind::Tab),
             };
             let response = tile.show(ui, target, item, selected);
             if let Some(label) = item.close {
@@ -234,13 +260,21 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 tile::separator(ui, rect, layout.size.gap, false);
             }
             let activated = response.clicked() || access == Some(id);
-            if responsive
+            if scrollable
                 && ((resized && response.has_focus()) || activated || menu.open == Some(id))
             {
                 super::strip::reveal(ui, rect);
             }
-            if let Some(children) = item.child(id) {
-                menu.title(ui, &response, &children, activated, responsive);
+            if response.drag_started() {
+                event = Some(Event::Drag(item.key));
+            } else if let Some(children) = item.child(id) {
+                menu.title(
+                    ui,
+                    &response,
+                    &children,
+                    activated,
+                    matches!(presentation, Presentation::Titles(_)),
+                );
                 ui.ctx()
                     .accesskit_node_builder(id, |node| node.set_expanded(menu.open == Some(id)));
                 if menu.open == Some(id) {

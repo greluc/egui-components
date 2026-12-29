@@ -282,6 +282,7 @@ pub(super) fn back(ui: &mut Ui, layout: &ControlLayout, bar: Id, name: &str) -> 
         rect,
         stop: None,
         role: Role::MenuItem,
+        draggable: false,
     };
     let item = Item::command((), name);
     let response = tile.show(ui, target, &item, None);
@@ -316,6 +317,7 @@ pub(super) fn close(
         rect,
         stop: None,
         role: Role::Button,
+        draggable: false,
     };
     let response = tile.show(ui, target, &button, None);
     let mark = Rect::from_center_size(rect.center(), Vec2::splat(layout.font.size * 0.75));

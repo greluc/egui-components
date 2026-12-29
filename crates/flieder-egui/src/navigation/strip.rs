@@ -26,6 +26,13 @@ pub struct MenuSpace {
     pub content_height: f32,
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Presentation {
+    Overflow,
+    Titles(MenuSpace),
+    Panels,
+}
+
 pub(super) struct Button {
     pub tile: Tile,
     pub offset: Vec2,
@@ -84,19 +91,25 @@ impl Strip {
         mut self,
         ui: &mut Ui,
         id: egui::Id,
-        space: MenuSpace,
+        space: Option<MenuSpace>,
         draw: impl FnOnce(&mut Ui, Self) -> R,
     ) -> R {
-        let width = space.available.x.min(ui.available_width()).max(0.0);
-        let budget = space.available.y.min(ui.available_height())
-            - space.fixed_height.max(0.0)
-            - space.content_height.max(self.layout.minimum.y)
-            - ui.spacing().item_spacing.y;
-        self.arrange(width);
-        if self.size.x <= width && (self.size.y <= budget || self.size.y <= self.layout.minimum.y) {
-            return draw(ui, self);
+        let mut width = ui.available_width().max(0.0);
+        if let Some(space) = space {
+            width = space.available.x.min(width).max(0.0);
+            let budget = space.available.y.min(ui.available_height())
+                - space.fixed_height.max(0.0)
+                - space.content_height.max(self.layout.minimum.y)
+                - ui.spacing().item_spacing.y;
+            self.arrange(width);
+            if self.size.x <= width && self.size.y <= budget {
+                return draw(ui, self);
+            }
         }
         self.arrange(f32::INFINITY);
+        if self.size.x <= width {
+            return draw(ui, self);
+        }
         ScrollArea::horizontal()
             .id_salt(id.with("titles"))
             .min_scrolled_width(0.0)

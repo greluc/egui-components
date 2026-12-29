@@ -281,6 +281,7 @@ impl Menu {
                 rect,
                 stop,
                 role: item.role(Role::Menu),
+                draggable: false,
             };
             let response = tile.show(ui, target, &entry, selected);
             if let Some(label) = item.close {
@@ -291,6 +292,7 @@ impl Menu {
                     rect,
                     stop: None,
                     role: Role::MenuItem,
+                    draggable: false,
                 };
                 let mut command = Item::command((), label);
                 command.enabled = item.enabled;
