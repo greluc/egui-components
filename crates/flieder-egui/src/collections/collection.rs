@@ -11,6 +11,12 @@ pub(super) enum Kind {
     Tree,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum RowStyle {
+    Plain,
+    Striped,
+}
+type Decorate<'a> = &'a dyn for<'text> Fn(usize, usize, &'text str) -> super::Cell<'text>;
 type RowName<'a> = &'a dyn Fn(&[&str]) -> String;
 
 /// A named virtual view with one keyboard focus stop.
@@ -23,6 +29,8 @@ pub struct Collection<'a> {
     pub(super) removable: bool,
     pub(super) menu: bool,
     pub(super) cells: bool,
+    pub(super) decorate: Option<Decorate<'a>>,
+    pub(super) stripe: RowStyle,
     pub(super) row_name: Option<RowName<'a>>,
     label: &'a str,
 }
@@ -74,6 +82,8 @@ impl<'a> Collection<'a> {
             menu: false,
             cells: false,
             row_name: None,
+            decorate: None,
+            stripe: RowStyle::Plain,
             label,
         }
     }
@@ -107,6 +117,19 @@ impl<'a> Collection<'a> {
     /// Moves table focus between cells with Left and Right while selection stays on rows.
     pub const fn cell_navigation(mut self) -> Self {
         self.cells = matches!(self.kind, Kind::Table);
+        self
+    }
+
+    /// Supplies a visual caption for visible table cells by row and column.
+    /// The original text remains available for search, spoken names and sorting.
+    pub const fn decorate(mut self, draw: Decorate<'a>) -> Self {
+        self.decorate = Some(draw);
+        self
+    }
+
+    /// Alternates resting rows and draws one bottom rule per unselected row.
+    pub const fn striped(mut self) -> Self {
+        self.stripe = RowStyle::Striped;
         self
     }
 

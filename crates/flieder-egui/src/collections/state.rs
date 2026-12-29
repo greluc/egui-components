@@ -91,6 +91,17 @@ impl<K: Copy + Eq + Hash> State<K> {
         &mut self,
         nodes: impl IntoIterator<Item = (K, usize)>,
     ) -> Result<(), DataError> {
+        self.set_loaded_tree(nodes.into_iter().map(|(key, depth)| (key, depth, false)))
+    }
+
+    /// Sets loaded nodes in preorder with a branch flag for children supplied on expansion.
+    ///
+    /// # Errors
+    /// Returns an error for duplicate keys or a missing parent, leaving the view unchanged.
+    pub fn set_loaded_tree(
+        &mut self,
+        nodes: impl IntoIterator<Item = (K, usize, bool)>,
+    ) -> Result<(), DataError> {
         let rows = Projection::from_preorder(nodes)?;
         self.update(|state| state.rows = rows);
         Ok(())
@@ -168,6 +179,7 @@ impl<K: Copy + Eq + Hash> State<K> {
     /// Expands or collapses a branch without discarding its selected descendants.
     pub fn set_expanded(&mut self, key: K, expanded: bool) {
         if expanded != self.is_expanded(key) {
+            let current = self.current();
             self.update(|state| {
                 if expanded {
                     state.expanded.insert(key);
@@ -175,6 +187,13 @@ impl<K: Copy + Eq + Hash> State<K> {
                     state.expanded.remove(&key);
                 }
             });
+            if !expanded
+                && current.is_some_and(|active| self.rows.find(active).is_none())
+                && let Some(parent) = self.rows.find(key)
+            {
+                self.index = parent;
+                self.viewport.reveal = true;
+            }
         }
     }
 

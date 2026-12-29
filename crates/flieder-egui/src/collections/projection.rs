@@ -83,13 +83,13 @@ impl<K: Copy + Eq + Hash> Projection<K> {
     }
 
     pub(super) fn from_preorder(
-        data: impl IntoIterator<Item = (K, usize)>,
+        data: impl IntoIterator<Item = (K, usize, bool)>,
     ) -> Result<Self, DataError> {
         let data = data.into_iter();
         let mut keys = HashSet::with_capacity(data.size_hint().0);
         let mut entries: Vec<Entry<K>> = Vec::with_capacity(data.size_hint().0);
         let mut path = Vec::new();
-        for (key, depth) in data {
+        for (key, depth, branch) in data {
             if !keys.insert(key) {
                 return Err(DataError::DuplicateKey);
             }
@@ -106,7 +106,7 @@ impl<K: Copy + Eq + Hash> Projection<K> {
                 key,
                 parent: path.last().copied(),
                 depth,
-                branch: false,
+                branch,
             });
             path.push(key);
         }

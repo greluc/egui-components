@@ -215,6 +215,16 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
     }
 
     fn background(&self, ui: &Ui) -> Color32 {
+        if self.view.stripe == super::collection::RowStyle::Striped && !self.selected {
+            if self.index % 2 == 1 {
+                ui.painter()
+                    .rect_filled(self.rect, 0, ui.visuals().faint_bg_color);
+            }
+            ui.painter().line_segment(
+                [self.rect.left_bottom(), self.rect.right_bottom()],
+                ui.visuals().widgets.noninteractive.bg_stroke,
+            );
+        }
         if self.selected {
             let pack = ViewTheme::controls(ui.stack());
             let mut marker = self.rect;
@@ -273,7 +283,12 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             .columns
             .get(index)
             .is_some_and(|column| column.numeric);
-        self.layout.text(ui, &response, label, rect, ink, numeric);
+        if let Some(decorate) = self.view.decorate {
+            let text = decorate(self.index, index, label).caption();
+            self.layout.text(ui, &response, &text, rect, ink, numeric);
+        } else {
+            self.layout.text(ui, &response, label, rect, ink, numeric);
+        }
     }
 
     fn disclosure(
