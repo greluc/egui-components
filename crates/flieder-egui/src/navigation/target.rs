@@ -3,7 +3,7 @@ use egui::{Align, Id, Key, Modifiers, Rect, Response, Sense, Ui, WidgetInfo};
 use flieder_design::metrics;
 
 use super::Item;
-use super::item::Kind;
+use super::item::{Kind, Reason};
 use crate::ViewTheme;
 
 #[derive(Clone, Copy)]
@@ -54,7 +54,7 @@ impl Target {
             if let Some(shortcut) = item.shortcut {
                 node.set_keyboard_shortcut(shortcut);
             }
-            if let Some(reason) = item.reason {
+            if let Some(Reason::Inline(reason) | Reason::Tooltip(reason)) = item.reason {
                 node.set_description(reason);
             }
             if let Some(key) = item.access {

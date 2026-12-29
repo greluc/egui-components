@@ -105,6 +105,40 @@ point, text up to 300%, fractional widths and resizing with a menu open.
 They include synthetic touch, mouse, keyboard and AccessKit input.
 The default `menu_bar`, tab and toolbar overflow trigger remains available.
 
+## Open without selecting a command
+
+By default, opening a menu focuses its first eligible command. For a
+pointer or touch opening that waits for a deliberate choice, call
+`Bar::without_pointer_preselection()` on each menu bar and context menu.
+No optional feature is required.
+
+- The title retains focus. Enter closes the menu. Moving the pointer
+  to another title switches to it without selecting a command.
+- Secondary click and long press focus the context menu itself. Enter
+  leaves it open without activating the opener or any command.
+- Down or Up enters at the first or last eligible item. A direct click
+  or tap chooses a command. Escape returns to the opener.
+- Keyboard and assistive opening keep the usual command focus.
+  `focus_disabled()` and [tooltip reasons](disabled-commands.md)
+  can be added independently.
+
+`context_menu` recognises the source of the request. When supplying the
+anchor yourself, use `context_menu_for` with `MenuPlace::Pointer(point)`
+or `MenuPlace::Keyboard(rect)` from `flieder_egui::collections`.
+Keep the opener and menu ID stable and pass `None` on subsequent frames.
+The point-only methods treat an explicit point as a pointer request.
+See the [table example](collection-selection.md#cell-navigation-and-row-names)
+and [input tests](../../crates/flieder-egui/tests/pointer_menus.rs).
+
+Windows comparisons used isolated exports of Spurwerk #396 (`c856b6ba`)
+and #397 (`3c8d9be5`). They passed 19 and 11 original menu kit tests
+respectively and ten application menu checks on #396. Both exports also
+exercised the Flieder options with the host's catalogue and fonts in
+German and British English, at 100% and 300% text with five bundled
+themes and one personal profile. All 48 combinations passed. The #396
+comparison included the localised Undo reason and a table menu. The
+#397 model omitted the reason. All inputs were simulated.
+
 ## Commands and keys
 
 Pass the same command keys to `Bar::menu_bar`, `Bar::toolbar` and

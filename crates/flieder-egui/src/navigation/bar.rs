@@ -1,5 +1,7 @@
 use egui::accesskit::{HasPopup, Role};
-use egui::{AsIdSalt, Id, InnerResponse, Key, Memory, Pos2, Rect, Response, Ui, UiBuilder};
+use egui::{
+    AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Ui, UiBuilder,
+};
 
 use super::item::{self, Kind};
 use super::menu::Menu;
@@ -8,6 +10,7 @@ use super::target::Target;
 use super::tile::{self, Tile};
 use super::{ContextMenuOutcome, Event, Item, keyboard};
 use crate::ControlLayout;
+use crate::collections::MenuPlace;
 
 /// One labelled group with a single keyboard tab stop.
 #[derive(Clone, Copy, Debug)]
@@ -16,7 +19,8 @@ pub struct Bar<'a, K> {
     pub(super) id: Id,
     pub(super) name: &'a str,
     pub(super) items: &'a [Item<'a, K>],
-    pub(super) focus_disabled: bool,
+    focus_disabled: bool,
+    pub(super) preselect: bool,
 }
 
 impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
@@ -28,12 +32,20 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             name,
             items,
             focus_disabled: false,
+            preselect: true,
         }
     }
 
     /// Includes disabled commands in open menus' focus order without enabling activation.
     pub const fn focus_disabled(mut self) -> Self {
         self.focus_disabled = true;
+        self
+    }
+
+    /// Keeps focus on the title or context menu after a pointer or touch opening.
+    /// Keyboard and assistive opening still focus the first eligible item.
+    pub const fn without_pointer_preselection(mut self) -> Self {
+        self.preselect = false;
         self
     }
 
@@ -99,12 +111,24 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
 
     /// Reports whether a context menu remains open, closes or returns a choice.
     /// Pass the anchor once and keep the same opener and menu ID while open.
+    /// An explicit point counts as a pointer request. Use [`Self::context_menu_for`] for mixed input.
     /// Call [`crate::navigation::close_context_menu`] before switching views.
     pub fn context_menu_outcome_at(
         self,
         ui: &Ui,
         opener: &Response,
         request: Option<Pos2>,
+    ) -> ContextMenuOutcome<K> {
+        self.context_menu_for(ui, opener, request.map(MenuPlace::Pointer))
+    }
+
+    /// Preserves the input source when opening a context menu for a row or canvas.
+    /// Pass the placement once, then `None` with the same opener and menu ID while open.
+    pub fn context_menu_for(
+        self,
+        ui: &Ui,
+        opener: &Response,
+        request: Option<MenuPlace>,
     ) -> ContextMenuOutcome<K> {
         self.show_context(ui, opener, || request)
     }
@@ -113,7 +137,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         self,
         ui: &Ui,
         opener: &Response,
-        position: impl FnOnce() -> Option<Pos2>,
+        position: impl FnOnce() -> Option<MenuPlace>,
     ) -> ContextMenuOutcome<K> {
         let mut menu = Menu::take(ui, self.id);
         if !opener.enabled()
@@ -123,7 +147,13 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             return ContextMenuOutcome::Closed;
         }
         if let Some(position) = position() {
-            menu.open_context(opener.id, self.menu_stop(ui, None), position);
+            let start = if !self.preselect && matches!(position, MenuPlace::Pointer(_)) {
+                keyboard::focus(ui, Menu::popup_id(opener.id));
+                None
+            } else {
+                self.menu_stop(ui, None)
+            };
+            menu.open_context(opener.id, start, position.anchor());
         }
         if let Some(event) = menu.show(ui, opener, self, None) {
             return ContextMenuOutcome::Chosen(event);
@@ -218,8 +248,15 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             draggable: false,
         };
         let response = tile.show(ui, target, &trigger, None);
-        if response.clicked() || (response.has_focus() && keyboard::take(ui, Key::ArrowDown)) {
-            menu.toggle(id, menu.collapsed);
+        if response.clicked()
+            || (menu.open != Some(id) && response.has_focus() && keyboard::take(ui, Key::ArrowDown))
+        {
+            let start = if !self.preselect && response.clicked_by(PointerButton::Primary) {
+                None
+            } else {
+                menu.collapsed
+            };
+            menu.toggle(id, start);
         }
         ui.ctx().accesskit_node_builder(id, |node| {
             node.set_has_popup(HasPopup::Menu);
@@ -299,7 +336,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             }
             if response.drag_started() {
                 event = Some(Event::Drag(item.key));
-            } else if let Some(children) = item.child(id, self.focus_disabled) {
+            } else if let Some(children) = self.child(item) {
                 menu.title(
                     ui,
                     &response,
@@ -326,14 +363,26 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         }
     }
 
+    pub(super) fn child(&self, item: &Item<'a, K>) -> Option<Self> {
+        if item.enabled
+            && let Kind::Submenu(items) = item.kind
+        {
+            Some(Self {
+                id: item::id(self.id, item.key),
+                name: item.label,
+                items,
+                ..*self
+            })
+        } else {
+            None
+        }
+    }
+
     pub(super) fn submenu(&self, id: Id) -> Option<Self> {
-        self.items.iter().find_map(|item| {
-            if item::id(self.id, item.key) == id {
-                item.child(id, self.focus_disabled)
-            } else {
-                None
-            }
-        })
+        self.items
+            .iter()
+            .find(|item| item::id(self.id, item.key) == id)
+            .and_then(|item| self.child(item))
     }
 
     pub(super) fn stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {
@@ -344,6 +393,13 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         item.enabled
             || (self.focus_disabled
                 && matches!(item.kind, Kind::Command | Kind::Check(_) | Kind::Radio(_)))
+    }
+
+    pub(super) fn menu_last(&self) -> Option<Id> {
+        self.items
+            .iter()
+            .rfind(|entry| self.menu_eligible(entry))
+            .map(|entry| item::id(self.id, entry.key))
     }
 
     pub(super) fn menu_stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {

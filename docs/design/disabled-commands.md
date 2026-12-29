@@ -6,18 +6,34 @@ Up, Down, Home and End navigation. This also applies when opening a
 submenu or a context menu. On the horizontal strip, focus still skips
 disabled titles, tabs and toolbar buttons.
 
-Use `Item::disabled_with_reason` when the host can explain the obstacle.
-The menu wraps the localised explanation below the caption and shortcut.
-AccessKit keeps the command's name, reports it as disabled and exposes
-the explanation as its description. A host without an explanation can
-use `Item::disabled()` with the same focus policy.
+Choose how to explain a disabled command independently of the focus policy.
+These methods need no optional feature.
+
+| Method | Open menu | AccessKit description |
+| --- | --- | --- |
+| `disabled()` | Caption and optional shortcut | None |
+| `disabled_with_reason(reason)` | Wrap the reason below the caption and shortcut. | The complete reason |
+| `disabled_with_tooltip(reason)` | Show a single tooltip on hover or focus. | The complete reason, even when the tooltip is closed |
+
+Use the host's localised reason for both output paths. The tooltip keeps
+the same row dimensions as `disabled()` and never takes focus. When the
+pointer and focus are on different explained commands, the pointer takes
+precedence. Moving both away or closing the menu removes the tooltip.
+Enable `Bar::focus_disabled()` for keyboard access to the explanation.
+
+The tooltip uses the current view's text size and colours. It wraps
+beside, above or below the menu. A short viewport can make the command
+list scroll to leave room for the explanation. If even one target and
+the complete explanation cannot fit together, the menu takes priority.
+Keep reasons concise and make longer instructions available elsewhere.
+Choose the inline version when a reason must always be visible.
 
 ```rust
 use flieder_egui::navigation::Item;
 
 fn unavailable_save<'a>(name: &'a str, key: egui::Key, reason: Option<&'a str>) -> Item<'a, u8> {
     let save = Item::command(2, name).access_key(key);
-    reason.map_or_else(|| save.disabled(), |text| save.disabled_with_reason(text))
+    reason.map_or_else(|| save.disabled(), |text| save.disabled_with_tooltip(text))
 }
 ```
 
@@ -28,7 +44,30 @@ action. Enter, Space, a mnemonic, a pointer click and an assistive click
 leave the menu open without dispatch. The host must also check command
 availability when handling its own global shortcuts.
 
-## Verification
+In Spurwerk #396, pass `MenuItem.obstacle.as_deref()` as the reason. In
+#397 pass `None`. This mapping works for the commands in a context menu
+as well. The tooltip option is absent from `flieder-egui` 0.4.1.
+
+## Tooltip verification
+
+The [tooltip tests](../../crates/flieder-egui/tests/reason_tooltip.rs)
+check the menu bar and context menu with simulated pointer, keyboard and
+AccessKit input. They inspect focus, the description, the tooltip label
+and painted text on Windows with egui 0.38.1. The context cases use
+German and British English, all four modes, reduced motion, 300% text
+and 400 × 300 logical points at two pixels per point. They place the
+menu at the four corners, in the centre and at two off-centre positions.
+
+```powershell
+cargo test --locked -p flieder-egui --test reason_tooltip
+cargo test --locked -p flieder-egui --features noto-sans --test reason_tooltip
+```
+
+These headless checks use egui's default fonts and the optional Noto Sans
+faces respectively. They do not measure screen reader speech or native
+window behaviour.
+
+## Inline verification
 
 The [public tests](../../crates/flieder-egui/tests/disabled_commands.rs)
 check the default and optional policies, disabled semantics, focus and
@@ -48,7 +87,7 @@ Spurwerk revisions with their locked dependencies. The command was
 
 Two temporary test hosts used the corresponding `MenuItem`, `Kit::install`
 and bundled German and British English catalogues with egui 0.38.1 and
-the Flieder source. Both compiled the example above. Each passed all
+the Flieder source. Both used `disabled_with_reason`. Each passed all
 16 combinations of the two languages, four Flieder modes and 100% and
 300% text at 400 × 300 logical points and two pixels per point.
 
