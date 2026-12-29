@@ -4,6 +4,21 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.5.1
+
+### Added
+
+- Open a scrollable explanation with F1 or a separate help button when a
+  disabled command's tooltip cannot fit beside the menu. Escape and Close
+  return focus to the same command. Supply translated button names with
+  `Bar::reason_actions`. Existing tooltip calls need no new feature.
+
+### Upgrade
+
+- Pin `flieder-design`, `flieder-i18n` and `flieder-egui` together at 0.5.1.
+  External dependencies and Rust minima are unchanged. See the
+  [consumer checks and rollback](docs/design/verification.md#flieder-ui-051).
+
 ## 0.5.0
 
 ### Added

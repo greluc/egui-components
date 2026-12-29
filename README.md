@@ -10,7 +10,11 @@ See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
 
-**Flieder UI 0.5.0** adds [editable forms](docs/design/form-dialog.md),
+**Flieder UI 0.5.1** adds [scrollable explanations](docs/design/disabled-commands.md)
+for disabled menu commands when their tooltips cannot fit. See the
+[upgrade checks](docs/design/verification.md#flieder-ui-051).
+
+**Flieder UI 0.5.0** added [editable forms](docs/design/form-dialog.md),
 [shortcut recording and search](docs/design/shortcut-settings.md),
 [settings and feedback](docs/design/settings-and-feedback.md) and
 [cell navigation](docs/design/collection-selection.md#cell-navigation-and-row-names).
@@ -64,7 +68,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.5.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.5.1", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

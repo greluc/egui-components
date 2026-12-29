@@ -74,7 +74,7 @@ availability when handling its own global shortcuts.
 In Spurwerk #396, pass `MenuItem.obstacle.as_deref()` as the reason. In
 #397 pass `None`. This mapping works for the commands in a context menu
 as well. The tooltip option is available in 0.5.0. The scrollable
-explanation and `reason_actions` require a build containing this change.
+explanation and `reason_actions` require Flieder UI 0.5.1 or later.
 
 ## Tooltip verification
 
