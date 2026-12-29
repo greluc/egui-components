@@ -1,7 +1,8 @@
 use egui::accesskit::{Action, HasPopup, Rect as Bounds, Role};
+use egui::os::OperatingSystem;
 use egui::{
-    AsIdSalt, Button, Frame, Id, Key, Modifiers, Popup, PopupCloseBehavior, Response, ScrollArea,
-    Shape, Style, Ui, UiBuilder, UiKind,
+    AsIdSalt, Button, Frame, Id, Key, KeyboardShortcut, Modifiers, Popup, PopupCloseBehavior,
+    Response, ScrollArea, Shape, Style, Ui, UiBuilder, UiKind,
 };
 use flieder_design::ControlRole;
 
@@ -12,11 +13,13 @@ const ROWS: f32 = 12.0;
 
 impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
     /// Opens a named list at the current choice and returns a key only on confirmation.
+    /// Confirming the current choice returns `Some(selected)`.
     #[must_use]
     pub fn combo(self, ui: &mut Ui, selected: K) -> Option<K> {
         let current = self.items.iter().find(|item| item.key == selected);
         let value = current.map_or("", |item| item.label);
-        let field = Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value));
+        let field =
+            Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value)).with_hint(self.hint);
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");
         let open = Popup::is_id_open(ui.ctx(), popup);
@@ -33,12 +36,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                         .access
                         .is_some_and(|key| input.consume_key(Modifiers::ALT, key))
             });
-        let cancel = enabled
-            && open
-            && ui.input_mut(|input| {
-                input.consume_key(Modifiers::NONE, Key::Escape)
-                    || input.consume_key(Modifiers::NONE, Key::Tab)
-            });
+        let cancel = enabled && open && take_cancel(ui);
         let toggle = response.clicked() || shortcut;
         let mut chosen = None;
         if open && !enabled {
@@ -144,6 +142,14 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         }
         result.inner
     }
+}
+
+fn take_cancel(ui: &Ui) -> bool {
+    ui.input_mut(|input| {
+        input.consume_key(Modifiers::NONE, Key::Escape)
+            || input.consume_key(Modifiers::NONE, Key::Tab)
+    }) || (ui.ctx().os() == OperatingSystem::Mac
+        && crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::COMMAND, Key::Period)))
 }
 
 fn close(field: &Response, popup: Id) {

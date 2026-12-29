@@ -81,6 +81,7 @@ impl<'label, K> Choice<'label, K> {
 pub struct Choices<'items, K> {
     pub(super) id: Id,
     pub(super) label: &'items str,
+    pub(super) hint: Option<&'items str>,
     pub(super) items: &'items [Choice<'items, K>],
     pub(super) bridge: Bridge,
     pub(super) access: Option<Key>,
@@ -92,10 +93,17 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
         Self {
             id,
             label,
+            hint: None,
             items,
             bridge: Bridge::default(),
             access: None,
         }
+    }
+
+    /// Shows a localised hint below the combo box and in its accessible description.
+    pub const fn with_hint(mut self, hint: Option<&'items str>) -> Self {
+        self.hint = hint;
+        self
     }
 
     /// Selects the accessibility bridge explicitly for a custom host.

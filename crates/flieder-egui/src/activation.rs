@@ -22,7 +22,11 @@ impl Action<'_> {
         if !interactive(ui, &response) {
             return false;
         }
-        let triggered = ui.input_mut(|input| {
+        Self::take_shortcut(ui, shortcut) || response.clicked()
+    }
+
+    pub(crate) fn take_shortcut(ui: &Ui, shortcut: KeyboardShortcut) -> bool {
+        ui.input_mut(|input| {
             let Some(index) = input.events.iter().position(|event| matches!(event,
                 Event::Key { key, pressed: true, repeat: false, modifiers, .. }
                     if *key == shortcut.logical_key && modifiers.matches_exact(shortcut.modifiers)
@@ -31,8 +35,7 @@ impl Action<'_> {
             };
             input.events.remove(index);
             true
-        });
-        triggered || response.clicked()
+        })
     }
 }
 
