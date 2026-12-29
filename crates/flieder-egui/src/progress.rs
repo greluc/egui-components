@@ -44,6 +44,20 @@ pub fn meter(ui: &mut Ui, id: Id, name: &str, sample: Option<f32>, text: &str) -
     .inner
 }
 
+fn percentage(fraction: f32) -> f64 {
+    let fraction = if fraction.is_nan() {
+        0.0
+    } else {
+        fraction.clamp(0.0, 1.0)
+    };
+    let whole = (fraction * 100.0).round();
+    if fraction.eq(&(whole / 100.0)) {
+        f64::from(whole)
+    } else {
+        f64::from(fraction) * 100.0
+    }
+}
+
 fn indicator(ui: &mut Ui, fraction: f32, label: &str, name: Option<&str>) -> Response {
     ui.vertical(|ui| {
         let caption = ui.label(label);
@@ -54,11 +68,14 @@ fn indicator(ui: &mut Ui, fraction: f32, label: &str, name: Option<&str>) -> Res
             .desired_width(ui.available_width())
             .corner_radius(0);
         let response = ui.add(bar);
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_min_numeric_value(0.0);
+            node.set_max_numeric_value(100.0);
+            node.set_numeric_value(percentage(fraction));
+        });
         if let Some(task) = name {
             ui.ctx().accesskit_node_builder(response.id, |node| {
                 node.set_label(task);
-                node.set_min_numeric_value(0.0);
-                node.set_max_numeric_value(100.0);
                 node.set_value(label);
             });
             response
