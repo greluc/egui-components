@@ -254,6 +254,26 @@ Check the fit around 600, 840, 1200 and 1600 available logical units. Add naviga
 [Android window size classes](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)
 [WCAG reflow](https://www.w3.org/TR/WCAG22/#reflow)
 
+### Shared edges
+
+Give each shared edge one visible boundary. Use spacing from ‘Alignment and space’ to separate independent groups.
+
+> A list sits on the left, with a preview above details on the right. One frame and a T-shaped divider keep the edges even. Three touching frames double the lines at the join.
+
+#### Join related panes
+
+If the workspace needs a frame, round only its outer corners. Draw a straight divider between adjacent panes. At a T, keep the main line continuous and end the branch flush against it. Keep fills, scroll bars and content clear of the join.
+
+#### Separate cards and tools
+
+Leave a clear gap between framed cards. A toolbar frame already defines its edge. An open toolbar may need one line above the content.
+
+#### Make resizing clear
+
+Extend the invisible target beyond the line. On hover, keyboard focus or drag, highlight that same divider without moving the panes or adding a parallel line. Retain control outlines and the focus treatment in ‘Input and focus’.
+
+Use the border colour and contrast rules in ‘Four modes’. At 100%, 150% and 200% in each mode, check for even strokes and flush joins with no gaps, thick spots or projecting ends. Check that people can find and move the divider by keyboard, pointer and touch.
+
 ### Input and focus
 
 A person may hold a tablet, type on a keyboard and use a mouse during one task. Keep the controls in place when the input changes.
