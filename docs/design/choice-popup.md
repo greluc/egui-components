@@ -34,3 +34,20 @@ full value, access key, expanded state and a single selected preview. See
 at 300% text size in a 400 × 300 point window at two pixels per point, all
 four modes and optional Noto Sans. They inspect egui's AccessKit tree.
 Check native speech separately in each host.
+
+## Spurwerk comparison
+
+An isolated Windows harness passed 24 cases at the same size, zoom and text
+scale. It opened the theme and scale fields in de-DE and en-GB for each of
+the five palettes in #396 (`76d7ee0c`, including Dimmed) and the one bundled
+palette in #397 (`50d6513c`, Dark).
+
+For each export, build its own `crates/theme` and use `default_theme` plus
+`bundled_themes` where available. Map the resolved colours into a Flieder
+palette, install the export's Noto Sans Regular and SemiBold with
+`typography::install_host` and load each language's `settings.ftl` with
+`Options::isolate` set to false as in the host. Use the localised theme
+names and format `settings-scale-percent` for all eight steps from 80 to 200.
+The check covered opening via Alt, window bounds, focused and selected
+options, prefix navigation to 200%, Enter and focus restoration. It used
+the public Flieder control in egui_kittest outside the product.

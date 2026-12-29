@@ -157,6 +157,34 @@ They check the selected tab, focus, AccessKit identity and visibility to
 half a physical pixel at 1.25, 1.5, 1.75 and 2 pixels per point. Run
 `cargo test --locked -p flieder-egui --features tiles --test panel_tabs --test tiles`.
 
+### Workbench comparison
+
+The isolated checks used [both pinned Spurwerk revisions](portable-acceptance.md#isolated-product-comparison)
+on Windows with Rust 1.101.0. On each revision 21 original UI kit tests
+and 18 original workbench and focus-cycle tests passed. Each comparison
+rebuilt the product crates before switching exports. The two revisions
+use identical package names and versions.
+
+```powershell
+cargo test --locked --offline -p spwk-ui-kit --lib -- panel_group::tests tabs::tests menu_bar::tests
+cargo test --locked --offline -p spwk-ui --lib -- docking::focus_cycle::tests workbench::tests::docking
+```
+
+In separate copies, replace only the local `egui_tiles::Behavior` adapter
+in `DockView` with `tiles::hosted`. Pass the same panel minimum, hairline
+gap and selection stroke. Use `Stroke::NONE` outside the viewport.
+Keep the host's `PanelGroup`, input mapping, F6 cycle, release handling
+and window model. Repeat the workbench command. All 18 cases per revision
+also passed this way, including drag, cancellation, release outside the
+window, moving between groups, F6 and restoring an arrangement.
+
+The workbench comparison exercises the adapter with the original host
+headers. The Flieder panel tests exercise the opt-in replacement header.
+See the [tile rendering comparison](tiles-comparison.md) for the
+per-frame output and clipping checks.
+The checks used simulated input and window descriptions. Physical monitor
+moves and platform focus delivery still need native checks.
+
 ## Fixed dock groups
 
 Enable the `dock` feature of `flieder-egui` for the
