@@ -14,6 +14,10 @@ pub enum Error {
     Encoding,
     /// The pack exceeded a resource limit.
     Limit(&'static str),
+    /// A fallback exposes automatic functions disabled in this language.
+    BuiltinFallback,
+    /// A fallback injects shared labels into a separate product namespace.
+    IntegratedFallback,
     /// A named entry was defined twice.
     Duplicate(String),
     /// A requested product value contained no visible text.
@@ -55,6 +59,8 @@ impl fmt::Display for Error {
             Self::Io(error) => error.fmt(f),
             Self::Encoding => f.write_str("Invalid UTF-8"),
             Self::Limit(kind) => write!(f, "Fluent limit exceeded for {kind}"),
+            Self::BuiltinFallback => f.write_str("Fallback enables built-in Fluent functions"),
+            Self::IntegratedFallback => f.write_str("Fallback integrates shared labels"),
             Self::Duplicate(id) => write!(f, "Duplicate entry {id}"),
             Self::Empty(id) => write!(f, "Empty value for {id}"),
             Self::Source { path, line, cause } => write!(f, "{}:{line}: {cause}", path.display()),
@@ -91,6 +97,8 @@ impl std::error::Error for Error {
             Self::Source { cause, .. } => Some(cause.as_ref()),
             Self::Encoding
             | Self::Limit(_)
+            | Self::BuiltinFallback
+            | Self::IntegratedFallback
             | Self::Duplicate(_)
             | Self::Empty(_)
             | Self::Locale(_)

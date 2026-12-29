@@ -22,9 +22,12 @@ let original = labels.location("heading");
 # Ok::<(), flieder_i18n::Error>(())
 ```
 
-Ordinary files reject duplicate definitions. A correction replaces a whole
-message including its attributes, or a whole term. References within the
-same language see the replacement. Use `source(name, text)` when the host
+Ordinary files reject duplicate definitions. A correction can add entries
+or replace a whole message including its attributes, or a whole term.
+Fluent uses one name for `brand` and `-brand`. A correction cannot change
+a message into a term, replace a term with a message, or overwrite a host
+function. References within the same language see the replacement.
+Use `source(name, text)` when the host
 already has the bytes as UTF-8. Prefer `Options::fallback` for another
 locale. Only missing values and attributes consult that chain. A formatting
 error returns no partial text. Use a reviewed application fallback for
@@ -33,12 +36,17 @@ protected terms.
 Choose `builtins(Builtins::None)` to omit NUMBER. Register approved
 functions with `function`. Independently, `shared_labels(SharedLabels::Separate)`
 keeps `label(Message::Apply)` outside the product's message namespace.
-Apply the intended policy to each language in the chain. The existing
-constructors retain their integrated labels and built-ins.
+Configure each fallback before passing it to the next loader. `finish()`
+rejects a fallback that re-enables integrated labels or built-ins disabled
+by the caller. A fallback can be more restrictive. The `try_new` and
+`try_new_with_options` constructors retain integrated labels and built-ins.
 
 Named resources accept up to 64 files of 512 KiB, 20,000 entries of 8 KiB,
 16 nested expressions or calls, 64 KiB of formatted text and eight fallback
 languages. See `sources` for the public limits. File errors include the path
-and one-based line. Use `location` when reporting a format error.
+and one-based line. For a formatting error, use `location("heading")` for
+the value or `attribute_location("heading", "hint")` for its attribute.
+Each returns the entry's starting line in the file supplying that pattern.
+A local translation can supply the value while a fallback supplies its hint.
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

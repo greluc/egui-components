@@ -1,6 +1,6 @@
 //! Resource limits for named Fluent inputs.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use crate::Error;
@@ -27,9 +27,13 @@ pub(crate) struct Sources {
     count: usize,
 }
 
-struct Definition {
-    file: usize,
-    line: usize,
+enum Definition {
+    Function,
+    Pattern {
+        file: usize,
+        line: usize,
+        term: bool,
+    },
 }
 
 impl Sources {
@@ -38,8 +42,41 @@ impl Sources {
     }
 
     pub(super) fn location(&self, id: &str) -> Option<(&Path, usize)> {
-        let entry = self.entries.get(id)?;
-        Some((self.paths.get(entry.file)?.as_path(), entry.line))
+        let key = id.strip_prefix('-').unwrap_or(id);
+        let Definition::Pattern { file, line, term } = self.entries.get(key)? else {
+            return None;
+        };
+        if *term != id.starts_with('-') {
+            return None;
+        }
+        Some((self.paths.get(*file)?.as_path(), *line))
+    }
+
+    pub(super) fn function(&mut self, name: &str) {
+        self.entries.insert(name.to_owned(), Definition::Function);
+    }
+
+    fn define(&mut self, id: &str, line: usize, correction: bool) -> Result<(), Error> {
+        self.count += 1;
+        if self.count > ENTRIES {
+            return Err(Error::Limit("entries"));
+        }
+        // Fluent keys terms, messages and functions by the same unprefixed name.
+        let key = id.strip_prefix('-').unwrap_or(id);
+        let term = id.starts_with('-');
+        let file = self.paths.len();
+        let entry = Definition::Pattern { file, line, term };
+        match self.entries.insert(key.to_owned(), entry) {
+            None => Ok(()),
+            Some(Definition::Pattern {
+                file: original,
+                term: was_term,
+                ..
+            }) if correction && original != file && was_term == term => Ok(()),
+            Some(Definition::Pattern { .. } | Definition::Function) => {
+                Err(Error::Duplicate(id.to_owned()))
+            }
+        }
     }
 
     pub(super) fn check(&self, name: &Path, bytes: usize) -> Result<(), Error> {
@@ -59,7 +96,6 @@ impl Sources {
         correction: bool,
     ) -> Result<(), Error> {
         self.check(path, source.len())?;
-        let mut local = HashSet::new();
         let mut length = 0;
         let mut levels = Vec::new();
         for (index, line) in source.split_inclusive('\n').enumerate() {
@@ -72,22 +108,9 @@ impl Sources {
                 && levels.is_empty()
                 && let Some((id, _)) = line.split_once('=')
             {
-                let id = id.trim_end();
                 length = 0;
-                self.count += 1;
-                if self.count > ENTRIES {
-                    return Err(Error::Limit("entries").at(path, number));
-                }
-                if !local.insert(id) || (!correction && self.entries.contains_key(id)) {
-                    return Err(Error::Duplicate(id.to_owned()).at(path, number));
-                }
-                self.entries.insert(
-                    id.to_owned(),
-                    Definition {
-                        file: self.paths.len(),
-                        line: number,
-                    },
-                );
+                self.define(id.trim_end(), number, correction)
+                    .map_err(|error| error.at(path, number))?;
             }
             length += line.len();
             if length > ENTRY_BYTES {

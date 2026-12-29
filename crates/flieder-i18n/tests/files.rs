@@ -8,6 +8,102 @@ use flieder_i18n::{
 
 const FRENCH: &str = "tests/resources/fr.ftl";
 const FIX: &str = "tests/resources/fix.ftl";
+const CORRECTION: &str = "tests/resources/correction.ftl";
+
+#[test]
+fn corrections_cannot_change_an_entry_kind_or_override_a_function() -> Result<(), Error> {
+    for (loader, file, line) in [
+        (
+            Catalogue::loader("fr", Options::default())?.source("base", "brand = App")?,
+            CORRECTION,
+            1,
+        ),
+        (
+            Catalogue::loader("fr", Options::default())?.source("base", "-heading = Titre")?,
+            FIX,
+            2,
+        ),
+        (
+            Catalogue::loader("fr", Options::default())?
+                .function("UNIT", |_, _| FluentValue::from("m"))?,
+            CORRECTION,
+            2,
+        ),
+    ] {
+        let candidate = loader.correction(file);
+        assert!(
+            matches!(candidate, Err(Error::Source {path, line: n, ..}) if n == line && path == Path::new(file)),
+            "collision in {file} at {line}"
+        );
+    }
+    let candidate = Catalogue::loader("fr", Options::default())?
+        .source("base", "-brand = Appli\ntitle = { -brand }")?
+        .correction(CORRECTION)?
+        .finish()?;
+    assert_eq!(candidate.format("title", None)?, "App", "term correction");
+    assert_eq!(
+        candidate.location("-brand"),
+        Some((Path::new(CORRECTION), 1)),
+        "corrected term"
+    );
+    assert_eq!(
+        candidate.location("brand"),
+        None,
+        "no message with that name"
+    );
+    Ok(())
+}
+
+#[test]
+fn errors_belong_to_the_file_providing_each_pattern() -> Result<(), Error> {
+    let fallback = Catalogue::loader("en", Options::default())?
+        .source(
+            "base.ftl",
+            "# Base\nopen = { missing }\nclose = Close\n    .tip = { missing }",
+        )?
+        .finish()?;
+    let labels = Catalogue::loader(
+        "fr",
+        Options {
+            fallback: Some(fallback),
+            ..Options::default()
+        },
+    )?
+    .source("local.ftl", "open =\n    .tip = Ouvrir\nclose = Fermer")?
+    .finish()?;
+    assert!(
+        matches!(labels.format("open", None), Err(Error::Format { .. })),
+        "invalid fallback"
+    );
+    assert_eq!(
+        labels.location("open"),
+        Some((Path::new("base.ftl"), 2)),
+        "fallback value"
+    );
+    assert!(
+        matches!(
+            labels.attribute("close", "tip", None),
+            Err(Error::Format { .. })
+        ),
+        "invalid tooltip"
+    );
+    assert_eq!(
+        labels.attribute_location("close", "tip"),
+        Some((Path::new("base.ftl"), 3)),
+        "fallback attribute"
+    );
+    assert_eq!(
+        labels.attribute_location("open", "tip"),
+        Some((Path::new("local.ftl"), 1)),
+        "local attribute"
+    );
+    assert_eq!(
+        labels.attribute_location("open", "label"),
+        None,
+        "absent attribute"
+    );
+    Ok(())
+}
 
 #[test]
 fn files_overlay_whole_messages_and_resolve_in_the_same_bundle() -> Result<(), Error> {

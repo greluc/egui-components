@@ -72,7 +72,7 @@ impl Loader {
     /// Registers one explicitly supported Fluent function.
     ///
     /// # Errors
-    /// Rejects names already registered by the host.
+    /// Rejects names already assigned to functions, terms or messages.
     pub fn function<F>(mut self, name: &str, function: F) -> Result<Self, Error>
     where
         F: for<'a> Fn(&[FluentValue<'a>], &FluentArgs<'_>) -> FluentValue<'a>
@@ -83,6 +83,7 @@ impl Loader {
         self.bundle
             .add_function(name, function)
             .map_err(|error| Error::Resource(vec![error]))?;
+        self.sources.function(name);
         Ok(self)
     }
 
@@ -107,7 +108,7 @@ impl Loader {
     /// Replaces entire messages or terms from an explicit UTF-8 correction file.
     ///
     /// # Errors
-    /// Rejects unreadable files, invalid syntax, limit violations and duplicates within the file.
+    /// Rejects invalid files, limit violations, duplicates, type changes and function collisions.
     pub fn correction(self, path: impl AsRef<Path>) -> Result<Self, Error> {
         self.read(path.as_ref(), true)
     }
@@ -181,8 +182,15 @@ impl Loader {
     /// Validates shared labels and returns the immutable language pack.
     ///
     /// # Errors
-    /// Rejects conflicting functions and invalid shared labels.
-    pub fn finish(mut self) -> Result<Catalogue, Error> {
+    /// Rejects conflicting functions, invalid labels and excessive or less restrictive fallbacks.
+    pub fn finish(self) -> Result<Catalogue, Error> {
+        if let Some(fallback) = &self.fallback {
+            fallback.check_fallback(self.shared, self.builtins)?;
+        }
+        self.build()
+    }
+
+    pub(crate) fn build(mut self) -> Result<Catalogue, Error> {
         if self.builtins == Builtins::Standard {
             self.bundle
                 .add_builtins()
@@ -193,6 +201,7 @@ impl Loader {
             &self.locale,
             self.fallback,
             self.shared,
+            self.builtins,
             self.sources,
         )
     }

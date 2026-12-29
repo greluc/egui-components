@@ -82,7 +82,13 @@ assert_eq!(french.format("header", None)?, "Titre corrigé");
 
 For a product namespace with no implicit definitions, select
 `builtins(Builtins::None)` and `shared_labels(SharedLabels::Separate)`
-on each loader. The host can register a specific function and set its
+on each loader, including every fallback. A fallback that enables a
+disabled facility fails at `finish()`. Corrections replace a whole entry
+of the same kind. They cannot replace a function or convert a message to
+a term. Use `location(id)` for a value and `attribute_location(id, name)`
+for the source of a specific attribute in the fallback chain.
+
+The host can register a specific function and set its
 number formatter and isolation independently. A missing reference fails
 formatting, even when a shared control label exists. Keep an approved
 fallback for protected text in the application. See [limits and
