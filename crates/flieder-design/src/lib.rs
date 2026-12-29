@@ -2,6 +2,8 @@
 
 mod contrast;
 mod control_colours;
+mod control_size;
+mod density_preference;
 mod input;
 mod message;
 pub mod metrics;
@@ -19,7 +21,9 @@ mod viewport;
 
 pub use contrast::{ContrastError, Foreground, Surface};
 pub use control_colours::{ControlColours, ControlSurfaces, Focus, Selection};
-pub use input::Input;
+pub use control_size::{ControlRole, ControlSize};
+pub use density_preference::DensityPreference;
+pub use input::{Capabilities, Input};
 pub use message::Message;
 pub use mode::{Mode, Preference};
 pub use palette::Palette;
