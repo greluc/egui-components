@@ -19,7 +19,7 @@ mod setting;
 mod shortcut;
 mod slider;
 
-pub use capture::{CapturedKey, EscapeKey};
+pub use capture::{CapturedKey, EscapeKey, KeyOverlap};
 pub use change::Change;
 pub use choices::{Bridge, Choice, Choices};
 pub use combo::ComboResponse;
