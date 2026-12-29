@@ -1,5 +1,5 @@
 use egui::accesskit::{Role, Toggled};
-use egui::{AsIdSalt, Checkbox, Id, Label, Memory, Ui, UiBuilder};
+use egui::{AsIdSalt, Checkbox, Id, Key, Label, Memory, Ui, UiBuilder};
 use flieder_design::ControlRole;
 
 use super::{option, roving};
@@ -83,6 +83,7 @@ pub struct Choices<'items, K> {
     pub(super) label: &'items str,
     pub(super) items: &'items [Choice<'items, K>],
     pub(super) bridge: Bridge,
+    pub(super) access: Option<Key>,
 }
 
 impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
@@ -93,12 +94,19 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             label,
             items,
             bridge: Bridge::default(),
+            access: None,
         }
     }
 
     /// Selects the accessibility bridge explicitly for a custom host.
     pub const fn bridge(mut self, bridge: Bridge) -> Self {
         self.bridge = bridge;
+        self
+    }
+
+    /// Assigns a localised Alt access key for opening the combo box.
+    pub const fn access_key(mut self, key: Key) -> Self {
+        self.access = Some(key);
         self
     }
 

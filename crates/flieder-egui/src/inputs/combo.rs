@@ -1,4 +1,4 @@
-use egui::accesskit::{Action, HasPopup, Role};
+use egui::accesskit::{Action, HasPopup, Rect as Bounds, Role};
 use egui::{
     AsIdSalt, Button, Frame, Id, Key, Modifiers, Popup, PopupCloseBehavior, Response, ScrollArea,
     Shape, Style, Ui, UiBuilder, UiKind,
@@ -24,19 +24,30 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             ui.input(|input| input.has_accesskit_action_request(response.id, Action::Expand));
         let collapsed =
             ui.input(|input| input.has_accesskit_action_request(response.id, Action::Collapse));
-        let alt_down = response.has_focus()
-            && ui.input_mut(|input| input.consume_key(Modifiers::ALT, Key::ArrowDown));
-        let cancel = open
+        let enabled = response.enabled() && ui.memory(|mem| mem.allows_interaction(ui.layer_id()));
+        let focused = response.has_focus();
+        let shortcut = enabled
+            && ui.input_mut(|input| {
+                (focused && input.consume_key(Modifiers::ALT, Key::ArrowDown))
+                    || self
+                        .access
+                        .is_some_and(|key| input.consume_key(Modifiers::ALT, key))
+            });
+        let cancel = enabled
+            && open
             && ui.input_mut(|input| {
                 input.consume_key(Modifiers::NONE, Key::Escape)
                     || input.consume_key(Modifiers::NONE, Key::Tab)
             });
-        let toggle = response.clicked() || alt_down;
+        let toggle = response.clicked() || shortcut;
         let mut chosen = None;
-        if open && (cancel || collapsed || toggle || !response.enabled()) {
+        if open && !enabled {
+            Popup::close_id(ui.ctx(), popup);
+        } else if open && (cancel || collapsed || toggle) {
             close(&response, popup);
-        } else if response.enabled() && (open || expanded || toggle) {
+        } else if enabled && (open || expanded || toggle) {
             if !open {
+                roving::reset(ui, self.id);
                 Popup::open_id(ui.ctx(), popup);
             }
             chosen = self.list(ui, &response, popup, selected);
@@ -47,7 +58,10 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             node.set_has_popup(HasPopup::Listbox);
             node.set_value(value);
             node.set_expanded(visible);
-            if response.enabled() {
+            if let Some(key) = self.access {
+                node.set_access_key(key.name());
+            }
+            if enabled {
                 node.add_action(if visible {
                     Action::Collapse
                 } else {
@@ -79,23 +93,26 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
 
     fn list(self, parent: &Ui, field: &Response, popup: Id, selected: K) -> Option<K> {
         let style = parent.style().clone();
+        let size = parent.ctx().content_rect().size();
+        let width = field.rect.width().min(size.x);
         let result = Popup::from_response(field)
             .id(popup)
             .open_memory(None)
             .info(ViewTheme::detached_info(parent, UiKind::Popup))
             .accessible_name(self.label)
             .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-            .width(field.rect.width())
+            .width(width)
             .style(move |target: &mut Style| target.clone_from(&style))
             .show(|ui| {
                 let frame = Frame::popup(ui.style());
                 let margin = frame.total_margin().sum();
                 let layout = ControlLayout::new(ui, ControlRole::Action);
-                let height = (ui.ctx().content_rect().height() - margin.y)
+                let height = (size.y - margin.y)
                     .min(ROWS.mul_add(layout.minimum.y + layout.size.gap, -layout.size.gap));
-                ui.set_width((field.rect.width() - margin.x).max(layout.minimum.x));
+                ui.set_width((width - margin.x).max(layout.minimum.x));
                 ScrollArea::vertical()
                     .id_salt(popup)
+                    .min_scrolled_height(0.0)
                     .max_height(height)
                     .animated(false)
                     .show(ui, |ui| {
@@ -111,8 +128,16 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                     .inner
             })?;
         parent.ctx().accesskit_node_builder(popup, |node| {
+            let rect = result.response.rect;
             node.set_role(Role::ListBox);
             node.set_label(self.label);
+            node.set_bounds(Bounds {
+                x0: rect.min.x.into(),
+                y0: rect.min.y.into(),
+                x1: rect.max.x.into(),
+                y1: rect.max.y.into(),
+            });
+            node.set_clips_children();
         });
         if result.inner.is_some() || result.response.should_close() {
             close(field, popup);
@@ -123,21 +148,45 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
 
 fn close(field: &Response, popup: Id) {
     Popup::close_id(&field.ctx, popup);
-    if field.enabled() {
-        field.request_focus();
-    }
+    field.request_focus();
     field.ctx.request_repaint();
 }
 
 fn opener(ui: &mut Ui, value: &str) -> Response {
     let layout = ControlLayout::new(ui, ControlRole::Action);
     let mut size = layout.minimum;
-    size.x = ui.available_width().max(size.x);
+    let bounds = ui.ctx().content_rect().size();
+    size.x = ui.available_width().min(bounds.x).max(size.x);
     let half = ui.spacing().icon_width * 0.25;
     let padding = ui.spacing().button_padding.x + ui.spacing().icon_width;
     ui.spacing_mut().button_padding.x = padding;
-    ui.style_mut().override_font_id = Some(layout.font);
-    let response = ui.add(Button::new(value).wrap().min_size(size));
+    let inset = ui.spacing().button_padding;
+    let height = ui.available_height().min(bounds.y).max(size.y);
+    let text = ui.painter().layout(
+        value.to_owned(),
+        layout.font,
+        ui.visuals().text_color(),
+        padding.mul_add(-2.0, size.x).max(1.0),
+    );
+    let response = if inset.y.mul_add(2.0, text.size().y) <= height {
+        ui.add(Button::new(text).min_size(size))
+    } else {
+        size.y = height;
+        let field = ui.add(Button::new("").min_size(size));
+        let inner = field.rect.shrink2(inset);
+        let mut content = ui.new_child(UiBuilder::new().max_rect(inner));
+        ScrollArea::vertical()
+            .id_salt(field.id)
+            .min_scrolled_height(0.0)
+            .max_height(inner.height())
+            .animated(false)
+            .show(&mut content, |ui| {
+                ui.set_min_size(text.size());
+                ui.painter()
+                    .galley(ui.min_rect().min, text, ui.visuals().text_color());
+            });
+        field
+    };
     let centre = response.rect.right_center() - egui::vec2(padding * 0.5, 0.0);
     let stroke = ui.visuals().widgets.inactive.fg_stroke;
     ui.painter().add(Shape::line(
