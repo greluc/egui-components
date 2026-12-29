@@ -1,11 +1,7 @@
 use egui::accesskit::{Invalid, Live};
-use egui::{
-    Align2, Id, Label, Response, RichText, Stroke, StrokeKind, TextBuffer, TextEdit, Ui, UiBuilder,
-    Widget,
-};
-use flieder_design::ControlRole;
+use egui::{Id, Label, Response, RichText, Stroke, StrokeKind, Ui, UiBuilder, Widget};
 
-use crate::{ControlLayout, ViewTheme};
+use crate::ViewTheme;
 
 /// A visible wrapping label and optional correction for one editable native widget.
 /// The widget must return the response of the focusable control.
@@ -40,18 +36,6 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
     pub const fn with_error(mut self, error: Option<&'copy str>) -> Self {
         self.error = error;
         self
-    }
-}
-
-impl<'copy, 'input> Field<'copy, TextEdit<'input>> {
-    /// Builds a single-line search input with the current density and a permanent label.
-    pub fn search(ui: &Ui, id: Id, label: &'copy str, query: &'input mut dyn TextBuffer) -> Self {
-        let layout = ControlLayout::new(ui, ControlRole::Search);
-        let editor = TextEdit::singleline(query)
-            .font(layout.font)
-            .min_size(layout.minimum)
-            .align(Align2::LEFT_CENTER);
-        Self::new(id, label, editor)
     }
 }
 

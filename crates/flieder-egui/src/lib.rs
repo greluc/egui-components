@@ -20,6 +20,7 @@ mod notice;
 pub mod progress;
 pub mod protected_surface;
 pub mod responsive;
+mod search;
 pub mod segmented;
 pub mod selection;
 pub mod status;
@@ -42,4 +43,5 @@ pub use flieder_design::Density;
 #[cfg(feature = "fluent")]
 pub use flieder_i18n as i18n;
 pub use notice::{Notice, NoticeStyle, Severity};
+pub use search::SearchEvent;
 pub use view_theme::ViewTheme;
