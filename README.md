@@ -10,6 +10,11 @@ See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
 
+The source after 0.3.0 adds [portable themes](docs/portable-themes.md)
+and [Fluent extensions](docs/fluent-extensions.md). Each application can
+edit its own data and keep contributions from other applications intact.
+See the [consumer checks](docs/design/portable-acceptance.md) before adoption.
+
 Apps and websites start in **System**. They use **Dark** when the platform
 supplies no colour scheme. Dark is also the starting edition for templates,
 signatures and PDF exports. You can choose a light edition for paper.

@@ -24,7 +24,9 @@ link = "#B9BCC1"
 
 The stable ID uses ASCII letters, digits, dots, underscores or hyphens.
 Keep IDs unique within the offered set. Treat a display name as plain text.
-All colours use opaque `#RRGGBB`. The loader accepts at most 64 KiB.
+All colours use opaque `#RRGGBB`. Schema 1 accepts at most 64 KiB.
+The [portable format](portable-themes.md) adds versioned extensions in
+schema 2 with a 512 KiB budget for the complete file.
 It resolves the original accent against the chosen backgrounds, applies
 the explicit roles and checks the unrounded contrast of every mode.
 
@@ -40,12 +42,17 @@ Each optional table `[dark]`, `[light]`, `[dark-contrast]` or
 
 See the [complete file](../crates/flieder-design/examples/harbour.theme.toml)
 and [selection contract](design/personal-themes.md#selection-and-focus).
-Unknown or duplicated fields fail the load. A contrast error identifies the
-mode and pair. A caller that already owns the source can use `ThemeFile::parse`.
+Unknown common fields and duplicate keys fail the load. A contrast error
+identifies the mode and pair. Use `ThemeFile::parse` for display.
+When editing, retain the whole `ThemeDocument`. Use `ThemeRegistry` when
+an application needs to validate its own extensions.
 Keep the existing host resolver for a different file format or for inherited
 packs and product-specific safety rules.
 
 ## Languages and corrections
+
+Use [Fluent extensions](fluent-extensions.md) for independent catalogues
+with their own messages, corrections and fallback languages.
 
 Enable `fluent` in `flieder-egui` or use `flieder-i18n` alone. Supply the
 language tag separately from the file name. For example, a French pack in
