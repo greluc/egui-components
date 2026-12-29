@@ -64,6 +64,42 @@ call `responsive::panes` with the minimum translated pane width and stable
 IDs. Use `status::show` for static activity and `progress::show` when the
 total is known.
 
+## Tiled panels
+
+The source tree after 0.3.0 offers `tiles` independently of `dock`.
+Enable `tiles` and add `egui_tiles` 0.19.0 to the application. Keep the
+tree and its stable identity in the host. Use `tiles::behaviour` for
+Studio's fixed panes or `tiles::hosted` for your own headers and splitters.
+
+Pass the measured minimum pane size and gap in logical points. The
+preview stroke marks a possible drop target. The render callback returns
+the pane's `UiResponse`. This example draws a localised heading.
+
+```rust
+# #[cfg(feature = "tiles")] {
+use egui::Ui;
+use egui_tiles::{Tree, UiResponse};
+use flieder_egui::tiles;
+
+fn panels(ui: &mut Ui, tree: &mut Tree<String>, minimum: f32) {
+    let layout = tiles::PanelLayout {
+        minimum,
+        gap: ui.spacing().item_spacing.x,
+        preview: ui.visuals().widgets.active.bg_stroke,
+    };
+    let mut panes = tiles::hosted::<String>(
+        layout,
+        |title| title.into(),
+        |ui, _, title| {
+            ui.heading(title.as_str());
+            UiResponse::None
+        },
+    );
+    tree.ui(&mut panes, ui);
+}
+# }
+```
+
 ## Personal themes
 
 Applications can offer personal themes alongside the brand default. Use

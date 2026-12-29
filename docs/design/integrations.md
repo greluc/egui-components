@@ -21,12 +21,20 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-This [workspace package](../../crates/flieder-egui-integrations/Cargo.toml)
-is unpublished and has no default integrations. Select features in the
-consumer's Cargo manifest. For fixed docks alone use the `dock` feature
-of `flieder-egui`. This package re-exports the same module for Studio.
-For example, an application laid out next to
-a Flieder checkout can use the following dependency.
+In the source tree after 0.3.0, enable `tiles` or `dock` independently
+on `flieder-egui`. For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
+in an application next to a Flieder checkout, use these dependencies.
+
+```toml
+[dependencies]
+flieder-egui = { path = "../flieder/crates/flieder-egui", features = ["tiles"] }
+egui_tiles = { version = "=0.19.0", default-features = false }
+```
+
+The unpublished [Studio package](../../crates/flieder-egui-integrations/Cargo.toml)
+re-exports both modules under their existing feature names. It has no
+default integrations. Select additional adapters as needed, for example
+to combine plots and tables.
 
 ```toml
 [dependencies]
@@ -43,8 +51,8 @@ density or motion setting. Pass the same palette to custom painting,
 actions and [embedded pages](#native-runtimes).
 Give the plot and each table stable, distinct identities.
 The application owns the model, sorting, pane state, commands, rendering
-backend and any storage. Neither the core nor `flieder-egui` depends on
-these integrations.
+backend and any storage. The core and `flieder-egui` build independently
+of the Studio package.
 
 | Feature and upstream source | Use in a host |
 | --- | --- |
@@ -53,7 +61,7 @@ these integrations.
 | [plot · egui_plot 0.39.0](https://github.com/emilk/egui_plot/tree/ac7a50f7126736166adfb5d857fb63a18d6d733e/egui_plot) | `plot::line` uses a single accent line and exposes the visible finding as its accessible name. Pass the metric, period and units. Keep all values available without hover, zoom or panning. |
 | [table · egui_table 0.12.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_table) | `table::builder` sets a density-aware header. Give the delegate a finite visible area, column widths and row heights. Give each editable cell a stable record and field identity across sorting and virtualisation. |
 | [dock · egui_dock 0.23.0](https://github.com/anhosh/egui_dock/tree/6b5fb2e52d0f4708d35395321c0a6d1609bb2325) | Use `dock::show_fixed` with stable keys, a localised group name, measured widths and translated titles. Narrow windows show one task while preserving the original arrangement. Use `dock::style` for other dock areas. |
-| [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` receives localised title and content callbacks. It keeps keyboard cycling and fixes pane positions and sizes. Provide explicit commands for any additional arrangement operations. |
+| [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` keeps keyboard cycling and fixes pane positions and sizes. With `tiles::hosted`, the host draws headers and splitters, handles keyboard navigation and returns each pane's `UiResponse`. Supply the minimum size, gap and drop preview stroke in `tiles::PanelLayout`. Use `egui::Stroke::NONE` when dragging outside the window. |
 | [webview · egui_webview 0.3.0](https://github.com/rerun-io/egui_crates/tree/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview) | Send `webview::apply_palette` on load and on palette changes. Use `webview::apply_mode` to restore the stylesheet defaults. Both preserve the document, input, expanded sections and scroll position. |
 | [studio · eframe 0.38.1](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/eframe) | Runs all adapters with wgpu, AccessKit, Noto Sans, the host clipboard and Fluent. Initialises the browser runtime before eframe, places embedded views from `output_hook` and keeps page errors visible. |
 

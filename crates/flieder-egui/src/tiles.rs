@@ -3,6 +3,10 @@
 use egui::{Color32, Stroke, Style, Ui, Visuals, WidgetText};
 use egui_tiles::{Behavior, TabState, TileId, Tiles, UiResponse};
 
+mod hosted;
+
+pub use hosted::{PanelLayout, hosted};
+
 /// Places fixed panes in a host's tree with keyboard cycling and the current target size.
 /// Keep the pane switcher available independently of native drag gestures.
 pub fn behaviour<Pane>(

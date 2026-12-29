@@ -11,8 +11,6 @@ pub mod icons;
 pub mod plot;
 #[cfg(feature = "table")]
 pub mod table;
-#[cfg(feature = "tiles")]
-pub mod tiles;
 #[cfg(all(
     feature = "webview",
     any(target_os = "windows", target_os = "macos", target_os = "linux")
@@ -21,3 +19,5 @@ pub mod webview;
 
 #[cfg(feature = "dock")]
 pub use flieder_egui::dock;
+#[cfg(feature = "tiles")]
+pub use flieder_egui::tiles;
