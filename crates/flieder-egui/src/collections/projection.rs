@@ -3,6 +3,7 @@ use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 use std::hash::Hash;
+use std::sync::Arc;
 
 /// Invalid input order for a collection.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -33,8 +34,24 @@ pub(super) struct Entry<K> {
     pub branch: bool,
 }
 
+#[derive(Clone)]
+struct Index<K> {
+    count: usize,
+    key: Arc<dyn Fn(usize) -> K + Send + Sync>,
+    position: Arc<dyn Fn(K) -> Option<usize> + Send + Sync>,
+}
+
+impl<K> fmt::Debug for Index<K> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Index")
+            .field("count", &self.count)
+            .finish_non_exhaustive()
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(super) struct Projection<K> {
+    index: Option<Index<K>>,
     entries: Vec<Entry<K>>,
     visible: Vec<usize>,
     pub depth: usize,
@@ -43,9 +60,25 @@ pub(super) struct Projection<K> {
 impl<K: Copy + Eq + Hash> Projection<K> {
     pub(super) const fn empty() -> Self {
         Self {
+            index: None,
             entries: Vec::new(),
             visible: Vec::new(),
             depth: 0,
+        }
+    }
+
+    pub(super) fn indexed(
+        count: usize,
+        key: impl Fn(usize) -> K + Send + Sync + 'static,
+        position: impl Fn(K) -> Option<usize> + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            index: Some(Index {
+                count,
+                key: Arc::new(key),
+                position: Arc::new(position),
+            }),
+            ..Self::empty()
         }
     }
 
@@ -78,6 +111,7 @@ impl<K: Copy + Eq + Hash> Projection<K> {
             path.push(key);
         }
         Ok(Self {
+            index: None,
             entries,
             visible: Vec::new(),
             depth: 0,
@@ -98,10 +132,22 @@ impl<K: Copy + Eq + Hash> Projection<K> {
     }
 
     pub(super) const fn len(&self) -> usize {
-        self.visible.len()
+        if let Some(source) = &self.index {
+            source.count
+        } else {
+            self.visible.len()
+        }
     }
 
     pub(super) fn get(&self, index: usize) -> Option<Entry<K>> {
+        if let Some(source) = &self.index {
+            return (index < source.count).then(|| Entry {
+                key: (source.key)(index),
+                parent: None,
+                depth: 0,
+                branch: false,
+            });
+        }
         self.visible
             .get(index)
             .and_then(|&row| self.entries.get(row))
@@ -117,12 +163,21 @@ impl<K: Copy + Eq + Hash> Projection<K> {
     }
 
     pub(super) fn find(&self, key: K) -> Option<usize> {
+        if let Some(source) = &self.index {
+            return (source.position)(key).filter(|&i| i < source.count && (source.key)(i) == key);
+        }
         self.visible
             .iter()
             .position(|&i| self.entries.get(i).is_some_and(|row| row.key == key))
     }
 
     pub(super) fn sort(&mut self, mut compare: impl FnMut(&K, &K) -> Ordering) {
+        if self.index.is_some() {
+            self.entries = (0..self.len())
+                .filter_map(|index| self.get(index))
+                .collect();
+            self.index = None;
+        }
         let by_key = |a: &Entry<K>, b: &Entry<K>| compare(&a.key, &b.key);
         if !self.entries.iter().any(|entry| entry.branch) {
             self.entries.sort_by(by_key);
