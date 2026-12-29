@@ -2,22 +2,25 @@
 
 mod action;
 pub mod appearance;
+mod control_layout;
+pub mod density_picker;
 pub mod dialog;
 mod field;
 pub mod mode_picker;
 mod notice;
 pub mod progress;
 pub mod responsive;
+pub mod segmented;
 pub mod selection;
 pub mod status;
 pub mod theme_editor;
 pub mod theme_picker;
-#[cfg(feature = "noto-sans")]
 pub mod typography;
 mod view_theme;
 
 pub use action::Action;
 pub use appearance::Motion;
+pub use control_layout::ControlLayout;
 pub use field::Field;
 pub use flieder_design as design;
 pub use flieder_design::Density;
