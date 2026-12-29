@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 
-use egui::accesskit::Role;
+use egui::accesskit::{Node, Role};
 use egui::{Align2, Id, Key, Response, Ui};
 
 use super::{Edit, EditEvent, Scale, edit};
@@ -49,7 +49,7 @@ pub enum NumberEvent {
 #[must_use]
 pub struct Number<'label> {
     edit: Edit<'label>,
-    scale: Scale,
+    scale: Option<Scale>,
     placeholder: &'label str,
     clearable: bool,
 }
@@ -58,11 +58,57 @@ impl<'label> Number<'label> {
     /// Builds a bounded number field without a drag gesture.
     pub const fn new(id: Id, label: &'label str, scale: Scale) -> Self {
         Self {
+            scale: Some(scale),
+            ..Self::unbounded(id, label)
+        }
+    }
+
+    /// Accepts any finite host-parsed value without spin controls.
+    pub const fn unbounded(id: Id, label: &'label str) -> Self {
+        Self {
             edit: Edit::new(id, label),
-            scale,
+            scale: None,
             placeholder: "",
             clearable: false,
         }
+    }
+
+    /// Places a non-editable unit beside the draft. Parse and format the number alone.
+    pub fn unit(mut self, unit: &'label str) -> Self {
+        self.edit.suffix = (!unit.is_empty()).then_some(unit);
+        self
+    }
+
+    /// Displays a selectable, immutable value with its confirmed numeric measurement.
+    pub fn read_only(
+        self,
+        ui: &mut Ui,
+        value: f64,
+        format: impl FnOnce(f64) -> String,
+    ) -> Response {
+        let text = format(value);
+        let response = self
+            .edit
+            .draw(ui, &mut text.as_str(), Align2::RIGHT_CENTER, "");
+        self.expose(ui, &response, Some(value), &text);
+        ui.ctx()
+            .accesskit_node_builder(response.id, Node::set_read_only);
+        response
+    }
+
+    fn expose(self, ui: &Ui, response: &Response, value: Option<f64>, text: &str) {
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            if let Some(number) = value.filter(|n| n.is_finite()) {
+                node.set_numeric_value(number);
+                if let Some(unit) = self.edit.suffix {
+                    node.set_value(format!("{text} {unit}"));
+                } else {
+                    node.set_value(text);
+                }
+            } else {
+                node.set_value(self.placeholder);
+            }
+        });
     }
 
     /// Supplies the visible and accessible text for an absent or mixed value.
@@ -114,7 +160,7 @@ impl<'label> Number<'label> {
         parse: impl Fn(&str) -> Option<f64>,
         format: impl Fn(f64) -> String,
     ) -> Option<NumberEvent> {
-        let value = value.map(|number| self.scale.bound(number));
+        let value = value.map(|number| self.scale.map_or(number, |scale| scale.bound(number)));
         let text = value.map_or_default(&format);
         let placeholder = if value.is_none() {
             self.placeholder
@@ -128,7 +174,12 @@ impl<'label> Number<'label> {
         } else {
             draft.as_str()
         };
-        self.scale.expose(ui, &response, role, value, visible);
+        if let Some(scale) = self.scale {
+            scale.expose(ui, &response, role, value, visible);
+        }
+        if self.edit.suffix.is_some() || self.scale.is_none() {
+            self.expose(ui, &response, value, &text);
+        }
         let typed = || parse(draft).filter(|number| number.is_finite());
         let changed = *draft != text || explicit_clear(ui, &response, value, draft);
         let decision = edit::decision(ui, &response, true, changed);
@@ -153,12 +204,15 @@ impl<'label> Number<'label> {
                 let Some(parsed) = typed() else {
                     return Some(invalid(ui, NumberError::Invalid));
                 };
-                if !(self.scale.start..=self.scale.end).contains(&parsed) {
+                if self
+                    .scale
+                    .is_some_and(|scale| !(scale.start..=scale.end).contains(&parsed))
+                {
                     return Some(invalid(ui, NumberError::Outside));
                 }
                 parsed
             }
-            None => self.scale.adjustment(ui, &response, role, || {
+            None => self.scale?.adjustment(ui, &response, role, || {
                 if *draft == text {
                     value
                 } else {

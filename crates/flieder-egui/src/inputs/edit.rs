@@ -37,6 +37,7 @@ pub struct Edit<'label> {
     hint: Option<&'label str>,
     error: Option<&'label str>,
     rows: Option<usize>,
+    pub(super) suffix: Option<&'label str>,
 }
 
 impl<'label> Edit<'label> {
@@ -48,6 +49,7 @@ impl<'label> Edit<'label> {
             hint: None,
             error: None,
             rows: None,
+            suffix: None,
         }
     }
 
@@ -107,10 +109,32 @@ impl<'label> Edit<'label> {
         .hint_text(placeholder)
         .interactive(ui.is_enabled())
         .desired_width(f32::INFINITY)
-        .font(metrics.font)
+        .font(metrics.font.clone())
         .min_size(metrics.minimum);
+        let draw = |ui: &mut Ui| {
+            let Some(unit) = self.suffix else {
+                return ui.add(editor);
+            };
+            let text = ui.painter().layout_no_wrap(
+                unit.to_owned(),
+                metrics.font,
+                ui.visuals().text_color(),
+            );
+            let width = ui.available_width() - text.size().x - ui.spacing().item_spacing.x;
+            if width < metrics.minimum.x {
+                let response = ui.add(editor);
+                ui.add(egui::Label::new(unit).wrap().selectable(false));
+                return response;
+            }
+            ui.horizontal(|ui| {
+                let response = ui.add(editor.desired_width(width));
+                ui.add(egui::Label::new(text).selectable(false));
+                response
+            })
+            .inner
+        };
         ui.add(
-            Field::new(self.id, self.label, editor)
+            Field::new(self.id, self.label, draw)
                 .with_hint(self.hint)
                 .with_error(self.error),
         )
