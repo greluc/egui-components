@@ -1,9 +1,9 @@
 //! Resource limits for named Fluent inputs.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use crate::Error;
+use crate::{Error, FluentError};
 
 /// Maximum UTF-8 bytes per input.
 pub const FILE_BYTES: usize = 512 * 1024;
@@ -19,6 +19,22 @@ pub const ENTRY_BYTES: usize = 8 * 1024;
 pub const DEPTH: usize = 16;
 /// Maximum number of additional catalogues in a fallback chain.
 pub const FALLBACKS: usize = 8;
+/// Maximum number of independent extension namespaces in a set.
+pub const EXTENSIONS: usize = 128;
+/// Maximum combined FTL bytes across active and inactive extensions.
+pub const EXTENSION_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum bytes in an extension locale tag or diagnostic resource name.
+pub const NAME_BYTES: usize = 256;
+
+pub(super) fn check_resource(path: &Path, bytes: usize, count: usize) -> Result<(), Error> {
+    if count >= FILES {
+        return Err(Error::Limit("files").at(path, 1));
+    }
+    if bytes > FILE_BYTES {
+        return Err(Error::Limit("file size").at(path, 1));
+    }
+    Ok(())
+}
 
 #[derive(Default)]
 pub(crate) struct Sources {
@@ -56,6 +72,18 @@ impl Sources {
         self.entries.insert(name.to_owned(), Definition::Function);
     }
 
+    pub(super) fn resource_error(&self, errors: Vec<FluentError>) -> Error {
+        for error in &errors {
+            if let FluentError::Overriding { id, .. } = error
+                && let Some(Definition::Pattern { file, line, .. }) = self.entries.get(id)
+                && let Some(path) = self.paths.get(*file)
+            {
+                return Error::Resource(errors).at(path, *line);
+            }
+        }
+        Error::Resource(errors)
+    }
+
     fn define(&mut self, id: &str, line: usize, correction: bool) -> Result<(), Error> {
         self.count += 1;
         if self.count > ENTRIES {
@@ -80,13 +108,7 @@ impl Sources {
     }
 
     pub(super) fn check(&self, name: &Path, bytes: usize) -> Result<(), Error> {
-        if self.paths.len() >= FILES {
-            return Err(Error::Limit("files").at(name, 1));
-        }
-        if bytes > FILE_BYTES {
-            return Err(Error::Limit("file size").at(name, 1));
-        }
-        Ok(())
+        check_resource(name, bytes, self.paths.len())
     }
 
     pub(super) fn track(
@@ -98,19 +120,29 @@ impl Sources {
         self.check(path, source.len())?;
         let mut length = 0;
         let mut levels = Vec::new();
+        let mut attributes = HashSet::new();
+        let mut owner = "";
         for (index, line) in source.split_inclusive('\n').enumerate() {
             let number = index + 1;
             if line.starts_with('#') && levels.is_empty() {
                 length = 0;
                 continue;
             }
-            if line.starts_with(|c: char| c.is_ascii_alphabetic() || c == '-')
-                && levels.is_empty()
-                && let Some((id, _)) = line.split_once('=')
+            if levels.is_empty()
+                && let Some((key, _)) = line.split_once('=')
             {
-                length = 0;
-                self.define(id.trim_end(), number, correction)
-                    .map_err(|error| error.at(path, number))?;
+                let id = key.trim_end_matches(' ');
+                if id.starts_with(|c: char| c.is_ascii_alphabetic() || c == '-') {
+                    length = 0;
+                    owner = id;
+                    attributes.clear();
+                    self.define(id, number, correction)
+                        .map_err(|error| error.at(path, number))?;
+                } else if let Some(name) = id.trim_start_matches(' ').strip_prefix('.')
+                    && !attributes.insert(name)
+                {
+                    return Err(Error::Duplicate(format!("{owner}.{name}")).at(path, number));
+                }
             }
             length += line.len();
             if length > ENTRY_BYTES {

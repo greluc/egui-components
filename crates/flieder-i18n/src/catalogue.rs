@@ -61,6 +61,10 @@ impl Catalogue {
         std::iter::successors(Some(self), |item| item.fallback.as_deref())
     }
 
+    pub(crate) const fn builtins(&self) -> Builtins {
+        self.builtins
+    }
+
     pub(crate) fn check_fallback(
         &self,
         shared: SharedLabels,
@@ -111,7 +115,7 @@ impl Catalogue {
             }
         }
         if !missing.is_empty() {
-            Loader::insert(&mut bundle, missing)?;
+            Loader::insert(&mut bundle, missing, &sources)?;
         }
         let mut catalogue = Self {
             bundle,

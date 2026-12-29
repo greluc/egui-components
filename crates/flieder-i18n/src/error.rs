@@ -1,8 +1,9 @@
 use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::str::Utf8Error;
 
-use crate::{FluentError, Message};
+use crate::{ExtensionId, FluentError, Message};
 
 /// A rejected catalogue or message lookup.
 #[derive(Debug)]
@@ -14,6 +15,32 @@ pub enum Error {
     Encoding,
     /// The pack exceeded a resource limit.
     Limit(&'static str),
+    /// The extension envelope has an invalid or missing field.
+    InvalidExtension(&'static str),
+    /// An extension ID was supplied twice.
+    DuplicateExtension(ExtensionId),
+    /// The requested extension has not been supplied.
+    MissingExtension(ExtensionId),
+    /// The host has not activated this extension for editing.
+    InactiveExtension(ExtensionId),
+    /// The source and host contracts differ.
+    ExtensionVersion {
+        /// Extension namespace.
+        id: ExtensionId,
+        /// Required schema version.
+        expected: u32,
+        /// Supplied schema version.
+        found: u32,
+    },
+    /// An extension failed while loading a particular language.
+    ExtensionLanguage {
+        /// Extension namespace.
+        id: ExtensionId,
+        /// Original language tag.
+        tag: String,
+        /// Underlying diagnostic.
+        cause: Box<Self>,
+    },
     /// A fallback exposes automatic functions disabled in this language.
     BuiltinFallback,
     /// A fallback injects shared labels into a separate product namespace.
@@ -59,6 +86,21 @@ impl fmt::Display for Error {
             Self::Io(error) => error.fmt(f),
             Self::Encoding => f.write_str("Invalid UTF-8"),
             Self::Limit(kind) => write!(f, "Fluent limit exceeded for {kind}"),
+            Self::InvalidExtension(reason) => write!(f, "Invalid Fluent extension: {reason}"),
+            Self::DuplicateExtension(id) => write!(f, "Duplicate Fluent extension {id}"),
+            Self::MissingExtension(id) => write!(f, "Missing Fluent extension {id}"),
+            Self::InactiveExtension(id) => write!(f, "Inactive Fluent extension {id} is read-only"),
+            Self::ExtensionVersion {
+                id,
+                expected,
+                found,
+            } => {
+                write!(
+                    f,
+                    "Fluent extension {id} requires version {expected}, found {found}"
+                )
+            }
+            Self::ExtensionLanguage { id, tag, cause } => write!(f, "{id} ({tag}): {cause}"),
             Self::BuiltinFallback => f.write_str("Fallback enables built-in Fluent functions"),
             Self::IntegratedFallback => f.write_str("Fallback integrates shared labels"),
             Self::Duplicate(id) => write!(f, "Duplicate entry {id}"),
@@ -81,6 +123,16 @@ impl fmt::Display for Error {
 }
 
 impl Error {
+    pub(crate) fn encoding(path: &Path, bytes: &[u8], error: Utf8Error) -> Self {
+        let line = bytes
+            .iter()
+            .take(error.valid_up_to())
+            .filter(|&&b| b == b'\n')
+            .count()
+            + 1;
+        Self::Encoding.at(path, line)
+    }
+
     pub(crate) fn at(self, path: &Path, line: usize) -> Self {
         Self::Source {
             path: path.to_owned(),
@@ -94,9 +146,16 @@ impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(error) => Some(error),
-            Self::Source { cause, .. } => Some(cause.as_ref()),
+            Self::Source { cause, .. } | Self::ExtensionLanguage { cause, .. } => {
+                Some(cause.as_ref())
+            }
             Self::Encoding
             | Self::Limit(_)
+            | Self::InvalidExtension(_)
+            | Self::DuplicateExtension(_)
+            | Self::MissingExtension(_)
+            | Self::InactiveExtension(_)
+            | Self::ExtensionVersion { .. }
             | Self::BuiltinFallback
             | Self::IntegratedFallback
             | Self::Duplicate(_)

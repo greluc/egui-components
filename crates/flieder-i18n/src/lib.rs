@@ -12,17 +12,23 @@
 //! ```
 
 mod catalogue;
+mod catalogue_extension;
+mod catalogue_extensions;
 mod error;
+mod language;
 mod literal;
 mod loader;
 mod options;
 pub mod sources;
 
 pub use catalogue::Catalogue;
+pub use catalogue_extension::CatalogueExtension;
+pub use catalogue_extensions::CatalogueExtensions;
 pub use error::Error;
-pub use flieder_design::Message;
+pub use flieder_design::{ExtensionId, InvalidExtensionId, Message};
 pub use fluent_bundle::{FluentArgs, FluentError, FluentValue};
 pub use intl_memoizer::concurrent::IntlLangMemoizer;
+pub use language::{Language, SourceKind, TranslationSource};
 pub use literal::literal;
 pub use loader::{Builtins, Loader, SharedLabels};
 pub use options::{Formatter, Options};
