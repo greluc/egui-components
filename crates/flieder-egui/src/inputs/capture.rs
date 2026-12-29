@@ -59,7 +59,7 @@ impl CapturedKey {
                     }
                 }
                 false
-            })
+            });
         });
         captured
     }

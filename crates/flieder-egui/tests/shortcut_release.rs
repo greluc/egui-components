@@ -43,7 +43,7 @@ fn field() -> Harness<'static, Host> {
     )
 }
 
-fn key(logical: Key, pressed: bool, repeat: bool) -> Event {
+const fn key(logical: Key, pressed: bool, repeat: bool) -> Event {
     Event::Key {
         key: logical,
         physical_key: Some(Key::Z),
@@ -120,4 +120,26 @@ fn cancellation_discards_pending_presses() {
         host.run();
         assert!(host.state().keys.is_empty(), "discard case {case}");
     }
+}
+
+#[test]
+fn assistive_activation_and_a_logical_only_key() {
+    let mut host = field();
+    host.get_by_label("Binding").click_accesskit();
+    host.run();
+    host.key_down(Key::F8);
+    host.run();
+    assert!(host.state().keys.is_empty(), "hold");
+    host.key_up(Key::F8);
+    host.run();
+    assert!(
+        matches!(
+            host.state().keys.as_slice(),
+            [ShortcutEvent::Recorded(CapturedKey {
+                logical: Key::F8,
+                ..
+            })]
+        ),
+        "one release"
+    );
 }

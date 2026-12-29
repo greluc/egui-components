@@ -52,9 +52,11 @@ fn a_sample_can_fall_to_zero_or_be_missing() {
             .output()
             .shapes
             .iter()
-            .filter_map(|s| match &s.shape {
-                Shape::Rect(r) if r.rect.min == track.min => Some(r.rect.width()),
-                _ => None,
+            .filter_map(|s| {
+                let Shape::Rect(r) = &s.shape else {
+                    return None;
+                };
+                (r.rect.min == track.min).then_some(r.rect.width())
             })
             .next_back()
             .ok_or("missing bar");

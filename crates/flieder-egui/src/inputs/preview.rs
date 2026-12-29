@@ -49,7 +49,7 @@ pub(super) fn state(ui: &Ui) -> Option<PreviewState> {
 }
 
 pub(super) fn resting(ui: &Ui) -> &WidgetVisuals {
-    sample(ui).map_or(&ui.visuals().widgets.inactive, |s| &s.resting)
+    sample(ui).map_or_else(|| &ui.visuals().widgets.inactive, |s| &s.resting)
 }
 
 pub(super) fn unavailable(ui: &Ui) -> bool {
