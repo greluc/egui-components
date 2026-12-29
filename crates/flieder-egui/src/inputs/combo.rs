@@ -72,11 +72,9 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                         .iter()
                         .any(|item| item.enabled && self.id.with(item.key) == id)
                 });
-        if open && lost {
-            close(&response, popup);
-        } else if open && !enabled {
+        if open && !enabled {
             Popup::close_id(ui.ctx(), popup);
-        } else if open && (cancel || collapsed || toggle) {
+        } else if open && (lost || cancel || collapsed || toggle) {
             close(&response, popup);
         } else if enabled && (open || expanded || toggle) {
             if !open {
@@ -85,7 +83,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             }
             chosen = self.list(ui, &response, popup, selected);
         }
-        if enabled && (open || focused) {
+        if open || (enabled && focused) {
             ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
         }
         let visible = Popup::is_id_open(ui.ctx(), popup);

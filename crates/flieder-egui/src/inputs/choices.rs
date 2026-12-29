@@ -133,7 +133,7 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             }
         });
         ui.ctx().accesskit_node_builder(result.response.id, |node| {
-            node.set_bounds(bounds(result.response.rect))
+            node.set_bounds(bounds(result.response.rect));
         });
         result.inner
     }

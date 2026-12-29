@@ -120,3 +120,46 @@ fn opening_is_an_edge_and_the_placeholder_is_never_an_option() -> Result<(), &'s
     );
     Ok(())
 }
+
+#[test]
+fn outside_click_closes_without_confirmation() -> Result<(), &'static str> {
+    let mut host = window();
+    host.query_all_by_role(Role::ComboBox)
+        .last()
+        .ok_or("last field")?
+        .click();
+    host.run();
+    let pos = egui::pos2(430.0, 340.0);
+    let list = host.get_by_role(Role::ListBox).rect();
+    assert!(!list.contains(pos), "outside {list:?}");
+    host.hover_at(pos);
+    host.run();
+    for pressed in [true, false] {
+        host.event(Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: Modifiers::NONE,
+        });
+        host.run();
+    }
+    assert!(host.query_by_role(Role::ListBox).is_none(), "list closed");
+    assert_eq!(host.state().opened, [1], "opened once");
+    assert!(host.state().confirmed.is_empty(), "no confirmation");
+    Ok(())
+}
+
+#[test]
+fn empty_refresh_cannot_confirm_or_submit() {
+    let mut host = window();
+    host.key_press(Key::Tab);
+    host.run();
+    host.key_press(Key::Enter);
+    host.run();
+    assert!(host.state().confirmed.is_empty(), "no automatic selection");
+    host.state_mut().items.clear();
+    host.key_press(Key::Enter);
+    host.run();
+    assert!(host.state().confirmed.is_empty(), "empty list");
+    assert_eq!(host.state().submits, 0, "list owns the key while closing");
+}
