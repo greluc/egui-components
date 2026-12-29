@@ -19,6 +19,19 @@ the existing Rust minima. Themes and Fluent catalogues use the same formats.
 4. Verify whole and fractional progress, separate numeric drafts and units,
    and stable row identities after filtering and sorting. Repeat with a
    native screen reader. Check the announcements in the host language.
+5. Review [context menus](navigation.md) with the actual application
+   catalogue. Open near each edge, scroll with a wheel and use End to
+   reach the final command. Verify the named menu bounds at both 100%
+   and 150% scaling. Review changed reference images before accepting them.
+6. If a second key should cancel recording, select
+   `ShortcutField::overlap(KeyOverlap::Cancel)` with `show_on_release`.
+   Confirm the old binding survives both release orders and that a fresh
+   recording still works. Existing callers retain the first key by default.
+7. For [desktop composition](../../crates/flieder-egui/README.md#desktop-composition),
+   remeasure wrapped groups and report rows after changes of language,
+   font or width. Verify independent row actions and preview input. Use
+   `Count::percent()` for translated whole percentages and check that
+   progress below the total never announces completion.
 
 To roll back, remove uses of the added APIs, restore the 0.5.1 pins and
 lockfile, and repeat the menu checks. No stored data conversion is required.

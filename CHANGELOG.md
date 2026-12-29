@@ -16,6 +16,15 @@ See the [pending fragments](changelog.d/).
   complete radio groups through AccessKit.
 - Attach adaptive captions and separate units, open forms from transient
   commands, supply indexed rows and query visible or queued notifications.
+- Choose `ShortcutField::overlap(KeyOverlap::Cancel)` to stop recording on
+  a second distinct press. The default keeps the first key until release.
+- Measure commands and compose independent row targets, grouped choices,
+  masked editors, suggestions, colour channels and page navigation.
+- Lay out wrapping toolbars, resizable panes, decorated cells, lazy trees,
+  virtual reports, paired lines, feedback and preview controls.
+- Use `progress::Count` and `Task::Running` for integer counts. Format the
+  label from `Count::percent()` to match the spoken percentage while
+  retaining a continuous fill.
 
 ### Fixed
 
@@ -23,6 +32,13 @@ See the [pending fragments](changelog.d/).
   Enter when its current choice disappears. Hover outlines remain visible
   with identical control fills and a simultaneous focus ring.
 - Keep accessible percentages consistent with whole and fractional progress.
+- Expose the visible menu frame to AccessKit after scrolling, reflow and
+  closing an explanation. Keep the last command reachable in short windows.
+
+### Changed
+
+- Context menus fit the translated commands, align labels on the left and
+  preserve touch targets. Review menu reference images in consuming apps.
 
 ### Upgrade
 

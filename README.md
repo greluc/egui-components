@@ -11,7 +11,9 @@ windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptan
 for examples and verification results.
 
 **Flieder UI 0.6.0** adds [host-managed fields](docs/design/inputs.md#fields-in-a-host-managed-window),
-keyboard and focus responses, passive measurements and indexed table rows.
+compact [scrollable menus](docs/design/navigation.md), optional cancellation
+of overlapping shortcut presses and [desktop controls](crates/flieder-egui/README.md#desktop-composition)
+for indexed tables, virtual reports, previews and counted progress.
 See the [upgrade checks](docs/design/verification.md#flieder-ui-060).
 
 **Flieder UI 0.5.1** adds [scrollable explanations](docs/design/disabled-commands.md)
