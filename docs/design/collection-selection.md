@@ -74,6 +74,61 @@ the host's set and discard deleted keys there. Handle `outcome.opened` and
 `outcome.sort` separately. Apply sorting with `State::sort_by` or supply the
 new order with `set_rows`.
 
+## Cell navigation and row names
+
+For a keyboard cursor within each table row, opt into `cell_navigation()`.
+The default cursor still points to a row. The naming option is independent.
+Both work with `show` and `show_external` without optional features.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::collections::{Collection, Column, Outcome, State};
+
+fn tracks(
+    ui: &mut Ui,
+    state: &mut State<u32>,
+    selected: impl Fn(u32) -> bool,
+    text: impl FnMut(u32, usize) -> String,
+) -> Outcome<u32> {
+    let columns = [Column::new("Track"), Column::new("Length").numeric()];
+    Collection::table(Id::unique("tracks"), "Tracks", &columns)
+        .cell_navigation()
+        .with_row_name(&|parts| parts.join(", "))
+        .show_external(ui, state, selected, text)
+}
+```
+
+Localise the headings and the separator. The callback receives all non-blank
+values in display order, including those after an empty first column. It
+does not fetch cells again. Without the callback the first cell names the row.
+The grid has one tab stop. Its active descendant is the current cell.
+AccessKit exposes the zero-based row index and position in the filtered
+projection, plus the total number of rows, on both the row and its cells.
+
+Left and Right stop at the column edges and preserve the range anchor.
+Vertical movement, Home, End and paging keep the column. Type-ahead
+searches that column. Up on the first row reaches its header. Only sortable
+headers request a sort. Reordering and filtering keep the preferred object
+by key. The column follows its index and clamps if columns disappear.
+
+For a [menu without pointer preselection](navigation.md#open-without-selecting-a-command),
+keep the placement supplied by the table. Use the same target handling as
+above and replace the call to `context_menu_outcome_at` with this one.
+
+```rust
+let result = Bar::new(menu_id, actions_label, &items)
+    .without_pointer_preselection()
+    .context_menu_for(ui, &outcome.response, outcome.menu.map(|menu| menu.place));
+```
+
+The [cell tests](../../crates/flieder-egui/tests/table_cells.rs) cover
+100,000 rows, narrow viewports, selection, accessible names and stable
+identity. The original table suites passed on Spurwerk #396 (`b65aa6d2`,
+13 tests) and #397 (`37dbdce6`, 11 tests). Separate Windows consumers
+checked both languages, five bundled themes and a personal accent at 300%
+text and two pixels per point. All 24 cases passed, including twelve
+row-menu cases on #396. Native speech remains a host check.
+
 ## Consumer checks
 
 Run `cargo test --locked -p flieder-egui --test collection_selection --test collections --test context_menu --test navigation`.

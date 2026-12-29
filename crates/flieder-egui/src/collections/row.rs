@@ -8,6 +8,10 @@ use super::projection::Entry;
 use super::{Collection, MenuPlace, Request, RowMenu, Selection, State};
 use crate::{ViewTheme, appearance};
 
+fn cell_id(row: Id, column: usize) -> Id {
+    row.with(("cell", column))
+}
+
 pub(super) struct Row<'a, K> {
     pub view: &'a Collection<'a>,
     pub layout: &'a Geometry,
@@ -24,6 +28,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         state: &mut State<K>,
         changes: &mut Changes<K>,
         text: &mut impl FnMut(K, usize) -> T,
+        labels: &mut Vec<T>,
     ) {
         let key = self.item.key;
         let id = self.view.id.with(("object", key));
@@ -34,6 +39,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             }
         }
         let label = text(key, 0);
+        labels.clear();
         let role = match self.view.kind {
             Kind::Tree => Role::TreeItem,
             Kind::Table => Role::Row,
@@ -58,7 +64,11 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             if self.view.kind == Kind::Table {
                 self.cell(&row, state, 0, label.as_ref(), ink);
                 for index in 1..self.view.columns.len() {
-                    self.cell(&row, state, index, text(key, index).as_ref(), ink);
+                    let value = text(key, index);
+                    self.cell(&row, state, index, value.as_ref(), ink);
+                    if self.view.row_name.is_some() {
+                        labels.push(value);
+                    }
                 }
             } else {
                 self.layout
@@ -68,11 +78,27 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         let Some(response) = ui.ctx().read_response(id) else {
             return;
         };
-        response.widget_info(|| WidgetInfo::labeled(role, ui.is_enabled(), label.as_ref()));
+        response.widget_info(|| {
+            let Some(name) = self.view.row_name else {
+                return WidgetInfo::labeled(role, ui.is_enabled(), label.as_ref());
+            };
+            let parts: Vec<_> = std::iter::once(&label)
+                .chain(labels.iter())
+                .map(AsRef::as_ref)
+                .filter(|text| !text.trim().is_empty())
+                .collect();
+            WidgetInfo::labeled(role, ui.is_enabled(), name(&parts))
+        });
         self.describe(ui, state, id);
         self.interact(ui, state, changes, &response);
         if self.index == state.index && state.header.is_none() {
-            self.view.active(ui, changes, &response);
+            if self.view.cells
+                && let Some(cell) = ui.ctx().read_response(cell_id(id, state.column))
+            {
+                self.view.active(ui, changes, &cell);
+            } else {
+                self.view.active(ui, changes, &response);
+            }
         }
     }
 
@@ -81,6 +107,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             node.set_position_in_set(self.index);
             if self.view.kind == Kind::Table {
                 node.set_row_index(self.index);
+                node.set_size_of_set(state.rows.len());
             }
             if self.view.kind == Kind::Tree {
                 node.set_level(self.item.depth);
@@ -121,16 +148,16 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         }
         let requested = |action| {
             ui.input(|input| {
-                self.view.kind == Kind::Table
-                    && !input.events.is_empty()
-                    && (0..self.view.columns.len().max(1)).any(|index| {
-                        input
-                            .has_accesskit_action_request(response.id.with(("cell", index)), action)
-                    })
+                if self.view.kind != Kind::Table || input.events.is_empty() {
+                    return None;
+                }
+                (0..self.view.columns.len().max(1)).find(|&index| {
+                    input.has_accesskit_action_request(cell_id(response.id, index), action)
+                })
             })
         };
         let menu = self.view.menu
-            && (requested(Action::ShowContextMenu)
+            && (requested(Action::ShowContextMenu).is_some()
                 || ui.input(|input| {
                     input.has_accesskit_action_request(response.id, Action::ShowContextMenu)
                 })
@@ -154,19 +181,37 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                     place: MenuPlace::Keyboard(rect),
                 });
             }
-        } else if response.double_clicked() {
-            changes.opened = Some(self.item.key);
-        } else if response.clicked() || requested(Action::Click) {
-            state.choose(self.index, ui.input(|input| input.modifiers), changes);
-        } else if requested(Action::Focus)
-            || ui.input(|input| input.has_accesskit_action_request(response.id, Action::Focus))
-        {
-            state.move_to(self.index);
-            changes.requests.push(Request::Focus(self.item.key));
         } else {
-            return;
+            let click = requested(Action::Click);
+            let focus = requested(Action::Focus);
+            if self.view.cells
+                && let Some(column) = click.or(focus).or_else(|| self.clicked_column(response))
+            {
+                state.column = column;
+            }
+            if response.double_clicked() {
+                changes.opened = Some(self.item.key);
+            } else if response.clicked() || click.is_some() {
+                state.choose(self.index, ui.input(|input| input.modifiers), changes);
+            } else if focus.is_some()
+                || ui.input(|input| input.has_accesskit_action_request(response.id, Action::Focus))
+            {
+                state.move_to(self.index);
+                changes.requests.push(Request::Focus(self.item.key));
+            } else {
+                return;
+            }
         }
         changes.request_focus = true;
+    }
+
+    fn clicked_column(&self, response: &Response) -> Option<usize> {
+        if !response.clicked() {
+            return None;
+        }
+        let point = response.interact_pointer_pos()?;
+        (0..self.view.columns.len())
+            .find(|&index| self.layout.cell(self.rect, index).contains(point))
     }
 
     fn background(&self, ui: &Ui) -> Color32 {
@@ -196,7 +241,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
     }
 
     fn cell(&self, ui: &Ui, state: &State<K>, index: usize, label: &str, ink: Color32) {
-        let id = ui.scope_id().with(("cell", index));
+        let id = cell_id(ui.scope_id(), index);
         let rect = self.layout.cell(self.rect, index);
         let response = ui.interact(rect, id, Sense::hover());
         let role = if state.selection == Selection::None {
@@ -208,6 +253,10 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         ui.ctx().accesskit_node_builder(id, |node| {
             node.set_row_index(self.index);
             node.set_column_index(index);
+            if self.view.cells {
+                node.set_position_in_set(self.index);
+                node.set_size_of_set(state.rows.len());
+            }
             if ui.is_enabled() {
                 node.add_action(Action::Focus);
                 node.add_action(Action::Click);

@@ -105,25 +105,48 @@ fn navigate<K: Copy + Eq + AsIdSalt>(
     modifiers: Modifiers,
 ) {
     let index = state.index;
+    if view.cells && matches!(key, Key::ArrowLeft | Key::ArrowRight) {
+        if modifiers.is_none() {
+            state.column = if key == Key::ArrowLeft {
+                state.column.saturating_sub(1)
+            } else {
+                (state.column + 1).min(view.columns.len().saturating_sub(1))
+            };
+            if state.header.is_some() {
+                state.header = Some(state.column);
+            }
+            state.viewport.reveal = true;
+        }
+        return;
+    }
     if let Some(column) = state.header {
         if matches!(key, Key::ArrowLeft | Key::ArrowRight) {
-            let mut sortable = view.sortable();
+            let mut headings = view.headings();
             let next = if key == Key::ArrowLeft {
-                sortable.rfind(|&c| c < column)
+                headings.rfind(|&c| c < column)
             } else {
-                sortable.find(|&c| c > column)
+                headings.find(|&c| c > column)
             };
             state.header = next.or(Some(column));
-        } else if matches!(key, Key::Enter | Key::Space) {
+        } else if matches!(key, Key::Enter | Key::Space)
+            && view
+                .columns
+                .get(column)
+                .is_some_and(|heading| heading.sorted.is_some())
+        {
             changes.sort = Some(Sort::next(column, state.sort));
-        } else if key == Key::ArrowDown {
+        } else if key == Key::ArrowDown && state.current().is_some() {
             state.move_to(index);
         }
         return;
     }
     let next = if key == Key::ArrowUp {
         if index == 0 && !modifiers.shift {
-            state.header = view.sortable().next();
+            state.header = if view.cells {
+                view.columns.get(state.column).map(|_| state.column)
+            } else {
+                view.headings().next()
+            };
             return;
         }
         index.saturating_sub(1)
@@ -189,7 +212,7 @@ fn search<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
     let mut indices = (start..count).chain(0..start.min(count));
     if let Some(index) = indices.find(|&i| {
         state.rows.get(i).is_some_and(|row| {
-            text(row.key, 0)
+            text(row.key, state.column)
                 .as_ref()
                 .to_lowercase()
                 .starts_with(&state.search.text)

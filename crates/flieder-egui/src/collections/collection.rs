@@ -11,6 +11,8 @@ pub(super) enum Kind {
     Tree,
 }
 
+type RowName<'a> = &'a dyn Fn(&[&str]) -> String;
+
 /// A named virtual view with one keyboard focus stop.
 #[must_use]
 pub struct Collection<'a> {
@@ -20,6 +22,8 @@ pub struct Collection<'a> {
     pub(super) max_height: f32,
     pub(super) removable: bool,
     pub(super) menu: bool,
+    pub(super) cells: bool,
+    pub(super) row_name: Option<RowName<'a>>,
     label: &'a str,
 }
 
@@ -68,6 +72,8 @@ impl<'a> Collection<'a> {
             max_height: f32::INFINITY,
             removable: false,
             menu: false,
+            cells: false,
+            row_name: None,
             label,
         }
     }
@@ -98,11 +104,26 @@ impl<'a> Collection<'a> {
         self
     }
 
-    pub(super) fn sortable(&self) -> impl DoubleEndedIterator<Item = usize> + '_ {
+    /// Moves table focus between cells with Left and Right while selection stays on rows.
+    pub const fn cell_navigation(mut self) -> Self {
+        self.cells = matches!(self.kind, Kind::Table);
+        self
+    }
+
+    /// Names each rendered table row from its non-blank cell labels in column order.
+    /// The default accessible name is the first cell's text.
+    pub const fn with_row_name(mut self, name: &'a dyn Fn(&[&str]) -> String) -> Self {
+        if matches!(self.kind, Kind::Table) {
+            self.row_name = Some(name);
+        }
+        self
+    }
+
+    pub(super) fn headings(&self) -> impl DoubleEndedIterator<Item = usize> + '_ {
         self.columns
             .iter()
             .enumerate()
-            .filter_map(|(i, column)| column.sorted.map(|_| i))
+            .filter_map(|(i, column)| (self.cells || column.sorted.is_some()).then_some(i))
     }
 
     const fn role(&self, selection: Selection) -> Role {
@@ -116,7 +137,7 @@ impl<'a> Collection<'a> {
     }
 
     /// Draws visible records, obtaining text by stable object key and column index.
-    /// Type-ahead may also query column zero outside the viewport.
+    /// Type-ahead may query the active column outside the viewport.
     pub fn show<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
         self,
         ui: &mut Ui,
@@ -164,9 +185,16 @@ impl<'a> Collection<'a> {
         };
         let response = ui.scope_builder(group, |ui| {
             let layout = Geometry::new(ui, &self, state.rows.depth);
-            if state
+            state.column = if self.cells {
+                state.column.min(self.columns.len().saturating_sub(1))
+            } else {
+                0
+            };
+            if self.cells && state.rows.len() == 0 && !self.columns.is_empty() {
+                state.header = Some(state.column);
+            } else if state
                 .header
-                .is_some_and(|index| !self.sortable().any(|i| i == index))
+                .is_some_and(|index| !self.headings().any(|i| i == index))
             {
                 state.header = None;
             }
@@ -184,6 +212,13 @@ impl<'a> Collection<'a> {
                         header::draw(ui, &self, state, &mut changes, &layout);
                     }
                     self.body(ui, state, &mut changes, &layout, &mut text);
+                    if self.cells
+                        && reveal
+                        && let Some(rect) = changes.active
+                        && !ui.clip_rect().contains_rect(rect)
+                    {
+                        ui.scroll_to_rect(rect, None);
+                    }
                 });
             ui.ctx().accesskit_node_builder(self.id, |node| {
                 node.set_size_of_set(state.rows.len());
@@ -230,6 +265,7 @@ impl<'a> Collection<'a> {
             .viewport
             .area(ui, layout.height, layout.stride, state.index, count)
             .show_rows(ui, layout.stride, count, |ui, range| {
+                let mut labels = Vec::new();
                 for index in range {
                     let rect = layout.allocate(ui);
                     if let Some(item) = state.rows.get(index) {
@@ -245,7 +281,7 @@ impl<'a> Collection<'a> {
                             index,
                             rect,
                         }
-                        .draw(ui, state, changes, text);
+                        .draw(ui, state, changes, text, &mut labels);
                     }
                 }
             });
