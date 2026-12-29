@@ -3,7 +3,7 @@
 use eframe::CreationContext;
 use egui::{Context, Id, Ui};
 use egui_webview::{Error, WebViewEvent, WebViewInstance, WebViewSource};
-use flieder_egui::design::{Mode, Palette};
+use flieder_egui::design::Palette;
 use flieder_egui_integrations::webview;
 
 const TOKENS: &str = include_str!("../../../../web/tokens.css");
@@ -11,7 +11,7 @@ const ARTICLE: &str = include_str!("report.html");
 
 pub(super) struct Handbook {
     page: WebViewInstance,
-    applied: Option<Mode>,
+    applied: Option<Palette>,
     observed: Option<String>,
 }
 
@@ -38,7 +38,7 @@ impl Handbook {
             .place(context, &output.platform_output.embedded_views);
     }
 
-    pub(super) fn show(&mut self, ui: &mut Ui, mode: Mode) -> Result<(), String> {
+    pub(super) fn show(&mut self, ui: &mut Ui, palette: &Palette) -> Result<(), String> {
         let response = self.page.ui(ui, ui.available_size());
         for event in response.events {
             match event {
@@ -53,9 +53,10 @@ impl Handbook {
                 }
             }
         }
-        if self.applied != Some(mode) {
-            webview::apply_mode(&mut self.page, mode);
-            self.applied = Some(mode);
+        if self.applied.as_ref() != Some(palette) {
+            self.observed = None;
+            webview::apply_palette(&mut self.page, palette);
+            self.applied = Some(*palette);
         }
         Ok(())
     }
@@ -68,17 +69,19 @@ impl Handbook {
         self.observed.as_deref()
     }
 
-    pub(super) fn matches(&self, mode: Mode) -> bool {
-        let palette = Palette::brand(mode);
+    pub(super) fn matches(&self, palette: &Palette) -> bool {
         let expected = format!(
-            "{} rgb({}, {}, {}) rgb({}, {}, {})",
-            mode.token_name(),
+            "{} rgb({}, {}, {}) rgb({}, {}, {}) rgb({}, {}, {})",
+            palette.mode.token_name(),
             palette.canvas.red,
             palette.canvas.green,
             palette.canvas.blue,
             palette.text.red,
             palette.text.green,
-            palette.text.blue
+            palette.text.blue,
+            palette.accent.red,
+            palette.accent.green,
+            palette.accent.blue
         );
         self.observation() == Some(&expected)
     }

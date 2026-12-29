@@ -1,6 +1,6 @@
 # 0006 — Personal themes in egui applications
 
-Accepted target. The owner requires Flieder UI to support applications
+Accepted. The owner requires Flieder UI to support applications
 across brands and let people personalise them with their own themes.
 Spurwerk needs to preserve installable user packs during adoption.
 
@@ -34,18 +34,18 @@ restricted how applications could use the library. The
 [accent picker](../../crates/flieder-egui/src/theme_picker.rs) remain public.
 The picker accepts one custom colour. A pack can define many roles.
 
-The complete [egui style](../../crates/flieder-egui/src/appearance.rs)
+The complete [0.2.0 egui style](https://github.com/greluc/flieder/blob/v0.2.0/crates/flieder-egui/src/appearance.rs)
 constructs the violet palette internally. The lower-level calls preserve
 host settings. In particular, applying another palette over the complete
 brand style can leave colours from both themes on screen.
 
 ## Adoption and rollback
 
-Use the [host guide](../hosting.md#personal-themes) for 0.2.0 and the
-[implementation plan](../design/personal-themes.md) for gaps. The decision
-changes guidance only. It adds no dependency, changes no stored format and
-authorises no release or application cutover. Keep existing controls where
-the released API cannot yet express the host's roles.
+Use the [host guide](../hosting.md#personal-themes) and the
+[tested role mapping](../design/personal-themes.md). The shared API adds
+no dependency and changes no stored format. Publication and application
+cutover require separate decisions. Keep existing controls where the
+released API cannot yet express the host's roles.
 
 On failed adoption restore the last tested adapter, pin and lockfile
 together. Retain the person's packs and preferences. Restoring the brand

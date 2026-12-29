@@ -7,7 +7,7 @@
 | [0003](0003-themes-and-fluent.md) | Accepted target | Reusable theme selection, Fluent runtime and host extension points |
 | [0004](0004-distribution-and-type.md) | Accepted target | Registry versions and shared UI typography |
 | [0005](0005-flieder.md) | Partly superseded by 0006 | Brand, portable contracts, media and host migration |
-| [0006](0006-personal-themes.md) | Accepted target | Brand defaults and personal themes in egui applications |
+| [0006](0006-personal-themes.md) | Accepted | Brand defaults and personal themes in egui applications |
 
 Keep accepted rationale intact. Record superseding scope, compatibility, release impact,
 the owner's decision and rollback in the successor. Link each new record here.

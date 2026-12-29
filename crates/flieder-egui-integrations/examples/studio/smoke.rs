@@ -1,18 +1,42 @@
 //! Four-mode native page and renderer checks.
 
-use std::array::IntoIter;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use egui::{ColorImage, Context, ViewportCommand};
-use flieder_egui::design::Mode;
+use flieder_egui::design::{Mode, Palette, Rgb, Theme};
 use image::ColorType;
 
 use crate::handbook::Handbook;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
+
+#[derive(Clone, Copy)]
+struct Sample {
+    mode: Mode,
+    theme: Theme,
+    name: &'static str,
+}
+
+impl Sample {
+    const fn brand(mode: Mode) -> Self {
+        Self {
+            mode,
+            theme: Theme::Violet,
+            name: mode.token_name(),
+        }
+    }
+
+    const fn personal(seed: Rgb, name: &'static str) -> Self {
+        Self {
+            mode: Mode::Dark,
+            theme: Theme::Custom(seed),
+            name,
+        }
+    }
+}
 
 enum Stage {
     Page,
@@ -21,8 +45,8 @@ enum Stage {
 }
 
 pub(super) struct Capture<'report> {
-    remaining: IntoIter<Mode, 4>,
-    mode: Mode,
+    remaining: &'static [Sample],
+    current: Sample,
     start: Instant,
     stage: Stage,
     path: PathBuf,
@@ -31,9 +55,17 @@ pub(super) struct Capture<'report> {
 
 impl<'report> Capture<'report> {
     pub(super) fn new(path: PathBuf, report: &'report mut Result<(), String>) -> Self {
-        let mut remaining = Mode::ALL.into_iter();
+        const SAMPLES: [Sample; 6] = [
+            Sample::personal(Rgb::TEAL, "custom-teal"),
+            Sample::personal(Rgb::ORANGE, "custom-orange"),
+            Sample::brand(Mode::Dark),
+            Sample::brand(Mode::Light),
+            Sample::brand(Mode::DarkContrast),
+            Sample::brand(Mode::LightContrast),
+        ];
+        let [first, remaining @ ..] = &SAMPLES;
         Self {
-            mode: remaining.next().unwrap_or_default(),
+            current: *first,
             start: Instant::now(),
             remaining,
             stage: Stage::Page,
@@ -43,7 +75,11 @@ impl<'report> Capture<'report> {
     }
 
     pub(super) const fn mode(&self) -> Mode {
-        self.mode
+        self.current.mode
+    }
+
+    pub(super) const fn theme(&self) -> Theme {
+        self.current.theme
     }
 
     pub(super) const fn show_page(&self) -> bool {
@@ -59,14 +95,14 @@ impl<'report> Capture<'report> {
         if self.start.elapsed() > TIMEOUT {
             return Err(format!(
                 "Timed out in {:?}, {} reported {:?}",
-                self.mode,
+                self.current.name,
                 page.backend(),
                 page.observation()
             ));
         }
-        let name = self.mode.token_name();
+        let name = self.current.name;
         match &self.stage {
-            Stage::Page if page.matches(self.mode) => {
+            Stage::Page if page.matches(&Palette::new(self.mode(), self.theme().accent())) => {
                 let observation = page.observation().ok_or("Missing page response")?;
                 let record = format!(
                     "{} at {} pixels per point\n{observation}\n",
@@ -97,8 +133,9 @@ impl<'report> Capture<'report> {
                         ColorType::Rgba8,
                     )
                     .map_err(|e| e.to_string())?;
-                    if let Some(mode) = self.remaining.next() {
-                        self.mode = mode;
+                    if let Some((next, remaining)) = self.remaining.split_first() {
+                        self.current = *next;
+                        self.remaining = remaining;
                         self.stage = Stage::Page;
                     } else {
                         self.finish(ctx, Ok(()));

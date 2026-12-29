@@ -1,14 +1,129 @@
 //! Public controls used together in the native reference host.
 
 use egui::accesskit::{Invalid, Role, Toggled};
-use egui::{Key, Ui};
+use egui::{Key, Modifiers, Ui, Window};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use flieder_egui::design::{Mode, Palette};
-use flieder_egui::{Density, Motion, appearance};
+use flieder_egui::design::{Mode, Palette, Rgb};
+use flieder_egui::i18n::Catalogue;
+use flieder_egui::{Density, Motion, ViewTheme, appearance};
 
 use crate::controls::Controls;
+use crate::studio;
+use crate::theme_settings::ThemeSettings;
 use crate::workspace::{View, Workspace};
+
+#[test]
+fn theme_settings_keep_custom_seeds_across_preset_and_preview_changes()
+-> Result<(), flieder_egui::i18n::Error> {
+    let labels = Catalogue::try_new("en-GB", [])?;
+    let mode = Mode::Light;
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(320.0, 680.0))
+        .with_pixels_per_point(1.5)
+        .with_context_setup(appearance::install)
+        .build_ui_state(
+            |ui, settings: &mut ThemeSettings| {
+                settings.resolve(mode).apply(ui.style_mut());
+                settings.show(ui, &labels);
+            },
+            ThemeSettings::default(),
+        );
+    host.get_by_label("Teal").click();
+    host.run();
+    let original = host.state_mut().resolve(mode).palette;
+    assert_eq!(original.accent_fill, Rgb::TEAL, "preset changes the report");
+    host.get_by_role_and_label(Role::TextInput, "Accent colour")
+        .focus();
+    host.run();
+    host.key_press_modifiers(Modifiers::COMMAND, Key::A);
+    host.run();
+    host.get_by_label("Accent colour").type_text("#007161");
+    host.run();
+    let custom = Rgb::new(0x00, 0x71, 0x61);
+    assert_eq!(
+        host.state_mut().resolve(mode).palette.accent_fill,
+        custom,
+        "live preview"
+    );
+    host.get_by_label("Apply").click();
+    host.run();
+    host.get_by_label("Preview report").click();
+    host.run();
+    assert!(
+        host.get_by_role_and_label(Role::Button, "Close")
+            .is_focused(),
+        "keyboard enters themed preview"
+    );
+    host.key_press(Key::Escape);
+    host.run();
+    assert!(
+        host.get_by_label("Preview report").is_focused(),
+        "focus returns to opener"
+    );
+    host.get_by_label("Reset").click();
+    host.run();
+    assert_eq!(
+        host.state_mut().resolve(mode).palette.accent_fill,
+        Rgb::VIOLET,
+        "reset"
+    );
+    host.get_by_label("Custom").click();
+    host.run();
+    assert_eq!(
+        host.state_mut().resolve(mode).palette.accent_fill,
+        custom,
+        "saved accent"
+    );
+    Ok(())
+}
+
+#[test]
+fn live_updates_reach_child_windows_without_a_mode_change() {
+    for mode in Mode::ALL {
+        let initial = ViewTheme::new(Palette::brand(mode), Density::Touch, Motion::Reduced);
+        let mut applied = None;
+        let mut host = Harness::builder().build_ui_state(
+            |ui, selected: &mut ViewTheme| {
+                studio::sync(ui.ctx(), &mut applied, *selected);
+                Window::new("Details").show(ui.ctx(), |ui| {
+                    let visuals = ui.visuals();
+                    assert_eq!(
+                        visuals.hyperlink_color,
+                        appearance::colour(selected.palette.accent),
+                        "link in {mode:?}"
+                    );
+                    assert_eq!(
+                        visuals.table.stripe_fill,
+                        Some(appearance::colour(selected.palette.panel)),
+                        "table stripes in {mode:?}"
+                    );
+                    assert_eq!(
+                        visuals.image_loading_spinners,
+                        selected.motion == Motion::Standard,
+                        "loading motion in {mode:?}"
+                    );
+                    assert_eq!(
+                        ui.spacing().interact_size.y,
+                        selected.density.target(),
+                        "target size in {mode:?}"
+                    );
+                });
+            },
+            initial,
+        );
+        host.state_mut().palette = Palette::new(mode, Rgb::TEAL);
+        host.run();
+        host.state_mut().palette.panel = initial.palette.control;
+        host.run();
+        host.state_mut().density = Density::Comfortable;
+        host.run();
+        host.state_mut().motion = Motion::Standard;
+        host.run();
+        *host.state_mut() = initial;
+        host.run();
+    }
+}
 
 #[test]
 fn docked_and_tiled_data_are_available_without_dragging() {

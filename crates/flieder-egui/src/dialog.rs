@@ -3,7 +3,7 @@
 use egui::accesskit::Node;
 use egui::{Frame, Modal, Response, ScrollArea, Ui};
 
-use crate::Action;
+use crate::{Action, ViewTheme};
 
 const MAX_WIDTH: f32 = 560.0;
 
@@ -29,7 +29,10 @@ pub fn preview(
         }
         return false;
     }
-    let area = base.accessible_name(title).fade_in(false);
+    let area = base
+        .info(ViewTheme::modal_info(parent))
+        .accessible_name(title)
+        .fade_in(false);
     let frame = Frame::popup(parent.style());
     let available = ctx.content_rect().size()
         - frame.total_margin().sum()

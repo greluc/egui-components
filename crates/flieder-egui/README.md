@@ -97,6 +97,39 @@ for mode in Mode::ALL {
 # Ok::<(), ContrastError>(())
 ```
 
+### Independent views
+
+Use `appearance::complete` for a single resolved palette. For named packs,
+pass stable host keys to `theme_picker::show_packs`. To edit an accent,
+keep a `theme_editor::Draft` across frames. Draw each view and detached
+pop-up with its own validated colours. Keep the view and control IDs
+stable when the theme changes.
+
+```rust
+use egui::{Id, Popup, Ui};
+use flieder_egui::design::{ContrastError, ControlColours, Palette};
+use flieder_egui::{Action, Density, Motion, ViewTheme};
+
+fn resolve(palette: Palette, controls: ControlColours, density: Density, motion: Motion)
+    -> Result<ViewTheme, ContrastError>
+{
+    controls.validate(&palette)?;
+    Ok(ViewTheme::new(palette, density, motion).with_controls(controls))
+}
+
+fn tools(ui: &mut Ui, id: Id, theme: &ViewTheme, label: &str, detail: &str) {
+    theme.scope(ui, id, |ui| {
+        let open = ui.add(Action::new(id.with("details"), label));
+        theme.popup(Popup::menu(&open), |ui| ui.label(detail));
+    });
+}
+```
+
+Resolve each candidate once when its inputs change. Use `theme.apply`
+before constructing the window panels and `theme.scope` for pack-specific
+controls. `selection::row` applies the item colours and marker to row content.
+The host supplies the selection semantics and handles commands.
+
 ## Lower-level style application
 
 Install the text edit provider once per context, then apply the palette to each style.

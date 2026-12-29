@@ -45,12 +45,13 @@ and `Theme::id` returns `custom` for every custom accent.
 order. Use the same effective density for a colour-only change. A reset
 to the brand default must leave saved packs and accessibility choices intact.
 
-For a resolved custom palette, use `appearance::apply` for colours and
-`appearance::layout` for spacing and motion. These calls preserve some
+**Development API.** Use `appearance::complete` with the resolved palette,
+density and motion whenever any of them changes. For independent views
+or distinct control roles use [`ViewTheme`](design/personal-themes.md).
+The lower-level `appearance::apply` and `appearance::layout` preserve some
 host settings. In 0.2.0, layering them over `appearance::brand` can leave
-old grid, table and IME colours. Use the [implementation plan](design/personal-themes.md)
-where a complete style or distinct link, edge and focus roles are needed.
-Keep existing controls until the shared API supports the required mapping.
+old grid, table and IME colours. Keep the affected host adapter until
+a release with the complete API passes the consumer checks.
 
 Prepare each candidate before switching. Check the final roles in every
 mode the pack supports. Report contrast issues with the mode and failing
