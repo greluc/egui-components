@@ -10,6 +10,7 @@ pub mod density_picker;
 pub mod dialog;
 #[cfg(feature = "dock")]
 pub mod dock;
+pub mod feedback;
 mod field;
 #[cfg(feature = "icons")]
 pub mod icons;
@@ -17,8 +18,10 @@ pub mod inputs;
 pub mod mode_picker;
 pub mod navigation;
 mod notice;
+pub mod preview;
 pub mod progress;
 pub mod protected_surface;
+pub mod reading;
 pub mod responsive;
 mod search;
 pub mod segmented;

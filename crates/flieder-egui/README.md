@@ -376,3 +376,36 @@ fn properties(ui: &Ui, previous: Id, open: bool, draft: &mut String) -> Outcome<
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for the code.
 The optional fonts retain their [Open Font License](assets/noto-sans/OFL.txt).
+
+## Desktop composition
+
+Use translated labels and stable IDs for each target. Measure a group in the
+current style before passing it to [`responsive::Toolbar`]. Keep the host's
+confirmed value separate from a drag preview. [`inputs::Number`] accepts
+typed values and [`inputs::Slider::show_phased`] provides a separate drag
+target with cancellation and keyboard access.
+
+Use [`progress::Count`] to derive the visible whole percentage and the fill
+from the same source. The application supplies the translated text and
+decides when a task can be cancelled.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::progress::{self, Count, Task};
+
+fn report(ui: &mut Ui, id: Id, name: &str, done: u64, total: u64,
+          waiting: &str, format: impl FnOnce(u8) -> String) {
+    if let Some(count) = Count::new(done, total) {
+        let text = format(count.percent());
+        progress::task(ui, id, name, Task::Running(count, &text));
+    } else {
+        progress::task(ui, id, name, Task::Waiting(waiting));
+    }
+}
+```
+
+For large sources use [`collections::State::set_indexed`] with matching
+lookups on one immutable snapshot. Supply only loaded branches with
+[`collections::State::set_loaded_tree`]. For variable heights pass measured
+offsets to [`reading::Report`]. A [`reading::LayoutKey`] describes the display
+conditions. Include the data revision and font changes in the host cache.
