@@ -150,6 +150,41 @@ immediately restores system colours. A script restoring a saved choice
 can set the radio's `checked` property. Keep `forced-color-adjust: auto`
 so the browser can override rendered colours in every mode.
 
+### Choose the A4 page layout
+
+Open the [offline print example](print.html) with JavaScript disabled.
+Tab moves between Screen, Print colours and Page layout. Arrow keys
+change the current choice. The example starts with System on screen,
+Light on paper and A4 portrait. Change the screen colour and open print
+preview to check that the paper choices are independent.
+
+Use `tokens-radio.css` followed by `flieder.css`. Set `data-flieder-page="a4"`
+on the root and add this group alongside the colour groups. This also
+enables the four independent print palettes. Set
+`data-flieder-forced-colors="system-screen"` separately if required.
+
+```html
+<fieldset class="scheme">
+  <legend>Page layout</legend>
+  <label><input type="radio" name="orientation" value="portrait" checked>A4 portrait</label>
+  <label><input type="radio" name="orientation" value="landscape">A4 landscape</label>
+</fieldset>
+```
+
+| Choice | Group `print` | Equivalent in `paper` |
+| --- | --- | --- |
+| Light | `light` | `light` |
+| Dark | `dark` | `dark` |
+| Dark high contrast | `dark-contrast` | `contrast-dark` |
+| Light high contrast | `light-contrast` | `contrast-light` |
+
+Both groups accept either order of the contrast keys. Use only one group
+in a document. Portrait requests 20 mm on every side. Landscape requests
+20 mm at the sides and 15 mm at the top and bottom. These are named CSS
+pages. Check support in the host's print engine and print at actual size.
+Omit the A4 attribute on technical drawings and labels with their own page
+sizes. Their print geometry remains with the host.
+
 ## Reproduce the checks
 
 The gallery runs offline without runtime packages. The [private test
@@ -187,6 +222,11 @@ JavaScript. They compare the computed backgrounds of `html` and `body`
 with each print palette, including white for Light. With forced colours
 enabled, browsers that adjust colours use the system canvas as the
 reference. Browser emulation cannot replace real touch and assistive technology.
+
+The [page format tests](tests/page-format.cjs) use the keyboard to select
+every palette and orientation before and after a screen change. Chromium
+produces an in-memory PDF for each combination. The tests measure the sheet
+and all four margins at 100% and check independent drawing and label sizes.
 
 To check an existing host, use an offline copy of its page with the same
 labels, scripts and styles. Swap only the token sheet and add the root

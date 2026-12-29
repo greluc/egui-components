@@ -262,9 +262,9 @@
 }
 
 @media print {
-    :root:where([data-flieder-forced-colors="system-screen"]) { background-color: var(--flieder-canvas); }
-    :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"][name="scheme"][value="light"]:checked)) { --flieder-canvas: var(--flieder-panel); }
-    :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"])[value="dark"]:checked)) {
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]) { background-color: var(--flieder-canvas); }
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"][name="scheme"][value="light"]:checked)) { --flieder-canvas: var(--flieder-panel); }
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"])[value="dark"]:checked)) {
         color-scheme: dark;
         --flieder-edge-width: 1px;
         --flieder-canvas: #14121B;
@@ -281,7 +281,7 @@
         --flieder-error: #FFB1BA;
         --flieder-success: #74E3B5;
     }
-    :root[data-print="light"], :root:where(:has(input[type="radio"][name="print"][value="light"]:checked)), :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"][name="paper"][value="light"]:checked)) {
+    :root[data-print="light"], :root:where(:has(input[type="radio"][name="print"][value="light"]:checked)), :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"][name="paper"][value="light"]:checked)) {
         color-scheme: light;
         --flieder-edge-width: 1px;
         --flieder-canvas: #F6F5FA;
@@ -298,7 +298,7 @@
         --flieder-error: #931436;
         --flieder-success: #00553C;
     }
-    :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
         color-scheme: dark;
         --flieder-edge-width: 2px;
         --flieder-canvas: #000000;
@@ -315,7 +315,7 @@
         --flieder-error: #FFC3CD;
         --flieder-success: #8FFFC9;
     }
-    :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="light-contrast"], [value="contrast-light"]):checked)) {
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="light-contrast"], [value="contrast-light"]):checked)) {
         color-scheme: light;
         --flieder-edge-width: 2px;
         --flieder-canvas: #FFFFFF;
@@ -332,7 +332,7 @@
         --flieder-error: #70001E;
         --flieder-success: #003C2B;
     }
-    :root:where([data-flieder-forced-colors="system-screen"])[data-print="light"], :root:where([data-flieder-forced-colors="system-screen"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"])[value="light"]:checked)) { --flieder-canvas: var(--flieder-panel); }
+    :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"])[data-print="light"], :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"])[value="light"]:checked)) { --flieder-canvas: var(--flieder-panel); }
 }
 
 @media (forced-colors: active) {

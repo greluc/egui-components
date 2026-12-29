@@ -70,11 +70,12 @@ export function paletteCss(data, selection = 'attribute') {
     const active = '(forced-colors: active)';
     if (native) {
         const scoped = '[data-flieder-forced-colors="system-screen"]';
-        const root = ':root:where(' + scoped + ')';
-        blocks.push(system(printPalettes(data.modes, root), 'print'));
+        const independent = ':root:where(' + scoped + ', [data-flieder-page="a4"])';
+        blocks.push(system(printPalettes(data.modes, independent), 'print'));
         const unscoped = ':where(:not(' + scoped + '))';
         blocks.push(system(forcedPalette(':root' + unscoped + ', :root[data-print]' + unscoped), active));
-        blocks.push(system(forcedPalette(radio(scheme, 'system', root)), 'screen and ' + active));
+        const screen = radio(scheme, 'system', ':root:where(' + scoped + ')');
+        blocks.push(system(forcedPalette(screen), 'screen and ' + active));
     } else {
         blocks.push(system(modeBlock('light', data.modes.light, lightPaper), 'print'));
         blocks.push(system(forcedPalette(':root:not([data-mode]), :root[data-mode], [data-mode]'), active));

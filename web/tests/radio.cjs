@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const { modes } = require('../../tokens/flieder.tokens.json');
 const audit = require('./audit.cjs');
 const forcedColours = require('./forced-colours.cjs');
+const pageFormat = require('./page-format.cjs');
 
 const entry = pathToFileURL(path.resolve(__dirname, '../appearance.html')).href;
 
@@ -119,6 +120,7 @@ module.exports = async function radio(browser) {
     }
     await page.close();
     await forcedColours(browser);
+    await pageFormat(browser);
     if (browser.browserType() === chromium) {
         const accessible = await browser.newPage({ offline: true, viewport: { width: 320, height: 600 } });
         await accessible.goto(entry);
