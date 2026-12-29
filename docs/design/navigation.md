@@ -78,8 +78,11 @@ title wider than the viewport can be panned. Keep at least one row,
 the reserved area and one complete task target available in the window.
 The host owns the native macOS menu and independent protected actions.
 
-Up opens at the last enabled entry. Down opens at the first. Left and
-Right cycle the open top-level menus. Nested menus take precedence.
+Up opens at the last focusable entry. Down opens at the first.
+The default skips disabled entries. Use [`Bar::focus_disabled()`](disabled-commands.md)
+to include disabled commands in the focus order. Independently,
+`Item::disabled_with_reason` shows the host's localised explanation.
+Left and Right cycle the open top-level menus. Nested menus take precedence.
 Moving the pointer across titles switches an open menu. The closed bar
 is one Tab stop in either direction. Left and Right move between titles.
 With a menu open, Tab and Shift+Tab close it and restore the invoker.

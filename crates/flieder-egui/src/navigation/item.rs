@@ -30,6 +30,7 @@ pub struct Item<'a, K> {
     pub(super) label: &'a str,
     pub(super) kind: Kind<'a, K>,
     pub(super) enabled: bool,
+    pub(super) reason: Option<&'a str>,
     pub(super) shortcut: Option<&'a str>,
     pub(super) access: Option<Key>,
     pub(super) separate: bool,
@@ -55,6 +56,7 @@ impl<'a, K: Copy> Item<'a, K> {
             label,
             kind: Kind::Command,
             enabled: true,
+            reason: None,
             shortcut: None,
             access: None,
             separate: false,
@@ -89,10 +91,16 @@ impl<'a, K: Copy> Item<'a, K> {
         }
     }
 
-    /// Keeps the item visible and excludes it from keyboard traversal and activation.
+    /// Blocks activation and skips the item unless menu focus is enabled with [`Bar::focus_disabled`].
     pub const fn disabled(mut self) -> Self {
         self.enabled = false;
         self
+    }
+
+    /// Disables the command and shows its localised explanation in the menu and in AccessKit.
+    pub const fn disabled_with_reason(mut self, reason: &'a str) -> Self {
+        self.reason = Some(reason);
+        self.disabled()
     }
 
     /// Creates a toggle command reflecting the host's current state.
@@ -151,6 +159,9 @@ impl<'a, K: Copy> Item<'a, K> {
     }
 
     pub(super) const fn event(&self) -> Option<Event<K>> {
+        if !self.enabled {
+            return None;
+        }
         match self.kind {
             Kind::Tab => Some(Event::Select(self.key)),
             Kind::Check(_) | Kind::Radio(_) | Kind::Command => Some(Event::Activate(self.key)),
@@ -158,14 +169,16 @@ impl<'a, K: Copy> Item<'a, K> {
         }
     }
 
-    pub(super) const fn child(&self, id: Id) -> Option<Bar<'a, K>>
-    where
-        K: Eq + AsIdSalt,
-    {
+    pub(super) const fn child(&self, id: Id, focus_disabled: bool) -> Option<Bar<'a, K>> {
         if self.enabled
             && let Kind::Submenu(children) = self.kind
         {
-            Some(Bar::new(id, self.label, children))
+            Some(Bar {
+                id,
+                name: self.label,
+                items: children,
+                focus_disabled,
+            })
         } else {
             None
         }

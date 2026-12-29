@@ -16,13 +16,25 @@ pub struct Bar<'a, K> {
     pub(super) id: Id,
     pub(super) name: &'a str,
     pub(super) items: &'a [Item<'a, K>],
+    pub(super) focus_disabled: bool,
 }
 
 impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     /// Borrows the group name and items for this frame.
     /// Use a unique viewport ID and distinct stable keys for sibling entries.
     pub const fn new(id: Id, name: &'a str, items: &'a [Item<'a, K>]) -> Self {
-        Self { id, name, items }
+        Self {
+            id,
+            name,
+            items,
+            focus_disabled: false,
+        }
+    }
+
+    /// Includes disabled commands in open menus' focus order without enabling activation.
+    pub const fn focus_disabled(mut self) -> Self {
+        self.focus_disabled = true;
+        self
     }
 
     /// Shows the current selection and returns a request to change tabs or invoke a command.
@@ -111,7 +123,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             return ContextMenuOutcome::Closed;
         }
         if let Some(position) = position() {
-            menu.open_context(opener.id, self.stop(ui, None), position);
+            menu.open_context(opener.id, self.menu_stop(ui, None), position);
         }
         if let Some(event) = menu.show(ui, opener, self, None) {
             return ContextMenuOutcome::Chosen(event);
@@ -247,7 +259,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         let extent = egui::vec2(ui.clip_rect().width(), size.x);
         let scrollable = !matches!(presentation, Presentation::Overflow);
         let resized = scrollable && menu.title_extent.replace(extent) != Some(extent);
-        let moved = keyboard::navigate(ui, self.id, self.items, false);
+        let moved = keyboard::navigate(ui, self, false);
         let access = (role == Role::MenuBar && menu.open.is_none())
             .then(|| keyboard::access(ui, self.id, self.items))
             .flatten();
@@ -287,7 +299,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             }
             if response.drag_started() {
                 event = Some(Event::Drag(item.key));
-            } else if let Some(children) = item.child(id) {
+            } else if let Some(children) = item.child(id, self.focus_disabled) {
                 menu.title(
                     ui,
                     &response,
@@ -317,7 +329,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     pub(super) fn submenu(&self, id: Id) -> Option<Self> {
         self.items.iter().find_map(|item| {
             if item::id(self.id, item.key) == id {
-                item.child(id)
+                item.child(id, self.focus_disabled)
             } else {
                 None
             }
@@ -325,8 +337,27 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     pub(super) fn stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {
+        self.stop_matching(ui, selected, |item| item.enabled)
+    }
+
+    pub(super) const fn menu_eligible(&self, item: &Item<'_, K>) -> bool {
+        item.enabled
+            || (self.focus_disabled
+                && matches!(item.kind, Kind::Command | Kind::Check(_) | Kind::Radio(_)))
+    }
+
+    pub(super) fn menu_stop(&self, ui: &Ui, selected: Option<K>) -> Option<Id> {
+        self.stop_matching(ui, selected, |item| self.menu_eligible(item))
+    }
+
+    fn stop_matching(
+        &self,
+        ui: &Ui,
+        selected: Option<K>,
+        eligible: impl Fn(&Item<'_, K>) -> bool,
+    ) -> Option<Id> {
         let focused = ui.memory(Memory::focused);
-        let mut available = self.items.iter().filter(|item| item.enabled);
+        let mut available = self.items.iter().filter(|item| eligible(item));
         available
             .clone()
             .find(|item| Some(item::id(self.id, item.key)) == focused)

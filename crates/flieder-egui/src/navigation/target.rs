@@ -25,7 +25,9 @@ impl Target {
             draggable,
         } = self;
         let enabled = item.enabled && ui.is_enabled();
-        let sense = if !enabled {
+        let sense = if !item.enabled && ui.is_enabled() && stop == Some(id) {
+            Sense::focusable_noninteractive()
+        } else if !enabled {
             Sense::hover()
         } else if stop == Some(id) {
             Sense::click()
@@ -52,6 +54,9 @@ impl Target {
             if let Some(shortcut) = item.shortcut {
                 node.set_keyboard_shortcut(shortcut);
             }
+            if let Some(reason) = item.reason {
+                node.set_description(reason);
+            }
             if let Some(key) = item.access {
                 node.set_access_key(key.name());
             }
@@ -65,11 +70,13 @@ impl Target {
             }
         });
 
-        if response.clicked() {
+        if response.clicked() || (!enabled && response.has_focus()) {
             ui.input_mut(|input| {
                 input.consume_key(Modifiers::NONE, Key::Enter);
                 input.consume_key(Modifiers::NONE, Key::Space);
             });
+        }
+        if response.clicked() {
             response.request_focus();
         }
 

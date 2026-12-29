@@ -1,7 +1,7 @@
 use egui::accesskit::Action;
 use egui::{AsIdSalt, Event, EventFilter, FocusDirection, Id, Key, Memory, Modifiers, Ui};
 
-use super::{Item, item};
+use super::{Bar, Item, item};
 
 fn enabled(ui: &Ui) -> bool {
     ui.is_enabled() && ui.memory(|mem| mem.allows_interaction(ui.layer_id()))
@@ -107,17 +107,25 @@ pub(super) fn focus(ui: &Ui, id: Id) {
     });
 }
 
-pub(super) fn navigate<K: AsIdSalt + Copy>(
+pub(super) fn navigate<K: AsIdSalt + Copy + Eq>(
     ui: &Ui,
-    id: Id,
-    items: &[Item<'_, K>],
+    bar: &Bar<'_, K>,
     vertical: bool,
 ) -> Option<Id> {
     if !enabled(ui) {
         return None;
     }
+    let id = bar.id;
+    let items = bar.items;
+    let eligible = |item: &Item<'_, K>| {
+        if vertical {
+            bar.menu_eligible(item)
+        } else {
+            item.enabled
+        }
+    };
     if let Some(item) = items.iter().find(|item| {
-        item.enabled
+        eligible(item)
             && ui.input(|input| {
                 input.has_accesskit_action_request(item::id(id, item.key), Action::Focus)
             })
@@ -127,7 +135,7 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     let current = ui.memory(Memory::focused)?;
     let index = items
         .iter()
-        .position(|item| item.enabled && item::id(id, item.key) == current)?;
+        .position(|item| eligible(item) && item::id(id, item.key) == current)?;
     ui.memory_mut(|mem| {
         mem.set_focus_lock_filter(
             current,
@@ -144,15 +152,14 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     } else {
         (Key::ArrowRight, Key::ArrowLeft)
     };
-    let enabled = |item: &Item<'_, K>| item.enabled;
     let next = if take(ui, forward) {
-        neighbour(items, index, true, enabled)
+        neighbour(items, index, true, eligible)
     } else if take(ui, backward) {
-        neighbour(items, index, false, enabled)
+        neighbour(items, index, false, eligible)
     } else if take(ui, Key::Home) {
-        items.iter().find(|i| i.enabled)
+        items.iter().find(|item| eligible(item))
     } else if take(ui, Key::End) {
-        items.iter().rev().find(|i| i.enabled)
+        items.iter().rfind(|item| eligible(item))
     } else {
         None
     }?;

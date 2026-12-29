@@ -138,10 +138,10 @@ impl Menu {
         };
         if let Some(next) = keyboard::neighbour(bar.items, index, forward, |i| {
             i.enabled && matches!(i.kind, item::Kind::Submenu(_))
-        }) && let Some(next) = next.child(item::id(bar.id, next.key))
+        }) && let Some(next) = next.child(item::id(bar.id, next.key), bar.focus_disabled)
             && next.id != open
         {
-            self.toggle(next.id, next.stop(ui, None));
+            self.toggle(next.id, next.menu_stop(ui, None));
         }
     }
 
@@ -164,9 +164,12 @@ impl Menu {
                         .any(|e| matches!(e, egui::Event::PointerMoved(_)))
             });
         if activated || hover || (response.has_focus() && keyboard::take(ui, Key::ArrowDown)) {
-            self.toggle(response.id, children.stop(ui, None));
+            self.toggle(response.id, children.menu_stop(ui, None));
         } else if responsive && response.has_focus() && keyboard::take(ui, Key::ArrowUp) {
-            let last = children.items.iter().rfind(|entry| entry.enabled);
+            let last = children
+                .items
+                .iter()
+                .rfind(|entry| children.menu_eligible(entry));
             self.toggle(
                 response.id,
                 last.map(|entry| item::id(children.id, entry.key)),
@@ -225,8 +228,12 @@ impl Menu {
             let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
             let layout = ControlLayout::new(ui, ControlRole::Toolbar);
             let mut width = ui.spacing().menu_width;
-            for item in bar.items {
-                let tile = Tile::new(ui, &layout, item.label, f32::INFINITY);
+            for text in bar
+                .items
+                .iter()
+                .flat_map(|item| std::iter::once(item.label).chain(item.reason))
+            {
+                let tile = Tile::new(ui, &layout, text, f32::INFINITY);
                 width = width.max(tile.size.x);
             }
             let width = width.min(bounds.x.floor()).max(layout.minimum.x);
@@ -262,9 +269,9 @@ impl Menu {
         {
             keyboard::focus(ui, id);
         }
-        let _moved = keyboard::navigate(ui, bar.id, bar.items, true);
+        let _moved = keyboard::navigate(ui, bar, true);
         let access = keyboard::access(ui, bar.id, bar.items);
-        let stop = bar.stop(ui, selected);
+        let stop = bar.menu_stop(ui, selected);
         ui.spacing_mut().item_spacing.y = layout.size.gap;
         if let Some(name) = parent
             && tile::back(ui, layout, bar.id, name)
@@ -294,6 +301,14 @@ impl Menu {
                 draggable: false,
             };
             let response = tile.show(ui, target, &entry, selected);
+            if !item.enabled && bar.menu_eligible(item) && ui.is_enabled() {
+                if response.contains_pointer() && ui.input(|input| input.pointer.primary_clicked())
+                {
+                    keyboard::focus(ui, id);
+                }
+                ui.ctx()
+                    .accesskit_node_builder(id, |node| node.add_action(Action::Focus));
+            }
             if let Some(label) = item.close {
                 let close = Tile::new(ui, layout, label, width);
                 let (_, rect) = ui.allocate_space(egui::vec2(width, close.size.y));
@@ -313,10 +328,10 @@ impl Menu {
                 }
             }
             let activated = response.clicked() || access == Some(id);
-            if let Some(child) = item.child(id) {
+            if let Some(child) = item.child(id, bar.focus_disabled) {
                 if activated || (response.has_focus() && keyboard::take(ui, Key::ArrowRight)) {
                     self.trail.push(id);
-                    self.pending = child.stop(ui, None);
+                    self.pending = child.menu_stop(ui, None);
                     ui.ctx().request_repaint();
                 }
             } else if activated {
