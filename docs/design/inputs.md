@@ -249,3 +249,72 @@ Wayland and Xorg. Check the [combo bridge issue](https://github.com/AccessKit/ac
 and [numeric text support](https://github.com/AccessKit/accesskit/pull/891)
 before changing the Linux profile. Recheck native IME behaviour,
 physical touch and platform text editing in the consuming application.
+
+## Fields in a host-managed window
+
+See the [compiled examples](../../crates/flieder-egui/README.md#host-managed-forms-and-passive-values).
+Draw each control once per pass. Accumulate opening and confirmation events
+across layout passes. A missing key uses the fallback text. Removing the
+highlighted choice closes the popup without selecting its neighbour.
+A complete outside click, Escape and Tab close the list. Process default
+actions after the controls so opening and confirming Enter stay with the list.
+
+Use `ShortcutField::show_response`, `Field::search_response`,
+`Choices::combo_response`, `Setting::switch_response` and
+`Setting::check_response` to obtain the interactive response. Reserve the
+focus clearance at both ends of a scroll area and scroll the focused
+`ViewTheme::focus_rect` into view. Radio group bounds include their caption.
+The preview scope uses `segmented::PreviewState` and paints the active radio
+option. It keeps samples disabled in the accessibility tree. Give each
+sample its own ID and leave application commands outside the scope.
+
+Shortcut recording is confined to the focused window. A release must match
+the recorded physical key when both events carry one, otherwise the logical
+key. Tab, changing the control identity, a second click or loss of focus
+discard the draft. The host resolves conflicts, assigns special meanings
+and owns any global registration. A validation event on blur has no submit
+intent. A single-line Enter submits even unchanged text, except during
+composition. Validate the text before accepting it.
+
+## Repeated rows and measurements
+
+Supply the full row-specific name through `Slider::accessible_name` and
+`status::show_named`. Keep the unit in the formatted value. Use
+`Action::polite` only for changes that merit an announcement. It marks
+the existing node as a polite live region. Native bridges and readers
+decide whether and when to speak. An inactive `status::activity` keeps
+the same footprint and has no named image.
+
+Use `progress::show_task` for completion and `progress::meter` for a live
+sample. The latter exposes AccessKit `Role::Meter` with range 0 to 1,
+without a timer, focus stop or live region. Values outside the range are
+clamped. Missing or non-finite samples have no numeric value. Pass a
+localised missing-value caption for these samples. A zero reading has
+a numeric value of zero. Bridge mappings, spoken values and auxiliary
+window accessibility need separate checks on each target platform.
+
+For both progress indicators, a fraction that exactly represents a whole
+percentage divided by 100 in `f32` gives that integer. Other fractions
+retain their fractional percentage in `f64`, including values on either
+side of a half point. Finite values saturate at the ends. Formatting and
+the painted fraction are independent of this accessible conversion.
+
+## Additional host integration
+
+- Use `side_label()` for an adaptive caption on a combo or shortcut field.
+  Use `combo_response(ui, None, mixed)` for a mixed value. Search reserves
+  an inset for its magnifying glass in live and sample fields.
+- `Number::unbounded` has no step or artificial limit. With `unit`, the
+  formatter and parser handle digits and punctuation only. The accessible
+  value includes the unit and confirmed measurement even while editing.
+  Pass the host error through `error` and use `read_only` for fixed values.
+- `dialog::form_at` accepts a stable `FormAnchor`. Store the previous
+  focus target before the invoking menu disappears. Call again when closed.
+  Keep processing field decisions on focus changes including assistive
+  checkbox activation.
+- Supply `State::set_indexed(count, key_at, index_of, sort)` on each new
+  immutable ordering. Use `Collection::show_external` for visible cells and
+  host selection. Type-ahead can read beyond the viewport. An explicit
+  local `sort_by` materialises all keys, so sort large sources in the host.
+- Include toast focus in the host's route while `!queue.is_empty()`.
+  The predicate covers the current item and outstanding messages.
