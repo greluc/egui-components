@@ -1,0 +1,230 @@
+use std::fs::File;
+use std::io;
+use std::path::Path;
+
+use toml::{Table, Value};
+
+use crate::{
+    ControlColours, ControlSurfaces, Focus, Mode, Palette, Rgb, Selection, Surfaces, ThemeFileError,
+};
+
+const MAX_BYTES: usize = 64 * 1024;
+
+/// A validated, named theme covering every common mode.
+#[derive(Clone, Debug)]
+pub struct ThemeFile {
+    id: String,
+    name: String,
+    accent: Rgb,
+    dark: Variant,
+    light: Variant,
+    dark_contrast: Variant,
+    light_contrast: Variant,
+}
+
+impl ThemeFile {
+    /// Reads a local UTF-8 TOML file of at most 64 KiB.
+    ///
+    /// # Errors
+    /// Reports file errors, unsupported schema, invalid roles and failing contrast.
+    pub fn load(path: impl AsRef<Path>) -> Result<Self, ThemeFileError> {
+        use io::Read;
+
+        let mut bytes = Vec::new();
+        File::open(path.as_ref())?
+            .take(MAX_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() > MAX_BYTES {
+            return Err(ThemeFileError::TooLarge);
+        }
+        let text = str::from_utf8(&bytes).map_err(|_| ThemeFileError::Encoding)?;
+        Self::parse(text)
+    }
+
+    /// Resolves every mode before making any part of the theme available.
+    ///
+    /// # Errors
+    /// Rejects oversized or malformed TOML, unknown fields and insufficient contrast.
+    pub fn parse(text: &str) -> Result<Self, ThemeFileError> {
+        if text.len() > MAX_BYTES {
+            return Err(ThemeFileError::TooLarge);
+        }
+        let mut data = text
+            .trim_start_matches('\u{feff}')
+            .parse::<Table>()
+            .map_err(ThemeFileError::Syntax)?;
+        if data.remove("schema").and_then(|v| v.as_integer()) != Some(1) {
+            return Err(ThemeFileError::Schema);
+        }
+        let id = string(&mut data, "id")?;
+        if !id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
+            || id == "."
+            || id == ".."
+        {
+            return Err(ThemeFileError::Field("id".into()));
+        }
+        let name = string(&mut data, "name")?;
+        let accent =
+            colour(&mut data, "accent")?.ok_or_else(|| ThemeFileError::Field("accent".into()))?;
+        let file = Self {
+            id,
+            name,
+            accent,
+            dark: Variant::resolve(&mut data, Mode::Dark, accent)?,
+            light: Variant::resolve(&mut data, Mode::Light, accent)?,
+            dark_contrast: Variant::resolve(&mut data, Mode::DarkContrast, accent)?,
+            light_contrast: Variant::resolve(&mut data, Mode::LightContrast, accent)?,
+        };
+        finish(data)?;
+        Ok(file)
+    }
+
+    /// Stable host selection key, independent of the displayed name.
+    #[must_use]
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// Plain display name from the file.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Unmodified user seed for the accent editor.
+    #[must_use]
+    pub const fn accent(&self) -> Rgb {
+        self.accent
+    }
+
+    /// Returns the resolved palette for the chosen mode.
+    #[must_use]
+    pub const fn palette(&self, mode: Mode) -> &Palette {
+        &self.variant(mode).palette
+    }
+
+    /// Returns the matching independent control roles.
+    #[must_use]
+    pub const fn controls(&self, mode: Mode) -> ControlColours {
+        self.variant(mode).controls
+    }
+
+    const fn variant(&self, mode: Mode) -> &Variant {
+        match mode {
+            Mode::Dark => &self.dark,
+            Mode::Light => &self.light,
+            Mode::DarkContrast => &self.dark_contrast,
+            Mode::LightContrast => &self.light_contrast,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+struct Variant {
+    palette: Palette,
+    controls: ControlColours,
+}
+
+impl Variant {
+    fn resolve(data: &mut Table, mode: Mode, seed: Rgb) -> Result<Self, ThemeFileError> {
+        let key = mode.token_name();
+        let mut values = match data.remove(key) {
+            Some(Value::Table(table)) => table,
+            None => Table::new(),
+            Some(_) => return Err(ThemeFileError::Field(key.into())),
+        };
+        let mut surfaces = Surfaces::for_mode(mode);
+        surfaces.selection = colour(&mut values, "selection")?;
+        for (role, current) in [
+            ("canvas", &mut surfaces.canvas),
+            ("panel", &mut surfaces.panel),
+            ("control", &mut surfaces.control),
+        ] {
+            if let Some(value) = colour(&mut values, role)? {
+                *current = value;
+            }
+        }
+        let mut palette = Palette::from_surfaces(mode, seed, surfaces);
+        for (role, current) in [
+            ("text", &mut palette.text),
+            ("secondary", &mut palette.secondary),
+            ("border", &mut palette.border),
+            ("accent", &mut palette.accent),
+            ("accent-fill", &mut palette.accent_fill),
+            ("on-accent", &mut palette.on_accent),
+            ("warning", &mut palette.warning),
+            ("error", &mut palette.error),
+            ("success", &mut palette.success),
+        ] {
+            if let Some(value) = colour(&mut values, role)? {
+                *current = value;
+            }
+        }
+        let controls = control_colours(&mut values, &palette)?;
+        finish(values)?;
+        controls
+            .validate(&palette)
+            .map_err(|error| ThemeFileError::Contrast { mode, error })?;
+        Ok(Self { palette, controls })
+    }
+}
+
+fn control_colours(values: &mut Table, p: &Palette) -> Result<ControlColours, ThemeFileError> {
+    let focus = Focus::new(
+        colour(values, "focus-ring")?.unwrap_or(p.accent),
+        colour(values, "focus-inner")?.unwrap_or(p.on_accent),
+    );
+    let selection = Selection::new(
+        colour(values, "item-fill")?.unwrap_or(p.selection),
+        colour(values, "item-ink")?.unwrap_or(p.text),
+        colour(values, "indicator")?.unwrap_or(p.accent),
+    );
+    let controls = ControlColours::new(
+        colour(values, "link")?.unwrap_or(p.accent),
+        colour(values, "edge")?.unwrap_or(p.accent),
+        focus,
+        selection,
+    );
+    let raised = colour(values, "raised")?;
+    let hovered = colour(values, "hovered")?;
+    let pressed = colour(values, "pressed")?;
+    if raised.is_none() && hovered.is_none() && pressed.is_none() {
+        return Ok(controls);
+    }
+    Ok(controls.with_surfaces(ControlSurfaces::new(
+        raised.unwrap_or(p.control),
+        hovered.unwrap_or(p.control),
+        pressed.unwrap_or(p.selection),
+    )))
+}
+
+fn string(data: &mut Table, key: &str) -> Result<String, ThemeFileError> {
+    match data.remove(key) {
+        Some(Value::String(text))
+            if !text.trim().is_empty() && !text.contains(char::is_control) =>
+        {
+            Ok(text)
+        }
+        _ => Err(ThemeFileError::Field(key.into())),
+    }
+}
+
+fn colour(data: &mut Table, key: &str) -> Result<Option<Rgb>, ThemeFileError> {
+    data.remove(key)
+        .map(|value| {
+            value
+                .as_str()
+                .and_then(Rgb::from_hex)
+                .ok_or_else(|| ThemeFileError::Field(key.into()))
+        })
+        .transpose()
+}
+
+fn finish(data: Table) -> Result<(), ThemeFileError> {
+    if let Some((key, _)) = data.into_iter().next() {
+        return Err(ThemeFileError::Field(key));
+    }
+    Ok(())
+}

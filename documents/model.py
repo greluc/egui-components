@@ -1,6 +1,6 @@
 """Text, type and colour shared by both editable document formats."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 from pathlib import Path
 import re
@@ -12,10 +12,7 @@ FAMILIES = {
     "technical": ("Technical reference", 1),
     "guide": ("User guide", 1),
 }
-MARGIN_MM = 20
-PAGE_MM = (210, 297)
-COLUMN_MM = (46, 40, 84)
-TEXT_MM = PAGE_MM[0] - 2 * MARGIN_MM
+SIDE_MM = 20
 FONT = "Noto Sans"
 STRONG = "Noto Sans SemiBold"
 
@@ -46,6 +43,50 @@ STYLES = {
     "BodyCell": Style(12, 18),
     "Footer": Style(12, 18, "secondary"),
 }
+
+
+@dataclass(frozen=True)
+class Page:
+    """Physical A4 sheet, including the binding edge and reusable table grid."""
+
+    width_mm: int
+    height_mm: int
+    top_mm: int
+    cell_padding_pt: int
+    columns_mm: tuple[int, int, int]
+
+    @property
+    def text_mm(self) -> int:
+        """Measure between the binding and outer margins."""
+        return self.width_mm - 2 * SIDE_MM
+
+    @property
+    def landscape(self) -> bool:
+        """Whether to use the landscape master in both editors."""
+        return self.width_mm > self.height_mm
+
+    @property
+    def orientation(self) -> str:
+        """Native Office orientation name."""
+        return "landscape" if self.landscape else "portrait"
+
+    @property
+    def styles(self) -> dict[str, Style]:
+        """Adjust space between blocks while retaining the body size and leading."""
+        if not self.landscape:
+            return STYLES
+        return STYLES | {
+            "Sender": replace(STYLES["Sender"], after=4),
+            "Title": replace(STYLES["Title"], after=4),
+            "Lead": replace(STYLES["Lead"], after=4),
+            "Normal": replace(STYLES["Normal"], after=3),
+            "Heading1": replace(STYLES["Heading1"], before=6, after=2),
+            "Heading2": replace(STYLES["Heading2"], before=5, after=2),
+        }
+
+
+PORTRAIT = Page(210, 297, 20, 5, (46, 40, 84))
+LANDSCAPE = Page(297, 210, 15, 3, (62, 52, 143))
 
 
 @dataclass(frozen=True)
@@ -91,7 +132,7 @@ def read(family: str, template: bool) -> Document:
         if block.startswith("|"):
             rows = [[cell.strip() for cell in row.strip("|").split("|")]
                     for row in block.splitlines()]
-            if len(rows) < 3 or any(len(row) != len(COLUMN_MM) for row in rows):
+            if len(rows) < 3 or any(len(row) != len(PORTRAIT.columns_mm) for row in rows):
                 raise ValueError(f"{family} needs a three-column table with a header and data")
             if set(rows.pop(1)) != {"---"}:
                 raise ValueError(block)

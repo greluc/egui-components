@@ -27,7 +27,11 @@ def write_editions(page, base):
 
 
 def write(page, path, inks, background):
-    pdf = Canvas(str(path), pagesize=(page.width*mm, page.height*mm), invariant=True, lang="en-GB")
+    options = dict(initialFontName="Regular", pdfVersion=(1, 6)) if page.a4_landscape else {}
+    pdf = Canvas(str(path), pagesize=(page.width*mm, page.height*mm), invariant=True,
+                 lang="en-GB", **options)
+    if page.a4_landscape:
+        pdf.setViewerPreference("PrintScaling", "None")
     pdf.setAuthor("greluc")
     pdf.setTitle(page.name.replace("-", " ").capitalize())
     pdf.setSubject(page.description)

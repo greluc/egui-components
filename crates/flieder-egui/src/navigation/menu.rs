@@ -1,0 +1,239 @@
+use egui::accesskit::{Action, Role};
+use egui::{
+    AsIdSalt, Frame, Id, Key, Memory, Modifiers, Popup, PopupCloseBehavior, PopupKind, Pos2,
+    Response, ScrollArea, Ui, UiKind,
+};
+use flieder_design::ControlRole;
+
+use super::target::Target;
+use super::tile::Tile;
+use super::{Bar, Event, Item, item, keyboard, tile};
+use crate::{ControlLayout, ViewTheme};
+
+#[derive(Clone, Default)]
+pub(super) struct Menu {
+    pub(super) open: Option<Id>,
+    pub(super) collapsed: Option<Id>,
+    trail: Vec<Id>,
+    pending: Option<Id>,
+    restore: Option<Id>,
+    alt: keyboard::Alt,
+    context: Option<Pos2>,
+}
+
+impl Menu {
+    pub(super) fn take(ui: &Ui, id: Id) -> Self {
+        ui.data_mut(|data| data.remove_temp(id)).unwrap_or_default()
+    }
+
+    pub(super) fn store(self, ui: &Ui, id: Id) {
+        ui.data_mut(|data| data.insert_temp(id, self));
+    }
+
+    pub(super) fn dismiss(&mut self) {
+        self.context = None;
+        self.open = None;
+        self.pending = None;
+        self.trail.clear();
+    }
+
+    pub(super) fn context(&mut self, ui: &Ui, opener: &Response, start: Option<Id>) {
+        ui.ctx()
+            .accesskit_node_builder(opener.id, |node| node.add_action(Action::ShowContextMenu));
+        let keyboard = opener.has_focus()
+            && (keyboard::take(ui, Key::Menu)
+                || ui.input_mut(|input| input.consume_key(Modifiers::SHIFT, Key::F10)));
+        let access = ui
+            .input(|input| input.has_accesskit_action_request(opener.id, Action::ShowContextMenu));
+        if opener.secondary_clicked() || keyboard || access {
+            self.dismiss();
+            self.toggle(opener.id, start);
+            self.context = Some(
+                opener
+                    .interact_pointer_pos()
+                    .unwrap_or_else(|| opener.rect.left_bottom()),
+            );
+        }
+    }
+
+    pub(super) fn toggle(&mut self, opener: Id, focus: Option<Id>) {
+        let closing = self.open == Some(opener);
+        self.dismiss();
+        if !closing {
+            self.open = Some(opener);
+            self.pending = focus;
+        }
+    }
+
+    pub(super) fn keys<K: Copy + Eq + AsIdSalt>(&mut self, ui: &Ui, bar: &Bar<'_, K>) {
+        let stop = bar.stop(ui, None);
+        let on_bar = ui.memory(|mem| {
+            let active = |id| mem.has_focus(id) || mem.had_focus_last_frame(id);
+            stop.is_some_and(active) || active(bar.id.with("overflow"))
+        });
+        let toggle = self.alt.enters_bar(ui);
+        if (toggle && (on_bar || self.open.is_some()))
+            || (self.open.is_none() && on_bar && keyboard::take(ui, Key::Escape))
+        {
+            self.dismiss();
+            if let Some(id) = self.restore.take() {
+                keyboard::focus(ui, id);
+            } else if let Some(id) = ui.memory(Memory::focused) {
+                ui.memory_mut(|mem| mem.surrender_focus(id));
+            }
+        } else if toggle && let Some(stop) = stop {
+            self.restore = ui.memory(Memory::focused);
+            keyboard::focus(ui, stop);
+        }
+    }
+
+    fn close(&mut self, ui: &Ui, opener: Id) {
+        self.dismiss();
+        keyboard::focus(ui, opener);
+        ui.ctx().request_repaint();
+    }
+
+    pub(super) fn show<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        ui: &Ui,
+        opener: &Response,
+        mut bar: Bar<'_, K>,
+        selected: Option<K>,
+    ) -> Option<Event<K>> {
+        if self.open != Some(opener.id) {
+            return None;
+        }
+        if keyboard::take(ui, Key::Escape) || keyboard::take(ui, Key::ArrowLeft) {
+            if let Some(parent) = self.trail.pop() {
+                self.pending = Some(parent);
+            } else {
+                self.close(ui, opener.id);
+                return None;
+            }
+        }
+        let mut parent = None;
+        for &id in &self.trail {
+            parent = Some(bar.name);
+            let Some(child) = bar.submenu(id) else {
+                self.close(ui, opener.id);
+                return None;
+            };
+            bar = child;
+        }
+        let style = ui.style().clone();
+        let popup = Popup::from_response(opener)
+            .info(ViewTheme::detached_info(ui, UiKind::Menu))
+            .id(opener.id.with("menu"))
+            .kind(PopupKind::Menu)
+            .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
+            .accessible_name(bar.name)
+            .style(move |target: &mut egui::Style| target.clone_from(&style));
+        let popup = if let Some(pos) = self.context {
+            popup.at_position(pos)
+        } else {
+            popup
+        };
+        let result = popup.show(|ui| {
+            let frame = Frame::popup(ui.style());
+            let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
+            let layout = ControlLayout::new(ui, ControlRole::Toolbar);
+            let mut width = ui.spacing().menu_width;
+            for item in bar.items {
+                let tile = Tile::new(ui, &layout, item.label, f32::INFINITY);
+                width = width.max(tile.size.x);
+            }
+            let width = width.min(bounds.x.floor()).max(layout.minimum.x);
+            ui.set_width(width);
+            ScrollArea::vertical()
+                .id_salt(bar.id)
+                .max_height(bounds.y)
+                .animated(false)
+                .show(ui, |ui| self.column(ui, &bar, parent, selected, &layout))
+                .inner
+        })?;
+        if result.response.should_close() || result.inner.is_some() {
+            let target = if result.inner.is_some() {
+                self.restore.take().unwrap_or(opener.id)
+            } else {
+                opener.id
+            };
+            self.close(ui, target);
+        }
+        result.inner
+    }
+
+    fn column<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        ui: &mut Ui,
+        bar: &Bar<'_, K>,
+        parent: Option<&str>,
+        selected: Option<K>,
+        layout: &ControlLayout,
+    ) -> Option<Event<K>> {
+        if !ui.is_sizing_pass()
+            && let Some(id) = self.pending.take()
+        {
+            keyboard::focus(ui, id);
+        }
+        let _moved = keyboard::navigate(ui, bar.id, bar.items, true);
+        let access = keyboard::access(ui, bar.id, bar.items);
+        let stop = bar.stop(ui, selected);
+        ui.spacing_mut().item_spacing.y = layout.size.gap;
+        if let Some(name) = parent
+            && tile::back(ui, layout, bar.id, name)
+        {
+            self.pending = self.trail.pop();
+            ui.ctx().request_repaint();
+            return None;
+        }
+        let mut event = None;
+        for (index, item) in bar.items.iter().enumerate() {
+            let id = item::id(bar.id, item.key);
+            let width = ui.available_width().max(layout.minimum.x);
+            let mut entry = *item;
+            if self.context.is_some() {
+                entry.shortcut = None;
+            }
+            let tile = Tile::menu(ui, layout, &entry, width);
+            let (_, rect) = ui.allocate_space(egui::vec2(width, tile.size.y));
+            if index > 0 && item.separate {
+                tile::separator(ui, rect, layout.size.gap, true);
+            }
+            let target = Target {
+                id,
+                rect,
+                stop,
+                role: item.role(Role::Menu),
+            };
+            let response = tile.show(ui, target, &entry, selected);
+            if let Some(label) = item.close {
+                let close = Tile::new(ui, layout, label, width);
+                let (_, rect) = ui.allocate_space(egui::vec2(width, close.size.y));
+                let target = Target {
+                    id: id.with("close"),
+                    rect,
+                    stop: None,
+                    role: Role::MenuItem,
+                };
+                let mut command = Item::command((), label);
+                command.enabled = item.enabled;
+                if close.show(ui, target, &command, None).clicked()
+                    || (response.has_focus() && keyboard::take(ui, Key::Delete))
+                {
+                    event = Some(Event::Close(item.key));
+                }
+            }
+            let activated = response.clicked() || access == Some(id);
+            if let Some(child) = item.child(id) {
+                if activated || (response.has_focus() && keyboard::take(ui, Key::ArrowRight)) {
+                    self.trail.push(id);
+                    self.pending = child.stop(ui, None);
+                    ui.ctx().request_repaint();
+                }
+            } else if activated {
+                event = item.event();
+            }
+        }
+        event
+    }
+}

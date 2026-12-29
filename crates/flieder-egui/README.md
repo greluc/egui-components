@@ -4,9 +4,18 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
+The `theme-file` feature enables validated colour packs with `ThemeFile::load`
+and `ViewTheme::from_file`. With `fluent`, use `Catalogue::loader` and its
+`file` and `correction` methods to build a replacement snapshot. The
+`icons` feature provides named Tabler button and painting APIs. Distribute
+the [Tabler notice](assets/tabler/LICENSE) with those assets.
+Enable `dock` for `dock::show_fixed` with `egui_dock` 0.23.0. The host
+owns the arrangement and supplies localised titles and panel content.
+
 ## Shared type
 
-Enable `noto-sans` and install the fonts before the first frame.
+When the application already supplies the faces, use `typography::install_host`.
+Otherwise enable `noto-sans` and install the fonts before the first frame.
 Apply the type scale to each style. Keep fixed-width families for data.
 For custom text use the proportional family or the named `typography::SEMIBOLD`
 family. Include `typography::LICENCE` with the fonts in your application.
@@ -32,11 +41,11 @@ whether the preview is open. Supply the actual translated strings.
 
 ```rust
 use egui::{Id, TextEdit, Ui};
-use flieder_egui::design::{Density, Input, Mode};
+use flieder_egui::design::{Capabilities, Density, DensityPreference, Mode};
 use flieder_egui::{Action, Field, Motion, appearance, dialog};
 
-fn editor(ui: &mut Ui, title: &mut String, open: &mut bool, mode: Mode, input: Input) {
-    let density = Density::Comfortable.for_input(input);
+fn editor(ui: &mut Ui, title: &mut String, open: &mut bool, mode: Mode, input: Capabilities) {
+    let density = DensityPreference::Automatic.resolve(input, Density::Comfortable);
     let palette = appearance::brand(ui.style_mut(), mode, density, Motion::Reduced);
     let id = Id::unique("review");
     let error = title.trim().is_empty().then_some("Enter a title.");
@@ -134,9 +143,9 @@ The host supplies the selection semantics and handles commands.
 
 Install the text edit provider once per context, then apply the palette to each style.
 This replaces egui’s text edit provider. A custom field frame owns its focus outline.
-In 0.2.0, `appearance::apply` and `appearance::layout` leave some settings
-to the host, including table edges and IME underlines. Calling
-`appearance::brand` first can leave those colours tied to the default.
+Use `appearance::apply` and `appearance::layout` to preserve host settings
+such as table edges and IME underlines. Use `appearance::complete` for a
+full palette change, including when switching away from the brand default.
 
 ```rust
 use egui::{Context, Id, Ui};

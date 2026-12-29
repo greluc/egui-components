@@ -7,7 +7,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from check import check
-from model import FAMILIES, MODES, colours, read
+from model import FAMILIES, LANDSCAPE, MODES, PORTRAIT, colours, read
 from pack import write
 import word
 import writer
@@ -21,13 +21,15 @@ def edition(folder: Path, family: str):
         name = "flieder" if template else "example"
         source = read(family, template)
         for mode in MODES:
-            base = folder / f"{name}-{mode}"
             palette = colours(mode)
-            native = base.with_suffix(".dotx" if template else ".docx")
-            write(native, word.parts(source, palette, template))
-            master = base.with_suffix(".ott" if template else ".odt")
-            write(master, writer.parts(source, palette, template))
-            masters.append(master)
+            for page in (PORTRAIT, LANDSCAPE):
+                suffix = "-landscape" if page.landscape else ""
+                base = folder / f"{name}-{mode}{suffix}"
+                native = base.with_suffix(".dotx" if template else ".docx")
+                write(native, word.parts(source, palette, template, page))
+                master = base.with_suffix(".ott" if template else ".odt")
+                write(master, writer.parts(source, palette, template, page))
+                masters.append(master)
     return masters
 
 

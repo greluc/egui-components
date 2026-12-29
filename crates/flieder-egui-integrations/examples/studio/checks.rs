@@ -14,6 +14,42 @@ use crate::theme_settings::ThemeSettings;
 use crate::workspace::{View, Workspace};
 
 #[test]
+fn theme_settings_also_reflow_the_live_controls_independently_of_colour()
+-> Result<(), flieder_egui::i18n::Error> {
+    let labels = Catalogue::try_new("en-GB", [])?;
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(720.0, 900.0))
+        .build_ui_state(
+            |ui, settings: &mut ThemeSettings| {
+                settings.resolve(Mode::Dark).apply(ui.style_mut());
+                settings.show(ui, &labels);
+            },
+            ThemeSettings::default(),
+        );
+    let original = host.state_mut().resolve(Mode::Dark);
+    assert_eq!(original.density, Density::Touch, "automatic hybrid");
+    host.get_by_role_and_label(Role::RadioButton, "Compact")
+        .click();
+    host.run();
+    let compact = host.state_mut().resolve(Mode::Dark);
+    assert_eq!(
+        compact.density,
+        Density::Compact,
+        "use the saved preference"
+    );
+    assert_eq!(compact.palette, original.palette, "retain the same colours");
+    assert_eq!(compact.motion, original.motion, "retain reduced motion");
+    host.get_by_label("Reset").click();
+    host.run();
+    assert_eq!(
+        host.state_mut().resolve(Mode::Light).density,
+        Density::Compact,
+        "independent of theme reset and mode"
+    );
+    Ok(())
+}
+
+#[test]
 fn theme_settings_keep_custom_seeds_across_preset_and_preview_changes()
 -> Result<(), flieder_egui::i18n::Error> {
     let labels = Catalogue::try_new("en-GB", [])?;
@@ -146,23 +182,81 @@ fn docked_and_tiled_data_are_available_without_dragging() {
                 },
                 Workspace::new(),
             );
-        for _ in 0..2 {
+        host.key_press(Key::Tab);
+        host.run();
+        let trend = if view == View::Dock {
+            assert!(
+                host.get_by_role_and_label(Role::Tab, "Trend").is_focused(),
+                "single dock stop"
+            );
+            host.key_press(Key::ArrowRight);
+            (Role::Tab, "Trend")
+        } else {
             host.key_press(Key::Tab);
             host.run();
-        }
-        let button = host.get_by_role_and_label(Role::Button, "Show values");
-        assert!(button.is_focused(), "{view:?} keyboard action");
-        host.key_press(Key::Enter);
+            let button = host.get_by_role_and_label(Role::Button, "Show values");
+            assert!(button.is_focused(), "{view:?} keyboard action");
+            host.key_press(Key::Enter);
+            (Role::Button, "Show trend")
+        };
         host.run();
         assert!(
             host.query_by_label("Completed reviews").is_some(),
             "{view:?} values"
         );
-        host.get_by_role_and_label(Role::Button, "Show trend")
-            .click();
+        host.get_by_role_and_label(trend.0, trend.1).click();
         host.run();
         assert!(host.query_by_role(Role::Image).is_some(), "{view:?} trend");
     }
+}
+
+#[test]
+fn docked_report_switches_in_a_short_enlarged_view() {
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(400.0, 300.0))
+        .with_pixels_per_point(2.0)
+        .build_ui_state(
+            |ui, work: &mut Workspace| {
+                let _palette = appearance::brand(
+                    ui.style_mut(),
+                    Mode::LightContrast,
+                    Density::Touch,
+                    Motion::Reduced,
+                );
+                ui.style_mut().override_font_id = Some(egui::FontId::proportional(28.0));
+                let result = work.show(ui, View::Dock);
+                assert!(result.is_ok(), "report dock {result:?}");
+            },
+            Workspace::new(),
+        );
+    let trend = host.get_by_role_and_label(Role::Tab, "Trend");
+    let values = host.get_by_role_and_label(Role::Tab, "Values");
+    assert!(
+        values.rect().height() >= 48.0 && values.rect().left() - trend.rect().right() >= 12.0,
+        "touch targets"
+    );
+    values.click();
+    host.run();
+    assert!(
+        host.query_by_label("Completed reviews").is_some(),
+        "values tab"
+    );
+    host.set_size(egui::vec2(172.0, 300.0));
+    host.run();
+    let chooser = host.get_by_role_and_label(Role::Button, "Report panels");
+    assert!(
+        chooser.is_focused() && chooser.rect().right() <= 172.0,
+        "focused compact chooser"
+    );
+    chooser.click();
+    host.run();
+    host.get_by_role_and_label(Role::MenuItemRadio, "Trend")
+        .click();
+    host.run();
+    assert!(
+        host.query_by_role(Role::Image).is_some(),
+        "chart from overflow"
+    );
 }
 
 #[test]

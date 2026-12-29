@@ -14,7 +14,9 @@
 mod catalogue;
 mod error;
 mod literal;
+mod loader;
 mod options;
+pub mod sources;
 
 pub use catalogue::Catalogue;
 pub use error::Error;
@@ -22,4 +24,5 @@ pub use flieder_design::Message;
 pub use fluent_bundle::{FluentArgs, FluentError, FluentValue};
 pub use intl_memoizer::concurrent::IntlLangMemoizer;
 pub use literal::literal;
+pub use loader::{Builtins, Loader, SharedLabels};
 pub use options::{Formatter, Options};

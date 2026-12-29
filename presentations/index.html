@@ -56,26 +56,24 @@
                 alt="The empty document title has a focus outline. The message reads ‘Enter a title for the document.’" />
         </section>
         <section id="data" aria-labelledby="target">
-            <h2 id="target" class="heading" data-box="64 46 832 66">Control size follows the input method</h2>
+            <h2 id="target" class="heading" data-box="64 46 832 66">Choosing a control size</h2>
             <table data-box="64 136 832 232" aria-label="Minimum target size and gap in logical units">
                 <thead>
-                    <tr><th scope="col">Input</th><th scope="col">Target size</th><th scope="col">Gap</th></tr>
+                    <tr><th scope="col">Density</th><th scope="col">Target size</th><th scope="col">Gap</th></tr>
                 </thead>
                 <tbody>
-                    <tr><th scope="row">Mouse, compact</th><td>28 × 28</td><td>6</td></tr>
-                    <tr><th scope="row">Mouse, standard</th><td>36 × 36</td><td>8</td></tr>
-                    <tr><th scope="row">Touch or mixed input</th><td>48 × 48</td><td>12</td></tr>
+                    <tr><th scope="row">Compact</th><td>28 × 28</td><td>6</td></tr>
+                    <tr><th scope="row">Comfortable</th><td>36 × 36</td><td>8</td></tr>
+                    <tr><th scope="row">Touch</th><td>48 × 48</td><td>12</td></tr>
                 </tbody>
             </table>
-            <p class="caption" data-box="64 406 820 80">Use logical units. On a touchscreen, keep the larger targets even with a mouse.</p>
+            <p class="caption" data-box="64 406 820 80">Automatic uses Touch on hybrid devices. With a precise pointer you can choose smaller targets.</p>
         </section>
         <section id="code" aria-labelledby="css">
             <h2 id="css" class="heading" data-box="64 46 832 66">A touch target for the Preview button</h2>
-            <pre class="code" data-box="64 143 832 226"><code>@media (any-pointer: coarse) {
-  button {
-    min-inline-size: max(48px, 3rem);
-    min-block-size: max(48px, 3rem);
-  }
+            <pre class="code" data-box="64 143 832 226"><code>button {
+  min-inline-size: var(--flieder-target-touch);
+  min-block-size: var(--flieder-target-touch);
 }</code></pre>
             <p class="caption" data-box="64 417 820 78">The button can grow with the text and stays at least 48 CSS pixels wide and tall.</p>
         </section>

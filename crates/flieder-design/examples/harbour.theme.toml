@@ -1,0 +1,21 @@
+schema = 1
+id = "harbour"
+name = "Harbour"
+accent = "#008478"
+
+[dark]
+canvas = "#121314"
+link = "#B9BCC1"
+edge = "#A38CD3"
+focus-ring = "#C9CCD0"
+focus-inner = "#FFFFFF"
+item-fill = "#3C1F66"
+item-ink = "#FFFFFF"
+indicator = "#B9BCC1"
+raised = "#1E1E26"
+hovered = "#2D2938"
+pressed = "#34303C"
+
+[light-contrast]
+accent-fill = "#000000"
+on-accent = "#FFFFFF"

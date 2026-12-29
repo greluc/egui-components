@@ -1,0 +1,144 @@
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
+use std::error::Error;
+use std::fmt::{self, Display, Formatter};
+use std::hash::Hash;
+
+/// Invalid input order for a collection.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum DataError {
+    /// A stable key occurs more than once.
+    DuplicateKey,
+    /// A node is missing its parent in the supplied preorder.
+    MissingParent,
+}
+
+impl Display for DataError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::DuplicateKey => "Duplicate collection key",
+            Self::MissingParent => "Tree depth skips a parent",
+        })
+    }
+}
+
+impl Error for DataError {}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Entry<K> {
+    pub key: K,
+    pub parent: Option<K>,
+    pub depth: usize,
+    pub branch: bool,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct Projection<K> {
+    entries: Vec<Entry<K>>,
+    visible: Vec<usize>,
+    pub depth: usize,
+}
+
+impl<K: Copy + Eq + Hash> Projection<K> {
+    pub(super) const fn empty() -> Self {
+        Self {
+            entries: Vec::new(),
+            visible: Vec::new(),
+            depth: 0,
+        }
+    }
+
+    pub(super) fn from_preorder(
+        data: impl IntoIterator<Item = (K, usize)>,
+    ) -> Result<Self, DataError> {
+        let data = data.into_iter();
+        let mut keys = HashSet::with_capacity(data.size_hint().0);
+        let mut entries: Vec<Entry<K>> = Vec::with_capacity(data.size_hint().0);
+        let mut path = Vec::new();
+        for (key, depth) in data {
+            if !keys.insert(key) {
+                return Err(DataError::DuplicateKey);
+            }
+            if depth > path.len() {
+                return Err(DataError::MissingParent);
+            }
+            if depth == path.len()
+                && let Some(previous) = entries.last_mut()
+            {
+                previous.branch = true;
+            }
+            path.truncate(depth);
+            entries.push(Entry {
+                key,
+                parent: path.last().copied(),
+                depth,
+                branch: false,
+            });
+            path.push(key);
+        }
+        Ok(Self {
+            entries,
+            visible: Vec::new(),
+            depth: 0,
+        })
+    }
+
+    pub(super) fn refresh(&mut self, expanded: &HashSet<K>) {
+        self.visible.clear();
+        self.depth = 0;
+        let mut maximum = 0;
+        for (index, item) in self.entries.iter().enumerate() {
+            if item.depth <= maximum {
+                self.visible.push(index);
+                self.depth = self.depth.max(item.depth);
+                maximum = item.depth + usize::from(item.branch && expanded.contains(&item.key));
+            }
+        }
+    }
+
+    pub(super) const fn len(&self) -> usize {
+        self.visible.len()
+    }
+
+    pub(super) fn get(&self, index: usize) -> Option<Entry<K>> {
+        self.visible
+            .get(index)
+            .and_then(|&row| self.entries.get(row))
+            .copied()
+    }
+
+    pub(super) fn find(&self, key: K) -> Option<usize> {
+        self.visible
+            .iter()
+            .position(|&i| self.entries.get(i).is_some_and(|row| row.key == key))
+    }
+
+    pub(super) fn sort(&mut self, mut compare: impl FnMut(&K, &K) -> Ordering) {
+        let by_key = |a: &Entry<K>, b: &Entry<K>| compare(&a.key, &b.key);
+        if !self.entries.iter().any(|entry| entry.branch) {
+            self.entries.sort_by(by_key);
+            return;
+        }
+        let mut siblings: HashMap<_, Vec<_>> = HashMap::new();
+        for entry in self.entries.drain(..) {
+            siblings.entry(entry.parent).or_default().push(entry);
+        }
+        let mut by_key = by_key;
+        for group in siblings.values_mut() {
+            group.sort_by(&mut by_key);
+        }
+        let mut stack: Vec<_> = siblings
+            .remove(&None)
+            .unwrap_or_default()
+            .into_iter()
+            .rev()
+            .collect();
+        while let Some(entry) = stack.pop() {
+            self.entries.push(entry);
+            if let Some(children) = siblings.remove(&Some(entry.key)) {
+                stack.extend(children.into_iter().rev());
+            }
+        }
+    }
+}

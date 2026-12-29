@@ -4,16 +4,17 @@ use std::error::Error;
 
 use eframe::{App, CreationContext, Frame as AppFrame};
 use egui::{
-    Align2, CentralPanel, Context, FontDefinitions, FontId, Frame, FullOutput, Id, RichText,
-    ScrollArea, Theme, Ui, Vec2, ViewportCommand,
+    Align2, CentralPanel, Context, FontId, Frame, FullOutput, Id, RichText, ScrollArea, Theme, Ui,
+    Vec2, ViewportCommand,
 };
 use flieder_egui::design::{Mode, Palette, Preference};
 use flieder_egui::i18n::Catalogue;
-use flieder_egui::{ViewTheme, appearance, mode_picker, typography};
+use flieder_egui::{ViewTheme, appearance, mode_picker};
 use flieder_egui_integrations::icons;
 
 use crate::controls::Controls;
 use crate::handbook::Handbook;
+use crate::native;
 use crate::smoke::Capture;
 use crate::theme_settings::ThemeSettings;
 use crate::workspace::{View, Workspace};
@@ -39,13 +40,11 @@ impl<'report> Studio<'report> {
         cc: &CreationContext<'_>,
         capture: Option<Capture<'report>>,
     ) -> Result<Self, Box<dyn Error + Send + Sync>> {
-        let mut fonts = FontDefinitions::default();
-        typography::install(&mut fonts);
-        cc.egui_ctx.set_fonts(fonts);
-        let info = icons::glyph(include_bytes!("../../../../icons/tabler/info-circle.svg"))?;
+        native::install(&cc.egui_ctx);
+        let info = icons::glyph(include_bytes!(
+            "../../../flieder-egui/assets/tabler/info-circle.svg"
+        ))?;
         cc.egui_ctx.add_glyph_rasterizer(info.into_rasterizer(INFO));
-        cc.egui_ctx.all_styles_mut(typography::apply);
-        appearance::install(&cc.egui_ctx);
         Ok(Self {
             labels: Catalogue::try_new("en-GB", [])?,
             controls: Controls::try_new()?,

@@ -7,9 +7,10 @@ are supported in egui applications, including greluc products.
 
 ## Typography
 
-Use Noto Sans Regular and SemiBold in every desktop profile. Enable
-`noto-sans` on the egui adapter. Call `typography::install` on the host's
-font definitions and `typography::apply` on each style. Keep script fallbacks
+Use Noto Sans Regular and SemiBold in every desktop profile. If the host
+already supplies the faces, use `typography::install_host` with their
+registered names. Otherwise enable `noto-sans` and call `typography::install`.
+Call `typography::apply` on each baseline style. Keep script fallbacks
 and fixed-width data faces. Change the palette independently of typography.
 Include the font licence in the distributed application.
 
@@ -19,7 +20,10 @@ Install `appearance::install(&context)` once per egui context alongside the
 font setup. Start with `Preference::System` unless a choice is stored.
 Call `preference.resolve(system, Mode::Dark)` whenever the system changes.
 Keep the preference separate from the resolved result. Forced platform
-colours take precedence. Use `Density::for_input` for all available inputs.
+colours take precedence. Use `Preference::resolve_report` for distinct
+unreported and neutral schemes. Apply [system reports](design/system.md)
+independently of the chosen colours. Resolve [control size](design/density.md)
+with `DensityPreference::resolve` and simultaneous capabilities.
 Before creating panels, apply the chosen style to each affected view.
 Repeat on palette, mode, density or motion changes, including live reloads.
 Pass the same palette to primary actions, notices and custom painting.
@@ -28,24 +32,27 @@ before providing a custom text edit frame.
 
 ## Personal themes
 
+For external palette and language resources see [local files and corrections](files.md).
+Keep the product's resolver for domain roles and its own pack format.
+
 The **theme** supplies colours. The **mode** determines lightness and
 contrast. A person can keep a custom theme while following the system,
 or switch between packs in the same mode. Store the original accent or
 stable pack ID separately from `Preference`. Translated names can change
 and `Theme::id` returns `custom` for every custom accent.
 
-| Choice | Flieder UI 0.2.0 |
+| Choice | Flieder UI 0.3.0 |
 | --- | --- |
 | greluc default | Call `appearance::brand` for the complete violet style and use its returned palette. `Palette::brand` supplies the colours alone. |
 | Personal accent | Start with `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use `theme.profile(density).palette(mode)`. Retain the seed when colours adapt to contrast. |
 | Custom surfaces | Start at `Surfaces::for_mode`, set the desired backgrounds and call `Profile::palette_with_surfaces`. See the [tested example](../crates/flieder-egui/README.md#personal-themes). |
-| User pack | Resolve inheritance in the host. Assign all mapped roles before calling `Palette::validate` on the final palette. Check host-specific roles and compositing separately. |
+| User pack | Enable `theme-file` and call `ThemeFile::load` and `ViewTheme::from_file`. For another format, resolve inheritance and map all roles in the host before calling `Palette::validate`. Check host-specific roles and compositing separately. |
 
 `Profile::resolve` selects a whole profile in personal, team, then product
 order. Use the same effective density for a colour-only change. A reset
 to the brand default must leave saved packs and accessibility choices intact.
 
-**Development API.** Use `appearance::complete` with the resolved palette,
+Use `appearance::complete` with the resolved palette,
 density and motion whenever any of them changes. For independent views
 or distinct control roles use [`ViewTheme`](design/personal-themes.md).
 The lower-level `appearance::apply` and `appearance::layout` preserve some

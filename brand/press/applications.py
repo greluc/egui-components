@@ -22,6 +22,37 @@ def panes(page, y):
     return 117
 
 
+def shared_edges(page, y):
+    """Compare a single T junction with adjoining frames."""
+    gap = 24
+    span = (MEASURE - gap) / 2
+    split = span * 0.4
+    height = 88
+    radius = dimension("shape", "radius")
+    edge = page.colours.border
+
+    def frame(x, top, length, depth):
+        page.field(x, top, length, depth, edge, radius)
+        page.field(x + 1, top + 1, length - 2, depth - 2, page.colours.tint, radius - 1)
+
+    for index, title in enumerate(("One shared edge", "Avoid touching frames")):
+        x = MARGIN + index * (span + gap)
+        joint = x + split
+        if index == 0:
+            frame(x, y, span, height)
+            page.rule(joint, y + 1, joint, y + height - 1, edge)
+            page.rule(joint + 0.5, y + height / 2, x + span - 1, y + height / 2, edge)
+        else:
+            frame(x, y, split, height)
+            for top in (y, y + height / 2):
+                frame(joint, top, span - split, height / 2)
+        page.label(x + 12, y + height / 2 + 4, "List")
+        page.label(joint + 12, y + height / 4 + 4, "Preview")
+        page.label(joint + 12, y + 3 * height / 4 + 4, "Details")
+        page.label(x, y + height + 20, title, 12, page.colours.heading, STRONG)
+    return height + 24
+
+
 def targets(page, y):
     """Compare visible targets and gaps at the same scale."""
     page.field(MARGIN, y, MEASURE, 116, page.colours.tint)

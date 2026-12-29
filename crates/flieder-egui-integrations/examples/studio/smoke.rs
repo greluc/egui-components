@@ -2,14 +2,13 @@
 
 use std::fs;
 use std::path::PathBuf;
-use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
-use egui::{ColorImage, Context, ViewportCommand};
+use egui::{Context, ViewportCommand};
 use flieder_egui::design::{Mode, Palette, Rgb, Theme};
-use image::ColorType;
 
 use crate::handbook::Handbook;
+use crate::snapshot::Snapshot;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -41,7 +40,7 @@ impl Sample {
 enum Stage {
     Page,
     Layout,
-    Capture(Arc<OnceLock<Arc<ColorImage>>>),
+    Capture(Snapshot),
 }
 
 pub(super) struct Capture<'report> {
@@ -114,25 +113,10 @@ impl<'report> Capture<'report> {
                 self.stage = Stage::Layout;
             }
             Stage::Layout => {
-                let snapshot = Arc::new(OnceLock::new());
-                let capture = Arc::clone(&snapshot);
-                ctx.request_screenshot(move |image| {
-                    capture.get_or_init(|| image);
-                });
-                self.stage = Stage::Capture(snapshot);
+                self.stage = Stage::Capture(Snapshot::request(ctx));
             }
             Stage::Capture(capture) => {
-                if let Some(image) = capture.get() {
-                    let width = u32::try_from(image.width()).map_err(|e| e.to_string())?;
-                    let height = u32::try_from(image.height()).map_err(|e| e.to_string())?;
-                    image::save_buffer(
-                        self.path.join(format!("{name}.png")),
-                        image.as_raw(),
-                        width,
-                        height,
-                        ColorType::Rgba8,
-                    )
-                    .map_err(|e| e.to_string())?;
+                if capture.save(&self.path.join(format!("{name}.png")))? {
                     if let Some((next, remaining)) = self.remaining.split_first() {
                         self.current = *next;
                         self.remaining = remaining;

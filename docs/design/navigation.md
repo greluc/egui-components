@@ -1,0 +1,106 @@
+# Navigation in egui
+
+Use `flieder_egui::navigation` for the in-window menu bar, toolbars, tabs and
+context menus. Each group borrows a localised name and a slice of items. Give
+the group a viewport-unique `egui::Id` and every sibling a distinct key stable
+across language, order, scale and density changes. Use unique command keys
+for host dispatch across all submenus. The host owns the selected task, open
+documents, permissions, command bindings, dock arrangement and persistence.
+
+## A group with a single task area
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{self, Bar, Event, Item};
+
+fn views(ui: &mut Ui, current: &mut u8) -> Option<Event<u8>> {
+    let actions = [Item::command(6, "Move panel")];
+    let entries = [
+        Item::tab(1, "Files"),
+        Item::document(2, "Notes", "Close notes"),
+        Item::tab(3, "History"),
+        Item::tab(4, "Details"),
+        Item::submenu(5, "Panel", &actions),
+    ];
+    let group = Bar::new(Id::unique("views"), "All panels", &entries);
+    let event = group.tabs(ui, *current);
+    if let Some(Event::Select(key)) = event {
+        *current = key;
+    }
+    navigation::tab_panel(ui, Id::unique(("task", *current)), "Contents", |ui| {
+        ui.label(format!("Panel {}", *current));
+    });
+    event
+}
+```
+
+Supply translated strings from the host catalogue. Render only the selected
+panel in this group. Retain the other panels' drafts and saved arrangement
+in the application. Dispatch `Event::Activate` once. Handle `Event::Close`
+through the application's normal document checks. Choose an available
+neighbour when removing a selected document.
+
+Apply the view theme before measuring. Allocate the group the space left
+after safe insets and permanent controls. Keep safety actions separate
+from the list of commands eligible for overflow. A row that no longer
+fits is replaced by one labelled trigger. It shows the current task and
+opens a scrollable list with the complete labels, commands and submenus.
+The trigger elides long names to keep its arrow visible. It exposes the full
+current name as its accessible value. Returning
+to a wider layout restores the corresponding keyboard target.
+
+## Commands and keys
+
+Pass the same command keys to `Bar::menu_bar`, `Bar::toolbar` and
+`Bar::context_menu`. Attach the context menu to the invoking control's
+response each frame. Keep an alternative route to its commands in the
+main menu. The host provides native system menus and dispatches global
+shortcuts. `Item::shortcut` describes a binding using the host's platform
+notation. Context menus omit shortcut text. Use `Item::access_key` for a
+unique mnemonic in each menu. `Item::group_start` adds a single separator
+inside the gap. `Item::check` and `Item::radio` expose host-owned state.
+With the `icons` feature, `Item::icon` uses the common toolbar artwork
+and retains the full name in the tooltip and overflow.
+
+| Region | Keyboard |
+| --- | --- |
+| Menu bar | F10 or Alt enters and leaves the bar. Left and Right move, Down or Enter opens a menu. |
+| Menu | Up, Down, Home and End move. Right opens a submenu. Escape, Left or the touch control labelled with the parent name returns one level. A mnemonic activates its entry. |
+| Context menu | Shift+F10 or the Menu key at the focused control. Secondary click, long press and the AccessKit ShowContextMenu action also open it. |
+| Toolbar | One Tab stop. F6 focuses the region, Left and Right move between commands. |
+| Tabs | Left and Right select the next enabled tab. Tab enters the panel. Delete requests closure of a document. |
+
+When the application cycles multiple regions, handle F6 and Shift+F6 at
+window level before drawing individual bars. Keep native platform commands
+and their labels in the host.
+
+## Evidence and limits
+
+The [public API tests](../../crates/flieder-egui/tests/navigation.rs) use
+egui_kittest and synthetic text on Windows. They inspect AccessKit nodes,
+input, focus, layout and egui paint shapes. They cover four tabs and a menu,
+a fractional width below 96 points, touch targets of 48 points with 12-point
+gaps, and a 400 by 300 point viewport at twice the pixel density. The tests
+use egui's default fonts. Verify the application's actual fonts, clipping,
+native focus order, platform menu integration and reader announcements on
+the target devices before adoption.
+
+## Fixed dock groups
+
+Enable the `dock` feature of `flieder-egui` for the
+[dock integration](../../crates/flieder-egui/src/dock.rs). Call
+`dock::show_fixed` with a host-owned `egui_dock::DockState`. Pass
+distinct keys across the whole dock, a localised group name, the minimum
+usable width of a pane, a title lookup and a drawing callback. Apply a
+panel's own `ViewTheme::scope` and scroll controls in the callback.
+
+The switcher stays available in every layout. Below 840 logical points
+or when the measured panes cannot fit, only the selected task is drawn.
+Changing tasks updates the active tab and focused leaf. Returning to the
+wide view draws the same dock tree, including its split positions. The
+adapter names otherwise unlabelled dock handles after their group. It
+reserves the active target size around each split and keeps the visible
+line thin. Use Shift and an arrow key to resize a focused split. The
+[dock test](../../crates/flieder-egui/tests/responsive_dock.rs)
+checks panel colours, focus, long names, task switching, hit areas and dock
+paths. Check touch hardware separately.

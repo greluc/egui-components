@@ -5,7 +5,7 @@ or install a pack. Keep theme identity separate from mode, language,
 density, text scale and motion. [Decision 0006](../adr/0006-personal-themes.md)
 sets the boundary between the shared controls and the application.
 
-**Availability.** The APIs below are in the development tree. The published
+**Availability.** The APIs below target Flieder UI 0.3.0. The published
 [0.2.0](https://github.com/greluc/flieder/tree/v0.2.0) includes the
 [profile and accent APIs](../hosting.md#personal-themes). Its complete
 style builds the violet palette internally. Layering a personal palette
@@ -14,6 +14,13 @@ Keep the consumer's tested adapter and registry pin until a compatible
 release passes the same checks.
 
 ## Resolve and apply a choice
+
+For the optional `theme-file` format see [loading local themes](../files.md).
+Check all stable IDs with `theme_picker::validate_packs` before installing
+a catalogue. `DuplicatePack::key` identifies a collision. For a changing
+list, `try_show_packs` checks before drawing. Use `ViewTheme::update` in
+the host notification path to wake an idle viewport on a changed snapshot.
+Apply [system settings](system.md) even when the colour mode stays fixed.
 
 1. Keep the pack ID and original accent. Pass host keys and translated
    names to [`theme_picker::show_packs`](../../crates/flieder-egui/src/theme_picker.rs).

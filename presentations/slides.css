@@ -38,7 +38,8 @@ nav {
 
 button, select {
     max-inline-size: 100%;
-    min-block-size: max(36px, var(--flieder-target-comfortable));
+    min-block-size: var(--flieder-target-touch);
+    min-inline-size: var(--flieder-target-touch);
     padding: .375rem .75rem;
     color: var(--flieder-text);
     background-color: var(--flieder-control);
@@ -48,8 +49,11 @@ button, select {
     cursor: pointer;
 }
 
-@media (any-pointer: coarse) {
-    button, select { min-block-size: max(48px, var(--flieder-target-touch)); }
+@media (any-pointer: fine) and (not (any-pointer: coarse)) {
+    button, select {
+        min-block-size: var(--flieder-target-comfortable);
+        min-inline-size: var(--flieder-target-comfortable);
+    }
 }
 
 button[aria-pressed="true"], button:not([aria-disabled="true"]):hover, select:hover {

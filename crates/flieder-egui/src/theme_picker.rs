@@ -1,5 +1,10 @@
 //! Localisable theme selection independent of the display mode.
 
+use std::collections::HashSet;
+use std::error::Error;
+use std::fmt::{self, Debug, Display, Formatter};
+use std::hash::Hash;
+
 use egui::{AsIdSalt, Id, Ui};
 use flieder_design::{Message, Rgb, Theme};
 
@@ -54,4 +59,51 @@ pub fn show_packs<'label, Key: Copy + Eq + AsIdSalt>(
     Action::pick(ui, selected, packs, |key, active| {
         Action::toggle(id.with(key), label(key), active)
     });
+}
+
+/// The conflicting key of two installed packs.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub struct DuplicatePack<K> {
+    /// The first key found more than once.
+    pub key: K,
+}
+
+impl<K: Debug> Display for DuplicatePack<K> {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        write!(formatter, "Duplicate theme pack ID {:?}", self.key)
+    }
+}
+
+impl<K: Debug> Error for DuplicatePack<K> {}
+
+/// Checks the identity of each pack before replacing a live catalogue.
+///
+/// # Errors
+/// Returns the repeated key, independent of translated names or colours.
+pub fn validate_packs<K: Copy + Eq + Hash>(packs: &[K]) -> Result<(), DuplicatePack<K>> {
+    let mut keys = HashSet::with_capacity(packs.len());
+    for &key in packs {
+        if !keys.insert(key) {
+            return Err(DuplicatePack { key });
+        }
+    }
+    Ok(())
+}
+
+/// Draws a dynamically assembled pack picker after checking every key.
+/// For a stable catalogue call [`validate_packs`] once on load and draw with [`show_packs`].
+///
+/// # Errors
+/// A duplicate key leaves the selection and UI unchanged.
+pub fn try_show_packs<'label, K: Copy + Eq + Hash + AsIdSalt>(
+    ui: &mut Ui,
+    id: Id,
+    selected: &mut K,
+    packs: &[K],
+    label: impl Fn(K) -> &'label str,
+) -> Result<(), DuplicatePack<K>> {
+    validate_packs(packs)?;
+    show_packs(ui, id, selected, packs.iter().copied(), label);
+    Ok(())
 }

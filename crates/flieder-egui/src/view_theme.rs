@@ -1,8 +1,10 @@
 use egui::{
-    Frame, Id, InnerResponse, Popup, Response, Stroke, StrokeKind, Style, Ui, UiBuilder, UiKind,
-    UiStack, UiStackInfo,
+    Context, Frame, Id, InnerResponse, Popup, Response, Stroke, StrokeKind, Style, Ui, UiBuilder,
+    UiKind, UiStack, UiStackInfo, ViewportId,
 };
 use flieder_design::{ControlColours, Density, Focus, Palette, metrics};
+#[cfg(feature = "theme-file")]
+use flieder_design::{Mode, ThemeFile};
 
 use crate::{Motion, appearance};
 
@@ -23,6 +25,13 @@ pub struct ViewTheme {
 }
 
 impl ViewTheme {
+    /// Resolves one mode from a validated file while retaining host layout preferences.
+    #[cfg(feature = "theme-file")]
+    #[must_use]
+    pub const fn from_file(file: &ThemeFile, mode: Mode, density: Density, motion: Motion) -> Self {
+        Self::new(*file.palette(mode), density, motion).with_controls(file.controls(mode))
+    }
+
     /// Uses the common palette for all control states.
     #[must_use]
     pub const fn new(palette: Palette, density: Density, motion: Motion) -> Self {
@@ -39,6 +48,15 @@ impl ViewTheme {
     pub const fn with_controls(mut self, controls: ControlColours) -> Self {
         self.controls = Some(controls);
         self
+    }
+
+    /// Replaces the resolved snapshot and wakes its viewport when the appearance changes.
+    /// Call from a host system or file change handler, then apply the snapshot before drawing.
+    pub fn update(&mut self, ctx: &Context, viewport: ViewportId, next: Self) {
+        if *self != next {
+            *self = next;
+            ctx.request_repaint_of(viewport);
+        }
     }
 
     /// Applies native egui roles before creating panels.
@@ -103,8 +121,8 @@ impl ViewTheme {
         builder.ui_stack_info(UiStackInfo::default().with_tag_value(CONTROLS, self.controls))
     }
 
-    pub(crate) fn modal_info(parent: &Ui) -> UiStackInfo {
-        let info = UiStackInfo::new(UiKind::Modal);
+    pub(crate) fn detached_info(parent: &Ui, kind: UiKind) -> UiStackInfo {
+        let info = UiStackInfo::new(kind);
         match Self::controls(parent.stack()) {
             Some(controls) => info.with_tag_value(CONTROLS, Some(controls)),
             None => info,

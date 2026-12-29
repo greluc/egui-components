@@ -102,7 +102,8 @@ action per task and give destructive actions their own explicit verb.
 
 **Type.** Use [Noto Sans](../../crates/flieder-egui/assets/noto-sans/README.md)
 Regular and SemiBold. Desktop starts at 12 for supporting text, 14 for
-controls and body, 20 for headings. Web prose starts at 1rem with roughly
+body text and 20 for headings. Control labels start at 13, 14 or 16
+according to the [effective size](density.md). Web prose starts at 1rem with roughly
 1.5 line spacing. Use tabular numerals for comparable quantities, a suitable
 monospace for code and aligned data, and tested script-specific fallbacks.
 Grow a row with its content. Preserve full text when clipped in a data grid
@@ -112,9 +113,16 @@ through a keyboard- and touch-accessible detail view.
 
 | Simultaneous capabilities | Minimum target in each direction | Default clear gap |
 | --- | --- | --- |
-| Touch, hybrid or uncertain | 48 | 12 |
-| Precise pointer and keyboard | 36 | 8 |
-| Explicit compact choice with a precise pointer | 28 | 6 |
+| Touch only, uncertain, hybrid on Automatic or explicit Touch | 48 | 12 |
+| Precise desktop default or explicit Comfortable with a precise pointer | 36 | 8 |
+| Compact desktop default on precise-only input or explicit Compact with a precise pointer | 28 | 6 |
+
+Use the [control size matrix](density.md) to resolve a saved choice.
+On a hybrid, restore an explicit Compact or Comfortable choice while a
+precise pointer remains available. Keep that choice when a capability
+change temporarily calls for Touch. A Compact viewport is a width class.
+Resolve it after zoom and fixed insets without changing control size.
+Reserve each complete hit area. Segments within one group share dividers.
 
 Apply the larger platform minimum where necessary. Test hit bounds after
 host scaling, including icons, check labels, row commands, tabs and close
@@ -126,7 +134,7 @@ target. Inline text links retain readable line spacing and visible underlines.
 | --- | --- |
 | Rest / hover | Show the label and affordance at rest. Hover reinforces the edge. Additional information also opens by focus or tap, stays available and can be dismissed. |
 | Focus / selected | Keep a 2-unit contrasting outline with a 1-unit clear gap around commands. Reserve space at clips and scroll edges. Mark persistent selection separately by underline, tick or text and expose its state. |
-| Press / cancel | Confirm press visually. Activate on release inside the target, allow cancellation and suppress double submission. Support Enter or Space following the platform control's semantics. |
+| Press / cancel | Confirm press visually. Activate ordinary commands on release inside the target and allow cancellation. Reserve immediate activation for an explicit host choice. Ignore key repeats and duplicate pointer events on that path. |
 | Read-only / disabled | Preserve selection and copying where useful. Expose read-only separately. Explain unavailable commands visibly and retain readable labels. Never make a tooltip the only explanation. |
 | Empty / loading | Explain the empty state and a useful next action. Use labelled progress with units or a static polite status for unknown duration. Keep cancellation available when safe. |
 | Invalid / failed | Keep the draft. Identify the field and the correction. Link a summary to individual errors for longer forms. Announce new failures once. Offer a safe retry and distinguish unsaved changes. |

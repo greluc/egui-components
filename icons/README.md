@@ -1,9 +1,9 @@
 # Icons
 
 Use [Tabler Icons](https://tabler.io/icons) outline for interface actions,
-navigation, notices, web and slides. The [local subset](tabler/) is from
+navigation, notices, web and slides. The [local subset](../crates/flieder-egui/assets/tabler/) is from
 [Tabler v3.63.0](https://github.com/tabler/tabler-icons/releases/tag/v3.63.0),
-npm `@tabler/icons`, directory `icons/outline`. Keep the [MIT notice](tabler/LICENSE)
+npm `@tabler/icons`, directory `icons/outline`. Keep the [MIT notice](../crates/flieder-egui/assets/tabler/LICENSE)
 with distributed copies, including inline paths. The original package has
 SHA-512 integrity `sha512-r4mLjJeDReV3eTjfX2EHiaD7tP0k/5QkoOlBFAdmg+xQKWBVQ0hLvH/LVts6apcgV4cccvz0DYzt36rJa1C6WA==`.
 
@@ -23,7 +23,14 @@ accessible name on its button and a discoverable visible equivalent.
 Never expose a private-use glyph as the control name. Mirror back and
 forward in RTL. Keep literal directions on maps and equipment unchanged.
 
-For Rust, load trusted bytes through [the icons feature](../docs/design/integrations.md).
+With `flieder-egui/icons` use the [typed register](../crates/flieder-egui/src/icons.rs).
+Its 47 shared outlines match the originals in both 3.56.0 and 3.63.0.
+`Icon::MoreActions.button(ui, id, label, IconSize::Medium)?` gives the
+ellipsis a localised name. Use `Icon::Submenu.paint` for decoration and
+`icons::LICENCE` for the notice. Keep emergency stop, power, railway
+symbols and logos in the host.
+
+For additional artwork, load trusted bytes through [the icons feature](../docs/design/integrations.md).
 For the web see the [two status glyphs](../web/index.html). Technical circuit
 symbols carry a defined engineering meaning. Keep those, registered safety
 signs and existing logos separate from the interface icon library.

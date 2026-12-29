@@ -62,6 +62,7 @@ class Templates(unittest.TestCase):
         tokens = json.loads((ROOT.parent / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
         rows = self.html.findall(".//tbody/tr")
         for row, name in zip(rows, ("compact", "comfortable", "touch"), strict=True):
+            self.assertEqual(content(row.find("th")), name.title())
             size = tokens["target"][name]["$value"]["value"]
             gap = tokens["gap"][name]["$value"]["value"]
             self.assertEqual(list(map(content, row.findall("td"))), [f"{size} × {size}", str(gap)])

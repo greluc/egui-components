@@ -6,6 +6,8 @@ const audit = require('../../web/tests/audit.cjs');
 
 const printAppearance = require('../../web/tests/print.cjs');
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
+const articles = ['report', 'guide', 'technical'].flatMap(family =>
+    ['example', 'template'].map(edition => family + '-' + edition));
 
 async function layout(page, width) {
     await page.setViewportSize({ width, height: width < 600 ? 720 : 1030 });
@@ -19,6 +21,18 @@ async function layout(page, width) {
         };
     });
     assert.deepEqual(dimensions, { overflow: 0, undersized: [] }, 'viewport ' + width);
+}
+
+async function paperSize(page, landscape) {
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const boxes = Array.from(pdf.toString('latin1').matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g));
+    assert.equal(boxes.length, 1, 'one printable page');
+    const dimensions = landscape ? [297, 210] : [210, 297];
+    const [, width, height] = boxes[0];
+    for (const [index, points] of [width, height].entries()) {
+        assert.ok(Math.abs(Number(points) * 25.4 / 72 - dimensions[index]) < 0.5,
+            'A4 ' + dimensions.join(' × ') + ' mm at 100%');
+    }
 }
 
 async function linksAndPrint(page) {
@@ -72,11 +86,7 @@ async function verify(engine) {
         page.setDefaultTimeout(5000);
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));
-        for (const family of ['report', 'guide', 'technical']) {
-            for (const edition of ['example', 'template']) {
-                await publication(page, family + '-' + edition, engine);
-            }
-        }
+        for (const name of articles) await publication(page, name, engine);
         if (engine === chromium) {
             await page.emulateMedia({ forcedColors: 'active' });
             assert.equal(await page.locator('.cover').evaluate(el =>
@@ -88,10 +98,23 @@ async function verify(engine) {
         await reading.goto(entry);
         assert.equal(await reading.locator('#mode:visible, #print:visible').count(), 0);
         assert.equal(await reading.locator('nav a:visible').count(), 4);
+        if (engine === chromium) await printLayouts(reading);
         assert.deepEqual(errors, [], 'publication errors');
         console.log(engine.name(), browser.version(), 'passed');
     } finally {
         await browser.close();
+    }
+}
+
+async function printLayouts(page) {
+    for (const name of articles) {
+        await page.goto(pathToFileURL(path.resolve(__dirname, name + '.html')).href);
+        await paperSize(page, false);
+        await page.getByLabel('Print layout').focus();
+        await page.keyboard.press('End');
+        await paperSize(page, true);
+        await page.keyboard.press('Home');
+        await paperSize(page, false);
     }
 }
 

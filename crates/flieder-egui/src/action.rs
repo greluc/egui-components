@@ -1,15 +1,15 @@
+use egui::epaint::RectShape;
 use egui::{
-    Button, Color32, Id, Response, RichText, Shape, Stroke, StrokeKind, TextStyle, Ui, UiBuilder,
-    Vec2, Widget,
+    Button, Color32, Id, Response, RichText, Shape, Stroke, StrokeKind, Ui, UiBuilder, Widget,
 };
-use flieder_design::{ControlColours, Palette};
+use flieder_design::{ControlColours, ControlRole, Palette};
 
-use crate::{ViewTheme, appearance};
-
-const MINIMUM_TARGET: f32 = 24.0;
+use crate::{ControlLayout, ViewTheme, appearance};
 
 enum Kind {
     Standard,
+    Destructive,
+    Toolbar,
     Toggle(bool),
     Primary { fill: Color32, ink: Color32 },
 }
@@ -20,6 +20,7 @@ enum Kind {
 pub struct Action<'label> {
     id: Id,
     label: &'label str,
+    name: Option<&'label str>,
     kind: Kind,
 }
 
@@ -29,7 +30,30 @@ impl<'label> Action<'label> {
         Self {
             id,
             label,
+            name: None,
             kind: Kind::Standard,
+        }
+    }
+
+    /// Supplies the full localised name for a shortened or line-broken caption.
+    pub const fn accessible_name(mut self, name: &'label str) -> Self {
+        self.name = Some(name);
+        self
+    }
+
+    /// Marks an irreversible command whose visible verb names its consequence.
+    pub const fn destructive(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::Destructive,
+            ..Self::new(id, label)
+        }
+    }
+
+    /// Creates a shorter command for toolbars and table rows with a full hit area.
+    pub const fn toolbar(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::Toolbar,
+            ..Self::new(id, label)
         }
     }
 
@@ -56,7 +80,14 @@ impl<'label> Action<'label> {
         let visuals = ui.visuals();
         let normal = visuals.widgets.inactive.text_color();
         match self.kind {
-            Kind::Standard => (Button::new(self.label), normal),
+            Kind::Standard | Kind::Toolbar => (Button::new(self.label), normal),
+            Kind::Destructive => {
+                let ink = visuals.error_fg_color;
+                let button = Button::new(RichText::new(self.label).color(ink))
+                    .fill(visuals.widgets.inactive.weak_bg_fill)
+                    .stroke(Stroke::new(2.0, ink));
+                (button, ink)
+            }
             Kind::Toggle(selected) => {
                 let (button, ink) = match (selected, controls) {
                     (true, Some(pack)) => {
@@ -107,17 +138,44 @@ impl<'label> Action<'label> {
 
 impl Widget for Action<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        use egui::NumExt;
-
-        let size = ui
-            .spacing()
-            .interact_size
-            .at_least(Vec2::splat(MINIMUM_TARGET));
-        wrap_row(ui, self.label, size.x);
+        let toolbar = matches!(self.kind, Kind::Toolbar);
+        let role = if toolbar {
+            ControlRole::Toolbar
+        } else {
+            ControlRole::Action
+        };
+        let layout = ControlLayout::new(ui, role);
+        wrap_row(ui, self.label, &layout);
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
+            ui.style_mut().override_font_id = Some(layout.font.clone());
             let controls = ViewTheme::controls(ui.stack());
             let (button, ink) = self.button(ui, controls);
-            let response = ui.add(button.wrap().min_size(size));
+            let button = button.wrap().min_size(layout.minimum);
+            let response = if toolbar && layout.size.visual < layout.size.target {
+                let background = ui.painter().add(Shape::Noop);
+                let response = ui.add(
+                    button
+                        .frame(true)
+                        .fill(Color32::TRANSPARENT)
+                        .stroke(Stroke::NONE),
+                );
+                let visuals = ui.style().interact(&response);
+                let frame = RectShape::new(
+                    layout.surface(response.rect),
+                    visuals.corner_radius,
+                    visuals.weak_bg_fill,
+                    visuals.bg_stroke,
+                    StrokeKind::Inside,
+                );
+                ui.painter().set(background, frame);
+                response
+            } else {
+                ui.add(button)
+            };
+            if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
+                ui.ctx()
+                    .accesskit_node_builder(response.id, |node| node.set_label(name));
+            }
             if matches!(self.kind, Kind::Toggle(true)) {
                 let edge = response.rect.shrink(4.0);
                 ui.painter().line_segment(
@@ -125,7 +183,7 @@ impl Widget for Action<'_> {
                     Stroke::new(2.0, ink),
                 );
             }
-            if matches!(self.kind, Kind::Primary { .. })
+            if matches!(self.kind, Kind::Primary { .. } | Kind::Destructive)
                 && (response.hovered() || response.is_pointer_button_down_on())
             {
                 let width = if response.is_pointer_button_down_on() {
@@ -159,7 +217,7 @@ impl Widget for Action<'_> {
 }
 
 // An explicit identity scope starts at the current cursor, even when the row is full.
-fn wrap_row(ui: &mut Ui, label: &str, minimum: f32) {
+fn wrap_row(ui: &mut Ui, label: &str, layout: &ControlLayout) {
     if !ui.layout().is_horizontal() || !ui.layout().main_wrap() {
         return;
     }
@@ -167,12 +225,13 @@ fn wrap_row(ui: &mut Ui, label: &str, minimum: f32) {
     if remaining >= ui.available_width() {
         return;
     }
-    let font = TextStyle::Button.resolve(ui.style());
-    let galley = ui
-        .painter()
-        .layout_no_wrap(label.to_owned(), font, ui.visuals().text_color());
+    let galley = ui.painter().layout_no_wrap(
+        label.to_owned(),
+        layout.font.clone(),
+        ui.visuals().text_color(),
+    );
     let width = ui.spacing().button_padding.x.mul_add(2.0, galley.size().x);
-    if remaining < minimum.max(width) {
+    if remaining < layout.minimum.x.max(width) {
         ui.end_row();
     }
 }

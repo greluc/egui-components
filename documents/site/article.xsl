@@ -20,6 +20,12 @@
         <header>
           <div class="wrap bar">
             <strong><xsl:value-of select="d:info/d:author/d:orgname"/></strong>
+            <label>Print layout
+              <select id="paper">
+                <option value="portrait">A4 portrait</option>
+                <option value="landscape">A4 landscape</option>
+              </select>
+            </label>
             <label hidden="hidden">Appearance
               <select id="mode">
                 <option value="system">System</option>

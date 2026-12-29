@@ -20,14 +20,21 @@ increased contrast. Dark is the fallback without a colour scheme. Forced
 colours take precedence. Without scripts the full text, section links
 and browser print command still work.
 
-**Print** and browser PDF output use Dark on A4 with 20 mm margins.
-An increased contrast preference selects Dark high contrast. Choose a
-fixed mode in **Appearance** to keep it on screen and in print. Enable
-background graphics for dark pages. The stylesheet hides navigation
-and controls, keeps headings with the next block and
-avoids breaks inside steps and table rows. Allow the browser to use CSS
-page size. Check pagination after editing, especially with longer
-translations. See the [W3C paged media](https://www.w3.org/TR/css-page-3/)
+Choose **A4 portrait** (210 × 297 mm) or **A4 landscape** (297 × 210 mm)
+in **Print layout**. This works from the keyboard, even without scripts.
+Both layouts keep 20 mm side margins. Landscape uses 15 mm top and bottom
+margins and a wider table. Screen text still reflows. The DocBook source
+serves both layouts. Allow the browser to use CSS page size. If it ignores
+named pages, set the orientation in the print dialogue or use the
+[matching PDF](../README.md). Proof on A4 at actual size (100%).
+
+**Print** and browser PDF output use Dark by default. An increased contrast
+preference selects Dark high contrast. Choose a fixed mode in **Appearance**
+to keep it on screen and in print. Enable background graphics for dark pages.
+The stylesheet hides navigation and controls, keeps headings with the next
+block and avoids breaks inside steps and table rows. Check pagination after
+editing, especially with longer translations. See the
+[W3C paged media](https://www.w3.org/TR/css-page-3/)
 and [fragmentation](https://www.w3.org/TR/css-break-3/) specifications.
 
 To distribute a single HTML file, use Python 3.11+ from the repository root.
@@ -59,7 +66,9 @@ The browser needs no XML or XSLT processor.
 
 The article build uses Python 3.11+ and lxml. The browser test uses the
 same Playwright engines and axe-core as the [web gallery](../../web/README.md).
-The first command replaces the generated HTML and XML files.
+The first command replaces the generated HTML and XML files. In Chromium,
+the test switches orientation by keyboard and checks A4 dimensions and page
+count for all six articles in both layouts.
 
 ```text
 python -B -m documents.site.build

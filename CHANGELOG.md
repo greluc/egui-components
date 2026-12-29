@@ -4,6 +4,53 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.3.0
+
+### Added
+
+- Load and validate a personal TOML palette for all four modes with the
+  optional `theme-file` feature. Choose named packs, diagnose duplicate
+  IDs, preview accents and reload a pack without changing its ID. Use
+  `ViewTheme` for independent views, pop-ups and modal content. Studio
+  also applies personal colours to the embedded document.
+- Load local Fluent files and whole-entry corrections via `Catalogue::loader`.
+  Inspect file and line information, including inherited attributes.
+  Configure NUMBER and shared labels independently. Existing constructors
+  keep their integrated behaviour.
+- Use `DensityPreference` and `density_picker::show` for saved control sizes.
+  Use `segmented::show` for numeric levels and counted filters, `Action::toolbar`
+  for compact commands, `Field::search` for searches and `ControlLayout`
+  for measured targets. Install host fonts with `typography::install_host`.
+- Navigate virtual lists, tables and trees by stable object keys. Use
+  named inputs, choices, numeric fields and sliders. Reach tabs, menus and
+  tools through shared overflow. Enable `dock` for fixed panel groups and
+  `icons` for 47 Tabler outlines. Retain the artwork licence.
+- Add localised shortcuts, destructive commands and opt-in first-press
+  activation. Reserve priority controls above scrollable tasks. Keep
+  status updates ordered, short captions fully named and long messages
+  accessible in a separate scroll area. Use `SymbolInk::resolve` for
+  local contrast behind host artwork.
+- Respond to system text, caret and motion changes independently of the
+  palette. Distinguish an unavailable scheme from no preference and
+  compensate for text scaling already included in display DPI.
+- Switch web themes with native radios without JavaScript. Choose print
+  appearance and page orientation. Use the new A4 landscape masters and
+  examples for reports, references, guides, mechanical drawings, circuit
+  diagrams and connector overviews. Existing paper sizes remain available.
+
+### Changed
+
+- Violet is the greluc default. Preserve user packs and saved preferences
+  when migrating. Apply the full palette with `appearance::complete`.
+  Use `ControlColours` for separate link, outline, focus, selection and
+  button roles. Mark selected content with `selection::row`.
+- Automatic sizing retains Touch on hybrid and unknown devices. A precise
+  pointer permits explicit Compact or Comfortable on hybrids. Compact
+  standard actions reserve 32 points. Remove fixed button sizes, remeasure
+  cached rows and update the token and component stylesheets together.
+- Pin all Flieder crates together at 0.3.0. Keep egui 0.38.1 and the existing
+  Rust minima of 1.99 for design and Fluent and 1.100 for the adapter.
+
 ## 0.2.0
 
 ### Added

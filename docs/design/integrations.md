@@ -23,7 +23,9 @@ for that platform. The tests use egui's headless harness.
 
 This [workspace package](../../crates/flieder-egui-integrations/Cargo.toml)
 is unpublished and has no default integrations. Select features in the
-consumer's Cargo manifest. For example, an application laid out next to
+consumer's Cargo manifest. For fixed docks alone use the `dock` feature
+of `flieder-egui`. This package re-exports the same module for Studio.
+For example, an application laid out next to
 a Flieder checkout can use the following dependency.
 
 ```toml
@@ -47,17 +49,18 @@ these integrations.
 | Feature and upstream source | Use in a host |
 | --- | --- |
 | [extras · egui_extras 0.38.1](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/egui_extras) | `extras::pair` uses a strip with two equal cells where both minimums and the gap fit at 840 logical points or more. Otherwise it stacks them in reading order. Measure the row height for the longest translation. For variable height, use `responsive::panes`. `extras::table` starts a striped table without drag resizing or animated scrolling. |
-| [icons · SvgGlyph](https://github.com/emilk/egui/blob/4c9460b644b27168d16fdadf646f4390aab2250f/crates/egui_extras/src/svg_glyph.rs) | `icons::glyph` parses host-supplied SVG once, with one em of advance and text tint. Use a reserved private-use character and the painter for decoration. Keep translated text in the accessibility tree. See [the info icon](../../crates/flieder-egui-integrations/examples/studio/studio.rs) and [shared Tabler artwork](../../icons/tabler/). |
+| [icons · SvgGlyph](https://github.com/emilk/egui/blob/4c9460b644b27168d16fdadf646f4390aab2250f/crates/egui_extras/src/svg_glyph.rs) | `icons::glyph` parses host-supplied SVG once, with one em of advance and text tint. Use a reserved private-use character and the painter for decoration. Keep translated text in the accessibility tree. See [the info icon](../../crates/flieder-egui-integrations/examples/studio/studio.rs) and [shared Tabler artwork](../../crates/flieder-egui/assets/tabler/). |
 | [plot · egui_plot 0.39.0](https://github.com/emilk/egui_plot/tree/ac7a50f7126736166adfb5d857fb63a18d6d733e/egui_plot) | `plot::line` uses a single accent line and exposes the visible finding as its accessible name. Pass the metric, period and units. Keep all values available without hover, zoom or panning. |
 | [table · egui_table 0.12.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_table) | `table::builder` sets a density-aware header. Give the delegate a finite visible area, column widths and row heights. Give each editable cell a stable record and field identity across sorting and virtualisation. |
-| [dock · egui_dock 0.23.0](https://github.com/anhosh/egui_dock/tree/6b5fb2e52d0f4708d35395321c0a6d1609bb2325) | Pass `dock::style(ui.style())` to the dock area on each draw. Keep tab IDs independent of translated titles. Studio uses fixed tabs and separate actions for selection. |
+| [dock · egui_dock 0.23.0](https://github.com/anhosh/egui_dock/tree/6b5fb2e52d0f4708d35395321c0a6d1609bb2325) | Use `dock::show_fixed` with stable keys, a localised group name, measured widths and translated titles. Narrow windows show one task while preserving the original arrangement. Use `dock::style` for other dock areas. |
 | [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` receives localised title and content callbacks. It keeps keyboard cycling and fixes pane positions and sizes. Provide explicit commands for any additional arrangement operations. |
 | [webview · egui_webview 0.3.0](https://github.com/rerun-io/egui_crates/tree/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview) | Send `webview::apply_palette` on load and on palette changes. Use `webview::apply_mode` to restore the stylesheet defaults. Both preserve the document, input, expanded sections and scroll position. |
 | [studio · eframe 0.38.1](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/eframe) | Runs all adapters with wgpu, AccessKit, Noto Sans, the host clipboard and Fluent. Initialises the browser runtime before eframe, places embedded views from `output_hook` and keeps page errors visible. |
 
 A [chart needs a text equivalent](https://www.w3.org/WAI/tutorials/images/complex/).
-Studio shows its finding and all six values in **Overview**. In **Dock**
-and **Tiles**, use **Show values** or **Show trend** by Tab and Enter or
+Studio shows its finding and all six values in **Overview**. In **Dock**,
+use Tab and the arrow keys to reach **Trend** and **Values**. In **Tiles**,
+use **Show values** or **Show trend** by Tab and Enter or
 by a single tap. If a host introduces moving, resizing or sorting, include
 both [a single-pointer action without dragging](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)
 and a keyboard command. Test virtualised data with a screen reader and

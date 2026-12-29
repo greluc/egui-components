@@ -3,11 +3,29 @@
 use std::error::Error;
 use std::io::{self, Write};
 
-use flieder_design::{Density, Mode, Palette, Rgb, Viewport, metrics};
+use flieder_design::{ControlRole, Density, Mode, Palette, Rgb, Viewport, metrics};
 
 fn colour(output: &mut impl Write, name: &str, value: Rgb) -> io::Result<()> {
     let Rgb { red, green, blue } = value;
     writeln!(output, "{name} #{red:02X}{green:02X}{blue:02X}")
+}
+
+fn controls(output: &mut impl Write, name: &str, density: Density) -> io::Result<()> {
+    let label = density.size(ControlRole::Action).label;
+    writeln!(output, "controls.{name}.label {label}")?;
+    for (role, control) in [
+        ("action", ControlRole::Action),
+        ("toolbar", ControlRole::Toolbar),
+        ("text-segment", ControlRole::TextSegment),
+        ("numeric-segment", ControlRole::NumericSegment),
+        ("search", ControlRole::Search),
+        ("table-row", ControlRole::TableRow),
+    ] {
+        let size = density.size(control);
+        writeln!(output, "controls.{name}.{role}.visual {}", size.visual)?;
+        writeln!(output, "controls.{name}.{role}.target {}", size.target)?;
+    }
+    Ok(())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -32,6 +50,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     ] {
         writeln!(output, "target.{name} {}", density.target())?;
         writeln!(output, "gap.{name} {}", density.gap())?;
+        controls(&mut output, name, density)?;
     }
     let names = ["medium", "expanded", "large", "wide"];
     for (name, width) in names.into_iter().zip(Viewport::THRESHOLDS) {

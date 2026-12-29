@@ -10,7 +10,7 @@ description = "Opt-in Flieder UI adapters and native reference host for the egui
 
 [features]
 default = []
-dock = ["dep:egui", "dep:egui_dock", "dep:flieder-egui"]
+dock = ["dep:egui", "dep:flieder-egui", "flieder-egui/dock"]
 extras = ["dep:egui", "dep:egui_extras", "dep:flieder-egui"]
 icons = ["dep:egui_extras", "egui_extras/svg"]
 plot = ["dep:egui", "dep:egui_plot"]
@@ -19,14 +19,14 @@ tiles = ["dep:egui", "dep:egui_tiles"]
 webview = ["dep:egui_webview", "dep:eframe", "dep:flieder-egui"]
 studio = [
     "dock", "extras", "icons", "plot", "table", "tiles", "webview",
-    "dep:image", "eframe/accesskit", "eframe/clipboard", "eframe/default_fonts",
+    "dep:egui_dock", "dep:image", "eframe/accesskit", "eframe/clipboard", "eframe/default_fonts",
     "flieder-egui/fluent", "flieder-egui/noto-sans",
 ]
 
 [dependencies]
-flieder-egui = { version = "=0.2.0", path = "../flieder-egui", optional = true }
+flieder-egui = { version = "=0.3.0", path = "../flieder-egui", optional = true }
 egui = { version = "=0.38.1", default-features = false, optional = true }
-egui_dock = { version = "=0.23.0", default-features = false, optional = true }
+egui_dock = { workspace = true, optional = true }
 egui_extras = { version = "=0.38.1", default-features = false, optional = true }
 egui_plot = { version = "=0.39.0", default-features = false, optional = true }
 egui_table = { version = "=0.12.0", default-features = false, optional = true }
@@ -46,6 +46,10 @@ egui_kittest = "=0.38.1"
 
 [[example]]
 name = "studio"
+required-features = ["studio"]
+
+[[example]]
+name = "density"
 required-features = ["studio"]
 
 [lints]

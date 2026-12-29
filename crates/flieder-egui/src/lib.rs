@@ -1,23 +1,38 @@
 #![doc = include_str!("../README.md")]
 
 mod action;
+mod activation;
 pub mod appearance;
+pub mod banner;
+pub mod collections;
+mod control_layout;
+pub mod density_picker;
 pub mod dialog;
+#[cfg(feature = "dock")]
+pub mod dock;
 mod field;
+#[cfg(feature = "icons")]
+pub mod icons;
+pub mod inputs;
 pub mod mode_picker;
+pub mod navigation;
 mod notice;
 pub mod progress;
 pub mod responsive;
+pub mod segmented;
 pub mod selection;
 pub mod status;
+pub mod symbol;
+pub mod system;
 pub mod theme_editor;
 pub mod theme_picker;
-#[cfg(feature = "noto-sans")]
 pub mod typography;
 mod view_theme;
 
 pub use action::Action;
+pub use activation::first_presses;
 pub use appearance::Motion;
+pub use control_layout::ControlLayout;
 pub use field::Field;
 pub use flieder_design as design;
 pub use flieder_design::Density;

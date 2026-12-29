@@ -1,4 +1,6 @@
-//! Shared logical sizes for application controls and motion.
+//! Shared dimensions, contrast thresholds and timing for application controls.
+
+pub(crate) const BORDER_MINIMUM: f64 = 3.0;
 
 /// Radius of a control corner.
 pub const CONTROL_RADIUS: u8 = 6;
@@ -12,7 +14,7 @@ pub const SELECTION_WIDTH: i8 = 3;
 pub const SELECTION_GAP: i8 = 1;
 /// Supporting text in a desktop control.
 pub const SUPPORT: u8 = 12;
-/// Body text and action labels in desktop applications.
+/// Body text and the baseline for scalable desktop control labels.
 pub const BODY: u8 = 14;
 /// Section headings in desktop applications.
 pub const HEADING: u8 = 20;

@@ -41,9 +41,9 @@ describes the specimen. This text is also the PDF alternative. Other block quote
 are writing samples. Wrap each German sample line in
 `<span lang="de-DE">…</span>`. Keep the map in step with any title changes.
 Specimens read the [portable tokens](../tokens/flieder.tokens.json),
-[signature](../email/signature.txt), [Tabler outlines](../icons/tabler/) and
+[signature](../email/signature.txt), [Tabler outlines](../crates/flieder-egui/assets/tabler/) and
 [training schedule](../drawings/a4/connectors-example.svg).
-Preserve the [Tabler notice](../icons/tabler/LICENSE) and
+Preserve the [Tabler notice](../crates/flieder-egui/assets/tabler/LICENSE) and
 [Noto Sans licence](../crates/flieder-egui/assets/noto-sans/OFL.txt) with their assets.
 
 ## Build and review both PDFs

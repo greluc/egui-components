@@ -1,0 +1,146 @@
+use egui::accesskit::{Action, ActionData};
+use egui::{Align2, Event, Id, ImeEvent, Key, Modifiers, Response, TextBuffer, TextEdit, Ui};
+use flieder_design::ControlRole;
+
+use crate::{ControlLayout, Field};
+
+/// An explicit decision about the current draft.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum EditEvent {
+    /// Validate the changed draft on Enter or when leaving the field.
+    Commit,
+    /// Escape restored the supplied value.
+    Revert,
+}
+
+/// A named editor for a host-owned draft and its last accepted value.
+#[derive(Clone, Copy, Debug)]
+#[must_use]
+pub struct Edit<'label> {
+    id: Id,
+    label: &'label str,
+    hint: Option<&'label str>,
+    error: Option<&'label str>,
+    rows: Option<usize>,
+}
+
+impl<'label> Edit<'label> {
+    /// Creates a single-line field with a permanent visible label.
+    pub const fn new(id: Id, label: &'label str) -> Self {
+        Self {
+            id,
+            label,
+            hint: None,
+            error: None,
+            rows: None,
+        }
+    }
+
+    /// Preserves the hint when a correction appears.
+    pub const fn hint(mut self, message: &'label str) -> Self {
+        self.hint = Some(message);
+        self
+    }
+
+    /// Links the visible correction to the field.
+    pub const fn error(mut self, message: Option<&'label str>) -> Self {
+        self.error = message;
+        self
+    }
+
+    /// Uses an editor that accepts line breaks and commits on leaving.
+    pub const fn multiline(mut self, rows: usize) -> Self {
+        self.rows = Some(rows);
+        self
+    }
+
+    /// Returns a host decision only for a changed draft or a cancellation.
+    #[must_use]
+    pub fn show(self, ui: &mut Ui, draft: &mut String, saved: &str) -> Option<EditEvent> {
+        let response = self.draw(ui, draft, Align2::LEFT_CENTER);
+        let event = decision(ui, &response, self.rows.is_none(), draft != saved);
+        if event == Some(EditEvent::Revert) {
+            saved.clone_into(draft);
+            ui.ctx().request_repaint();
+        }
+        event
+    }
+
+    /// Shows selectable text with no value-changing actions.
+    pub fn read_only(self, ui: &mut Ui, mut value: &str) -> Response {
+        self.draw(ui, &mut value, Align2::LEFT_CENTER)
+    }
+
+    pub(super) fn draw(self, ui: &mut Ui, draft: &mut dyn TextBuffer, align: Align2) -> Response {
+        let metrics = ControlLayout::new(ui, ControlRole::Search);
+        let editor = match self.rows {
+            None => TextEdit::singleline(draft).return_key(None).align(align),
+            Some(rows) => TextEdit::multiline(draft).desired_rows(rows),
+        }
+        .id(self.id.with("editor"))
+        .interactive(ui.is_enabled())
+        .desired_width(f32::INFINITY)
+        .font(metrics.font)
+        .min_size(metrics.minimum);
+        ui.add(
+            Field::new(self.id, self.label, editor)
+                .with_hint(self.hint)
+                .with_error(self.error),
+        )
+    }
+}
+
+pub(super) fn decision(
+    ui: &Ui,
+    response: &Response,
+    single: bool,
+    changed: bool,
+) -> Option<EditEvent> {
+    if !response.enabled() {
+        return None;
+    }
+    let replaced = ui.input(|input| {
+        input
+            .accesskit_action_requests(response.id, Action::SetValue)
+            .any(|request| matches!(request.data, Some(ActionData::Value(_))))
+    });
+    if replaced && changed {
+        return Some(EditEvent::Commit);
+    }
+    if !(response.has_focus() || response.lost_focus()) {
+        return None;
+    }
+    let composing = composing(ui, response.id);
+    let cancel = ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape));
+    let accept = ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter)) && single;
+    if composing {
+        return None;
+    }
+    if cancel {
+        return Some(EditEvent::Revert);
+    }
+    (changed && (accept || response.lost_focus())).then_some(EditEvent::Commit)
+}
+
+fn composing(ui: &Ui, id: Id) -> bool {
+    let key = id.with("preedit");
+    let mut active = ui
+        .data_mut(|data| data.get_temp::<bool>(key))
+        .unwrap_or_default();
+    let mut seen = active;
+    ui.input(|input| {
+        for event in &input.events {
+            if let Event::Ime(ImeEvent::Preedit { text, .. }) = event {
+                active = !text.is_empty();
+                seen |= active;
+            } else if matches!(event, Event::Ime(ImeEvent::Commit(_))) {
+                seen = true;
+                active = false;
+            }
+        }
+    });
+    let keep = active && ui.memory(|memory| memory.has_focus(id));
+    ui.data_mut(|data| data.insert_temp(key, keep));
+    seen
+}

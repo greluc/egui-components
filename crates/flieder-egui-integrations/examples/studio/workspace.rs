@@ -1,7 +1,7 @@
 //! Alternative ways to navigate the same report.
 
 use egui::{Id, ScrollArea, Ui, WidgetText};
-use egui_dock::{DockArea, DockState, TabViewer};
+use egui_dock::DockState;
 use egui_tiles::{Tile, Tree};
 use flieder_egui::Action;
 use flieder_egui_integrations::{dock, tiles};
@@ -101,24 +101,16 @@ impl Workspace {
                     .show(ui, report::overview);
             }
             View::Archive => report::archive(ui),
-            View::Dock => {
-                if let Some(pane) = Pane::choose(ui, view)
-                    && let Some(path) = self.dock.find_tab(&pane)
-                {
-                    self.dock
-                        .set_active_tab(path)
-                        .map_err(|error| error.to_string())?;
-                }
-                DockArea::new(&mut self.dock)
-                    .id(Id::unique("report-dock"))
-                    .style(dock::style(ui.style()))
-                    .show_close_buttons(false)
-                    .tab_context_menus(false)
-                    .show_leaf_close_all_buttons(false)
-                    .show_leaf_collapse_buttons(false)
-                    .draggable_tabs(false)
-                    .show_inside(ui, &mut Viewer);
-            }
+            View::Dock => dock::show_fixed(
+                ui,
+                Id::unique("report-dock"),
+                "Report panels",
+                &mut self.dock,
+                ui.spacing().interact_size.x * 8.0,
+                Pane::title,
+                |ui, pane| pane.show(ui),
+            )
+            .map_err(|error| error.to_string())?,
             View::Tiles => {
                 if let Some(pane) = Pane::choose(ui, view) {
                     self.tiles
@@ -133,27 +125,5 @@ impl Workspace {
             View::Guide | View::Controls | View::Theme => {}
         }
         Ok(())
-    }
-}
-
-struct Viewer;
-
-impl TabViewer for Viewer {
-    type Tab = Pane;
-
-    fn id(&mut self, pane: &mut Pane) -> Id {
-        Id::unique(("pane", *pane))
-    }
-
-    fn title(&mut self, pane: &mut Pane) -> WidgetText {
-        pane.title().into()
-    }
-
-    fn ui(&mut self, ui: &mut Ui, pane: &mut Pane) {
-        pane.show(ui);
-    }
-
-    fn is_closeable(&self, _pane: &Pane) -> bool {
-        false
     }
 }

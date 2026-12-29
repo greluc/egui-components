@@ -254,19 +254,41 @@ Check the fit around 600, 840, 1200 and 1600 available logical units. Add naviga
 [Android window size classes](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)
 [WCAG reflow](https://www.w3.org/TR/WCAG22/#reflow)
 
+### Shared edges
+
+Give each shared edge one visible boundary. Use spacing from ‘Alignment and space’ to separate independent groups.
+
+> A list sits on the left, with a preview above details on the right. One frame and a T-shaped divider keep the edges even. Three touching frames double the lines at the join.
+
+#### Join related panes
+
+If the workspace needs a frame, round only its outer corners. Draw a straight divider between adjacent panes. At a T, keep the main line continuous and end the branch flush against it. Keep fills, scroll bars and content clear of the join.
+
+#### Separate cards and tools
+
+Leave a clear gap between framed cards. A toolbar frame already defines its edge. An open toolbar may need one line above the content.
+
+#### Make resizing clear
+
+Extend the invisible target beyond the line. On hover, keyboard focus or drag, highlight that same divider without moving the panes or adding a parallel line. Retain control outlines and the focus treatment in ‘Input and focus’.
+
+Use the border colour and contrast rules in ‘Four modes’. At 100%, 150% and 200% in each mode, check for even strokes and flush joins with no gaps, thick spots or projecting ends. Check that people can find and move the divider by keyboard, pointer and touch.
+
 ### Input and focus
 
-A person may hold a tablet, type on a keyboard and use a mouse during one task. Keep the controls in place when the input changes.
+Keep control size separate from colour and window width. A compact window may still need touch targets.
 
 > Minimum target size and gap in logical units. Compact uses 28 and 6. Comfortable uses 36 and 8. Touch uses 48 and 12.
 
 #### Fit the hit area
 
-Use touch sizes on mixed-input devices. Offer compact density only by explicit choice with a precise pointer. Measure both dimensions after scaling. Let text and hit areas grow. Keep controls separate. Provide single-tap and keyboard alternatives for dragging, pinching and hover details. Allow a press to be cancelled before activation.
+Automatic uses Comfortable for a precise pointer alone, or Compact by application choice. It uses Touch on hybrid devices. Honour a saved Compact or Comfortable choice on hybrids. Keep Touch for touch-only or unknown input. Retain the preference across device changes. A mouse move leaves the layout in place.
+
+Start control labels at 13 points for Compact, 14 for Comfortable and 16 for Touch. Centre each label in its segment. Share one divider. Let type and targets grow together.
 
 #### Make keyboard focus visible
 
-Follow the reading order. Give focus a two-unit outline separated by a one-unit gap. Reserve room at scroll edges. Underline selection separately. Let Escape dismiss an overlay and return focus to its opener. Never trap someone in an embedded view.
+Follow reading order. Give focus a two-unit outline with a one-unit gap. Reserve room at scroll edges. Underline selection separately. Let Escape dismiss an overlay and return focus to its opener. Provide a way out of embedded views. Offer keyboard and tap alternatives to gestures. Let people cancel ordinary presses.
 
 [Keyboard interaction](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 [Input criteria](https://www.w3.org/TR/WCAG22/#input-modalities)
@@ -341,7 +363,7 @@ Make the first page useful even when it arrives on its own. State the subject, t
 
 #### Set the page
 
-Start on A4 portrait with 20 mm margins. Increase the binding edge if necessary. Set one column of 12 pt or larger text with space between paragraphs. Use a dark canvas for the screen edition and white for routine printing. Align addresses and body text to the same edge. Reserve the top of a letter for local address and window-envelope requirements.
+Use A4 portrait for letters and most reports. Choose A4 landscape for wide tables or illustrations. Start with 20 mm margins and allow for binding. Set body text at 12 pt with 18 pt line spacing. Use a dark screen edition and white paper. Align the address with the body and allow for local envelope windows.
 
 #### Keep long documents usable
 
@@ -477,7 +499,7 @@ Start with the task and what the reader needs. Use the exact control labels. Giv
 
 #### Keep both editions current
 
-Start in documents/technical or documents/guide. Link the revision to its evidence. Repeat the test in both languages and ask a new reader to finish the task unaided.
+Choose portrait or landscape in documents/technical or documents/guide. Use landscape for a wide plan. Link the revision to its evidence. Repeat the test in both languages and ask a new reader to finish the task unaided.
 
 [ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html)
 [ISO/IEC/IEEE 26514](https://www.iso.org/standard/77451.html)
@@ -485,7 +507,7 @@ Start in documents/technical or documents/guide. Link the revision to its eviden
 
 ### Drawings and connections
 
-The A4 and A3 sheets in drawings/ are unapproved training examples. They give no manufacturing or wiring instructions.
+Choose A4 portrait, A4 landscape or A3 landscape in drawings/. These training sheets give no manufacturing or wiring instructions.
 
 > DEMO-E02, revision A, training only. View J1 from the mating side with the key up. Pins 1 to 3 run left to right. A runs from J1.1 to J2.1 via open contact S1. B links J1.2 to J2.2 directly. C links J1.3 to J2.3 directly.
 
@@ -556,7 +578,7 @@ Noto Sans Regular and SemiBold are supplied under the SIL Open Font License 1.1.
 
 #### Icons
 
-The examples use the Tabler Outline set from release 3.63.0 under the MIT licence. The full notice is in the icons directory and both PDF editions. Keep the notice with redistributed icons. Record the origin and licence of each original extension separately.
+The examples use the Tabler Outline set from release 3.63.0 under the MIT licence. The full notice is with the icon assets and in both PDF editions. Keep the notice with redistributed icons. Record the origin and licence of each original extension separately.
 
 #### Reuse
 

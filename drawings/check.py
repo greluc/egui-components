@@ -1,6 +1,7 @@
 """Compare portable and print masters with their common drawing source."""
 
 import argparse
+from math import isclose
 from pathlib import Path
 import tempfile
 from xml.etree import ElementTree as ET
@@ -16,16 +17,20 @@ from scene import INK, Label, ROOT, TOKENS, VIOLET, WHITE
 import svg
 
 
-def check_pdf(path, page):
+def check_pdf(path, page, *, rendered=False):
     document = PdfReader(path)
     assert len(document.pages) == 1, path
     printed = document.pages[0]
     assert abs(float(printed.mediabox.width)/mm - page.width) < 0.01, path
     assert abs(float(printed.mediabox.height)/mm - page.height) < 0.01, path
     text = " ".join(printed.extract_text().split())
-    for item in page.items:
-        if isinstance(item, Label):
-            assert item.text in text, (path, item.text)
+    labels = [item.text for item in page.items if isinstance(item, Label)]
+    if rendered:
+        for label in labels:
+            assert label in text, (path, label)
+    else:
+        assert text == " ".join(labels), (path, "text order", text)
+        assert document.metadata.subject == page.description, path
     return printed
 
 
@@ -33,18 +38,26 @@ def check_editions(page, base, work):
     paper.write_editions(page, work / base.name)
     dark = TOKENS["modes"]["dark"]
     canvas, text, accent = (dark[role]["$value"]["hex"] for role in ("canvas", "text", "accent"))
+    drawings = []
     for suffix in (".pdf", "-light.pdf"):
         path = base.with_name(base.name + suffix)
         assert path.read_bytes() == (work / path.name).read_bytes(), path
         ops = check_pdf(path, page).get_contents().operations
+        scale = [args for args, op in ops if op == b"cm"]
+        assert scale[0] == [1, 0, 0, 1, 0, 0] and len(scale) == 2, path
+        assert all(isclose(a, b, abs_tol=0.000001)
+                   for a, b in zip(scale[1], (mm, 0, 0, mm, 0, 0), strict=True)), path
+        assert all(op != b"Do" for _, op in ops), (path, "expected vector drawing")
+        geometry = [(args, op) for args, op in ops if op in (b"m", b"l", b"c", b"w", b"re", b"Tm")]
         colours = ["#" + bytes(round(float(v) * 255) for v in args).hex().upper()
                    for args, op in ops if op == b"rg"]
         expected = {canvas, text, accent} if suffix == ".pdf" else {INK}
         assert set(colours) == expected | {VIOLET, WHITE}, path
         if suffix == ".pdf":
             assert colours[0] == canvas, path
-            frame = next(args for args, op in ops if op == b"re")
-            assert frame == [0, 0, page.width, page.height], path
+            assert geometry.pop(0) == ([0, 0, page.width, page.height], b"re"), path
+        drawings.append(geometry)
+    assert drawings[0] == drawings[1], (base, "screen and paper geometry differ")
 
 
 def check_odf(path, page, schema_dir):
@@ -80,11 +93,11 @@ def check_svg(path, page):
 
 
 def verify(page, work, args):
-    size, name = page.name.split("-", 1)
-    native = ".odg" if name.endswith("-example") else ".otg"
-    check_editions(page, ROOT / "drawings" / size / name, work)
+    base = ROOT / "drawings" / page.path
+    native = ".odg" if base.name.endswith("-example") else ".otg"
+    check_editions(page, base, work)
     for suffix, writer in ((".svg", svg), (native, draw_odf)):
-        file = ROOT / "drawings" / size / (name + suffix)
+        file = base.with_suffix(suffix)
         draft = work / file.name
         writer.write(page, draft)
         if suffix == native:
@@ -96,7 +109,7 @@ def verify(page, work, args):
             assert file.read_bytes() == draft.read_bytes(), file
             check_svg(file, page)
     if args.rendered:
-        check_pdf(args.rendered / size / (name + ".pdf"), page)
+        check_pdf(args.rendered / page.path.with_suffix(".pdf"), page, rendered=True)
 
 
 if __name__ == "__main__":

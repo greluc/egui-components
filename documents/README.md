@@ -1,10 +1,11 @@
 # Flieder documents
 
-Choose a [report](#report), [technical reference](#technical-reference) or
-[user guide](#user-guide). Each has four colour editions. Start with Dark
-for desktop templates and tagged PDFs. Each PDF shows a template or
-completed example in print. The [web and XML editions](site/README.md)
-use the same Markdown sources. On screen, HTML follows system preferences.
+Start with a [report](#report), [technical reference](#technical-reference) or
+[user guide](#user-guide). Choose A4 portrait or landscape, then one
+of four colour editions. Dark is the default for desktop templates and tagged
+PDFs. Each PDF shows a template or completed example in print. The
+[web and XML editions](site/README.md) use the same Markdown sources.
+On screen, HTML follows system preferences.
 
 The station guide, review figures, dates and revision numbers illustrate the
 format. Try the user guide with the working [review form](../web/index.html).
@@ -16,12 +17,16 @@ evidence and assign the next action. The [example](report/example.md) asks
 reviewers to check two details before publication. Explain counts in words
 so the conclusion also works without the table.
 
-| Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
+| A4 layout and colour | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Dark | [DOTX](report/flieder-dark.dotx) | [OTT](report/flieder-dark.ott) | [PDF](report/flieder-dark.pdf) | [DOCX](report/example-dark.docx) | [ODT](report/example-dark.odt) | [PDF](report/example-dark.pdf) |
-| Light | [DOTX](report/flieder-light.dotx) | [OTT](report/flieder-light.ott) | [PDF](report/flieder-light.pdf) | [DOCX](report/example-light.docx) | [ODT](report/example-light.odt) | [PDF](report/example-light.pdf) |
-| Dark high contrast | [DOTX](report/flieder-dark-contrast.dotx) | [OTT](report/flieder-dark-contrast.ott) | [PDF](report/flieder-dark-contrast.pdf) | [DOCX](report/example-dark-contrast.docx) | [ODT](report/example-dark-contrast.odt) | [PDF](report/example-dark-contrast.pdf) |
-| Light high contrast | [DOTX](report/flieder-light-contrast.dotx) | [OTT](report/flieder-light-contrast.ott) | [PDF](report/flieder-light-contrast.pdf) | [DOCX](report/example-light-contrast.docx) | [ODT](report/example-light-contrast.odt) | [PDF](report/example-light-contrast.pdf) |
+| Portrait · Dark | [DOTX](report/flieder-dark.dotx) | [OTT](report/flieder-dark.ott) | [PDF](report/flieder-dark.pdf) | [DOCX](report/example-dark.docx) | [ODT](report/example-dark.odt) | [PDF](report/example-dark.pdf) |
+| Portrait · Light | [DOTX](report/flieder-light.dotx) | [OTT](report/flieder-light.ott) | [PDF](report/flieder-light.pdf) | [DOCX](report/example-light.docx) | [ODT](report/example-light.odt) | [PDF](report/example-light.pdf) |
+| Portrait · Dark high contrast | [DOTX](report/flieder-dark-contrast.dotx) | [OTT](report/flieder-dark-contrast.ott) | [PDF](report/flieder-dark-contrast.pdf) | [DOCX](report/example-dark-contrast.docx) | [ODT](report/example-dark-contrast.odt) | [PDF](report/example-dark-contrast.pdf) |
+| Portrait · Light high contrast | [DOTX](report/flieder-light-contrast.dotx) | [OTT](report/flieder-light-contrast.ott) | [PDF](report/flieder-light-contrast.pdf) | [DOCX](report/example-light-contrast.docx) | [ODT](report/example-light-contrast.odt) | [PDF](report/example-light-contrast.pdf) |
+| Landscape · Dark | [DOTX](report/flieder-dark-landscape.dotx) | [OTT](report/flieder-dark-landscape.ott) | [PDF](report/flieder-dark-landscape.pdf) | [DOCX](report/example-dark-landscape.docx) | [ODT](report/example-dark-landscape.odt) | [PDF](report/example-dark-landscape.pdf) |
+| Landscape · Light | [DOTX](report/flieder-light-landscape.dotx) | [OTT](report/flieder-light-landscape.ott) | [PDF](report/flieder-light-landscape.pdf) | [DOCX](report/example-light-landscape.docx) | [ODT](report/example-light-landscape.odt) | [PDF](report/example-light-landscape.pdf) |
+| Landscape · Dark high contrast | [DOTX](report/flieder-dark-contrast-landscape.dotx) | [OTT](report/flieder-dark-contrast-landscape.ott) | [PDF](report/flieder-dark-contrast-landscape.pdf) | [DOCX](report/example-dark-contrast-landscape.docx) | [ODT](report/example-dark-contrast-landscape.odt) | [PDF](report/example-dark-contrast-landscape.pdf) |
+| Landscape · Light high contrast | [DOTX](report/flieder-light-contrast-landscape.dotx) | [OTT](report/flieder-light-contrast-landscape.ott) | [PDF](report/flieder-light-contrast-landscape.pdf) | [DOCX](report/example-light-contrast-landscape.docx) | [ODT](report/example-light-contrast-landscape.odt) | [PDF](report/example-light-contrast-landscape.pdf) |
 
 ## Technical reference
 
@@ -33,12 +38,16 @@ scope, dependencies, affected versions, compatibility and supporting tests.
 Connect each view to its [technical drawings](../drawings/README.md) by title
 and revision. Describe the relevant connections in text as well.
 
-| Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
+| A4 layout and colour | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Dark | [DOTX](technical/flieder-dark.dotx) | [OTT](technical/flieder-dark.ott) | [PDF](technical/flieder-dark.pdf) | [DOCX](technical/example-dark.docx) | [ODT](technical/example-dark.odt) | [PDF](technical/example-dark.pdf) |
-| Light | [DOTX](technical/flieder-light.dotx) | [OTT](technical/flieder-light.ott) | [PDF](technical/flieder-light.pdf) | [DOCX](technical/example-light.docx) | [ODT](technical/example-light.odt) | [PDF](technical/example-light.pdf) |
-| Dark high contrast | [DOTX](technical/flieder-dark-contrast.dotx) | [OTT](technical/flieder-dark-contrast.ott) | [PDF](technical/flieder-dark-contrast.pdf) | [DOCX](technical/example-dark-contrast.docx) | [ODT](technical/example-dark-contrast.odt) | [PDF](technical/example-dark-contrast.pdf) |
-| Light high contrast | [DOTX](technical/flieder-light-contrast.dotx) | [OTT](technical/flieder-light-contrast.ott) | [PDF](technical/flieder-light-contrast.pdf) | [DOCX](technical/example-light-contrast.docx) | [ODT](technical/example-light-contrast.odt) | [PDF](technical/example-light-contrast.pdf) |
+| Portrait · Dark | [DOTX](technical/flieder-dark.dotx) | [OTT](technical/flieder-dark.ott) | [PDF](technical/flieder-dark.pdf) | [DOCX](technical/example-dark.docx) | [ODT](technical/example-dark.odt) | [PDF](technical/example-dark.pdf) |
+| Portrait · Light | [DOTX](technical/flieder-light.dotx) | [OTT](technical/flieder-light.ott) | [PDF](technical/flieder-light.pdf) | [DOCX](technical/example-light.docx) | [ODT](technical/example-light.odt) | [PDF](technical/example-light.pdf) |
+| Portrait · Dark high contrast | [DOTX](technical/flieder-dark-contrast.dotx) | [OTT](technical/flieder-dark-contrast.ott) | [PDF](technical/flieder-dark-contrast.pdf) | [DOCX](technical/example-dark-contrast.docx) | [ODT](technical/example-dark-contrast.odt) | [PDF](technical/example-dark-contrast.pdf) |
+| Portrait · Light high contrast | [DOTX](technical/flieder-light-contrast.dotx) | [OTT](technical/flieder-light-contrast.ott) | [PDF](technical/flieder-light-contrast.pdf) | [DOCX](technical/example-light-contrast.docx) | [ODT](technical/example-light-contrast.odt) | [PDF](technical/example-light-contrast.pdf) |
+| Landscape · Dark | [DOTX](technical/flieder-dark-landscape.dotx) | [OTT](technical/flieder-dark-landscape.ott) | [PDF](technical/flieder-dark-landscape.pdf) | [DOCX](technical/example-dark-landscape.docx) | [ODT](technical/example-dark-landscape.odt) | [PDF](technical/example-dark-landscape.pdf) |
+| Landscape · Light | [DOTX](technical/flieder-light-landscape.dotx) | [OTT](technical/flieder-light-landscape.ott) | [PDF](technical/flieder-light-landscape.pdf) | [DOCX](technical/example-light-landscape.docx) | [ODT](technical/example-light-landscape.odt) | [PDF](technical/example-light-landscape.pdf) |
+| Landscape · Dark high contrast | [DOTX](technical/flieder-dark-contrast-landscape.dotx) | [OTT](technical/flieder-dark-contrast-landscape.ott) | [PDF](technical/flieder-dark-contrast-landscape.pdf) | [DOCX](technical/example-dark-contrast-landscape.docx) | [ODT](technical/example-dark-contrast-landscape.odt) | [PDF](technical/example-dark-contrast-landscape.pdf) |
+| Landscape · Light high contrast | [DOTX](technical/flieder-light-contrast-landscape.dotx) | [OTT](technical/flieder-light-contrast-landscape.ott) | [PDF](technical/flieder-light-contrast-landscape.pdf) | [DOCX](technical/example-light-contrast-landscape.docx) | [ODT](technical/example-light-contrast-landscape.odt) | [PDF](technical/example-light-contrast-landscape.pdf) |
 
 ## User guide
 
@@ -53,12 +62,29 @@ against the controls in each language. End with a troubleshooting index and
 a verified support route. For real equipment, obtain the applicable product
 and safety instructions and have a qualified reviewer check them.
 
-| Edition | Word template | Writer template | Print template | Word example | Writer example | PDF example |
+| A4 layout and colour | Word template | Writer template | Print template | Word example | Writer example | PDF example |
 | --- | --- | --- | --- | --- | --- | --- |
-| Dark | [DOTX](guide/flieder-dark.dotx) | [OTT](guide/flieder-dark.ott) | [PDF](guide/flieder-dark.pdf) | [DOCX](guide/example-dark.docx) | [ODT](guide/example-dark.odt) | [PDF](guide/example-dark.pdf) |
-| Light | [DOTX](guide/flieder-light.dotx) | [OTT](guide/flieder-light.ott) | [PDF](guide/flieder-light.pdf) | [DOCX](guide/example-light.docx) | [ODT](guide/example-light.odt) | [PDF](guide/example-light.pdf) |
-| Dark high contrast | [DOTX](guide/flieder-dark-contrast.dotx) | [OTT](guide/flieder-dark-contrast.ott) | [PDF](guide/flieder-dark-contrast.pdf) | [DOCX](guide/example-dark-contrast.docx) | [ODT](guide/example-dark-contrast.odt) | [PDF](guide/example-dark-contrast.pdf) |
-| Light high contrast | [DOTX](guide/flieder-light-contrast.dotx) | [OTT](guide/flieder-light-contrast.ott) | [PDF](guide/flieder-light-contrast.pdf) | [DOCX](guide/example-light-contrast.docx) | [ODT](guide/example-light-contrast.odt) | [PDF](guide/example-light-contrast.pdf) |
+| Portrait · Dark | [DOTX](guide/flieder-dark.dotx) | [OTT](guide/flieder-dark.ott) | [PDF](guide/flieder-dark.pdf) | [DOCX](guide/example-dark.docx) | [ODT](guide/example-dark.odt) | [PDF](guide/example-dark.pdf) |
+| Portrait · Light | [DOTX](guide/flieder-light.dotx) | [OTT](guide/flieder-light.ott) | [PDF](guide/flieder-light.pdf) | [DOCX](guide/example-light.docx) | [ODT](guide/example-light.odt) | [PDF](guide/example-light.pdf) |
+| Portrait · Dark high contrast | [DOTX](guide/flieder-dark-contrast.dotx) | [OTT](guide/flieder-dark-contrast.ott) | [PDF](guide/flieder-dark-contrast.pdf) | [DOCX](guide/example-dark-contrast.docx) | [ODT](guide/example-dark-contrast.odt) | [PDF](guide/example-dark-contrast.pdf) |
+| Portrait · Light high contrast | [DOTX](guide/flieder-light-contrast.dotx) | [OTT](guide/flieder-light-contrast.ott) | [PDF](guide/flieder-light-contrast.pdf) | [DOCX](guide/example-light-contrast.docx) | [ODT](guide/example-light-contrast.odt) | [PDF](guide/example-light-contrast.pdf) |
+| Landscape · Dark | [DOTX](guide/flieder-dark-landscape.dotx) | [OTT](guide/flieder-dark-landscape.ott) | [PDF](guide/flieder-dark-landscape.pdf) | [DOCX](guide/example-dark-landscape.docx) | [ODT](guide/example-dark-landscape.odt) | [PDF](guide/example-dark-landscape.pdf) |
+| Landscape · Light | [DOTX](guide/flieder-light-landscape.dotx) | [OTT](guide/flieder-light-landscape.ott) | [PDF](guide/flieder-light-landscape.pdf) | [DOCX](guide/example-light-landscape.docx) | [ODT](guide/example-light-landscape.odt) | [PDF](guide/example-light-landscape.pdf) |
+| Landscape · Dark high contrast | [DOTX](guide/flieder-dark-contrast-landscape.dotx) | [OTT](guide/flieder-dark-contrast-landscape.ott) | [PDF](guide/flieder-dark-contrast-landscape.pdf) | [DOCX](guide/example-dark-contrast-landscape.docx) | [ODT](guide/example-dark-contrast-landscape.odt) | [PDF](guide/example-dark-contrast-landscape.pdf) |
+| Landscape · Light high contrast | [DOTX](guide/flieder-light-contrast-landscape.dotx) | [OTT](guide/flieder-light-contrast-landscape.ott) | [PDF](guide/flieder-light-contrast-landscape.pdf) | [DOCX](guide/example-light-contrast-landscape.docx) | [ODT](guide/example-light-contrast-landscape.odt) | [PDF](guide/example-light-contrast-landscape.pdf) |
+
+## Choose a page
+
+Use portrait (210 × 297 mm) for prose. Select a file ending in
+`-landscape` (297 × 210 mm) for wide tables, track plans or illustrations.
+Both layouts have a 20 mm binding margin and a 20 mm outer margin. The
+top margin is 20 mm in portrait and 15 mm in landscape. The date, page
+number and table use the full text width of 170 mm or 257 mm respectively.
+The landscape grid gives 62 mm and 52 mm to the first two columns and
+143 mm to the explanation. Keep figures within that width. Give each
+figure a caption and a text alternative explaining what readers need
+to know. For a scaled drawing, include the [drawing sheet](../drawings/README.md)
+with its own units, scale and revision.
 
 ## Edit and distribute
 
@@ -70,8 +96,8 @@ and safety instructions and have a qualified reviewer check them.
    Save your working copy as DOCX or ODT. Replace the prompts, date, revision
    and document properties. Keep essential version and contact details in the body.
 3. Use the existing title, lead and two heading levels in order. Keep the A4
-   portrait page, 20 mm text margins, 12 pt body with at least 18 pt leading
-   and an automatic page number. Retain the repeating table header and the
+   layout, 12 pt body with at least 18 pt leading and an automatic page
+   number. Retain the repeating table header and the
    numbered procedure. Use the editor's native list commands to extend a task.
 4. In a long publication, create a linked contents page from the heading styles.
    Add a short running title, captions, sources and text alternatives. Set the
@@ -81,8 +107,9 @@ and safety instructions and have a qualified reviewer check them.
    and test keyboard and screen reader access.
 5. Print the page background for either dark edition. Select Light for a
    white paper version with less ink. Check [Word background printing](https://support.microsoft.com/en-us/word/print-background-color-or-image)
-   and proof the actual output. If a reader overrides colours, respect those
-   preferences and offer reflowable HTML or Markdown alongside PDF.
+   and proof at actual size (100%) on the intended printer. Check the
+   binding edge, page number and last column. If a reader overrides colours,
+   respect those preferences and offer reflowable HTML or Markdown alongside PDF.
 6. Export a [tagged PDF with heading bookmarks](https://help.libreoffice.org/latest/en-GB/text/shared/01/ref_pdf_export_general.html).
    Review the PDF and inspect the tags, language, reading sequence and selectable
    text. Keep the editable master for the next revision.
@@ -124,11 +151,14 @@ to compare a draft. Pass that directory to `check.py` as its sole argument.
 The [Writer export settings](https://help.libreoffice.org/latest/en-GB/text/shared/guide/pdf_params.html)
 preserve tags and bookmarks. The PDF export timestamp can change between runs.
 
-The verifier regenerates Office parts in memory and checks their content,
-template types, tables, headings and fields. It compares each PDF with the
-source text and the [DTCG colours](../tokens/flieder.tokens.json), including
-the actual page fill. It checks Unicode fonts, page dimensions, language,
-heading bookmarks, table headers and numbered list tags.
+The verifier regenerates all 96 Office packages in memory and checks their
+content, template types, native orientation, tab stops, table widths, body
+type and page fields. For each of the 48 tagged PDFs it checks the media,
+crop and trim boxes at actual size, embedded Unicode fonts, type sizes,
+body leading and [DTCG colours](../tokens/flieder.tokens.json) behind
+and within the text. It compares extracted text
+with the source in reading order and checks language, heading bookmarks,
+table headers and numbered list tags.
 
 The distributed files were rendered with LibreOffice 26.2.4.2 on Windows.
 Both Office families were inspected as pages. Word packages were checked

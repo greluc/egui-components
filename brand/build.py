@@ -24,6 +24,7 @@ FIGURES = {
     "Icons with a purpose": identity.icons,
     "Charts people can check": identity.chart,
     "Space follows the task": applications.panes,
+    "Shared edges": applications.shared_edges,
     "Input and focus": applications.targets,
     "A review page": applications.review,
     "Reports and letters": applications.letter,

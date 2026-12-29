@@ -12,6 +12,18 @@ and available space. Honour reduced motion. Give each interactive control an
 accessible name, keyboard operation, visible focus and a stable identity
 independent of translation, order and label changes.
 
+## Control size
+
+Resolve the [saved preference](design/density.md) with simultaneous
+capabilities. Keep the choice in the application. Measure the actual
+control font and hit rectangle with `ControlLayout`. Use `density_picker`
+for size, `segmented::show` for one-of-many filters, `Action::toolbar`
+for short actions and `Field::search` for labelled searches. Centre the
+complete caption including any count. The visible surface can be smaller
+than the hit area. Keep adjacent targets disjoint and include all row
+actions in the measured row height. Apply [system reports](design/system.md)
+on any change to the host's accessibility settings.
+
 ## Notice
 
 Set `Notice::with_id` with a stable, viewport-unique ID per condition. The message
@@ -37,6 +49,19 @@ The host evaluates `clicked()` and updates its model once. The control forwards
 disabled state, wraps text and preserves toggle semantics in AccessKit. The selected
 mark is an underline. Keyboard focus surrounds the control with a separate ring.
 Allow three clear points around each focusable control, including at scroll edges.
+
+Use `Action::destructive` with an explicit verb. `Action::command` binds
+a keyboard chord and its localised description. Use [navigation](design/navigation.md)
+for bars, tabs, document close commands, shortcuts and nested menus.
+Enable `icons` for [Tabler outlines](../icons/README.md). Provide a localised
+name for every icon button. The host retains its own protected symbols.
+
+Use `Action::on_press` or `first_presses` on a custom response only for an
+explicitly immediate action. Handle its count once and skip click dispatch.
+Keep independently prioritised host actions separate from widget events.
+Use [the narrow banner](design/system.md#large-text-in-a-narrow-window) with
+translated short forms, a full name for each command and a separately
+scrollable message history. Keep a distinct ID for each replacement command.
 
 `mode_picker::show` borrows a preference and a label function. Resolve the new mode
 before the next frame and reapply the style. Keep native events and settings writes
@@ -68,6 +93,15 @@ a measured content minimum. The callback draws one pane at a time in input
 order. Stack below 840 points. Keep a focused field's ID independent of its
 row and translation. Test the host's reading order in both directions.
 
+Use `responsive::tasks` for one selected task when a full arrangement
+does not fit. Reserve essential actions with `responsive::workspace` and
+supply their measured height. Passive lines are sized to text. The work
+area scrolls independently. Keep the fixed area clear of unrelated actions
+and ensure at least one usable task target fits after the readouts.
+
+Use [input controls](design/inputs.md) for composition, read-only selection,
+mixed state, radio and combo choices, numeric entry and sliders.
+
 Give `Field::new` an ID, a visible label and one native editor. Call
 `with_error` with an actionable localised correction only while invalid.
 The editor must return the response of the focusable control itself.
@@ -81,12 +115,28 @@ flag, including after dismissal, and keep drawing the opener to restore focus.
 Use wrapping content and avoid nested modals. Test small windows with a long
 close label. The [adapter example](../crates/flieder-egui/README.md) also
 shows a disabled preview command.
+With the close action focused, use Home, End, Page Up and Page Down to
+read the preview. In short windows the close action can sit beside the
+text or scroll with it if its translated name needs multiple lines.
+
+For a decision, give `dialog::decide` a stable opener and a slice of
+`Choice` values including a cancellation path. Enter activates the focused
+button. A destructive choice suppresses the initial primary selection.
+Escape dismisses the modal. Process `Outcome::Chosen` once and keep
+calling when closed so focus returns to the opener.
 
 For an unknown duration, call `status::show` with a stable task identity and
 a complete localised sentence or `Message::Busy`. It sets polite status
-semantics without continuous repaint. Coalesce frequent updates.
+semantics without continuous repaint. Coalesce frequent updates. Use
+`status::line` for a passive readout. Push distinct events into a
+host-owned `status::Queue` and call `show` in a stable visible region.
+Only one new event reaches the live node per frame.
 
 ## Selection and progress
+
+Use [collections](design/collections.md) for virtual tables, lists and trees.
+Keep the projection, selection, sort and expansion state alongside the data.
+Supply stable keys and complete accessible names for off-screen records.
 
 Text editing and row selection use distinct fills. Call `appearance::apply`
 when a mode or palette changes. It preserves cursor blinking, window and menu

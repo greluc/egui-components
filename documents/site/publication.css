@@ -97,6 +97,7 @@ footer {
 }
 
 @page { size: A4; margin: 20mm; background-color: var(--flieder-canvas); }
+@page wide { size: A4 landscape; margin: 15mm 20mm; }
 @media print {
     html { background-color: var(--flieder-canvas); }
     body.flieder {
@@ -122,6 +123,15 @@ footer {
     .flieder :is(th, td) { padding: 6pt; }
     th:first-child { inline-size: 46mm; }
     th:last-child { inline-size: 84mm; }
+    .flieder:has(#paper option[value="landscape"]:checked) {
+        page: wide;
+
+        th:first-child { inline-size: 62mm; }
+        th:last-child { inline-size: 143mm; }
+        table, section { margin-block-start: 6pt; }
+        :is(th, td) { padding-block: 3pt; }
+        p { margin-block: 3pt; }
+    }
     ol { margin-block: 4pt; }
     h1, h2, h3, thead { break-after: avoid; }
     li, tr { break-inside: avoid; }

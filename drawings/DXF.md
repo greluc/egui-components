@@ -1,6 +1,6 @@
 # Editable drawing exchange
 
-Start with an A4 portrait or A3 landscape file. Each file opens in model
+Choose A4 portrait, A4 landscape or A3 landscape. Each file opens in model
 space. One drawing unit is one millimetre. The accompanying paper layout
 shows the same geometry through a 1∶1 viewport. Circuit diagrams and
 connection schedules are schematic. The viewport scale does not give
@@ -8,9 +8,12 @@ the devices physical dimensions.
 
 | Sheet | Blank | Example |
 | --- | --- | --- |
-| A4 mechanical | [Frame](a4/mechanical.dxf) | [Plate](a4/mechanical-example.dxf) |
-| A4 circuit | [Frame and symbol key](a4/circuit.dxf) | [Contact paths](a4/circuit-example.dxf) |
-| A4 connectors | [Schedule](a4/connectors.dxf) | [Mating faces](a4/connectors-example.dxf) |
+| A4 portrait mechanical | [Frame](a4/mechanical.dxf) | [Plate](a4/mechanical-example.dxf) |
+| A4 portrait circuit | [Frame and symbol key](a4/circuit.dxf) | [Contact paths](a4/circuit-example.dxf) |
+| A4 portrait connectors | [Schedule](a4/connectors.dxf) | [Mating faces](a4/connectors-example.dxf) |
+| A4 landscape mechanical | [Frame](a4-landscape/mechanical.dxf) | [Plate](a4-landscape/mechanical-example.dxf) |
+| A4 landscape circuit | [Frame and symbol key](a4-landscape/circuit.dxf) | [Contact paths](a4-landscape/circuit-example.dxf) |
+| A4 landscape connectors | [Schedule](a4-landscape/connectors.dxf) | [Mating faces](a4-landscape/connectors-example.dxf) |
 | A3 mechanical | [Frame](a3/mechanical.dxf) | [Plate](a3/mechanical-example.dxf) |
 | A3 circuit | [Frame and symbol key](a3/circuit.dxf) | [Contact paths](a3/circuit-example.dxf) |
 | A3 connectors | [Schedule](a3/connectors.dxf) | [Mating faces](a3/connectors-example.dxf) |
@@ -89,9 +92,10 @@ run the following command.
 & "$bin\python.exe" -B drawings/check_dxf_freecad.py
 ```
 
-All twelve files passed the ezdxf 1.4.5 checks and the FreeCAD 26.3
-Windows import check. The latter verified frame bounds of (20, 10)
-to (200, 287) mm for A4 and (20, 10) to (410, 287) mm for A3.
+All 18 files passed the ezdxf 1.4.5 checks and the FreeCAD 26.3
+Windows import check. Each frame started at (20, 10) mm. The opposite
+corner was (200, 287) mm for A4 portrait, (287, 200) mm for A4
+landscape and (410, 287) mm for A3 landscape.
 It does not establish support for editing every attribute in a
 particular CAD editor. Check font substitution, plot settings and
 attribute handling in the receiving product. For native FreeCAD

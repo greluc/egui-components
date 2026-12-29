@@ -1,0 +1,164 @@
+use egui::{AsIdSalt, Event, EventFilter, Key, Modifiers, Ui};
+
+use super::collection::{Changes, Kind};
+use super::{Collection, Selection, Sort, State};
+
+#[derive(Clone, Debug, Default)]
+pub(super) struct Search {
+    text: String,
+    time: f64,
+}
+
+pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
+    ui: &Ui,
+    view: &Collection<'_>,
+    state: &mut State<K>,
+    changes: &mut Changes<K>,
+    text: &mut impl FnMut(K, usize) -> T,
+) {
+    if !ui.is_enabled() || !ui.memory(|memory| memory.has_focus(view.id)) {
+        return;
+    }
+    ui.memory_mut(|memory| {
+        memory.set_focus_lock_filter(
+            view.id,
+            EventFilter {
+                horizontal_arrows: true,
+                vertical_arrows: true,
+                ..EventFilter::default()
+            },
+        );
+    });
+    let events = ui.input_mut(|input| {
+        input
+            .events
+            .extract_if(.., |event| {
+                matches!(event, Event::Text(input) if !input.trim().is_empty())
+                    || matches!(
+                        event,
+                        Event::Key {
+                            pressed: true,
+                            key: Key::ArrowUp
+                                | Key::ArrowDown
+                                | Key::ArrowLeft
+                                | Key::ArrowRight
+                                | Key::Home
+                                | Key::End
+                                | Key::PageUp
+                                | Key::PageDown
+                                | Key::Space
+                                | Key::Enter,
+                            ..
+                        }
+                    )
+            })
+            .collect::<Vec<_>>()
+    });
+    for event in events {
+        if let Event::Key { key, modifiers, .. } = event {
+            navigate(view, state, changes, key, modifiers);
+        } else if let Event::Text(input) = event {
+            search(state, text, &input, ui.input(|input| input.time));
+        }
+    }
+}
+
+fn navigate<K: Copy + Eq + AsIdSalt>(
+    view: &Collection<'_>,
+    state: &mut State<K>,
+    changes: &mut Changes<K>,
+    key: Key,
+    modifiers: Modifiers,
+) {
+    let index = state.index;
+    if let Some(column) = state.header {
+        if matches!(key, Key::ArrowLeft | Key::ArrowRight) {
+            let mut sortable = view.sortable();
+            let next = if key == Key::ArrowLeft {
+                sortable.rfind(|&c| c < column)
+            } else {
+                sortable.find(|&c| c > column)
+            };
+            state.header = next.or(Some(column));
+        } else if matches!(key, Key::Enter | Key::Space) {
+            changes.sort = Some(Sort::next(column, state.sort));
+        } else if key == Key::ArrowDown {
+            state.move_to(index);
+        }
+        return;
+    }
+    let next = if key == Key::ArrowUp {
+        if index == 0 && !modifiers.shift {
+            state.header = view.sortable().next();
+            return;
+        }
+        index.saturating_sub(1)
+    } else if key == Key::ArrowDown {
+        index + 1
+    } else if key == Key::Home {
+        0
+    } else if key == Key::End {
+        state.rows.len().saturating_sub(1)
+    } else if key == Key::PageUp {
+        index.saturating_sub(state.viewport.page())
+    } else if key == Key::PageDown {
+        index.saturating_add(state.viewport.page())
+    } else {
+        if key == Key::Space {
+            state.choose(index, modifiers);
+        } else if key == Key::Enter {
+            changes.opened = state.current();
+        } else if view.kind == Kind::Tree {
+            disclose(state, key == Key::ArrowRight);
+        }
+        return;
+    };
+    if modifiers.shift && state.selection == Selection::Multiple {
+        state.choose(next, modifiers);
+    } else {
+        state.move_to(next);
+    }
+}
+
+fn disclose<K: Copy + Eq + AsIdSalt>(state: &mut State<K>, right: bool) {
+    let Some(row) = state.rows.get(state.index) else {
+        return;
+    };
+    if row.branch && right != state.is_expanded(row.key) {
+        state.set_expanded(row.key, right);
+    } else if right && row.branch {
+        state.move_to(state.index + 1);
+    } else if !right && let Some(parent) = row.parent {
+        state.focus(parent);
+    }
+}
+
+fn search<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
+    state: &mut State<K>,
+    text: &mut impl FnMut(K, usize) -> T,
+    input: &str,
+    time: f64,
+) {
+    const PREFIX_TIMEOUT_SECONDS: f64 = 0.75;
+    if time - state.search.time > PREFIX_TIMEOUT_SECONDS {
+        state.search.text.clear();
+    }
+    let start = state.index + usize::from(state.search.text.is_empty());
+    state.search.time = time;
+    state
+        .search
+        .text
+        .extend(input.chars().flat_map(char::to_lowercase));
+    let count = state.rows.len();
+    let mut indices = (start..count).chain(0..start.min(count));
+    if let Some(index) = indices.find(|&i| {
+        state.rows.get(i).is_some_and(|row| {
+            text(row.key, 0)
+                .as_ref()
+                .to_lowercase()
+                .starts_with(&state.search.text)
+        })
+    }) {
+        state.move_to(index);
+    }
+}

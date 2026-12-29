@@ -2,6 +2,8 @@
 
 mod contrast;
 mod control_colours;
+mod control_size;
+mod density_preference;
 mod input;
 mod message;
 pub mod metrics;
@@ -10,17 +12,29 @@ mod palette;
 mod profile;
 mod rgb;
 mod surfaces;
+mod symbol_ink;
 mod theme;
+#[cfg(feature = "theme-file")]
+mod theme_file;
+#[cfg(feature = "theme-file")]
+mod theme_file_error;
 mod viewport;
 
 pub use contrast::{ContrastError, Foreground, Surface};
 pub use control_colours::{ControlColours, ControlSurfaces, Focus, Selection};
-pub use input::Input;
+pub use control_size::{ControlRole, ControlSize};
+pub use density_preference::DensityPreference;
+pub use input::{Capabilities, Input};
 pub use message::Message;
-pub use mode::{Mode, Preference};
+pub use mode::{Mode, Preference, SystemMode};
 pub use palette::Palette;
 pub use profile::{Density, Profile};
 pub use rgb::Rgb;
 pub use surfaces::Surfaces;
+pub use symbol_ink::SymbolInk;
 pub use theme::Theme;
+#[cfg(feature = "theme-file")]
+pub use theme_file::ThemeFile;
+#[cfg(feature = "theme-file")]
+pub use theme_file_error::ThemeFileError;
 pub use viewport::Viewport;

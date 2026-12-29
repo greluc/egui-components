@@ -4,8 +4,11 @@ Flieder is the design system for **greluc**. Flieder UI supplies the Rust
 libraries for applications across brands. Violet is the greluc default.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
-See the [egui theme guide](docs/design/personal-themes.md) for the development
-API, the Spurwerk role mapping and the limits of the published 0.2.0 release.
+See the [egui theme guide](docs/design/personal-themes.md) for the 0.3.0
+API, the Spurwerk role mapping and the migration from 0.2.0.
+See [files and corrections](docs/files.md), [control sizes and sample
+windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
+for examples and verification results.
 
 Apps and websites start in **System**. They use **Dark** when the platform
 supplies no colour scheme. Dark is also the starting edition for templates,
@@ -33,18 +36,21 @@ and the host's accessibility checks separate from adoption of these examples.
 
 | Package | Minimum Rust | Responsibility |
 | --- | --- | --- |
-| [flieder-design](crates/flieder-design/) | 1.99.0 | Dependency-free colour, contrast, mode, size, input, layout and language contracts |
+| [flieder-design](crates/flieder-design/) | 1.99.0 | Dependency-free default design roles and optional TOML theme files |
 | [flieder-i18n](crates/flieder-i18n/) | 1.99.0 | Thread-safe Fluent bundles, fallbacks, attributes and validated labels |
-| [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes and optional Noto Sans |
+| [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes, optional icons and Noto Sans |
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
 
 Pin the three registry crates to the same release. The adapter brings in
 the design core and, with `fluent`, the localisation runtime. For Studio
-and the optional integrations use the [source checkout](docs/design/integrations.md).
+and the native integrations use the [source checkout](docs/design/integrations.md).
+Use the following configuration once the 0.3.0 packages are published
+and verified. It assumes the application already supplies Noto Sans.
+Otherwise add `noto-sans`. Omit `dock` and `icons` if unused.
 
 ```toml
 [dependencies]
-flieder-egui = { version = "=0.2.0", features = ["fluent", "noto-sans"] }
+flieder-egui = { version = "=0.3.0", features = ["fluent", "theme-file", "icons", "dock"] }
 ```
 
 ```powershell
@@ -63,4 +69,4 @@ Report problems using the [security policy](SECURITY.md) or public issue forms a
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for the code.
 Retain the [Noto Sans licence](crates/flieder-egui/assets/noto-sans/OFL.txt)
-and [Tabler notice](icons/tabler/LICENSE) with those assets.
+and [Tabler notice](crates/flieder-egui/assets/tabler/LICENSE) with those assets.
