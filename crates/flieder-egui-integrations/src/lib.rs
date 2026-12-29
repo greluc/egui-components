@@ -3,8 +3,6 @@
 //! Apply the view's palette before drawing. Use `appearance::brand` for the greluc default.
 //! Enable individual features by module name. The `studio` feature also builds the native host.
 
-#[cfg(feature = "dock")]
-pub mod dock;
 #[cfg(feature = "extras")]
 pub mod extras;
 #[cfg(feature = "icons")]
@@ -20,3 +18,6 @@ pub mod tiles;
     any(target_os = "windows", target_os = "macos", target_os = "linux")
 ))]
 pub mod webview;
+
+#[cfg(feature = "dock")]
+pub use flieder_egui::dock;

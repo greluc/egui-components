@@ -1,4 +1,4 @@
-//! Fixed dock groups retain the active pane, focus and host styles through reflow.
+//! Dock groups retain the active pane, focus and host styles through reflow.
 
 #![cfg(feature = "dock")]
 
@@ -8,8 +8,7 @@ use egui_dock::{DockState, NodeIndex};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::design::{Mode, Palette, Rgb};
-use flieder_egui::{Action, Density, Motion, ViewTheme, appearance};
-use flieder_egui_integrations::dock;
+use flieder_egui::{Action, Density, Motion, ViewTheme, appearance, dock};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 enum Pane {

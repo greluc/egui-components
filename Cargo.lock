@@ -1648,6 +1648,7 @@ name = "flieder-egui"
 version = "0.2.0"
 dependencies = [
  "egui",
+ "egui_dock",
  "egui_extras",
  "egui_kittest",
  "flieder-design",

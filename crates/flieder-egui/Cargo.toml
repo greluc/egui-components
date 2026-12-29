@@ -9,12 +9,14 @@ repository.workspace = true
 description = "Flieder UI widgets, themes and accessibility for egui desktop applications"
 
 [features]
+dock = ["dep:egui_dock"]
 icons = ["dep:egui_extras", "egui_extras/svg"]
 noto-sans = []
 theme-file = ["flieder-design/theme-file"]
 fluent = ["dep:flieder-i18n"]
 
 [dependencies]
+egui_dock = { workspace = true, optional = true }
 egui_extras = { version = "=0.38.1", default-features = false, optional = true }
 flieder-i18n = { workspace = true, optional = true }
 flieder-design.workspace = true

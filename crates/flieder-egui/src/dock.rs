@@ -3,8 +3,9 @@
 use egui::accesskit::Role;
 use egui::{AsIdSalt, Id, Margin, Memory, Style, Ui, UiBuilder, WidgetText};
 use egui_dock::{DockArea, DockState, Error, Style as DockStyle, TabViewer};
-use flieder_egui::design::Viewport;
-use flieder_egui::navigation::{self, Bar, Event, Item};
+use flieder_design::Viewport;
+
+use crate::navigation::{self, Bar, Event, Item};
 
 /// Derives the tab strip and split handles from the current host style.
 #[must_use]

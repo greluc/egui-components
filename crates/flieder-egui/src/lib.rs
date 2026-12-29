@@ -7,6 +7,8 @@ pub mod collections;
 mod control_layout;
 pub mod density_picker;
 pub mod dialog;
+#[cfg(feature = "dock")]
+pub mod dock;
 mod field;
 #[cfg(feature = "icons")]
 pub mod icons;

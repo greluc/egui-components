@@ -23,7 +23,9 @@ for that platform. The tests use egui's headless harness.
 
 This [workspace package](../../crates/flieder-egui-integrations/Cargo.toml)
 is unpublished and has no default integrations. Select features in the
-consumer's Cargo manifest. For example, an application laid out next to
+consumer's Cargo manifest. For fixed docks alone use the `dock` feature
+of `flieder-egui`. This package re-exports the same module for Studio.
+For example, an application laid out next to
 a Flieder checkout can use the following dependency.
 
 ```toml

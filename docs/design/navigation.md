@@ -87,8 +87,9 @@ the target devices before adoption.
 
 ## Fixed dock groups
 
-The optional [dock integration](../../crates/flieder-egui-integrations/src/dock.rs)
-offers `dock::show_fixed` for a host-owned `egui_dock::DockState`. Pass
+Enable the `dock` feature of `flieder-egui` for the
+[dock integration](../../crates/flieder-egui/src/dock.rs). Call
+`dock::show_fixed` with a host-owned `egui_dock::DockState`. Pass
 distinct keys across the whole dock, a localised group name, the minimum
 usable width of a pane, a title lookup and a drawing callback. Apply a
 panel's own `ViewTheme::scope` and scroll controls in the callback.
@@ -100,6 +101,6 @@ wide view draws the same dock tree, including its split positions. The
 adapter names otherwise unlabelled dock handles after their group. It
 reserves the active target size around each split and keeps the visible
 line thin. Use Shift and an arrow key to resize a focused split. The
-[dock test](../../crates/flieder-egui-integrations/tests/responsive_dock.rs)
+[dock test](../../crates/flieder-egui/tests/responsive_dock.rs)
 checks panel colours, focus, long names, task switching, hit areas and dock
 paths. Check touch hardware separately.

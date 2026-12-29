@@ -9,6 +9,7 @@ publish = ["crates-io"]
 repository = "https://github.com/greluc/flieder"
 
 [workspace.dependencies]
+egui_dock = { version = "=0.23.0", default-features = false }
 flieder-design = { version = "=0.2.0", path = "crates/flieder-design" }
 flieder-i18n = { version = "=0.2.0", path = "crates/flieder-i18n" }
 
