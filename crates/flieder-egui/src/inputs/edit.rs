@@ -18,6 +18,16 @@ pub enum EditEvent {
     Revert,
 }
 
+/// Validation and deliberate submission are independent decisions.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[must_use]
+pub struct EditResponse {
+    /// A validation request or a cancellation.
+    pub event: Option<EditEvent>,
+    /// An explicit single-line Enter outside input composition.
+    pub submitted: bool,
+}
+
 /// A named editor for a host-owned draft and its last accepted value.
 #[derive(Clone, Copy, Debug)]
 #[must_use]
@@ -62,13 +72,18 @@ impl<'label> Edit<'label> {
     /// Returns a host decision only for a changed draft or a cancellation.
     #[must_use]
     pub fn show(self, ui: &mut Ui, draft: &mut String, saved: &str) -> Option<EditEvent> {
+        self.show_response(ui, draft, saved).event
+    }
+
+    /// Reports an explicit submission even for unchanged text. Validate before acting.
+    pub fn show_response(self, ui: &mut Ui, draft: &mut String, saved: &str) -> EditResponse {
         let response = self.draw(ui, draft, Align2::LEFT_CENTER, "");
-        let event = decision(ui, &response, self.rows.is_none(), draft != saved);
-        if event == Some(EditEvent::Revert) {
+        let outcome = decide(ui, &response, self.rows.is_none(), draft != saved);
+        if outcome.event == Some(EditEvent::Revert) {
             saved.clone_into(draft);
             ui.ctx().request_repaint();
         }
-        event
+        outcome
     }
 
     /// Shows selectable text with no value-changing actions.
@@ -108,8 +123,19 @@ pub(super) fn decision(
     single: bool,
     changed: bool,
 ) -> Option<EditEvent> {
+    decide(ui, response, single, changed).event
+}
+
+fn decide(ui: &Ui, response: &Response, single: bool, changed: bool) -> EditResponse {
+    let focused = response.has_focus();
+    let previous = response.id.with("focus");
+    let lost = ui.data_mut(|data| {
+        let was = data.get_temp::<bool>(previous).unwrap_or_default();
+        data.insert_temp(previous, focused);
+        was && !focused
+    });
     if !response.enabled() {
-        return None;
+        return EditResponse::default();
     }
     let replaced = ui.input(|input| {
         input
@@ -117,30 +143,44 @@ pub(super) fn decision(
             .any(|request| matches!(request.data, Some(ActionData::Value(_))))
     });
     if replaced && changed {
-        return Some(EditEvent::Commit);
+        return EditResponse {
+            event: Some(EditEvent::Commit),
+            submitted: false,
+        };
     }
-    if !(response.has_focus() || response.lost_focus()) {
-        return None;
+    if !focused && !lost {
+        return EditResponse::default();
     }
     let preedit = response.id.with("preedit");
     let composing = composing(ui, response.id, preedit);
-    let cancel = (changed || composing) && crate::Action::take_cancel(ui);
-    let accept =
-        crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Enter))
-            && single;
+    let cancel = (focused || ui.input(|input| input.key_pressed(Key::Escape)))
+        && (changed || composing)
+        && crate::Action::take_cancel(ui);
+    let enter = focused
+        && crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Enter));
+    let accept = single && enter;
+    if focused {
+        ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
+    }
     if cancel {
         ui.data_mut(|data| data.remove::<bool>(preedit));
         response.request_focus();
-        return Some(EditEvent::Revert);
+        return EditResponse {
+            event: Some(EditEvent::Revert),
+            submitted: false,
+        };
     }
     if composing {
         FormPass::block(ui);
-        return None;
+        return EditResponse::default();
     }
     if accept {
         FormPass::submit(ui);
     }
-    (changed && (accept || response.lost_focus())).then_some(EditEvent::Commit)
+    EditResponse {
+        event: (changed && (accept || lost)).then_some(EditEvent::Commit),
+        submitted: accept,
+    }
 }
 
 fn composing(ui: &Ui, id: Id, key: Id) -> bool {

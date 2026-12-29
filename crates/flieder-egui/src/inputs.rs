@@ -22,7 +22,7 @@ pub use capture::{CapturedKey, EscapeKey};
 pub use change::Change;
 pub use choices::{Bridge, Choice, Choices};
 pub use combo::ComboResponse;
-pub use edit::{Edit, EditEvent};
+pub use edit::{Edit, EditEvent, EditResponse};
 pub use number::{Number, NumberError, NumberEvent};
 pub use position::Position;
 pub use position_preview::PositionPreview;
