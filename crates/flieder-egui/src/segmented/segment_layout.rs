@@ -27,43 +27,7 @@ impl SegmentLayout {
         };
         let metrics = ControlLayout::new(ui, role);
         let available = ui.available_width().max(metrics.minimum.x);
-        let padding = ui.spacing().button_padding * 2.0;
-        let width = match kind {
-            Kind::Text => (available - padding.x).max(1.0),
-            Kind::Numbers => f32::INFINITY,
-        };
-        let mut common = metrics.minimum.x;
-        let mut cells = Vec::with_capacity(options.len());
-        for option in options {
-            let mut job = LayoutJob::simple(
-                option.caption(),
-                metrics.font.clone(),
-                Color32::PLACEHOLDER,
-                width,
-            );
-            job.halign = Align::Center;
-            let text = ui.painter().layout_job(job);
-            let size = text.size() + padding;
-            let natural = if kind == Kind::Numbers {
-                text.size().x + padding.y
-            } else {
-                size.x.min(available)
-            };
-            let target = Rect::from_min_size(
-                egui::Pos2::ZERO,
-                egui::vec2(
-                    natural.ceil().max(metrics.minimum.x),
-                    size.y.ceil().max(metrics.minimum.y),
-                ),
-            );
-            common = common.max(target.width());
-            cells.push(Cell {
-                target,
-                surface: Rect::NOTHING,
-                text,
-                separator: false,
-            });
-        }
+        let mut cells = measure(ui, kind, options, &metrics, available);
         let mut rows = Vec::new();
         let mut occupied = Vec2::ZERO;
         let mut pending = cells.as_mut_slice();
@@ -71,10 +35,7 @@ impl SegmentLayout {
             let mut width = 0.0;
             let mut height = 0.0_f32;
             let mut count = 0;
-            for cell in pending.iter_mut() {
-                if kind == Kind::Numbers {
-                    cell.target.set_width(common.max(cell.target.height()));
-                }
+            for cell in pending.iter() {
                 if count > 0 && width + cell.target.width() > available {
                     break;
                 }
@@ -135,6 +96,49 @@ impl SegmentLayout {
             }
         }
     }
+}
+
+fn measure<K>(
+    ui: &Ui,
+    kind: Kind,
+    options: &[Segment<'_, K>],
+    metrics: &ControlLayout,
+    available: f32,
+) -> Vec<Cell> {
+    let mut padding = ui.spacing().button_padding * 2.0;
+    padding.y += metrics.size.target - metrics.size.visual;
+    if kind == Kind::Numbers {
+        padding.x = padding.y;
+    }
+    let width = (available - padding.x).max(1.0);
+    let mut common = metrics.minimum;
+    let mut cells = Vec::with_capacity(options.len());
+    for option in options {
+        let mut job = LayoutJob::simple(
+            option.caption(),
+            metrics.font.clone(),
+            Color32::PLACEHOLDER,
+            width,
+        );
+        job.halign = Align::Center;
+        let text = ui.painter().layout_job(job);
+        let mut size = (text.size() + padding).ceil().max(metrics.minimum);
+        size.x = size.x.min(available);
+        common = common.max(size);
+        cells.push(Cell {
+            target: Rect::from_min_size(egui::Pos2::ZERO, size),
+            surface: Rect::NOTHING,
+            text,
+            separator: false,
+        });
+    }
+    if kind == Kind::Numbers {
+        common.x = common.x.max(common.y).min(available);
+        for cell in &mut cells {
+            cell.target = Rect::from_min_size(egui::Pos2::ZERO, common);
+        }
+    }
+    cells
 }
 
 impl Cell {

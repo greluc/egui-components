@@ -106,35 +106,44 @@ fn the_numeric_group_has_centred_digits_and_exact_shared_boundaries() {
 
 #[test]
 fn all_numbers_expand_for_the_widest_value_in_a_narrow_group() {
-    let host = Harness::builder()
-        .with_size(egui::vec2(180.0, 620.0))
-        .build_ui(|ui| {
-            let _palette = appearance::brand(
-                ui.style_mut(),
-                Mode::DarkContrast,
-                Density::Compact,
-                Motion::Reduced,
+    for longest in ["2000", "12345678901234567890"] {
+        let host = Harness::builder()
+            .with_size(egui::vec2(180.0, 620.0))
+            .build_ui(move |ui| {
+                let _palette = appearance::brand(
+                    ui.style_mut(),
+                    Mode::DarkContrast,
+                    Density::Compact,
+                    Motion::Reduced,
+                );
+                ui.style_mut().override_font_id = Some(egui::FontId::proportional(26.0));
+                let _choice = segmented::show(
+                    ui,
+                    Id::unique("levels"),
+                    "Levels",
+                    Kind::Numbers,
+                    1,
+                    &[
+                        Segment::new(1, "1"),
+                        Segment::new(2, longest),
+                        Segment::new(3, "30"),
+                    ],
+                );
+            });
+        let first = host.get_by_label("1").rect();
+        assert!(first.width() > 48.0, "room for the largest label");
+        for label in [longest, "30"] {
+            let bounds = host.get_by_label(label).rect();
+            assert_eq!(bounds.size(), first.size(), "equal dimensions for {label}");
+            assert!(bounds.right() <= 180.0, "keep all digits inside the view");
+            assert!(
+                host.output().shapes.iter().any(|clip| matches!(&clip.shape,
+                    Shape::Text(text) if text.galley.text() == label && !text.galley.elided
+                        && bounds.contains_rect(text.galley.rect.translate(text.pos.to_vec2()))
+                )),
+                "show the complete number {label} in {bounds:?}"
             );
-            ui.style_mut().override_font_id = Some(egui::FontId::proportional(26.0));
-            let _choice = segmented::show(
-                ui,
-                Id::unique("levels"),
-                "Levels",
-                Kind::Numbers,
-                1,
-                &[
-                    Segment::new(1, "1"),
-                    Segment::new(2, "2000"),
-                    Segment::new(3, "30"),
-                ],
-            );
-        });
-    let first = host.get_by_label("1").rect();
-    assert!(first.width() > 48.0, "room for the largest label");
-    for label in ["2000", "30"] {
-        let bounds = host.get_by_label(label).rect();
-        assert_eq!(bounds.size(), first.size(), "equal dimensions for {label}");
-        assert!(bounds.right() <= 180.0, "keep all digits inside the view");
+        }
     }
 }
 
