@@ -1,11 +1,9 @@
 use egui::accesskit::Node;
-use egui::{
-    Align, Frame, Key, Modal, Modifiers, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind,
-};
+use egui::{Frame, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind};
 use flieder_design::ControlRole;
 
 use super::Outcome;
-use crate::{Action, ControlLayout, ViewTheme, responsive};
+use crate::{Action, ControlLayout, ViewTheme, responsive, status};
 
 const MAX_WIDTH: f32 = 560.0;
 
@@ -56,7 +54,7 @@ pub fn preview(
                     ui.heading(title);
                     content(ui);
                     if close.has_focus() {
-                        reading_keys(ui, viewport.height());
+                        status::reading_keys(ui, viewport.height());
                     }
                     close.clicked().then_some(())
                 })
@@ -93,19 +91,6 @@ fn placement(ui: &Ui, height: f32, dismiss: &str) -> Placement {
         Placement::Beside
     } else {
         Placement::Scrolling
-    }
-}
-
-fn reading_keys(ui: &Ui, page: f32) {
-    let take = |key| ui.input_mut(|input| input.consume_key(Modifiers::NONE, key));
-    if take(Key::Home) {
-        ui.scroll_to_rect(ui.min_rect(), Some(Align::TOP));
-    } else if take(Key::End) {
-        ui.scroll_to_rect(ui.min_rect(), Some(Align::BOTTOM));
-    } else if take(Key::PageUp) {
-        ui.scroll_with_delta(egui::vec2(0.0, page));
-    } else if take(Key::PageDown) {
-        ui.scroll_with_delta(egui::vec2(0.0, -page));
     }
 }
 
