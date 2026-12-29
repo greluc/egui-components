@@ -1,5 +1,30 @@
 # Verification and migration
 
+## Violet and lime
+
+This local change follows [decision 0009](../adr/0009-lime.md). The published
+0.6.0 packages still use the earlier colours.
+
+1. Keep the preset identity or original document. Compare the default,
+   a personal violet seed and a pack with explicit surfaces in all modes.
+   Check the [native captures](integrations.md#reproduce-the-evidence).
+2. Update only bundled palettes that mirror the brand. Compare all 13
+   roles, recompute contrast on every host surface and check both sides
+   of focus rings. A white inner edge on lime needs a darker colour such
+   as the action label. Review screenshots before accepting new references.
+3. Rebuild the exported tokens and assets together. Check headings on
+   light backgrounds, lime on violet and system colour overrides.
+
+The local checks covered Windows egui and WebView2, the three browser
+engines, handbook and document PDFs, Office templates and drawing proofs.
+An isolated host check found two equality tests pinned to the earlier
+brand. After updating the four bundled defaults and contrast tables,
+the host passed all 71 theme tests. Reviewed screenshots cover the form,
+controls, dialog, menu, table, notification and context menu. Personal
+themes stayed unchanged.
+Physical print, screen readers and native macOS and Linux rendering
+remain separate acceptance checks.
+
 ## Flieder UI 0.6.0
 
 Pin all direct Flieder dependencies to `=0.6.0` together and repeat the

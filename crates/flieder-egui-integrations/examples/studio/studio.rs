@@ -67,13 +67,14 @@ impl<'report> Studio<'report> {
         self.preference.resolve(system, Mode::Dark)
     }
 
-    fn navigation(&mut self, ui: &mut Ui, palette: &Palette) {
+    fn navigation(&mut self, ui: &mut Ui) {
+        let (fill, text) = self.themes.header();
         Frame::new()
-            .fill(appearance::colour(self.themes.header_fill()))
+            .fill(appearance::colour(fill))
             .inner_margin(20)
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                let ink = appearance::colour(palette.on_accent);
+                let ink = appearance::colour(text);
                 ui.label(RichText::new("greluc    /    Flieder").color(ink));
                 ui.label(
                     RichText::new("Review activity")
@@ -104,7 +105,7 @@ impl<'report> Studio<'report> {
             .id_salt("navigation")
             .max_height(ui.available_height() * 0.5)
             .auto_shrink([false, true])
-            .show(ui, |ui| self.navigation(ui, palette));
+            .show(ui, |ui| self.navigation(ui));
         ui.separator();
         match self.view {
             View::Guide => self.guide.show(ui, palette),

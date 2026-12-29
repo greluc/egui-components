@@ -132,14 +132,17 @@ restores the brand default and exercises all four modes. It checks the
 CSS canvas, body text and summary accent from the same document against
 the resolved palette. The page reports computed colours through IPC.
 The PNGs show the separate egui framebuffer. Each sample includes a
-`controls-<name>.png` capture of the form alongside the overview.
+`controls-<name>.png` capture of the form alongside the overview. Compare the primary action
+in [Dark](../../crates/flieder-egui-integrations/evidence/controls-dark.png),
+[Light](../../crates/flieder-egui-integrations/evidence/controls-light.png)
+and [personal teal](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png).
 
 | Mode and seed | Canvas and text reported by WebView2 | Summary accent | Native overview |
 | --- | --- | --- | --- |
 | Dark · custom `#008478` | `#14121B` and `#F8F6FF` | `#55AEA5` | [Teal with a white heading](../../crates/flieder-egui-integrations/evidence/custom-teal.png) |
 | Dark · custom `#E77E23` | `#14121B` and `#F8F6FF` | `#EA8F3F` | [Orange with a black heading](../../crates/flieder-egui-integrations/evidence/custom-orange.png) |
-| Dark | `#14121B` and `#F8F6FF` | `#AB91CE` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
-| Light | `#F6F5FA` and `#1E192A` | `#58279C` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
+| Dark | `#16181C` and `#F8F6FF` | `#AB91CE` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
+| Light | `#F1F2F4` and `#1E192A` | `#58279C` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
 | Dark high contrast | `#000000` and `#FFFFFF` | `#B69FD5` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
 | Light high contrast | `#FFFFFF` and `#000000` | `#58279C` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
 

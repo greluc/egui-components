@@ -52,11 +52,12 @@ pub struct Profile {
     pub accent: Rgb,
     /// Preferred spacing before any host-specific target adjustment.
     pub density: Density,
+    brand: bool,
 }
 
 impl Default for Profile {
     fn default() -> Self {
-        Self::new(Rgb::VIOLET, Density::Comfortable)
+        Self::brand(Density::Comfortable)
     }
 }
 
@@ -64,7 +65,40 @@ impl Profile {
     /// Combines an opaque accent and a density preset.
     #[must_use]
     pub const fn new(accent: Rgb, density: Density) -> Self {
-        Self { accent, density }
+        Self {
+            accent,
+            density,
+            brand: false,
+        }
+    }
+
+    pub(crate) const fn brand(density: Density) -> Self {
+        Self {
+            accent: Rgb::VIOLET,
+            density,
+            brand: true,
+        }
+    }
+
+    fn uses_brand(self) -> bool {
+        self.brand && self.accent == Rgb::VIOLET
+    }
+
+    /// Returns the profile's starting surfaces for product overrides.
+    #[must_use]
+    pub fn surfaces(self, mode: Mode) -> Surfaces {
+        let mut surfaces = Surfaces::for_mode(mode);
+        if self.uses_brand() {
+            match mode {
+                Mode::Dark => {
+                    surfaces.canvas = Rgb::new(0x16, 0x18, 0x1c);
+                    surfaces.panel = Rgb::new(0x22, 0x25, 0x2a);
+                }
+                Mode::Light => surfaces.canvas = Rgb::new(0xf1, 0xf2, 0xf4),
+                Mode::DarkContrast | Mode::LightContrast => {}
+            }
+        }
+        surfaces
     }
 
     /// Selects the personal profile, then the team profile, then the product default.
@@ -76,7 +110,16 @@ impl Profile {
     /// Resolves the selected accent against the user's mode.
     #[must_use]
     pub fn palette(self, mode: Mode) -> Palette {
-        Palette::new(mode, self.accent)
+        self.resolve_palette(mode, self.surfaces(mode))
+    }
+
+    fn resolve_palette(self, mode: Mode, surfaces: Surfaces) -> Palette {
+        let mut palette = Palette::from_surfaces(mode, self.accent, surfaces);
+        if self.uses_brand() {
+            palette.accent_fill = Rgb::LIME;
+            palette.on_accent = Rgb::AUBERGINE;
+        }
+        palette
     }
 
     /// Resolves the accent against product surfaces and checks all resulting pairs.
@@ -88,10 +131,10 @@ impl Profile {
     /// # Examples
     ///
     /// ```
-    /// use flieder_design::{Density, Mode, Rgb, Surfaces, Theme};
+    /// use flieder_design::{Density, Mode, Rgb, Theme};
     ///
     /// let profile = Theme::Sky.profile(Density::Comfortable);
-    /// let mut surfaces = Surfaces::for_mode(Mode::Dark);
+    /// let mut surfaces = profile.surfaces(Mode::Dark);
     /// surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
     /// let palette = profile.palette_with_surfaces(Mode::Dark, surfaces)?;
     /// assert_eq!(palette.canvas, surfaces.canvas);
@@ -102,7 +145,7 @@ impl Profile {
         mode: Mode,
         surfaces: Surfaces,
     ) -> Result<Palette, ContrastError> {
-        let palette = Palette::from_surfaces(mode, self.accent, surfaces);
+        let palette = self.resolve_palette(mode, surfaces);
         palette.validate()?;
         Ok(palette)
     }

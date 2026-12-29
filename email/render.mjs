@@ -24,7 +24,7 @@ export function signature(tokens, mode) {
     <title>${person} · ${sender}</title>
 </head>
 <body>
-    <div style="font-family:'Noto Sans',Arial,sans-serif;font-size:16px;line-height:1.55;color:${text};background-color:${background};border-left:4px solid ${mark};padding:6px 12px;max-width:28em;overflow-wrap:anywhere">
+    <div style="font-family:'Noto Sans',Arial,sans-serif;font-size:16px;line-height:1.55;color:${text};background-color:${background};border-left:4px solid ${tokens.brand.highlight.$value.hex};padding:6px 12px;max-width:28em;overflow-wrap:anywhere">
         <strong style="font-weight:600">${person}</strong><br>
         <span style="font-weight:600;color:${mark};background-color:${background}">${sender}</span><br>
         <a style="color:${link};background-color:${background};text-decoration:underline" href="mailto:${address}">${address}</a>

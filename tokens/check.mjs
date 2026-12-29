@@ -3,6 +3,12 @@ import { readFileSync } from 'node:fs';
 import { build } from './export.mjs';
 
 const data = JSON.parse(readFileSync(new URL('flieder.tokens.json', import.meta.url), 'utf8'));
+assert.equal(data.brand.highlight.$value.hex, '#B2EC5E');
+for (const palette of Object.values(data.modes)) {
+    assert.deepEqual(palette['accent-fill'], data.brand.highlight);
+    assert.deepEqual(palette['on-accent'], data.brand.field);
+}
+
 for (const [density, action, tool, label] of [
     ['compact', 32, 28, 13], ['comfortable', 36, 32, 14], ['touch', 48, 48, 16]
 ]) {

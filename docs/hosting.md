@@ -50,11 +50,16 @@ and `Theme::id` returns `custom` for every custom accent.
 
 | Choice | Integration |
 | --- | --- |
-| greluc default | Call `appearance::brand` for the complete violet style and use its returned palette. `Palette::brand` supplies the colours alone. |
-| Personal accent | Start with `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use `theme.profile(density).palette(mode)`. Retain the seed when colours adapt to contrast. |
-| Custom surfaces | Start at `Surfaces::for_mode`, set the desired backgrounds and call `Profile::palette_with_surfaces`. See the [tested example](../crates/flieder-egui/README.md#personal-themes). |
+| greluc default | Call `appearance::brand` for the complete violet and lime style and use its returned palette. `Palette::brand` supplies the colours alone. |
+| Preset or personal accent | Start with `Theme::Violet`, `Sky`, `Teal`, `Orange` or `Custom(Rgb)`. Use `theme.profile(density).palette(mode)`. Retain the seed when colours adapt to contrast. |
+| Custom surfaces | Start at `profile.surfaces(mode)`, set the desired backgrounds and call `Profile::palette_with_surfaces`. See the [tested example](../crates/flieder-egui/README.md#personal-themes). |
 | User pack | Enable `theme-file` and call `ThemeFile::load` and `ViewTheme::from_file`. For another format, resolve inheritance and map all roles in the host before calling `Palette::validate`. Check host-specific roles and compositing separately. |
 | Portable editor in 0.4.0 | Enable `theme-file`. Register typed validators in `ThemeRegistry`, parse the original bytes and retain the [complete document](portable-themes.md#application-api) when saving. Use `document.theme()` for the display snapshot. |
+
+Store the chosen theme identity. `Theme::Violet` selects the greluc default.
+`Theme::Custom(Rgb::VIOLET)` and `Profile::new` select personal colours,
+even with the same seed. Rebuilding a preset from its RGB value loses this
+distinction. See [decision 0009](adr/0009-lime.md).
 
 `Profile::resolve` selects a whole profile in personal, team, then product
 order. Use the same effective density for a colour-only change. A reset

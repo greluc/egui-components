@@ -1,4 +1,4 @@
-use crate::{Mode, Rgb, Surfaces};
+use crate::{Mode, Profile, Rgb, Surfaces};
 
 /// Resolved semantic colours for one mode and accent.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -44,7 +44,7 @@ impl Palette {
     /// Resolves the greluc default for a mode. Use [`Self::new`] for a personal accent.
     #[must_use]
     pub fn brand(mode: Mode) -> Self {
-        Self::new(mode, Rgb::VIOLET)
+        Profile::default().palette(mode)
     }
 
     /// Adapts the seed to every supported surface without recolouring status messages.

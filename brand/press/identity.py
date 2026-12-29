@@ -7,7 +7,7 @@ from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 
 from .page import ACTION, FIELD, HEIGHT, ICONS, MARGIN, MEASURE, MODES
-from .page import REGULAR, STRONG, WHITE, width
+from .page import ON_ACTION, REGULAR, STRONG, WHITE, width
 
 
 def names(page, y):
@@ -45,16 +45,16 @@ def clearance(page, y):
     return 154
 
 
-def violet(page, y):
+def brand_pair(page, y):
     """Pair the two brand surfaces with their approved foreground."""
     split = round(MEASURE * 0.60)
-    for x, w, fill, usage in [
-        (MARGIN, split, FIELD, "Large fields"),
-        (MARGIN + split, MEASURE - split, ACTION, "Actions"),
+    for x, w, fill, ink, usage in [
+        (MARGIN, split, FIELD, WHITE, "Large fields"),
+        (MARGIN + split, MEASURE - split, ACTION, ON_ACTION, "Actions"),
     ]:
         page.field(x, y, w, 134, fill)
-        page.label(x + 18, y + 39, usage, 14, WHITE)
-        page.label(x + 18, y + 106, fill, 25, WHITE, STRONG)
+        page.label(x + 18, y + 39, usage, 14, ink)
+        page.label(x + 18, y + 106, fill, 25, ink, STRONG)
     return 134
 
 

@@ -101,6 +101,8 @@ section {
     background: var(--flieder-field);
 }
 
+main:not([data-enhanced]) :is(#title, #closing) .display { color: var(--flieder-highlight); }
+
 main[data-enhanced] :is(#title, #closing) {
     color: var(--flieder-text);
     background: var(--flieder-canvas);

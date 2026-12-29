@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree
 
-from .page import FIELD, HEIGHT, MARGIN, MEASURE, MODES, ROOT, STRONG, WHITE, width
+from .page import FIELD, HEIGHT, HIGHLIGHT, MARGIN, MEASURE, MODES, ROOT, STRONG, width
 
 EDITABLE = "{http://www.freecad.org/wiki/index.php?title=Svg_Namespace}editable"
 BLACK = MODES["light-contrast"]["text"]
@@ -43,7 +43,7 @@ def connections(page, y):
     title, paths = schedule()
     line = page.colours.text if page.colours.mode == "dark" else BLACK
     page.field(MARGIN, y, MEASURE, 32, FIELD)
-    page.label(MARGIN + 12, y + 21, title, 12, WHITE, STRONG)
+    page.label(MARGIN + 12, y + 21, title, 12, HIGHLIGHT, STRONG)
     mating_face(page, MARGIN + 12, y + 43, line)
     start = MARGIN + 166
     for row, values in enumerate((COLUMNS, *paths)):

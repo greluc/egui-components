@@ -41,7 +41,9 @@ def read_colours():
 BRAND, MODES = read_colours()
 FIELD = BRAND["field"]
 WHITE = BRAND["on-field"]
+HIGHLIGHT = BRAND["highlight"]
 ACTION = MODES["dark"]["accent-fill"]
+ON_ACTION = MODES["dark"]["on-accent"]
 
 
 class Edition:

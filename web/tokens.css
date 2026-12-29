@@ -3,6 +3,7 @@
 :root {
     --flieder-field: #3C1F66;
     --flieder-on-field: #FFFFFF;
+    --flieder-highlight: #B2EC5E;
     --flieder-type-family: "Noto Sans", sans-serif;
     --flieder-type-regular: 400;
     --flieder-type-semibold: 600;
@@ -73,16 +74,16 @@
 :root:not([data-mode]), [data-mode="system"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #14121B;
-    --flieder-panel: #1F1C29;
+    --flieder-canvas: #16181C;
+    --flieder-panel: #22252A;
     --flieder-control: #2C2838;
     --flieder-selection: #322745;
     --flieder-text: #F8F6FF;
     --flieder-secondary: #CDC8DB;
     --flieder-border: #9E97AE;
     --flieder-accent: #AB91CE;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
     --flieder-warning: #FFCF7B;
     --flieder-error: #FFB1BA;
     --flieder-success: #74E3B5;
@@ -92,7 +93,7 @@
     :root:not([data-mode]), [data-mode="system"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #F6F5FA;
+        --flieder-canvas: #F1F2F4;
         --flieder-panel: #FFFFFF;
         --flieder-control: #EFEDF5;
         --flieder-selection: #DCD4E9;
@@ -100,8 +101,8 @@
         --flieder-secondary: #4B465B;
         --flieder-border: #716A82;
         --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #6B3C00;
         --flieder-error: #931436;
         --flieder-success: #00553C;
@@ -120,8 +121,8 @@
         --flieder-secondary: #FFFFFF;
         --flieder-border: #FFFFFF;
         --flieder-accent: #B69FD5;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #FFE885;
         --flieder-error: #FFC3CD;
         --flieder-success: #8FFFC9;
@@ -140,8 +141,8 @@
         --flieder-secondary: #000000;
         --flieder-border: #000000;
         --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #502D00;
         --flieder-error: #70001E;
         --flieder-success: #003C2B;
@@ -153,16 +154,16 @@
     :root:is(:not([data-mode]), [data-mode="system"]) {
         color-scheme: dark;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #14121B;
-        --flieder-panel: #1F1C29;
+        --flieder-canvas: #16181C;
+        --flieder-panel: #22252A;
         --flieder-control: #2C2838;
         --flieder-selection: #322745;
         --flieder-text: #F8F6FF;
         --flieder-secondary: #CDC8DB;
         --flieder-border: #9E97AE;
         --flieder-accent: #AB91CE;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #FFCF7B;
         --flieder-error: #FFB1BA;
         --flieder-success: #74E3B5;
@@ -181,8 +182,8 @@
         --flieder-secondary: #FFFFFF;
         --flieder-border: #FFFFFF;
         --flieder-accent: #B69FD5;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #FFE885;
         --flieder-error: #FFC3CD;
         --flieder-success: #8FFFC9;
@@ -192,16 +193,16 @@
 [data-mode="dark"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #14121B;
-    --flieder-panel: #1F1C29;
+    --flieder-canvas: #16181C;
+    --flieder-panel: #22252A;
     --flieder-control: #2C2838;
     --flieder-selection: #322745;
     --flieder-text: #F8F6FF;
     --flieder-secondary: #CDC8DB;
     --flieder-border: #9E97AE;
     --flieder-accent: #AB91CE;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
     --flieder-warning: #FFCF7B;
     --flieder-error: #FFB1BA;
     --flieder-success: #74E3B5;
@@ -210,7 +211,7 @@
 [data-mode="light"] {
     color-scheme: light;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #F6F5FA;
+    --flieder-canvas: #F1F2F4;
     --flieder-panel: #FFFFFF;
     --flieder-control: #EFEDF5;
     --flieder-selection: #DCD4E9;
@@ -218,8 +219,8 @@
     --flieder-secondary: #4B465B;
     --flieder-border: #716A82;
     --flieder-accent: #58279C;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
     --flieder-warning: #6B3C00;
     --flieder-error: #931436;
     --flieder-success: #00553C;
@@ -236,8 +237,8 @@
     --flieder-secondary: #FFFFFF;
     --flieder-border: #FFFFFF;
     --flieder-accent: #B69FD5;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
     --flieder-warning: #FFE885;
     --flieder-error: #FFC3CD;
     --flieder-success: #8FFFC9;
@@ -254,8 +255,8 @@
     --flieder-secondary: #000000;
     --flieder-border: #000000;
     --flieder-accent: #58279C;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
     --flieder-warning: #502D00;
     --flieder-error: #70001E;
     --flieder-success: #003C2B;
@@ -265,7 +266,7 @@
     :root[data-print="light"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #F6F5FA;
+        --flieder-canvas: #F1F2F4;
         --flieder-panel: #FFFFFF;
         --flieder-control: #EFEDF5;
         --flieder-selection: #DCD4E9;
@@ -273,8 +274,8 @@
         --flieder-secondary: #4B465B;
         --flieder-border: #716A82;
         --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
         --flieder-warning: #6B3C00;
         --flieder-error: #931436;
         --flieder-success: #00553C;
@@ -296,6 +297,7 @@
         --flieder-on-accent: HighlightText;
         --flieder-field: Canvas;
         --flieder-on-field: CanvasText;
+        --flieder-highlight: CanvasText;
         --flieder-warning: CanvasText;
         --flieder-error: CanvasText;
         --flieder-success: CanvasText;

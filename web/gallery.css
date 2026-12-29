@@ -18,7 +18,7 @@ body { margin: 0; }
 .masthead .controls select { border-color: var(--flieder-on-field); }
 #masters { padding-block: 0.75rem 1.75rem; margin-block-end: 2rem; border-block-end: var(--edge); }
 #library h3 { margin-block-end: 1rem; }
-.masthead h1 { font-size: clamp(3rem, 8vw + 1rem, 7rem); margin-block: 3rem 0.75rem; letter-spacing: -0.045em; }
+.masthead h1 { color: var(--flieder-highlight); font-size: clamp(3rem, 8vw + 1rem, 7rem); margin-block: 3rem 0.75rem; letter-spacing: -0.045em; }
 .masthead p { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); max-inline-size: 50ch; }
 .masthead nav { margin-block-start: 2rem; gap: var(--gap) 1.5rem; }
 main { padding-block: 3rem; }

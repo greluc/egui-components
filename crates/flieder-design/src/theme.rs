@@ -12,7 +12,7 @@ use crate::{Density, Message, Profile, Rgb};
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[non_exhaustive]
 pub enum Theme {
-    /// Deep violet, the shared default.
+    /// Violet with lime primary actions, the shared default.
     #[default]
     Violet,
     /// Sky blue.
@@ -69,6 +69,11 @@ impl Theme {
     /// Combines the theme's unmodified seed with a density preference.
     #[must_use]
     pub const fn profile(self, density: Density) -> Profile {
-        Profile::new(self.accent(), density)
+        match self {
+            Self::Violet => Profile::brand(density),
+            Self::Sky | Self::Teal | Self::Orange | Self::Custom(_) => {
+                Profile::new(self.accent(), density)
+            }
+        }
     }
 }

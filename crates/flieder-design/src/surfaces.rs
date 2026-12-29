@@ -15,7 +15,7 @@ pub struct Surfaces {
 }
 
 impl Surfaces {
-    /// Returns the mode's standard backgrounds with automatic selection tinting.
+    /// Returns the backgrounds for personal seeds and theme files with automatic selection tinting.
     #[must_use]
     pub const fn for_mode(mode: Mode) -> Self {
         match mode {

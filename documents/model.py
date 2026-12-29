@@ -39,7 +39,7 @@ STYLES = {
     "Heading1": Style(18, 24, "heading", STRONG, 12, 5, True, 1),
     "Heading2": Style(14, 20, "heading", STRONG, 8, 4, True, 2),
     "Step": Style(12, 18, after=3),
-    "HeaderCell": Style(12, 18, "on-field", STRONG),
+    "HeaderCell": Style(12, 18, "highlight", STRONG),
     "BodyCell": Style(12, 18),
     "Footer": Style(12, 18, "secondary"),
 }

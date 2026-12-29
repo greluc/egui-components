@@ -1,7 +1,8 @@
 # Flieder
 
 Flieder is the design system for **greluc**. Flieder UI supplies the Rust
-libraries for applications across brands. Violet is the greluc default.
+libraries for applications across brands. The greluc default pairs deep violet
+with lime actions on neutral grey workspaces.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the

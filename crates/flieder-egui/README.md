@@ -145,12 +145,12 @@ choose an accent and change the dark canvas without changing the other
 three backgrounds.
 
 ```rust
-use flieder_egui::design::{ContrastError, Density, Mode, Rgb, Surfaces, Theme};
+use flieder_egui::design::{ContrastError, Density, Mode, Rgb, Theme};
 
 let seed = Rgb::new(0x00, 0x71, 0x65);
 let profile = Theme::Custom(seed).profile(Density::Comfortable);
 for mode in Mode::ALL {
-    let mut surfaces = Surfaces::for_mode(mode);
+    let mut surfaces = profile.surfaces(mode);
     if mode == Mode::Dark {
         surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
     }

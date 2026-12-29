@@ -46,16 +46,18 @@ for physical checks at actual size.
 
 | Mode key | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
 | --- | --- | --- | --- | --- | --- |
-| `dark` | `#14121B` | `#1F1C29` | `#F8F6FF` | 4.5∶1 | 3∶1 |
-| `light` | `#F6F5FA` | `#FFFFFF` | `#1E192A` | 4.5∶1 | 3∶1 |
+| `dark` | `#16181C` | `#22252A` | `#F8F6FF` | 4.5∶1 | 3∶1 |
+| `light` | `#F1F2F4` | `#FFFFFF` | `#1E192A` | 4.5∶1 | 3∶1 |
 | `dark-contrast` | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
 | `light-contrast` | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
 
 **greluc default.** Use `brand.field` (#3C1F66) with `brand.on-field` (white)
-for a substantial area such as a title, section break or navigation surface.
-Use `accent-fill` (#58279C) with `on-accent` (white) for the main action.
-Use the mode's `accent` for links, focus and a visible edge around a dark
-button. Preserve approved logos and their exclusion zones. Use subject-specific
+for a masthead or section break. Reserve `brand.highlight` (#B2EC5E) for
+short emphasis on the violet field. Keep large work surfaces neutral.
+Use lime `accent-fill` (#B2EC5E) with violet `on-accent` (#3C1F66) for
+the main action. The pair has 9.53∶1 contrast. Use the mode's `accent`
+for links, focus and the button edge on light surfaces. Avoid lime text
+on light backgrounds. Preserve approved logos and their exclusion zones. Use subject-specific
 colours only for meaningful domain signals, with labels, shapes and applicable
 safety rules. User-provided content retains its colours.
 
