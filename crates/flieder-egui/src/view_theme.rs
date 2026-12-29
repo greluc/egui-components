@@ -1,6 +1,6 @@
 use egui::{
-    Frame, Id, InnerResponse, Popup, Response, Stroke, StrokeKind, Style, Ui, UiBuilder, UiKind,
-    UiStack, UiStackInfo,
+    Context, Frame, Id, InnerResponse, Popup, Response, Stroke, StrokeKind, Style, Ui, UiBuilder,
+    UiKind, UiStack, UiStackInfo, ViewportId,
 };
 use flieder_design::{ControlColours, Density, Focus, Palette, metrics};
 #[cfg(feature = "theme-file")]
@@ -48,6 +48,15 @@ impl ViewTheme {
     pub const fn with_controls(mut self, controls: ControlColours) -> Self {
         self.controls = Some(controls);
         self
+    }
+
+    /// Replaces the resolved snapshot and wakes its viewport when the appearance changes.
+    /// Call from a host system or file change handler, then apply the snapshot before drawing.
+    pub fn update(&mut self, ctx: &Context, viewport: ViewportId, next: Self) {
+        if *self != next {
+            *self = next;
+            ctx.request_repaint_of(viewport);
+        }
     }
 
     /// Applies native egui roles before creating panels.
