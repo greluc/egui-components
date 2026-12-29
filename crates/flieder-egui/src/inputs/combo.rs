@@ -1,8 +1,7 @@
 use egui::accesskit::{Action, HasPopup, Rect as Bounds, Role};
-use egui::os::OperatingSystem;
 use egui::{
-    AsIdSalt, Button, Frame, Id, Key, KeyboardShortcut, Modifiers, Popup, PopupCloseBehavior,
-    Response, ScrollArea, Shape, Style, Ui, UiBuilder, UiKind,
+    AsIdSalt, Button, Frame, Id, Key, Modifiers, Popup, PopupCloseBehavior, Response, ScrollArea,
+    Shape, Style, Ui, UiBuilder, UiKind,
 };
 use flieder_design::ControlRole;
 
@@ -16,6 +15,10 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
     /// Confirming the current choice returns `Some(selected)`.
     #[must_use]
     pub fn combo(self, ui: &mut Ui, selected: K) -> Option<K> {
+        self.combo_response(ui, selected).1
+    }
+
+    pub(super) fn combo_response(self, ui: &mut Ui, selected: K) -> (Response, Option<K>) {
         let current = self.items.iter().find(|item| item.key == selected);
         let value = current.map_or("", |item| item.label);
         let field =
@@ -36,7 +39,10 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
                         .access
                         .is_some_and(|key| input.consume_key(Modifiers::ALT, key))
             });
-        let cancel = enabled && open && take_cancel(ui);
+        let cancel = enabled
+            && open
+            && (crate::Action::take_cancel(ui)
+                || ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Tab)));
         let toggle = response.clicked() || shortcut;
         let mut chosen = None;
         if open && !enabled {
@@ -73,7 +79,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         {
             self.closed_value(ui, &response, item);
         }
-        chosen
+        (response, chosen)
     }
 
     fn closed_value(self, ui: &mut Ui, response: &Response, item: &Choice<'_, K>) {
@@ -142,14 +148,6 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         }
         result.inner
     }
-}
-
-fn take_cancel(ui: &Ui) -> bool {
-    ui.input_mut(|input| {
-        input.consume_key(Modifiers::NONE, Key::Escape)
-            || input.consume_key(Modifiers::NONE, Key::Tab)
-    }) || (ui.ctx().os() == OperatingSystem::Mac
-        && crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::COMMAND, Key::Period)))
 }
 
 fn close(field: &Response, popup: Id) {

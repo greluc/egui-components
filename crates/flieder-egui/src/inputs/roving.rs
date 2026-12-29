@@ -65,7 +65,7 @@ fn move_focus<K>(items: &[Choice<'_, K>], index: &mut usize, role: Role, key: Ke
         }
         return true;
     }
-    if role != Role::ListBoxOption {
+    if !matches!(role, Role::ListBoxOption | Role::Tab) {
         return false;
     }
     if key == Key::Home {
@@ -76,7 +76,7 @@ fn move_focus<K>(items: &[Choice<'_, K>], index: &mut usize, role: Role, key: Ke
             .rposition(|item| item.enabled)
             .unwrap_or(*index);
     } else {
-        return key == Key::Space;
+        return role == Role::ListBoxOption && key == Key::Space;
     }
     true
 }

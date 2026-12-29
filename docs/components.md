@@ -31,6 +31,9 @@ see [input changes between frames](design/input-switching.md).
 
 ## Notice
 
+See [settings and feedback](design/settings-and-feedback.md) for checkbox
+hints, switches, timed updates and notices with several answers.
+
 Set `Notice::with_id` with a stable, viewport-unique ID per condition. The message
 wraps to the available width. The returned response covers the frame. The
 child carries the full message and the live announcement.
@@ -114,6 +117,9 @@ mixed state, radio and combo choices, numeric entry and sliders.
 For a movable marker or a slider with a separate final decision see
 [position previews and reversible sliders](design/inputs.md#position-previews-and-reversible-sliders).
 See [long values and keyboard search](design/choice-popup.md) for combo boxes.
+Use [editable forms](design/form-dialog.md) for a draft with a separate
+action area. See [shortcut settings](design/shortcut-settings.md) for
+adaptive pages, live filtering and validated keyboard shortcuts.
 
 Give `Field::new` an ID, a visible label and one native editor. Call
 `with_error` with an actionable localised correction only while invalid.

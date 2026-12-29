@@ -7,6 +7,7 @@ mod edit;
 mod gesture;
 mod number;
 mod option;
+mod pages;
 mod position;
 mod position_axis;
 mod position_preview;
