@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appearance · Flieder</title>
+    <link rel="stylesheet" href="tokens-radio.css">
+    <link rel="stylesheet" href="flieder.css">
+    <style>
+        main { max-inline-size: 40rem; margin-inline: auto; padding: 1rem; }
+        section { background: var(--flieder-panel); padding: 1rem; border: var(--edge); }
+        @media print { .flieder fieldset.scheme { display: none; } }
+    </style>
+</head>
+<body class="flieder">
+    <main>
+        <h1>Appearance</h1>
+        <p>Use the arrow keys to change the colours. System follows the screen and uses a dark page for print.</p>
+        <fieldset class="scheme">
+            <legend>Screen</legend>
+            <label><input type="radio" name="scheme" value="system" checked>System</label>
+            <label><input type="radio" name="scheme" value="dark">Dark</label>
+            <label><input type="radio" name="scheme" value="light">Light</label>
+            <label><input type="radio" name="scheme" value="dark-contrast">Dark high contrast</label>
+            <label><input type="radio" name="scheme" value="light-contrast">Light high contrast</label>
+        </fieldset>
+        <fieldset class="scheme">
+            <legend>Paper</legend>
+            <label><input type="radio" name="print" value="follow" checked>Use the selected appearance</label>
+            <label><input type="radio" name="print" value="light">Use a light page</label>
+        </fieldset>
+        <section>
+            <h2>Review notes</h2>
+            <p>The print preview keeps your choice. Browser settings can override the colours.</p>
+            <a href="README.md">Read the integration guide</a>
+        </section>
+    </main>
+</body>
+</html>

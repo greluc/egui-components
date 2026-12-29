@@ -74,8 +74,10 @@ the focus example at the actual projection distance. Describe the image
 aloud and make the accessible HTML available before the session. These
 checks follow [Microsoft’s accessibility guidance](https://support.microsoft.com/en-gb/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities)
 and [WAI’s guidance for presenters](https://www.w3.org/WAI/teach-advocate/accessible-presentations/).
-The code uses [any-pointer](https://www.w3.org/TR/mediaqueries-5/#any-input)
-so a connected mouse leaves touch-sized controls available.
+The example uses the [touch target token](../tokens/README.md). Navigation
+uses automatic sizing. Only a precise pointer without a coarse pointer
+reduces the targets. [Personal density](../docs/design/density.md) lets
+people choose smaller controls on hybrid devices.
 
 For a new language, localise headings, controls, status messages, image
 descriptions and screenshots together. Set proofing languages. Provide

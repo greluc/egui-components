@@ -51,6 +51,7 @@ export function build() {
     return new Map([
         [new URL('tokens/flieder.tokens.json', root), JSON.stringify(resolved, null, 2) + '\n'],
         [new URL('web/tokens.css', root), paletteCss(resolved)],
+        [new URL('web/tokens-radio.css', root), paletteCss(resolved, 'radio')],
         [new URL('email/signature.html', root), signature(resolved, 'dark')],
         [new URL('email/signature-light.html', root), signature(resolved, 'light')]
     ]);

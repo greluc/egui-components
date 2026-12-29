@@ -4,6 +4,7 @@ const path = require('node:path');
 const { chromium, firefox, webkit } = require('playwright');
 
 const audit = require('./audit.cjs');
+const radio = require('./radio.cjs');
 const noColourScheme = require('./no-colour-scheme.cjs');
 
 const gallery = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
@@ -75,32 +76,43 @@ async function downloads(page) {
     assert.equal(await page.inputValue('#edition'), 'dark');
     assert.ok((await page.locator('#masters a').first().getAttribute('href')).endsWith('flieder-dark.potx'));
     await page.selectOption('#publication', 'report');
-    assert.equal(await page.locator('#masters a[href$=".pdf"]').getAttribute('href'), '../documents/report/flieder-dark.pdf');
+    assert.equal(await page.locator('#masters a[href$=".pdf"]').first().getAttribute('href'), '../documents/report/flieder-dark.pdf');
+    assert.equal(await page.isVisible('#orientation'), true, 'documents offer both orientations');
     const files = new Set();
     for (const kind of ['slides', 'report', 'technical', 'guide', 'mechanical', 'circuit', 'connectors']) {
         await page.selectOption('#publication', kind);
         const drawing = ['mechanical', 'circuit', 'connectors'].includes(kind);
+        const article = !drawing && kind !== 'slides';
         assert.equal(await page.isVisible('#paper'), drawing);
         assert.equal(await page.isVisible('#edition'), !drawing);
-        for (const variant of drawing ? ['a4', 'a3'] : modes) {
-            await page.selectOption(drawing ? '#paper' : '#edition', variant);
-            const urls = await page.locator('#masters a[download]').evaluateAll(nodes => nodes.map(n => n.href));
-            assert.equal(urls.length, drawing ? 7 : kind === 'slides' ? 3 : 5);
-            for (const url of urls) {
-                const file = new URL(url);
-                assert.ok(require('node:fs').statSync(file).size > 0, url);
-                files.add(url);
+        assert.equal(await page.isVisible('#orientation'), article);
+        for (const orientation of article ? ['portrait', 'landscape'] : [null]) {
+            if (article) await page.selectOption('#orientation', orientation);
+            for (const variant of drawing ? ['a4', 'a4-landscape', 'a3'] : modes) {
+                await page.selectOption(drawing ? '#paper' : '#edition', variant);
+                const urls = await page.locator('#masters a').evaluateAll(nodes => nodes.map(n => n.href));
+                assert.equal(urls.length, drawing ? 10 : article ? 12 : 5);
+                assert.equal(await page.locator('#masters a:not([download])').count(), article ? 2 : 0);
+                for (const url of urls) {
+                    const file = new URL(url);
+                    assert.ok(require('node:fs').statSync(file).size > 0, url);
+                    if (drawing) assert.ok(url.includes('/drawings/' + variant + '/' + kind), url);
+                    if (article && /\.(dotx|docx|ott|odt|pdf)$/.test(url)) {
+                        const suffix = orientation === 'landscape' ? '-landscape' : '';
+                        assert.ok(url.includes('-' + variant + suffix + '.'), url);
+                    }
+                    files.add(url);
+                }
             }
         }
     }
-    assert.equal(files.size, 93, 'distinct downloadable files');
+    assert.equal(files.size, 269, 'distinct templates, examples and articles');
     await page.selectOption('#publication', 'slides');
 }
 
 async function pointer(browser) {
     const page = await browser.newPage({ colorScheme: 'dark', contrast: 'more' });
     await page.goto(gallery);
-    await downloads(page);
     const token = name => page.evaluate(n => getComputedStyle(document.documentElement)
         .getPropertyValue('--flieder-' + n).trim(), name);
     assert.equal(await token('canvas'), '#000000');
@@ -199,11 +211,13 @@ async function verify(engine) {
         await signature(browser, 'signature-light.html', 'rgb(255, 255, 255)');
         await fallback(browser);
         if (engine === chromium) await pointer(browser);
+        await radio(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));
         await page.goto(gallery);
         await page.setDefaultTimeout(5000);
+        await downloads(page);
         await exercise(page);
         await page.evaluate(() => { document.documentElement.style.fontSize = '12px'; });
         await layout(page, 'dark', 320);

@@ -99,19 +99,19 @@
             <blockquote lang="en-GB">The next train leaves from platform 12.</blockquote>
             <table>
                 <caption data-de="Mindestgröße der Bedienflächen">Minimum target sizes</caption>
-                <thead><tr><th scope="col" data-de="Eingabe">Input</th><th scope="col" data-de="Ziel">Target</th><th scope="col" data-de="Abstand">Gap</th></tr></thead>
+                <thead><tr><th scope="col" data-de="Dichte">Density</th><th scope="col" data-de="Ziel">Target</th><th scope="col" data-de="Abstand">Gap</th></tr></thead>
                 <tbody>
                     <tr><th scope="row" data-de="Kompakt">Compact</th><td>28</td><td>6</td></tr>
-                    <tr><th scope="row" data-de="Maus">Mouse</th><td>36</td><td>8</td></tr>
-                    <tr><th scope="row" data-de="Touch und Hybrid">Touch and hybrid</th><td>48</td><td>12</td></tr>
+                    <tr><th scope="row" data-de="Komfortabel">Comfortable</th><td>36</td><td>8</td></tr>
+                    <tr><th scope="row" data-de="Touch">Touch</th><td>48</td><td>12</td></tr>
                 </tbody>
             </table>
-            <p class="secondary" data-de="Alle Maße in logischen Einheiten bei Standardzoom. Auf Touchscreens gilt auch mit Maus die größere Fläche.">Logical units at default zoom. Touch screens keep larger targets even when a mouse is connected.</p>
+            <p class="secondary" data-de="Alle Maße in logischen Einheiten bei Standardzoom. Automatisch gelten auf Hybridgeräten die großen Ziele. Mit einer Maus kannst du kleinere Ziele wählen.">Logical units at default zoom. Automatic uses touch targets on hybrid devices. With a precise pointer you can choose smaller controls.</p>
         </section>
         <section id="library">
             <h2 data-de="Vorlagen und Dateien">Templates and files</h2>
             <div id="masters">
-                <h3 data-de="Vorlage herunterladen">Download a template</h3>
+                <h3 data-de="Vorlagen und Beispiele auswählen">Choose templates and examples</h3>
                 <div class="controls">
                     <label><span data-de="Medium">Publication</span>
                         <select id="publication">
@@ -135,11 +135,18 @@
                     <label hidden><span data-de="Blattformat">Paper size</span>
                         <select id="paper">
                             <option value="a4" data-de="A4 Hochformat">A4 portrait</option>
+                            <option value="a4-landscape" data-de="A4 Querformat">A4 landscape</option>
                             <option value="a3" data-de="A3 Querformat">A3 landscape</option>
                         </select>
                     </label>
+                    <label hidden><span data-de="Ausrichtung">Orientation</span>
+                        <select id="orientation">
+                            <option value="portrait" data-de="A4 Hochformat">A4 portrait</option>
+                            <option value="landscape" data-de="A4 Querformat">A4 landscape</option>
+                        </select>
+                    </label>
                 </div>
-                <p class="secondary" data-de="Die Farbausgabe gilt für Office und PDF. In HTML kannst du die Darstellung wechseln.">Edition applies to Office and PDF. HTML lets you switch appearance.</p>
+                <p class="secondary" data-de="Ausgabe und Ausrichtung gelten für Office und PDF. In HTML wählst du Darstellung und Drucklayout im geöffneten Dokument.">Edition and orientation apply to Office and PDF. In HTML, choose the appearance and print layout in the open document.</p>
                 <div class="actions"></div>
             </div>
             <h3 data-de="Beispiele und Grundlagen">Examples and resources</h3>
@@ -155,6 +162,8 @@
                 <a href="../email/signature-light.html" data-de="Helle E-Mail-Signatur">Light email signature</a>
                 <a href="../tokens/flieder.tokens.json" download data-de="Designwerte (JSON)">Design tokens (JSON)</a>
                 <a href="tokens.css" download data-de="Designwerte (CSS)">Design tokens (CSS)</a>
+                <a href="tokens-radio.css" download data-de="Designwerte für Optionsfelder (CSS)">Radio button tokens (CSS)</a>
+                <a href="appearance.html" data-de="Darstellung ohne JavaScript">Appearance without JavaScript</a>
                 <a href="flieder.css" download data-de="Komponenten (CSS)">Components (CSS)</a>
             </div>
         </section>

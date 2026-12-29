@@ -14,6 +14,7 @@ a new contract version and an explicit migration.
 | `brand` | `field` and `on-field` form the large violet surface and its text. |
 | `modes` | Pick one complete group by `Mode::token_name()`. Use the 13 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
+| `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, spacing steps and width thresholds. Treat px as logical design units. |
 | `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
 | `motion` | Short standard duration and zero reduced duration in ms. |
@@ -29,15 +30,31 @@ theme = system["modes"]["dark-contrast"]
 button = {role: theme[role]["$value"]["hex"] for role in ("accent-fill", "on-accent", "accent")}
 touch = system["target"]["touch"]["$value"]["value"]
 assert button["accent-fill"] == "#58279C" and touch == 48
+toolbar = system["controls"]["comfortable"]["toolbar"]
+assert toolbar["visual"]["$value"]["value"] == 32
+assert toolbar["target"]["$value"]["value"] == 36
 ```
 
 ### Browser and native mapping
 
-[CSS](../web/tokens.css) exposes colour roles as `--flieder-<role>` and
-dimensions as `--flieder-<group>-<key>` in rem at a 16px reference. Targets,
-gaps and contour dimensions retain their logical minimum when root type shrinks.
-Width
-classes are available in JSON for media or container rules. Use the user's
+[Attribute CSS](../web/tokens.css) and [radio CSS](../web/tokens-radio.css)
+expose identical colour roles as `--flieder-<role>` and dimensions as
+`--flieder-<group>-<key>` in rem at a 16px reference. Choose one sheet per
+page. [Native radio buttons](../web/README.md#choose-colours-without-javascript)
+switch the second sheet without scripts.
+
+The `controls` group has a `label` token for each density. Under that
+density, `action`, `toolbar`, `text-segment`, `numeric-segment`, `search`
+and `table-row` each supply `visual` and `target`. For example, centre
+`--flieder-controls-comfortable-toolbar-visual` inside the taller
+`--flieder-controls-comfortable-toolbar-target`. Allow more room for
+wrapped or enlarged text. Apply the shared gap between independent
+controls. [Resolve density](../docs/design/density.md) independently
+of available width and appearance.
+
+Targets, visible heights, gaps and contours retain their logical minimum
+when root type shrinks. Width classes are available in JSON for media
+or container rules. Use the user's
 actual root type size. A Kotlin host can map the selected hex value through
 `android.graphics.Color.parseColor` and size the target in dp. A native
 editor must preserve system colours, host fonts and live accessibility
@@ -59,6 +76,8 @@ web body, type families and weights, spacing scale and zero-motion value.
 [The CSS mapper](palette.mjs) resolves media queries and system colours.
 [The signature renderer](../email/render.mjs) combines the plain text with
 the dark and light palettes. CI compares the JSON, CSS and both HTML
-signatures against fresh in-memory output. Update the source,
+signatures against fresh in-memory output. Regenerate the
+[offline deck](../presentations/README.md#start-a-presentation) after
+changing the embedded stylesheet. Update the source,
 regenerate all affected documents, examples and drawings, then run each
 medium's checks. Review rendered contrast separately.
