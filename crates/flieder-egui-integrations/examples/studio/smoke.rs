@@ -9,6 +9,7 @@ use flieder_egui::design::{Mode, Palette, Rgb, Theme};
 
 use crate::handbook::Handbook;
 use crate::snapshot::Snapshot;
+use crate::workspace::View;
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -39,8 +40,8 @@ impl Sample {
 
 enum Stage {
     Page,
-    Layout,
-    Capture(Snapshot),
+    Layout(View),
+    Capture(View, Snapshot),
 }
 
 pub(super) struct Capture<'report> {
@@ -81,8 +82,11 @@ impl<'report> Capture<'report> {
         self.current.theme
     }
 
-    pub(super) const fn show_page(&self) -> bool {
-        matches!(self.stage, Stage::Page)
+    pub(super) const fn view(&self) -> View {
+        match self.stage {
+            Stage::Page => View::Guide,
+            Stage::Layout(view) | Stage::Capture(view, _) => view,
+        }
     }
 
     pub(super) fn finish(&mut self, ctx: &Context, result: Result<(), String>) {
@@ -110,20 +114,28 @@ impl<'report> Capture<'report> {
                 );
                 fs::write(self.path.join(format!("{name}.txt")), record)
                     .map_err(|e| e.to_string())?;
-                self.stage = Stage::Layout;
+                self.stage = Stage::Layout(View::Overview);
             }
-            Stage::Layout => {
-                self.stage = Stage::Capture(Snapshot::request(ctx));
+            Stage::Layout(view) => {
+                self.stage = Stage::Capture(*view, Snapshot::request(ctx));
             }
-            Stage::Capture(capture) => {
-                if capture.save(&self.path.join(format!("{name}.png")))? {
-                    if let Some((next, remaining)) = self.remaining.split_first() {
-                        self.current = *next;
-                        self.remaining = remaining;
-                        self.stage = Stage::Page;
-                    } else {
-                        self.finish(ctx, Ok(()));
-                    }
+            Stage::Capture(view, capture) => {
+                let prefix = if *view == View::Controls {
+                    "controls-"
+                } else {
+                    ""
+                };
+                if !capture.save(&self.path.join(format!("{prefix}{name}.png")))? {
+                    return Ok(());
+                }
+                if *view == View::Overview {
+                    self.stage = Stage::Layout(View::Controls);
+                } else if let Some((next, remaining)) = self.remaining.split_first() {
+                    self.current = *next;
+                    self.remaining = remaining;
+                    self.stage = Stage::Page;
+                } else {
+                    self.finish(ctx, Ok(()));
                 }
             }
             Stage::Page => {}

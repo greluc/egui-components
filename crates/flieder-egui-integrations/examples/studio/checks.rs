@@ -1,7 +1,9 @@
 //! Public controls used together in the native reference host.
 
+use std::error::Error;
+
 use egui::accesskit::{Invalid, Role, Toggled};
-use egui::{Key, Modifiers, Ui, Window};
+use egui::{Key, Modifiers, Ui, Vec2, Window};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::design::{Mode, Palette, Rgb};
@@ -297,20 +299,80 @@ fn keyboard_and_pointer_switch_views_in_a_narrow_window() {
     );
 }
 
-#[test]
-fn german_controls_keep_the_draft_across_reflow() -> Result<(), flieder_egui::i18n::Error> {
-    let palette = Palette::brand(Mode::LightContrast);
-    let mut host = Harness::builder()
-        .with_size(egui::vec2(320.0, 680.0))
+fn byline(
+    mode: Mode,
+    size: Vec2,
+    scale: f32,
+) -> Result<Harness<'static, Controls>, Box<dyn Error + Send + Sync>> {
+    let palette = Palette::brand(mode);
+    Ok(Harness::builder()
+        .with_size(size)
+        .with_pixels_per_point(scale)
         .with_context_setup(appearance::install)
         .build_ui_state(
-            |ui: &mut Ui, form: &mut Controls| {
-                appearance::apply(ui.style_mut(), &palette);
-                appearance::layout(ui.style_mut(), Density::Touch, Motion::Reduced);
+            move |ui: &mut Ui, form: &mut Controls| {
+                appearance::complete(ui.style_mut(), &palette, Density::Touch, Motion::Reduced);
                 form.show(ui, &palette);
             },
             Controls::try_new()?,
-        );
+        ))
+}
+
+#[test]
+fn committed_text_size_changes_the_marker() -> Result<(), Box<dyn Error + Send + Sync>> {
+    let mut host = byline(Mode::DarkContrast, egui::vec2(320.0, 1024.0), 2.0)?;
+    let before = host.get_by_label("Sample name").rect().width();
+    host.get_by_role_and_label(Role::Slider, "Text size")
+        .focus();
+    host.run();
+    host.key_press(Key::End);
+    host.run();
+    assert!(
+        host.get_by_label("Sample name").rect().width() > before,
+        "the committed text size changes the measured marker"
+    );
+    host.get_by_label("Deutsch").click();
+    host.run();
+    host.get_by_label("Zurücksetzen").click();
+    host.run();
+    let size = host.get_by_role_and_label(Role::Slider, "Schriftgröße");
+    assert_eq!(
+        size.accesskit_node().data().value(),
+        Some("18 pt"),
+        "the same reset restores the size"
+    );
+    Ok(())
+}
+
+#[test]
+fn marker_placement_is_localised_and_reset_by_the_form() -> Result<(), Box<dyn Error + Send + Sync>>
+{
+    let mut host = byline(Mode::Dark, egui::vec2(1080.0, 760.0), 1.5)?;
+    host.get_by_role_and_label(Role::Slider, "Horizontal position")
+        .set_value_accesskit(0.75);
+    host.run();
+    host.get_by_label("Deutsch").click();
+    host.run();
+    let horizontal = host.get_by_role_and_label(Role::Slider, "Horizontale Position");
+    assert_eq!(
+        horizontal.accesskit_node().data().value(),
+        Some("75 %"),
+        "language change retains the committed coordinate"
+    );
+    host.get_by_label("Zurücksetzen").click();
+    host.run();
+    let restored = host.get_by_role_and_label(Role::Slider, "Horizontale Position");
+    assert_eq!(
+        restored.accesskit_node().data().value(),
+        Some("50 %"),
+        "the host chooses the reset position"
+    );
+    Ok(())
+}
+
+#[test]
+fn german_controls_keep_the_draft_across_reflow() -> Result<(), Box<dyn Error + Send + Sync>> {
+    let mut host = byline(Mode::LightContrast, egui::vec2(320.0, 680.0), 1.0)?;
     host.get_by_label("Deutsch").click();
     host.run();
     let disabled = host.get_by_label("Übernehmen");

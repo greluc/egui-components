@@ -139,11 +139,7 @@ impl App for Studio<'_> {
         if let Some(check) = &self.capture {
             self.preference = Preference::Fixed(check.mode());
             self.themes.select(check.theme());
-            self.view = if check.show_page() {
-                View::Guide
-            } else {
-                View::Overview
-            };
+            self.view = check.view();
             ctx.send_viewport_cmd(ViewportCommand::Visible(false));
             ctx.send_viewport_cmd(ViewportCommand::RequestPaintWhileHidden);
         }

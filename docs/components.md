@@ -111,6 +111,8 @@ and ensure at least one usable task target fits after the readouts.
 
 Use [input controls](design/inputs.md) for composition, read-only selection,
 mixed state, radio and combo choices, numeric entry and sliders.
+For a movable marker or a slider with a separate final decision see
+[position previews and reversible sliders](design/inputs.md#position-previews-and-reversible-sliders).
 See [long values and keyboard search](design/choice-popup.md) for combo boxes.
 
 Give `Field::new` an ID, a visible label and one native editor. Call
