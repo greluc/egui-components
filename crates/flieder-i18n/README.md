@@ -5,4 +5,40 @@ Load one catalogue per language with `Catalogue::try_new`. Configure a fallback
 catalogue and host formatting through `Catalogue::try_new_with_options`.
 The [integration guide](https://github.com/greluc/flieder/blob/v0.2.0/docs/hosting.md) describes the language rules.
 
+## Files and corrections
+
+Pass the locale and trusted paths explicitly. Each successful load produces a
+single concurrently readable bundle per language. Keep the active catalogue
+until the replacement passes the application's own checks.
+
+```rust
+use flieder_i18n::{Builtins, Catalogue, Options, SharedLabels};
+
+let labels = Catalogue::loader("fr", Options::default())?
+    .file("fr.ftl")?
+    .correction("local-fixes.ftl")?
+    .finish()?;
+let original = labels.location("heading");
+# Ok::<(), flieder_i18n::Error>(())
+```
+
+Ordinary files reject duplicate definitions. A correction replaces a whole
+message including its attributes, or a whole term. References within the
+same language see the replacement. Use `source(name, text)` when the host
+already has the bytes as UTF-8. Prefer `Options::fallback` for another
+locale. Only missing values and attributes consult that chain. A formatting
+error returns no partial text. Use a reviewed application fallback for
+protected terms.
+
+Choose `builtins(Builtins::None)` to omit NUMBER. Register approved
+functions with `function`. Independently, `shared_labels(SharedLabels::Separate)`
+keeps `label(Message::Apply)` outside the product's message namespace.
+Apply the intended policy to each language in the chain. The existing
+constructors retain their integrated labels and built-ins.
+
+Named resources accept up to 64 files of 512 KiB, 20,000 entries of 8 KiB,
+16 nested expressions or calls, 64 KiB of formatted text and eight fallback
+languages. See `sources` for the public limits. File errors include the path
+and one-based line. Use `location` when reporting a format error.
+
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

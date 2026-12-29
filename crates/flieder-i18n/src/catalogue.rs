@@ -1,26 +1,24 @@
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
 
 use fluent_bundle::FluentResource;
 use fluent_bundle::concurrent::FluentBundle;
 use unic_langid::LanguageIdentifier;
 
-use crate::{Error, FluentArgs, FluentError, Message, Options};
+use crate::sources::{self, Sources};
+use crate::{Error, FluentArgs, Loader, Message, Options, SharedLabels};
 
 type Bundle = FluentBundle<FluentResource>;
-
-fn add(bundle: &mut Bundle, source: String) -> Result<(), Error> {
-    let resource = FluentResource::try_new(source).map_err(|(_, errors)| {
-        Error::Resource(errors.into_iter().map(FluentError::from).collect())
-    })?;
-    bundle.add_resource(resource).map_err(Error::Resource)
-}
 
 /// A thread-safe snapshot with preformatted control labels.
 pub struct Catalogue {
     bundle: Bundle,
     labels: HashMap<Message, String>,
     fallback: Option<Box<Self>>,
+    sources: Sources,
+    shared: SharedLabels,
+    injected: HashSet<&'static str>,
 }
 
 impl Catalogue {
@@ -44,10 +42,37 @@ impl Catalogue {
         sources: impl IntoIterator<Item = &'source str>,
         options: Options,
     ) -> Result<Self, Error> {
-        let locale = tag
-            .parse::<LanguageIdentifier>()
-            .map_err(|_| Error::Locale(tag.to_owned()))?;
-        let inherited = options.fallback.as_ref().filter(|base| {
+        let mut loader = Self::loader(tag, options)?;
+        for source in sources {
+            loader.add(source.to_owned())?;
+        }
+        loader.finish()
+    }
+
+    /// Starts a candidate language pack with configurable functions and shared labels.
+    ///
+    /// # Errors
+    /// Rejects an invalid language identifier.
+    pub fn loader(tag: &str, options: Options) -> Result<Loader, Error> {
+        Loader::new(tag, options)
+    }
+
+    pub(crate) fn assemble(
+        mut bundle: Bundle,
+        locale: &LanguageIdentifier,
+        fallback: Option<Self>,
+        shared: SharedLabels,
+        sources: Sources,
+    ) -> Result<Self, Error> {
+        if !sources.is_empty()
+            && std::iter::successors(fallback.as_ref(), |item| item.fallback.as_deref())
+                .nth(sources::FALLBACKS)
+                .is_some()
+        {
+            return Err(Error::Limit("fallback languages"));
+        }
+        let tag = locale.to_string();
+        let inherited = fallback.as_ref().filter(|base| {
             let same_language = base
                 .bundle
                 .locales
@@ -55,42 +80,59 @@ impl Catalogue {
                 .is_some_and(|id| id.language == locale.language);
             same_language || !matches!(locale.language.as_str(), "de" | "en")
         });
-        let mut bundle = Bundle::new_concurrent(vec![locale]);
-        bundle.set_use_isolating(options.isolate);
-        bundle.set_formatter(options.formatter);
-        bundle
-            .add_builtins()
-            .map_err(|error| Error::Resource(vec![error]))?;
-        for source in sources {
-            add(&mut bundle, source.to_owned())?;
-        }
+        let mut labels = HashMap::with_capacity(Message::ALL.len());
         let mut missing = String::new();
+        let mut injected = HashSet::new();
         for &key in Message::ALL {
-            if !bundle.has_message(key.id()) {
+            if shared == SharedLabels::Separate {
+                let text =
+                    inherited.map_or_else(|| key.resolve(&tag, None), |base| base.label(key));
+                labels.insert(key, text.to_owned());
+            } else if !bundle.has_message(key.id()) {
+                injected.insert(key.id());
                 if let Some(base) = inherited {
                     missing.push_str(&crate::literal(key, base.label(key)));
                 } else {
-                    missing.push_str(key.fluent_entry(tag));
+                    missing.push_str(key.fluent_entry(&tag));
                 }
             }
         }
         if !missing.is_empty() {
-            add(&mut bundle, missing)?;
+            Loader::insert(&mut bundle, missing)?;
         }
         let mut catalogue = Self {
             bundle,
-            labels: HashMap::with_capacity(Message::ALL.len()),
+            labels,
             fallback: None,
+            sources,
+            shared,
+            injected,
         };
-        for &key in Message::ALL {
-            let text = catalogue.format(key.id(), None)?;
-            if text.trim().is_empty() {
-                return Err(Error::Blank(key));
+        if shared == SharedLabels::Integrated {
+            for &key in Message::ALL {
+                let text = catalogue.format(key.id(), None).map_err(|error| {
+                    if let Some((path, line)) = catalogue.location(key.id()) {
+                        error.at(path, line)
+                    } else {
+                        error
+                    }
+                })?;
+                if text.trim().is_empty() {
+                    return Err(Error::Blank(key));
+                }
+                catalogue.labels.insert(key, text.into_owned());
             }
-            catalogue.labels.insert(key, text.into_owned());
         }
-        catalogue.fallback = options.fallback.map(Box::new);
+        catalogue.fallback = fallback.map(Box::new);
         Ok(catalogue)
+    }
+
+    /// Returns the defining file and one-based line for a named product entry.
+    #[must_use]
+    pub fn location(&self, id: &str) -> Option<(&Path, usize)> {
+        self.sources
+            .location(id)
+            .or_else(|| self.fallback.as_ref()?.location(id))
     }
 
     /// Returns a cached shared label without parsing or allocating during a frame.
@@ -106,7 +148,7 @@ impl Catalogue {
     /// # Errors
     /// Reports absent values and formatting errors without returning partial text.
     pub fn format(&self, id: &str, args: Option<&FluentArgs<'_>>) -> Result<Cow<'_, str>, Error> {
-        self.render(id, None, args)
+        self.render(id, None, args, self.shared)
     }
 
     /// Formats an attribute such as a tooltip or an accessible name.
@@ -119,7 +161,7 @@ impl Catalogue {
         name: &str,
         args: Option<&FluentArgs<'_>>,
     ) -> Result<Cow<'_, str>, Error> {
-        self.render(id, Some(name), args)
+        self.render(id, Some(name), args, self.shared)
     }
 
     fn render(
@@ -127,6 +169,7 @@ impl Catalogue {
         id: &str,
         attribute: Option<&str>,
         args: Option<&FluentArgs<'_>>,
+        shared: SharedLabels,
     ) -> Result<Cow<'_, str>, Error> {
         let pattern = self.bundle.get_message(id).and_then(|message| {
             attribute.map_or_else(
@@ -134,9 +177,15 @@ impl Catalogue {
                 |name| message.get_attribute(name).map(|a| a.value()),
             )
         });
-        let Some(pattern) = pattern else {
+        let visible = shared == SharedLabels::Integrated && self.shared == SharedLabels::Integrated;
+        let Some(pattern) = pattern.filter(|_| visible || !self.injected.contains(id)) else {
             if let Some(other) = &self.fallback {
-                return other.render(id, attribute, args);
+                let next = if visible {
+                    shared
+                } else {
+                    SharedLabels::Separate
+                };
+                return other.render(id, attribute, args, next);
             }
             return Err(Error::Missing {
                 id: id.to_owned(),
@@ -145,6 +194,12 @@ impl Catalogue {
         };
         let mut errors = Vec::new();
         let value = self.bundle.format_pattern(pattern, args, &mut errors);
+        if !self.sources.is_empty() && value.len() > sources::TEXT_BYTES {
+            return Err(Error::Limit("rendered text"));
+        }
+        if !self.sources.is_empty() && errors.is_empty() && value.trim().is_empty() {
+            return Err(Error::Empty(id.to_owned()));
+        }
         if errors.is_empty() {
             Ok(value)
         } else {
