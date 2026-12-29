@@ -1,11 +1,32 @@
 use egui::accesskit::Role;
-use egui::{AsIdSalt, Frame, Response, ScrollArea, Ui, UiBuilder, UiStackInfo};
+use egui::{AsIdSalt, Frame, Id, Response, ScrollArea, Ui, UiBuilder, UiStackInfo};
 use flieder_design::ControlRole;
 
 use super::decision::Kind;
 use super::pass::{FORM, Input};
 use super::{Choice, FormPass, Outcome, sheet};
 use crate::ControlLayout;
+
+/// A stable form identity and the focus target to restore on closing.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct FormAnchor {
+    pub(super) id: Id,
+    pub(super) return_focus: Id,
+}
+
+impl FormAnchor {
+    /// Associates the form with a persistent target in the parent window.
+    #[must_use]
+    pub const fn new(id: Id, return_focus: Id) -> Self {
+        Self { id, return_focus }
+    }
+}
+
+impl From<&Response> for FormAnchor {
+    fn from(response: &Response) -> Self {
+        Self::new(response.id, response.id)
+    }
+}
 
 /// Shows a scrollable form with a separate action area and a safe default.
 ///
@@ -15,6 +36,27 @@ use crate::ControlLayout;
 pub fn form<K: Copy + AsIdSalt>(
     parent: &Ui,
     opener: &Response,
+    open: bool,
+    title: &str,
+    choices: &[Choice<'_, K>],
+    draw_and_validate: impl FnOnce(&mut Ui) -> bool,
+) -> Outcome<K> {
+    form_at(
+        parent,
+        opener.into(),
+        open,
+        title,
+        choices,
+        draw_and_validate,
+    )
+}
+
+/// Shows a form launched by a transient menu item or shortcut.
+/// Keep calling with the same anchor when closed to restore focus.
+#[must_use]
+pub fn form_at<K: Copy + AsIdSalt>(
+    parent: &Ui,
+    opener: FormAnchor,
     open: bool,
     title: &str,
     choices: &[Choice<'_, K>],

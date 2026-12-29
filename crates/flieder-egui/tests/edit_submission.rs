@@ -1,6 +1,7 @@
 //! Explicit submission and delayed validation in a host-managed form.
 use egui::{Event, Id, ImeEvent, Key, Modifiers};
 use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
 use flieder_egui::inputs::{Edit, EditEvent};
 
 #[test]
@@ -85,6 +86,15 @@ fn only_an_explicit_enter_submits() {
     host.key_up(Key::Enter);
     host.run();
     host.key_press(Key::Tab);
+    host.run();
+    host.key_press_modifiers(Modifiers::SHIFT, Key::Tab);
+    host.run();
+    host.event(Event::Text("x".into()));
+    host.run();
+    host.get_by_label("Next").click();
+    host.run();
+    assert_eq!(host.state().submits, 2, "outside click does not submit");
+    host.get_by_label("Item").click();
     host.run();
     host.state_mut().disabled = true;
     host.run();

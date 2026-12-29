@@ -78,6 +78,9 @@ impl<'copy> Setting<'copy> {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
             let layout = ControlLayout::new(ui, ControlRole::Action);
             let response = draw(ui, layout);
+            if response.enabled() && response.clicked() {
+                response.request_focus();
+            }
             ui.ctx()
                 .accesskit_node_builder(response.id, |node| node.set_toggled(state));
             ViewTheme::paint_input(ui, &response);

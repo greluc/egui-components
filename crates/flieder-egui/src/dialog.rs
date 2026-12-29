@@ -6,7 +6,7 @@ mod pass;
 mod sheet;
 
 pub use decision::{Choice, Outcome, decide};
-pub use form::form;
+pub use form::{FormAnchor, form, form_at};
 pub use sheet::preview;
 
 #[derive(Clone, Copy, Default)]
