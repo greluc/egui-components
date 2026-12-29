@@ -1,6 +1,6 @@
 use std::{fmt, io};
 
-use crate::{ContrastError, Mode};
+use crate::{ContrastError, Mode, ThemeDocumentError};
 
 /// Reason a theme candidate could not be activated.
 #[derive(Debug)]
@@ -8,12 +8,14 @@ use crate::{ContrastError, Mode};
 pub enum ThemeFileError {
     /// Reading the requested path failed.
     Io(io::Error),
-    /// The file exceeded 64 KiB.
+    /// The file exceeded its schema's byte budget.
     TooLarge,
     /// The file contained invalid UTF-8.
     Encoding,
     /// A TOML parse error including its source location.
     Syntax(toml::de::Error),
+    /// A portable document failed structural or extension validation.
+    Document(ThemeDocumentError),
     /// The version is missing or unsupported.
     Schema,
     /// A required, unknown or invalid key.
@@ -37,10 +39,11 @@ impl fmt::Display for ThemeFileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Io(error) => error.fmt(f),
-            Self::TooLarge => f.write_str("Theme exceeds 64 KiB"),
+            Self::TooLarge => f.write_str("Theme exceeds the size limit for its schema"),
+            Self::Document(error) => error.fmt(f),
             Self::Encoding => f.write_str("Invalid UTF-8"),
             Self::Syntax(error) => error.fmt(f),
-            Self::Schema => f.write_str("Expected theme schema 1"),
+            Self::Schema => f.write_str("Expected theme schema 1 or 2"),
             Self::Field(key) => write!(f, "Invalid theme field {key}"),
             Self::Contrast { mode, error } => write!(f, "{} {error}", mode.token_name()),
         }
@@ -51,6 +54,7 @@ impl std::error::Error for ThemeFileError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Io(error) => Some(error),
+            Self::Document(error) => Some(error),
             Self::Syntax(error) => Some(error),
             Self::Contrast { error, .. } => Some(error),
             Self::TooLarge | Self::Encoding | Self::Schema | Self::Field(_) => None,

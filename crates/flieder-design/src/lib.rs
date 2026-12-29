@@ -16,6 +16,8 @@ mod surfaces;
 mod symbol_ink;
 mod theme;
 #[cfg(feature = "theme-file")]
+pub mod theme_document;
+#[cfg(feature = "theme-file")]
 mod theme_file;
 #[cfg(feature = "theme-file")]
 mod theme_file_error;
@@ -35,6 +37,10 @@ pub use rgb::Rgb;
 pub use surfaces::Surfaces;
 pub use symbol_ink::SymbolInk;
 pub use theme::Theme;
+#[cfg(feature = "theme-file")]
+pub use theme_document::{
+    ThemeDocument, ThemeDocumentError, ThemeExtension, ThemeRegistry, ThemeRole,
+};
 #[cfg(feature = "theme-file")]
 pub use theme_file::ThemeFile;
 #[cfg(feature = "theme-file")]

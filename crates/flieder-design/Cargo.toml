@@ -15,7 +15,7 @@ all-features = true
 theme-file = ["dep:toml"]
 
 [dependencies]
-toml = { version = "=1.2.3", optional = true, default-features = false, features = ["std", "parse", "serde"] }
+toml = { version = "=1.2.3", optional = true, default-features = false, features = ["std", "parse", "serde", "display"] }
 
 [lints]
 workspace = true
