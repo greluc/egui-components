@@ -1,0 +1,108 @@
+use egui::accesskit::Role;
+use egui::{ScrollArea, Ui, Vec2};
+
+use super::Item;
+use super::tile::Tile;
+use crate::ControlLayout;
+
+pub(super) fn reveal(ui: &Ui, title: egui::Rect) {
+    let clip = ui.clip_rect();
+    let tolerance = 0.5 / ui.ctx().pixels_per_point();
+    let clipped =
+        title.left() < clip.left() - tolerance || title.right() > clip.right() + tolerance;
+    if clipped && (title.width() <= clip.width() || !clip.intersects(title)) {
+        ui.scroll_to_rect(title, Some(egui::Align::Center));
+    }
+}
+
+/// Logical space shared by a menu bar, fixed controls and a scrollable task.
+#[derive(Clone, Copy, Debug)]
+pub struct MenuSpace {
+    /// Width and height after zoom and window insets, including the menu.
+    pub available: Vec2,
+    /// Height reserved for fixed controls, status and their surrounding gaps.
+    pub fixed_height: f32,
+    /// Height to leave for work, at least one full control target.
+    pub content_height: f32,
+}
+
+pub(super) struct Button {
+    pub tile: Tile,
+    pub offset: Vec2,
+    width: f32,
+}
+
+pub(super) struct Strip {
+    pub buttons: Vec<Button>,
+    pub size: Vec2,
+    pub layout: ControlLayout,
+    pub role: Role,
+}
+
+impl Strip {
+    pub(super) fn measure<K>(ui: &Ui, items: &[Item<'_, K>], role: Role) -> Self {
+        let layout = ControlLayout::new(ui, flieder_design::ControlRole::Toolbar);
+        let buttons = items
+            .iter()
+            .map(|item| {
+                let tile = Tile::button(ui, &layout, item, role);
+                let mut width = tile.size.x;
+                if item.close.is_some() {
+                    width += layout.size.gap + layout.minimum.x;
+                }
+                Button {
+                    tile,
+                    width,
+                    offset: Vec2::ZERO,
+                }
+            })
+            .collect();
+        Self {
+            buttons,
+            size: Vec2::ZERO,
+            layout,
+            role,
+        }
+    }
+
+    pub(super) fn arrange(&mut self, width: f32) {
+        let gap = self.layout.size.gap;
+        let mut cursor = Vec2::ZERO;
+        self.size = Vec2::ZERO;
+        for button in &mut self.buttons {
+            if cursor.x > 0.0 && cursor.x + button.width > width {
+                cursor = egui::vec2(0.0, self.size.y + gap);
+            }
+            button.offset = cursor;
+            self.size.x = self.size.x.max(cursor.x + button.width);
+            self.size.y = self.size.y.max(cursor.y + button.tile.size.y);
+            cursor.x += button.width + gap;
+        }
+    }
+
+    pub(super) fn responsive<R>(
+        mut self,
+        ui: &mut Ui,
+        id: egui::Id,
+        space: MenuSpace,
+        draw: impl FnOnce(&mut Ui, Self) -> R,
+    ) -> R {
+        let width = space.available.x.min(ui.available_width()).max(0.0);
+        let budget = space.available.y.min(ui.available_height())
+            - space.fixed_height.max(0.0)
+            - space.content_height.max(self.layout.minimum.y)
+            - ui.spacing().item_spacing.y;
+        self.arrange(width);
+        if self.size.x <= width && (self.size.y <= budget || self.size.y <= self.layout.minimum.y) {
+            return draw(ui, self);
+        }
+        self.arrange(f32::INFINITY);
+        ScrollArea::horizontal()
+            .id_salt(id.with("titles"))
+            .min_scrolled_width(0.0)
+            .max_width(width)
+            .animated(false)
+            .show(ui, |ui| draw(ui, self))
+            .inner
+    }
+}

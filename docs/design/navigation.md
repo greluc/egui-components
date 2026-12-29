@@ -49,6 +49,49 @@ The trigger elides long names to keep its arrow visible. It exposes the full
 current name as its accessible value. Returning
 to a wider layout restores the corresponding keyboard target.
 
+## Leave a complete work target visible
+
+Use `Bar::responsive_menu_bar` for in-window menus that must keep every
+title in view or within horizontal reach. Pass the area after insets,
+the combined height of fixed controls and status, and the minimum height
+of the next task. Include gaps within the fixed area. The bar accounts
+for the gap after its last row and the measured control height.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item, MenuSpace};
+
+fn menu(ui: &mut Ui, items: &[Item<'_, u8>], title: &str,
+        fixed: f32, first_target: f32) -> Option<Event<u8>> {
+    let space = MenuSpace {
+        available: ui.available_size(),
+        fixed_height: fixed,
+        content_height: first_target,
+    };
+    Bar::new(Id::unique("window.menu"), title, items).responsive_menu_bar(ui, space)
+}
+```
+
+Whole titles wrap in order while all rows fit the budget. Otherwise one
+scrollable row keeps the same names, font, targets and IDs. A single
+title wider than the viewport can be panned. Keep at least one row,
+the reserved area and one complete task target available in the window.
+The host owns the native macOS menu and independent protected actions.
+
+Up opens at the last enabled entry. Down opens at the first. Left and
+Right cycle the open top-level menus. Nested menus take precedence.
+Moving the pointer across titles switches an open menu. Escape backs
+out one level. Tab and Shift+Tab leave the active menu and restore the
+invoker. Keep dispatch and global key registration in the application.
+
+The [small-window tests](../../crates/flieder-egui/tests/responsive_menu.rs)
+use the German and English title sequences from Spurwerk #396 and #397.
+They check the visible part of a 48-point task in a scrolling workspace,
+12-point gaps, all four modes, 400 × 300 logical points at two pixels per
+point, text up to 300%, fractional widths and resizing with a menu open.
+They include synthetic touch, mouse, keyboard and AccessKit input.
+The default `menu_bar`, tab and toolbar overflow trigger remains available.
+
 ## Commands and keys
 
 Pass the same command keys to `Bar::menu_bar`, `Bar::toolbar` and

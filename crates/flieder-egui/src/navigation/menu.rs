@@ -14,6 +14,7 @@ use crate::{ControlLayout, ViewTheme};
 pub(super) struct Menu {
     pub(super) open: Option<Id>,
     pub(super) collapsed: Option<Id>,
+    pub(super) title_extent: Option<egui::Vec2>,
     trail: Vec<Id>,
     pending: Option<Id>,
     restore: Option<Id>,
@@ -37,7 +38,7 @@ impl Menu {
         self.trail.clear();
     }
 
-    pub(super) fn context(&mut self, ui: &Ui, opener: &Response, start: Option<Id>) {
+    pub(super) fn context_position(ui: &Ui, opener: &Response) -> Option<Pos2> {
         ui.ctx()
             .accesskit_node_builder(opener.id, |node| node.add_action(Action::ShowContextMenu));
         let keyboard = opener.has_focus()
@@ -45,15 +46,18 @@ impl Menu {
                 || ui.input_mut(|input| input.consume_key(Modifiers::SHIFT, Key::F10)));
         let access = ui
             .input(|input| input.has_accesskit_action_request(opener.id, Action::ShowContextMenu));
-        if opener.secondary_clicked() || keyboard || access {
-            self.dismiss();
-            self.toggle(opener.id, start);
-            self.context = Some(
-                opener
-                    .interact_pointer_pos()
-                    .unwrap_or_else(|| opener.rect.left_bottom()),
-            );
-        }
+        (opener.secondary_clicked() || keyboard || access).then(|| {
+            opener
+                .interact_pointer_pos()
+                .unwrap_or_else(|| opener.rect.left_bottom())
+        })
+    }
+
+    pub(super) fn open_context(&mut self, opener: Id, start: Option<Id>, position: Pos2) {
+        self.dismiss();
+        self.open = Some(opener);
+        self.pending = start;
+        self.context = Some(position);
     }
 
     pub(super) fn toggle(&mut self, opener: Id, focus: Option<Id>) {
@@ -65,14 +69,26 @@ impl Menu {
         }
     }
 
-    pub(super) fn keys<K: Copy + Eq + AsIdSalt>(&mut self, ui: &Ui, bar: &Bar<'_, K>) {
+    pub(super) fn keys<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        ui: &Ui,
+        bar: &Bar<'_, K>,
+        responsive: bool,
+    ) {
         let stop = bar.stop(ui, None);
         let on_bar = ui.memory(|mem| {
             let active = |id| mem.has_focus(id) || mem.had_focus_last_frame(id);
             stop.is_some_and(active) || active(bar.id.with("overflow"))
         });
         let toggle = self.alt.enters_bar(ui);
-        if (toggle && (on_bar || self.open.is_some()))
+        let leave = responsive
+            && (on_bar || self.open.is_some())
+            && ui.input_mut(|input| {
+                input.consume_key(Modifiers::NONE, Key::Tab)
+                    || input.consume_key(Modifiers::SHIFT, Key::Tab)
+            });
+        if leave
+            || (toggle && (on_bar || self.open.is_some()))
             || (self.open.is_none() && on_bar && keyboard::take(ui, Key::Escape))
         {
             self.dismiss();
@@ -84,6 +100,67 @@ impl Menu {
         } else if toggle && let Some(stop) = stop {
             self.restore = ui.memory(Memory::focused);
             keyboard::focus(ui, stop);
+        } else if responsive
+            && self.trail.is_empty()
+            && let Some(open) = self.open
+        {
+            self.switch_title(ui, bar, open);
+        }
+    }
+
+    fn switch_title<K: Copy + Eq + AsIdSalt>(&mut self, ui: &Ui, bar: &Bar<'_, K>, open: Id) {
+        let Some(index) = bar
+            .items
+            .iter()
+            .position(|i| item::id(bar.id, i.key) == open)
+        else {
+            return;
+        };
+        let child = ui
+            .memory(Memory::focused)
+            .and_then(|id| bar.submenu(open)?.submenu(id));
+        let forward = if keyboard::take(ui, Key::ArrowLeft) {
+            false
+        } else if child.is_none() && keyboard::take(ui, Key::ArrowRight) {
+            true
+        } else {
+            return;
+        };
+        if let Some(next) = keyboard::neighbour(bar.items, index, forward, |i| {
+            i.enabled && matches!(i.kind, item::Kind::Submenu(_))
+        }) && let Some(next) = next.child(item::id(bar.id, next.key))
+            && next.id != open
+        {
+            self.toggle(next.id, next.stop(ui, None));
+        }
+    }
+
+    pub(super) fn title<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        ui: &Ui,
+        response: &Response,
+        children: &Bar<'_, K>,
+        activated: bool,
+        responsive: bool,
+    ) {
+        let hover = responsive
+            && self.open.is_some_and(|id| id != response.id)
+            && response.hovered()
+            && ui.input(|input| {
+                !input.any_touches()
+                    && input
+                        .events
+                        .iter()
+                        .any(|e| matches!(e, egui::Event::PointerMoved(_)))
+            });
+        if activated || hover || (response.has_focus() && keyboard::take(ui, Key::ArrowDown)) {
+            self.toggle(response.id, children.stop(ui, None));
+        } else if responsive && response.has_focus() && keyboard::take(ui, Key::ArrowUp) {
+            let last = children.items.iter().rfind(|entry| entry.enabled);
+            self.toggle(
+                response.id,
+                last.map(|entry| item::id(children.id, entry.key)),
+            );
         }
     }
 

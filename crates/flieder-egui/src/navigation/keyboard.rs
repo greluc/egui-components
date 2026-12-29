@@ -127,21 +127,11 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     } else {
         (Key::ArrowRight, Key::ArrowLeft)
     };
+    let enabled = |item: &Item<'_, K>| item.enabled;
     let next = if take(ui, forward) {
-        items
-            .iter()
-            .cycle()
-            .skip(index + 1)
-            .take(items.len())
-            .find(|i| i.enabled)
+        neighbour(items, index, true, enabled)
     } else if take(ui, backward) {
-        items
-            .iter()
-            .rev()
-            .cycle()
-            .skip(items.len() - index)
-            .take(items.len())
-            .find(|i| i.enabled)
+        neighbour(items, index, false, enabled)
     } else if take(ui, Key::Home) {
         items.iter().find(|i| i.enabled)
     } else if take(ui, Key::End) {
@@ -152,4 +142,28 @@ pub(super) fn navigate<K: AsIdSalt + Copy>(
     let target = item::id(id, next.key);
     focus(ui, target);
     Some(target)
+}
+
+pub(super) fn neighbour<'a, 'b, K>(
+    items: &'a [Item<'b, K>],
+    index: usize,
+    forward: bool,
+    eligible: impl Fn(&Item<'b, K>) -> bool,
+) -> Option<&'a Item<'b, K>> {
+    if forward {
+        items
+            .iter()
+            .cycle()
+            .skip(index + 1)
+            .take(items.len())
+            .find(|item| eligible(item))
+    } else {
+        items
+            .iter()
+            .rev()
+            .cycle()
+            .skip(items.len() - index)
+            .take(items.len())
+            .find(|item| eligible(item))
+    }
 }
