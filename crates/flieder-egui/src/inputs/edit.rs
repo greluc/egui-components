@@ -1,7 +1,11 @@
 use egui::accesskit::{Action, ActionData};
-use egui::{Align2, Event, Id, ImeEvent, Key, Modifiers, Response, TextBuffer, TextEdit, Ui};
+use egui::{
+    Align2, Event, Id, ImeEvent, Key, KeyboardShortcut, Modifiers, Response, TextBuffer, TextEdit,
+    Ui,
+};
 use flieder_design::ControlRole;
 
+use crate::dialog::FormPass;
 use crate::{ControlLayout, Field};
 
 /// An explicit decision about the current draft.
@@ -10,7 +14,7 @@ use crate::{ControlLayout, Field};
 pub enum EditEvent {
     /// Validate the changed draft on Enter or when leaving the field.
     Commit,
-    /// Escape restored the supplied value.
+    /// Cancellation restored the supplied value.
     Revert,
 }
 
@@ -58,7 +62,7 @@ impl<'label> Edit<'label> {
     /// Returns a host decision only for a changed draft or a cancellation.
     #[must_use]
     pub fn show(self, ui: &mut Ui, draft: &mut String, saved: &str) -> Option<EditEvent> {
-        let response = self.draw(ui, draft, Align2::LEFT_CENTER);
+        let response = self.draw(ui, draft, Align2::LEFT_CENTER, "");
         let event = decision(ui, &response, self.rows.is_none(), draft != saved);
         if event == Some(EditEvent::Revert) {
             saved.clone_into(draft);
@@ -69,16 +73,23 @@ impl<'label> Edit<'label> {
 
     /// Shows selectable text with no value-changing actions.
     pub fn read_only(self, ui: &mut Ui, mut value: &str) -> Response {
-        self.draw(ui, &mut value, Align2::LEFT_CENTER)
+        self.draw(ui, &mut value, Align2::LEFT_CENTER, "")
     }
 
-    pub(super) fn draw(self, ui: &mut Ui, draft: &mut dyn TextBuffer, align: Align2) -> Response {
+    pub(super) fn draw(
+        self,
+        ui: &mut Ui,
+        draft: &mut dyn TextBuffer,
+        align: Align2,
+        placeholder: &str,
+    ) -> Response {
         let metrics = ControlLayout::new(ui, ControlRole::Search);
         let editor = match self.rows {
             None => TextEdit::singleline(draft).return_key(None).align(align),
             Some(rows) => TextEdit::multiline(draft).desired_rows(rows),
         }
         .id(self.id.with("editor"))
+        .hint_text(placeholder)
         .interactive(ui.is_enabled())
         .desired_width(f32::INFINITY)
         .font(metrics.font)
@@ -111,20 +122,28 @@ pub(super) fn decision(
     if !(response.has_focus() || response.lost_focus()) {
         return None;
     }
-    let composing = composing(ui, response.id);
-    let cancel = ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape));
-    let accept = ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter)) && single;
+    let preedit = response.id.with("preedit");
+    let composing = composing(ui, response.id, preedit);
+    let cancel = (changed || composing) && crate::Action::take_cancel(ui);
+    let accept =
+        crate::Action::take_shortcut(ui, KeyboardShortcut::new(Modifiers::NONE, Key::Enter))
+            && single;
+    if cancel {
+        ui.data_mut(|data| data.remove::<bool>(preedit));
+        response.request_focus();
+        return Some(EditEvent::Revert);
+    }
     if composing {
+        FormPass::block(ui);
         return None;
     }
-    if cancel {
-        return Some(EditEvent::Revert);
+    if accept {
+        FormPass::submit(ui);
     }
     (changed && (accept || response.lost_focus())).then_some(EditEvent::Commit)
 }
 
-fn composing(ui: &Ui, id: Id) -> bool {
-    let key = id.with("preedit");
+fn composing(ui: &Ui, id: Id, key: Id) -> bool {
     let mut active = ui
         .data_mut(|data| data.get_temp::<bool>(key))
         .unwrap_or_default();

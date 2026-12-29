@@ -1,4 +1,4 @@
-use egui::{AsIdSalt, Frame, Response, ScrollArea, Ui};
+use egui::{AsIdSalt, Frame, Id, Response, ScrollArea, Ui};
 use flieder_design::Palette;
 
 use super::sheet;
@@ -16,7 +16,7 @@ pub enum Outcome<K> {
 }
 
 #[derive(Clone, Copy, Debug)]
-enum Kind<'a> {
+pub(super) enum Kind<'a> {
     Standard,
     Primary(&'a Palette),
     Destructive,
@@ -26,9 +26,9 @@ enum Kind<'a> {
 /// An independently identified action in a decision dialog.
 #[derive(Clone, Copy, Debug)]
 pub struct Choice<'a, K> {
-    key: K,
-    label: &'a str,
-    kind: Kind<'a>,
+    pub(super) key: K,
+    pub(super) label: &'a str,
+    pub(super) kind: Kind<'a>,
 }
 
 impl<'a, K: Copy> Choice<'a, K> {
@@ -71,6 +71,14 @@ impl<'a, K: Copy> Choice<'a, K> {
             kind: Kind::Cancel,
         }
     }
+
+    pub(super) const fn action(self, id: Id) -> Action<'a> {
+        match self.kind {
+            Kind::Primary(palette) => Action::primary(id, self.label, palette),
+            Kind::Destructive => Action::destructive(id, self.label),
+            Kind::Cancel | Kind::Standard => Action::new(id, self.label),
+        }
+    }
 }
 
 /// Shows a scrollable decision with initial focus on a safe primary or cancel button.
@@ -94,41 +102,41 @@ pub fn decide<K: Copy + AsIdSalt>(
                 .iter()
                 .position(|choice| matches!(choice.kind, Kind::Cancel))
         });
-    sheet::show(parent, opener, open, title, |ui, active, height| {
-        ScrollArea::vertical()
-            .min_scrolled_height(1.0)
-            .max_height(height)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                Frame::new()
-                    .inner_margin(6)
-                    .show(ui, |ui| {
-                        ui.heading(title);
-                        let mut picked = None;
-                        for (index, choice) in choices.iter().enumerate() {
-                            let id = opener.id.with(choice.key);
-                            let action = match choice.kind {
-                                Kind::Primary(palette) => {
-                                    Action::primary(id, choice.label, palette)
+    sheet::show(
+        parent,
+        opener,
+        open,
+        title,
+        sheet::Kind::Preview,
+        |ui, active, height| {
+            ScrollArea::vertical()
+                .min_scrolled_height(1.0)
+                .max_height(height)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    Frame::new()
+                        .inner_margin(sheet::CONTENT_MARGIN)
+                        .show(ui, |ui| {
+                            ui.heading(title);
+                            let mut picked = None;
+                            for (index, choice) in choices.iter().enumerate() {
+                                let id = opener.id.with(choice.key);
+                                let button = ui.add(choice.action(id));
+                                if !active && Some(index) == safe {
+                                    button.request_focus();
                                 }
-                                Kind::Destructive => Action::destructive(id, choice.label),
-                                Kind::Cancel | Kind::Standard => Action::new(id, choice.label),
-                            };
-                            let button = ui.add(action);
-                            if !active && Some(index) == safe {
-                                button.request_focus();
+                                if button.gained_focus() || (!active && Some(index) == safe) {
+                                    button.scroll_to_me(None);
+                                }
+                                if active && button.clicked() {
+                                    picked = Some(choice.key);
+                                }
                             }
-                            if button.gained_focus() || (!active && Some(index) == safe) {
-                                button.scroll_to_me(None);
-                            }
-                            if active && button.clicked() {
-                                picked = Some(choice.key);
-                            }
-                        }
-                        picked
-                    })
-                    .inner
-            })
-            .inner
-    })
+                            picked
+                        })
+                        .inner
+                })
+                .inner
+        },
+    )
 }

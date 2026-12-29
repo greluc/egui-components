@@ -2,6 +2,7 @@ use egui::accesskit::{Invalid, Live};
 use egui::{Id, Label, Response, RichText, Stroke, StrokeKind, Ui, UiBuilder, Widget};
 
 use crate::ViewTheme;
+use crate::dialog::FormPass;
 
 /// A visible wrapping label and optional correction for one editable native widget.
 /// The widget must return the response of the focusable control.
@@ -39,6 +40,21 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
     }
 }
 
+impl ViewTheme {
+    pub(crate) fn paint_hint<'copy>(
+        ui: &mut Ui,
+        response: &Response,
+        hint: Option<&'copy str>,
+    ) -> Option<&'copy str> {
+        let message = hint.filter(|copy| !copy.trim().is_empty())?;
+        ui.add(Label::new(RichText::new(message).small().weak()).wrap());
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_description(message);
+        });
+        Some(message)
+    }
+}
+
 impl<Control: Widget> Widget for Field<'_, Control> {
     fn ui(self, ui: &mut Ui) -> Response {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
@@ -51,16 +67,11 @@ impl<Control: Widget> Widget for Field<'_, Control> {
                     ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
                 );
             }
-            let hint = self.hint.filter(|copy| !copy.trim().is_empty());
-            if let Some(message) = hint {
-                ui.add(Label::new(RichText::new(message).small().weak()).wrap());
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_description(message);
-                });
-            }
+            let hint = ViewTheme::paint_hint(ui, &response, self.hint);
             if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);
             }
+            FormPass::register(ui, &response, self.error);
             response
         })
         .inner

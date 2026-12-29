@@ -1,11 +1,19 @@
-use egui::accesskit::Node;
-use egui::{Frame, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind};
+use egui::accesskit::Role;
+use egui::{Frame, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind, Vec2};
 use flieder_design::ControlRole;
 
 use super::Outcome;
 use crate::{Action, ControlLayout, ViewTheme, responsive, status};
 
 const MAX_WIDTH: f32 = 560.0;
+pub(super) const CONTENT_MARGIN: i8 = 6;
+
+#[derive(Clone, Copy)]
+pub(super) enum Kind {
+    Preview,
+    Form,
+    DestructiveForm,
+}
 
 /// Shows a read-only preview and returns whether it should remain open.
 /// Call each frame, including when closed, to restore focus to the same opener.
@@ -18,50 +26,57 @@ pub fn preview(
     dismiss: &str,
     content: impl FnOnce(&mut Ui),
 ) -> bool {
-    let result = show(parent, opener, open, title, |ui, active, height| {
-        let button = |ui: &mut Ui| {
-            let close = ui.add(Action::new(opener.id.with("dismiss"), dismiss));
-            if !active {
-                close.request_focus();
-            }
-            close
-        };
-        let mut page = ui.available_rect_before_wrap();
-        page.set_height(height);
-        let fixed = match placement(ui, height, dismiss) {
-            Placement::Above => {
-                let close = button(ui);
-                page.min.y = close.rect.bottom() + ui.spacing().item_spacing.y;
-                Some(close)
-            }
-            Placement::Beside => {
-                let close = button(ui);
-                page.min.x = close.rect.right() + ui.spacing().item_spacing.x;
-                Some(close)
-            }
-            Placement::Scrolling => None,
-        };
-        ui.scope_builder(UiBuilder::new().max_rect(page), |ui| {
-            let mut scroll = ScrollArea::vertical()
-                .min_scrolled_height(1.0)
-                .max_height(page.height().max(1.0));
-            if !active {
-                scroll = scroll.vertical_scroll_offset(0.0);
-            }
-            scroll
-                .show_viewport(ui, |ui, viewport| {
-                    let close = fixed.unwrap_or_else(|| button(ui));
-                    ui.heading(title);
-                    content(ui);
-                    if close.has_focus() {
-                        status::reading_keys(ui, viewport.height());
-                    }
-                    close.clicked().then_some(())
-                })
-                .inner
-        })
-        .inner
-    });
+    let result = show(
+        parent,
+        opener,
+        open,
+        title,
+        Kind::Preview,
+        |ui, active, height| {
+            let button = |ui: &mut Ui| {
+                let close = ui.add(Action::new(opener.id.with("dismiss"), dismiss));
+                if !active {
+                    close.request_focus();
+                }
+                close
+            };
+            let mut page = ui.available_rect_before_wrap();
+            page.set_height(height);
+            let fixed = match placement(ui, height, dismiss) {
+                Placement::Above => {
+                    let close = button(ui);
+                    page.min.y = close.rect.bottom() + ui.spacing().item_spacing.y;
+                    Some(close)
+                }
+                Placement::Beside => {
+                    let close = button(ui);
+                    page.min.x = close.rect.right() + ui.spacing().item_spacing.x;
+                    Some(close)
+                }
+                Placement::Scrolling => None,
+            };
+            ui.scope_builder(UiBuilder::new().max_rect(page), |ui| {
+                let mut scroll = ScrollArea::vertical()
+                    .min_scrolled_height(1.0)
+                    .max_height(page.height().max(1.0));
+                if !active {
+                    scroll = scroll.vertical_scroll_offset(0.0);
+                }
+                scroll
+                    .show_viewport(ui, |ui, viewport| {
+                        let close = fixed.unwrap_or_else(|| button(ui));
+                        ui.heading(title);
+                        content(ui);
+                        if close.has_focus() {
+                            status::reading_keys(ui, viewport.height());
+                        }
+                        close.clicked().then_some(())
+                    })
+                    .inner
+            })
+            .inner
+        },
+    );
     open && matches!(result, Outcome::Pending)
 }
 
@@ -71,18 +86,22 @@ enum Placement {
     Scrolling,
 }
 
+pub(super) fn action_size(ui: &Ui, layout: &ControlLayout, label: &str) -> Vec2 {
+    let padding = ui.spacing().button_padding * 2.0;
+    let text = ui.painter().layout(
+        label.to_owned(),
+        layout.font.clone(),
+        ui.visuals().text_color(),
+        (ui.available_width() - padding.x).max(1.0),
+    );
+    layout.minimum.max(text.size() + padding)
+}
+
 fn placement(ui: &Ui, height: f32, dismiss: &str) -> Placement {
     let action = ControlLayout::new(ui, ControlRole::Action);
-    let padding = ui.spacing().button_padding * 2.0;
+    let target = action_size(ui, &action, dismiss);
     let gap = ui.spacing().item_spacing;
     let width = ui.available_width();
-    let label = ui.painter().layout(
-        dismiss.to_owned(),
-        action.font,
-        ui.visuals().text_color(),
-        (width - padding.x).max(1.0),
-    );
-    let target = action.minimum.max(label.size() + padding);
     let first_lines =
         ui.text_style_height(&TextStyle::Heading) + gap.y + ui.text_style_height(&TextStyle::Body);
     if target.y + gap.y + first_lines <= height {
@@ -99,6 +118,7 @@ pub(super) fn show<K>(
     opener: &Response,
     open: bool,
     title: &str,
+    kind: Kind,
     draw: impl FnOnce(&mut Ui, bool, f32) -> Option<K>,
 ) -> Outcome<K> {
     let ctx = parent.ctx();
@@ -126,8 +146,20 @@ pub(super) fn show<K>(
         ui.set_width(available.x.clamp(1.0, MAX_WIDTH));
         draw(ui, active, available.y.max(1.0))
     });
-    ctx.accesskit_node_builder(id, Node::set_modal);
-    let outcome = if result.should_close() {
+    ctx.accesskit_node_builder(id, |node| {
+        node.set_modal();
+        if matches!(kind, Kind::DestructiveForm) {
+            node.set_role(Role::AlertDialog);
+        }
+    });
+    let dismiss = match kind {
+        Kind::Preview => result.should_close(),
+        Kind::Form | Kind::DestructiveForm => {
+            result.response.should_close()
+                || (result.is_top_modal && !result.any_popup_open && Action::take_cancel(parent))
+        }
+    };
+    let outcome = if dismiss {
         Outcome::Dismissed
     } else if let Some(key) = result.inner {
         Outcome::Chosen(key)
