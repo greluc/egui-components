@@ -1,7 +1,17 @@
-use egui::{Button, Event, EventFilter, Id, Key, KeyboardShortcut, Modifiers, RichText, Ui};
+use egui::{
+    Button, Event, EventFilter, Id, InnerResponse, Key, KeyboardShortcut, Modifiers, RichText, Ui,
+};
 use flieder_design::ControlRole;
 
+use super::capture::{self, CapturedKey, EscapeKey};
 use crate::{Action, ControlLayout, Field};
+
+#[derive(Clone, Copy, Default)]
+struct Recording {
+    pass: u64,
+    pending: Option<CapturedKey>,
+    escape: Option<EscapeKey>,
+}
 
 /// A decision about a binding owned and validated by the application.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -51,8 +61,47 @@ impl<'copy> ShortcutField<'copy> {
         binding: &str,
         validate: impl FnOnce(KeyboardShortcut) -> Result<T, E>,
     ) -> Option<ShortcutEvent<T, E>> {
+        self.show_response(ui, binding, validate).inner
+    }
+
+    /// Returns the recording button for host-managed scrolling.
+    #[must_use]
+    pub fn show_response<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        validate: impl FnOnce(KeyboardShortcut) -> Result<T, E>,
+    ) -> InnerResponse<Option<ShortcutEvent<T, E>>> {
+        self.record(ui, binding, None, |key| {
+            validate(KeyboardShortcut::new(key.modifiers, key.logical))
+        })
+    }
+
+    /// Validates a press only when the matching key is released in this focused field.
+    #[must_use]
+    pub fn show_on_release<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        escape: EscapeKey,
+        validate: impl FnOnce(CapturedKey) -> Result<T, E>,
+    ) -> Option<ShortcutEvent<T, E>> {
+        self.record(ui, binding, Some(escape), validate).inner
+    }
+
+    fn record<T, E>(
+        self,
+        ui: &mut Ui,
+        binding: &str,
+        escape: Option<EscapeKey>,
+        validate: impl FnOnce(CapturedKey) -> Result<T, E>,
+    ) -> InnerResponse<Option<ShortcutEvent<T, E>>> {
         let pass = ui.ctx().cumulative_pass_nr();
-        let recording = ui.data(|data| data.get_temp::<u64>(self.id)) == Some(pass);
+        let state = ui
+            .data_mut(|data| data.remove_temp::<Recording>(self.id))
+            .filter(|saved| saved.pass == pass && saved.escape == escape);
+        let recording = state.is_some();
+        let mut pending = state.and_then(|saved| saved.pending);
         let value = if recording { self.prompt } else { binding };
         let layout = ControlLayout::new(ui, ControlRole::Action);
         let control = Button::new(RichText::new(value).font(layout.font))
@@ -72,22 +121,43 @@ impl<'copy> ShortcutField<'copy> {
         let mut result = None;
         if activated {
             response.request_focus();
-        } else if focused && !(recording && Action::take_cancel(ui)) {
-            if erase(ui) {
+            ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
+        } else if focused
+            && !(recording && escape != Some(EscapeKey::Capture) && Action::take_cancel(ui))
+        {
+            if escape.is_none() && erase(ui) {
                 result = Some(ShortcutEvent::Cleared);
-            } else if recording {
-                if let Some(keys) = take_combination(ui) {
-                    result = Some(match validate(keys) {
-                        Ok(binding) => ShortcutEvent::Recorded(binding),
-                        Err(error) => ShortcutEvent::Rejected(error),
-                    });
+            } else if recording
+                && !response.clicked_by(egui::PointerButton::Primary)
+                && !ui.input(|input| input.key_pressed(Key::Tab))
+            {
+                let key = if escape.is_some() {
+                    CapturedKey::take_release(ui, &mut pending)
                 } else {
-                    keep = !ui.input(|input| input.key_pressed(Key::Tab));
-                }
+                    take_combination(ui).map(|key| CapturedKey {
+                        logical: key.logical_key,
+                        physical: None,
+                        modifiers: key.modifiers,
+                    })
+                };
+                keep = key.is_none();
+                result = key.map(|key| match validate(key) {
+                    Ok(binding) => ShortcutEvent::Recorded(binding),
+                    Err(error) => ShortcutEvent::Rejected(error),
+                });
             }
         }
         if keep {
-            ui.data_mut(|data| data.insert_temp(self.id, pass + 1));
+            ui.data_mut(|data| {
+                data.insert_temp(
+                    self.id,
+                    Recording {
+                        pass: pass + 1,
+                        pending,
+                        escape,
+                    },
+                )
+            });
         }
         if keep != recording {
             ui.ctx().request_repaint();
@@ -105,7 +175,10 @@ impl<'copy> ShortcutField<'copy> {
                 );
             });
         }
-        result
+        InnerResponse {
+            inner: result,
+            response,
+        }
     }
 }
 
@@ -136,18 +209,7 @@ const fn combination(event: &Event) -> Option<KeyboardShortcut> {
         ..
     } = event
     {
-        if matches!(
-            key,
-            Key::Tab
-                | Key::ControlLeft
-                | Key::ControlRight
-                | Key::SuperLeft
-                | Key::SuperRight
-                | Key::ShiftLeft
-                | Key::ShiftRight
-                | Key::AltLeft
-                | Key::AltRight
-        ) {
+        if capture::ignored(*key) {
             return None;
         }
         return Some(KeyboardShortcut::new(*modifiers, *key));

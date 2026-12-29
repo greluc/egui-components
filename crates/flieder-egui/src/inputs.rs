@@ -1,5 +1,6 @@
 //! Localised input controls with stable identities and accessible values.
 
+mod capture;
 mod change;
 mod choices;
 mod combo;
@@ -17,6 +18,7 @@ mod setting;
 mod shortcut;
 mod slider;
 
+pub use capture::{CapturedKey, EscapeKey};
 pub use change::Change;
 pub use choices::{Bridge, Choice, Choices};
 pub use combo::ComboResponse;
