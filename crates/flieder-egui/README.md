@@ -4,14 +4,14 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-The following pins target Flieder UI 0.5.0. This host supplies its own fonts.
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.5.0/docs/hosting.md)
+The following pins target Flieder UI 0.5.1. This host supplies its own fonts.
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.5.1/docs/hosting.md)
 for application setup.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.5.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.5.1", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

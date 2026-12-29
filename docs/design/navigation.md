@@ -82,10 +82,13 @@ Up opens at the last focusable entry. Down opens at the first.
 The default skips disabled entries. Use [`Bar::focus_disabled()`](disabled-commands.md)
 to include disabled commands in the focus order. Independently,
 `Item::disabled_with_reason` shows the host's localised explanation.
+`Item::disabled_with_tooltip` keeps a separate [scrollable explanation](disabled-commands.md#read-a-long-reason)
+available when the tooltip cannot fit. While reading, Tab switches between
+the text and its close button. Escape returns to the command.
 Left and Right cycle the open top-level menus. Nested menus take precedence.
 Moving the pointer across titles switches an open menu. The closed bar
 is one Tab stop in either direction. Left and Right move between titles.
-With a menu open, Tab and Shift+Tab close it and restore the invoker.
+In the command list, Tab and Shift+Tab close the menu and restore the invoker.
 Escape backs out one level at a time. Leaving the bar returns focus to
 the previous control, including after a pointer click or an access key.
 Keep dispatch and global key registration in the application.

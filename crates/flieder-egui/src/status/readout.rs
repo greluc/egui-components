@@ -38,6 +38,16 @@ pub fn line(ui: &mut Ui, id: Id, message: &str) -> Response {
 /// Fills a bounded area with complete, scrollable status messages under one accessible name.
 /// Supply a stable ID for keyboard focus and the scroll position.
 pub fn details(ui: &mut Ui, id: Id, name: &str, messages: &[&str]) -> Response {
+    reading_area(ui, id, name, messages, None)
+}
+
+pub(super) fn reading_area(
+    ui: &mut Ui,
+    id: Id,
+    name: &str,
+    messages: &[&str],
+    offset: Option<f32>,
+) -> Response {
     let region = UiBuilder::new()
         .scope_id(id)
         .sense(Sense::focusable_noninteractive())
@@ -46,7 +56,7 @@ pub fn details(ui: &mut Ui, id: Id, name: &str, messages: &[&str]) -> Response {
     let response = Frame::new()
         .inner_margin(f32::from(clearance))
         .show(ui, |ui| {
-            ui.scope_builder(region, |ui| history(ui, messages))
+            ui.scope_builder(region, |ui| history(ui, messages, offset))
                 .response
         })
         .inner;
@@ -61,23 +71,26 @@ pub fn details(ui: &mut Ui, id: Id, name: &str, messages: &[&str]) -> Response {
     response
 }
 
-fn history(ui: &mut Ui, messages: &[&str]) {
+fn history(ui: &mut Ui, messages: &[&str], offset: Option<f32>) {
     ui.shrink_clip_rect(ui.available_rect_before_wrap());
     let response = ui.response();
-    let scroll = ScrollArea::vertical()
+    let mut area = ScrollArea::vertical()
         .auto_shrink([false, false])
-        .min_scrolled_height(1.0)
-        .show_viewport(ui, |ui, viewport| {
-            for &message in messages {
-                ui.add(Label::new(message).selectable(false).wrap());
+        .min_scrolled_height(1.0);
+    if let Some(y) = offset {
+        area = area.vertical_scroll_offset(y);
+    }
+    let scroll = area.show_viewport(ui, |ui, viewport| {
+        for &message in messages {
+            ui.add(Label::new(message).selectable(false).wrap());
+        }
+        if response.enabled() && ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
+            assistive_scroll(ui, response.id, viewport.height());
+            if response.has_focus() {
+                super::reading_keys(ui, viewport.height());
             }
-            if response.enabled() && ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
-                assistive_scroll(ui, response.id, viewport.height());
-                if response.has_focus() {
-                    super::reading_keys(ui, viewport.height());
-                }
-            }
-        });
+        }
+    });
     let extent = (scroll.content_size.y - scroll.inner_rect.height()).max(0.0);
     ui.ctx().accesskit_node_builder(response.id, |node| {
         node.set_scroll_y(f64::from(scroll.state.clamped_offset().y));

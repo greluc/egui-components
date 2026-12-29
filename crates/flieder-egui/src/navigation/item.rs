@@ -117,8 +117,8 @@ impl<'a, K: Copy> Item<'a, K> {
         self.disabled()
     }
 
-    /// Disables the command and shows its localised explanation in a menu tooltip on hover or focus.
-    /// AccessKit retains the description even when the tooltip is closed.
+    /// Shows the disabled command's reason as a tooltip or offers a scrollable explanation.
+    /// Use [`super::Bar::reason_actions`] for localised button names and [`super::Bar::focus_disabled`] for F1.
     pub const fn disabled_with_tooltip(mut self, reason: &'a str) -> Self {
         self.reason = Some(Reason::Tooltip(reason));
         self.disabled()

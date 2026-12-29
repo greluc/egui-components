@@ -13,7 +13,7 @@ These methods need no optional feature.
 | --- | --- | --- |
 | `disabled()` | Caption and optional shortcut | None |
 | `disabled_with_reason(reason)` | Wrap the reason below the caption and shortcut. | The complete reason |
-| `disabled_with_tooltip(reason)` | Show a single tooltip on hover or focus. | The complete reason, even when the tooltip is closed |
+| `disabled_with_tooltip(reason)` | Show a tooltip on hover or focus. Offer a separate help button when the text cannot fit. | The complete reason, even with help closed |
 
 Use the host's localised reason for both output paths. The tooltip keeps
 the same row dimensions as `disabled()` and never takes focus. When the
@@ -23,10 +23,28 @@ Enable `Bar::focus_disabled()` for keyboard access to the explanation.
 
 The tooltip uses the current view's text size and colours. It wraps
 beside, above or below the menu. A short viewport can make the command
-list scroll to leave room for the explanation. If even one target and
-the complete explanation cannot fit together, the menu takes priority.
-Keep reasons concise and make longer instructions available elsewhere.
-Choose the inline version when a reason must always be visible.
+list scroll to leave room for the explanation. When the complete reason
+cannot fit alongside the menu, a separate `?` button appears beside the
+command or below it in a very narrow column. Allow the caption to wrap.
+
+## Read a long reason
+
+Pass translated action names to `Bar::reason_actions(explain, dismiss)` on
+the top-level bar and on each context menu. Child menus inherit both names.
+The compact visible captions are `?` and `×`. They also serve as the
+accessible names if the host omits the translations.
+
+- Use F1 on the focused entry, tap or click `?`, or activate the help
+  button through AccessKit. The disabled command remains inert.
+- The open menu temporarily shows the full reason at the current text
+  size. Its named scroll view starts at the top. Use Page Up, Page Down,
+  Home, End, a wheel, a touch drag or assistive scroll actions.
+- Tab and Shift+Tab move between the text and the fixed close button.
+  Escape or `×` returns to the same entry. Up and Down continue from
+  that entry. A context menu continues to return `ContextMenuOutcome::Open`.
+
+Keep the opener and item keys stable. The menu borrows the current reason
+each frame. An item without a reason gets no additional button.
 
 ```rust
 use flieder_egui::navigation::Item;
@@ -37,8 +55,17 @@ fn unavailable_save<'a>(name: &'a str, key: egui::Key, reason: Option<&'a str>) 
 }
 ```
 
-Include the result in the command slice for a title. Pass the title
-slice to `Bar::new(id, name, titles).focus_disabled().responsive_menu_bar(ui, space)`.
+Include the result in the command slice for a title. Draw the title slice
+with the host's translated action names.
+
+```rust
+let event = Bar::new(id, name, titles)
+    .focus_disabled()
+    .without_pointer_preselection()
+    .reason_actions(explain, dismiss)
+    .responsive_menu_bar(ui, space);
+```
+
 A disabled command accepts focus without exposing an AccessKit click
 action. Enter, Space, a mnemonic, a pointer click and an assistive click
 leave the menu open without dispatch. The host must also check command
@@ -46,7 +73,8 @@ availability when handling its own global shortcuts.
 
 In Spurwerk #396, pass `MenuItem.obstacle.as_deref()` as the reason. In
 #397 pass `None`. This mapping works for the commands in a context menu
-as well. The tooltip option is absent from `flieder-egui` 0.4.1.
+as well. The tooltip option is available in 0.5.0. The scrollable
+explanation and `reason_actions` require Flieder UI 0.5.1 or later.
 
 ## Tooltip verification
 
@@ -62,6 +90,11 @@ menu at the four corners, in the centre and at two off-centre positions.
 cargo test --locked -p flieder-egui --test reason_tooltip
 cargo test --locked -p flieder-egui --features noto-sans --test reason_tooltip
 ```
+
+The [reader tests](../../crates/flieder-egui/tests/reason_tooltip/reader.rs)
+combine short and long reasons in one menu. They check the first and last
+lines, the separate close target, touch scrolling, keyboard and assistive
+activation, and the original command's node ID after both dismissal paths.
 
 These headless checks use egui's default fonts and the optional Noto Sans
 faces respectively. They do not measure screen reader speech or native

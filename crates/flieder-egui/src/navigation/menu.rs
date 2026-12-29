@@ -1,11 +1,13 @@
 use egui::accesskit::{Action, Role};
 use egui::{
-    AsIdSalt, Frame, Id, Key, Memory, Modifiers, Popup, PopupCloseBehavior, PopupKind, Pos2,
+    AsIdSalt, Frame, Id, Key, Memory, Modifiers, Popup, PopupCloseBehavior, PopupKind, Pos2, Rect,
     Response, ScrollArea, Ui, UiKind,
 };
-use flieder_design::ControlRole;
+use flieder_design::{ControlRole, metrics};
 
-use super::reason_tooltip::ReasonTooltip;
+use super::explanation::Explanation;
+use super::menu_row::{self, MenuRow};
+use super::reason_tooltip::{ReasonTooltip, Reasons};
 use super::target::Target;
 use super::tile::Tile;
 use super::{Bar, Event, Item, item, keyboard, tile};
@@ -22,6 +24,8 @@ pub(super) struct Menu {
     restore: Option<Id>,
     alt: keyboard::Alt,
     context: Option<Pos2>,
+    popup_rect: Option<Rect>,
+    explanation: Option<Explanation>,
 }
 
 impl Menu {
@@ -39,6 +43,8 @@ impl Menu {
 
     pub(super) fn dismiss(&mut self) {
         self.context = None;
+        self.popup_rect = None;
+        self.explanation = None;
         self.open = None;
         self.pending = None;
         self.trail.clear();
@@ -87,6 +93,9 @@ impl Menu {
         bar: &Bar<'_, K>,
         responsive: bool,
     ) {
+        if self.explanation.is_some() {
+            return;
+        }
         let stop = bar.stop(ui, None);
         let on_bar = ui.memory(|mem| {
             let active = |id| mem.has_focus(id) || mem.had_focus_last_frame(id);
@@ -165,6 +174,9 @@ impl Menu {
         activated: bool,
         responsive: bool,
     ) {
+        if self.explanation.is_some() {
+            return;
+        }
         let hover = responsive
             && self.open.is_some_and(|id| id != response.id)
             && response.hovered()
@@ -224,7 +236,9 @@ impl Menu {
         if self.open != Some(opener.id) {
             return None;
         }
-        if keyboard::take(ui, Key::Escape) || keyboard::take(ui, Key::ArrowLeft) {
+        if self.explanation.is_none()
+            && (keyboard::take(ui, Key::Escape) || keyboard::take(ui, Key::ArrowLeft))
+        {
             if let Some(parent) = self.trail.pop() {
                 self.pending = Some(parent);
             } else {
@@ -242,7 +256,9 @@ impl Menu {
             bar = child;
         }
         let popup_id = Self::popup_id(opener.id);
-        self.enter_commands(ui, opener, &bar, selected, popup_id);
+        if self.explanation.is_none() {
+            self.enter_commands(ui, opener, &bar, selected, popup_id);
+        }
         let style = ui.style().clone();
         let popup = Popup::from_response(opener)
             .info(ViewTheme::detached_info(ui, UiKind::Menu))
@@ -256,37 +272,42 @@ impl Menu {
         } else {
             popup
         };
-        let mut tooltip = None;
+        let mut reasons = Reasons {
+            host: ui,
+            menu: self.popup_rect,
+            tooltip: None,
+        };
         let frame = Frame::popup(ui.style());
         let bounds = ui.ctx().content_rect().size() - frame.total_margin().sum();
         let layout = ControlLayout::new(ui, ControlRole::Toolbar);
-        let (popup, height) =
-            ReasonTooltip::fit_menu(ui, popup, bar.items, bounds.y, layout.minimum.y.ceil());
+        let (popup, height) = if self.explanation.is_some() {
+            (popup, bounds.y)
+        } else {
+            ReasonTooltip::fit_menu(ui, popup, &bar, bounds.y, layout.minimum.y.ceil())
+        };
         let result = popup.show(|ui| {
-            let mut width = ui.spacing().menu_width;
-            for text in bar.items.iter().flat_map(|item| {
-                std::iter::once(item.label).chain(item.reason.and_then(item::Reason::inline))
-            }) {
-                let tile = Tile::new(ui, &layout, text, f32::INFINITY);
-                width = width.max(tile.size.x);
+            if let Some(page) = &mut self.explanation {
+                if !page.show(ui, &bar, bounds) {
+                    self.pending = Some(page.owner);
+                    self.explanation = None;
+                    ui.ctx().request_repaint();
+                }
+                return None;
             }
-            let width = width.min(bounds.x.floor()).max(layout.minimum.x);
-            ui.set_width(width);
-            let scroll = ScrollArea::vertical()
-                .id_salt(bar.id)
-                .max_height(height)
-                .animated(false);
-            let scroll = if height < bounds.y {
-                scroll.min_scrolled_height(layout.minimum.y)
-            } else {
-                scroll
-            };
+            let scroll = menu_area(ui, &bar, &layout, bounds, height);
+            let outer = ui.clip_rect();
             scroll
                 .show(ui, |ui| {
-                    self.column(ui, &bar, parent, selected, &layout, &mut tooltip)
+                    let edge = f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH);
+                    let clip = ui.clip_rect().expand2(egui::vec2(0.0, edge));
+                    ui.set_clip_rect(clip.intersect(outer));
+                    self.column(ui, &bar, parent, selected, &layout, &mut reasons)
                 })
                 .inner
         })?;
+        if self.popup_rect.replace(result.response.rect) != Some(result.response.rect) {
+            ui.ctx().request_repaint();
+        }
         if ui.memory(|mem| mem.has_focus(popup_id)) {
             // Register the focusable menu itself while no command has focus.
             ui.ctx()
@@ -299,20 +320,20 @@ impl Menu {
                 opener.id
             };
             self.close(ui, target);
-        } else if let Some(tooltip) = tooltip {
+        } else if let Some(tooltip) = reasons.tooltip {
             tooltip.show(ui, result.response.rect);
         }
         result.inner
     }
 
-    fn column<'text, K: Copy + Eq + AsIdSalt>(
+    fn column<K: Copy + Eq + AsIdSalt>(
         &mut self,
         ui: &mut Ui,
-        bar: &Bar<'text, K>,
+        bar: &Bar<'_, K>,
         parent: Option<&str>,
         selected: Option<K>,
         layout: &ControlLayout,
-        tooltip: &mut Option<ReasonTooltip<'text>>,
+        reasons: &mut Reasons<'_>,
     ) -> Option<Event<K>> {
         if !ui.is_sizing_pass()
             && let Some(id) = self.pending.take()
@@ -338,8 +359,9 @@ impl Menu {
             if self.context.is_some() {
                 entry.shortcut = None;
             }
-            let tile = Tile::menu(ui, layout, &entry, width);
-            let (_, rect) = ui.allocate_space(egui::vec2(width, tile.size.y));
+            let tip = ReasonTooltip::for_item(reasons.host, id, entry.reason);
+            let help = tip.as_ref().is_some_and(|tip| reasons.needs_button(tip));
+            let MenuRow { tile, rect, help } = MenuRow::allocate(ui, layout, &entry, width, help);
             if index > 0 && item.separate {
                 tile::separator(ui, rect, layout.size.gap, true);
             }
@@ -351,10 +373,16 @@ impl Menu {
                 draggable: false,
             };
             let response = tile.show(ui, target, &entry, selected);
-            if let Some(item::Reason::Tooltip(text)) = item.reason
-                && (response.contains_pointer() || (tooltip.is_none() && response.has_focus()))
+            if let Some(button) = help {
+                if menu_row::requested(ui, layout, &response, button, bar.explain, item.label) {
+                    self.explanation = Some(Explanation::new(id));
+                    ui.ctx().request_repaint();
+                }
+            } else if let Some(tip) = tip
+                && (response.contains_pointer()
+                    || (reasons.tooltip.is_none() && response.has_focus()))
             {
-                *tooltip = Some(ReasonTooltip { owner: id, text });
+                reasons.tooltip = Some(tip);
             }
             if !item.enabled && bar.menu_eligible(item) && ui.is_enabled() {
                 if response.contains_pointer() && ui.input(|input| input.pointer.primary_clicked())
@@ -394,5 +422,32 @@ impl Menu {
             }
         }
         event
+    }
+}
+
+fn menu_area<K>(
+    ui: &mut Ui,
+    bar: &Bar<'_, K>,
+    layout: &ControlLayout,
+    bounds: egui::Vec2,
+    height: f32,
+) -> ScrollArea {
+    let mut width = ui.spacing().menu_width;
+    for text in bar.items.iter().flat_map(|item| {
+        std::iter::once(item.label).chain(item.reason.and_then(item::Reason::inline))
+    }) {
+        let tile = Tile::new(ui, layout, text, f32::INFINITY);
+        width = width.max(tile.size.x);
+    }
+    let width = width.min(bounds.x.floor()).max(layout.minimum.x);
+    ui.set_width(width);
+    let scroll = ScrollArea::vertical()
+        .id_salt(bar.id)
+        .max_height(height)
+        .animated(false);
+    if height < bounds.y {
+        scroll.min_scrolled_height(layout.minimum.y)
+    } else {
+        scroll
     }
 }

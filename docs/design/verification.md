@@ -1,5 +1,18 @@
 # Verification and migration
 
+## Flieder UI 0.5.1
+
+Pin all direct Flieder dependencies to `=0.5.1` together. Keep the
+[0.5.0 checks](#flieder-ui-050), features, toolchains and existing files.
+For long disabled command explanations, supply translated help and close
+names with `Bar::reason_actions`. Test F1 and the help button in both menu
+types, scroll to the final line, then check focus and arrow navigation
+after Escape and Close. Check a short reason and an entry without a reason.
+Repeat with enlarged text, the host palettes and a native screen reader.
+
+To roll back, remove calls to `reason_actions`, restore all three 0.5.0
+pins and the previous lockfile. Long tooltips may be clipped again.
+
 ## Flieder UI 0.5.0
 
 Upgrade the three direct Flieder pins together after checking the registry

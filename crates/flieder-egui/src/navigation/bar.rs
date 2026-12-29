@@ -21,6 +21,8 @@ pub struct Bar<'a, K> {
     pub(super) items: &'a [Item<'a, K>],
     focus_disabled: bool,
     pub(super) preselect: bool,
+    pub(super) explain: &'a str,
+    pub(super) dismiss: &'a str,
 }
 
 impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
@@ -33,12 +35,22 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             items,
             focus_disabled: false,
             preselect: true,
+            explain: "?",
+            dismiss: "×",
         }
     }
 
     /// Includes disabled commands in open menus' focus order without enabling activation.
     pub const fn focus_disabled(mut self) -> Self {
         self.focus_disabled = true;
+        self
+    }
+
+    /// Names the help and close buttons for menu explanations in the host's language.
+    /// The compact captions remain `?` and `×`. F1 opens help on a focused command.
+    pub const fn reason_actions(mut self, explain: &'a str, dismiss: &'a str) -> Self {
+        self.explain = explain;
+        self.dismiss = dismiss;
         self
     }
 

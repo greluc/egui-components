@@ -1,32 +1,55 @@
 use std::sync::Arc;
 
 use egui::{
-    Area, FontSelection, Frame, Galley, Id, Label, Order, Popup, Pos2, Rect, RectAlign, Sense, Ui,
-    UiKind, Vec2,
+    Area, AsIdSalt, FontSelection, Frame, Galley, Id, Label, Memory, Order, Popup, Pos2, Rect,
+    RectAlign, Sense, Ui, UiKind, Vec2,
 };
 
-use super::Item;
-use super::item::Reason;
+use super::Bar;
+use super::item::{self, Reason};
 
-pub(super) struct ReasonTooltip<'text> {
-    pub(super) owner: Id,
-    pub(super) text: &'text str,
+pub(super) struct ReasonTooltip {
+    owner: Id,
+    text: Arc<Galley>,
+    size: Vec2,
 }
 
-impl ReasonTooltip<'_> {
-    pub(super) fn fit_menu<'popup, K>(
+pub(super) struct Reasons<'ui> {
+    pub(super) host: &'ui Ui,
+    pub(super) menu: Option<Rect>,
+    pub(super) tooltip: Option<ReasonTooltip>,
+}
+
+impl Reasons<'_> {
+    pub(super) fn needs_button(&self, tip: &ReasonTooltip) -> bool {
+        self.menu
+            .is_some_and(|menu| tip.position(self.host, menu).is_none())
+    }
+}
+
+impl ReasonTooltip {
+    pub(super) fn for_item(ui: &Ui, owner: Id, reason: Option<Reason<'_>>) -> Option<Self> {
+        let Reason::Tooltip(text) = reason? else {
+            return None;
+        };
+        let margins = frame(ui).total_margin().sum();
+        let text = layout(ui, text, ui.ctx().content_rect().width() - margins.x);
+        let size = (text.size() + margins).ceil();
+        Some(Self { owner, text, size })
+    }
+
+    pub(super) fn fit_menu<'popup, K: Copy + AsIdSalt>(
         ui: &Ui,
         popup: Popup<'popup>,
-        items: &[Item<'_, K>],
+        bar: &Bar<'_, K>,
         available: f32,
         minimum: f32,
     ) -> (Popup<'popup>, f32) {
-        let reasons = items.iter().filter_map(|item| match item.reason {
-            Some(Reason::Tooltip(reason)) => Some(reason),
-            Some(Reason::Inline(_)) | None => None,
-        });
-        let mut reasons = reasons.peekable();
-        if reasons.peek().is_none() {
+        if !bar
+            .items
+            .iter()
+            .any(|entry| matches!(entry.reason, Some(Reason::Tooltip(_))))
+        {
             return (popup, available);
         }
         let Some(rect) = popup.get_popup_rect() else {
@@ -44,10 +67,23 @@ impl ReasonTooltip<'_> {
             return (popup, available);
         }
         let above = top_left.y - screen.top();
+        let minimum = ui
+            .memory(Memory::focused)
+            .filter(|&id| {
+                bar.items
+                    .iter()
+                    .any(|entry| item::id(bar.id, entry.key) == id)
+            })
+            .and_then(|id| ui.ctx().read_response(id))
+            .map_or(minimum, |row| minimum.max(row.rect.height().ceil()));
         let pixel = 1.0 / ui.ctx().pixels_per_point();
         let mut reserve = 0.0_f32;
-        for reason in reasons {
-            let size = (layout(ui, reason, screen.width() - margins.x).size() + margins).ceil();
+        for entry in bar.items {
+            let Some(Self { size, .. }) =
+                Self::for_item(ui, item::id(bar.id, entry.key), entry.reason)
+            else {
+                continue;
+            };
             if free_width < size.x + gap && size.y + pixel + minimum <= available {
                 let spare = available - minimum - size.y;
                 let clear = if spare - above >= pixel {
@@ -70,13 +106,18 @@ impl ReasonTooltip<'_> {
         (popup.at_position(position).align_alternatives(&[]), height)
     }
 
+    fn position(&self, ui: &Ui, menu: Rect) -> Option<Pos2> {
+        position(
+            ui.ctx().content_rect(),
+            menu,
+            self.size,
+            ui.spacing().item_spacing.y,
+        )
+    }
+
     pub(super) fn show(self, ui: &Ui, menu: Rect) {
         let frame = frame(ui);
-        let screen = ui.ctx().content_rect();
-        let margins = frame.total_margin().sum();
-        let text = layout(ui, self.text, screen.width() - margins.x);
-        let size = (text.size() + margins).ceil();
-        let Some(position) = position(screen, menu, size, ui.spacing().item_spacing.y) else {
+        let Some(position) = self.position(ui, menu) else {
             return;
         };
         Area::new(self.owner.with("reason"))
@@ -87,10 +128,14 @@ impl ReasonTooltip<'_> {
             .fade_in(false)
             .constrain(false)
             .fixed_pos(position)
-            .default_size(size)
+            .default_size(self.size)
             .show(ui.ctx(), |ui| {
                 frame.show(ui, |ui| {
-                    ui.add(Label::new(text).selectable(false).sense(Sense::hover()));
+                    ui.add(
+                        Label::new(self.text)
+                            .selectable(false)
+                            .sense(Sense::hover()),
+                    );
                 });
             });
     }
