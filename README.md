@@ -42,16 +42,19 @@ and the host's accessibility checks separate from adoption of these examples.
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
 
 Pin the three registry crates to the same release. The adapter brings in
-the design core and, with `fluent`, the localisation runtime. For Studio
-and the native integrations use the [source checkout](docs/design/integrations.md).
-Use the following configuration once the 0.3.0 packages are published
-and verified. It assumes the application already supplies Noto Sans.
+the design core and, with `fluent`, the localisation runtime.
+This configuration for 0.3.0 assumes the application already supplies Noto Sans.
 Otherwise add `noto-sans`. Omit `dock` and `icons` if unused.
 
 ```toml
 [dependencies]
 flieder-egui = { version = "=0.3.0", features = ["fluent", "theme-file", "icons", "dock"] }
 ```
+
+The [source checkout after 0.3.0](docs/design/integrations.md#adoption)
+adds an independent `tiles` feature to `flieder-egui`. Use it for fixed
+panes or panels with your own headers and splitters. To try the fixed
+panes in Studio, run the example from the workspace root.
 
 ```powershell
 cargo run --locked -p flieder-egui-integrations --features studio --example studio

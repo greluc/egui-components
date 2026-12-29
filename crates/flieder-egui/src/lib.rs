@@ -26,6 +26,8 @@ pub mod symbol;
 pub mod system;
 pub mod theme_editor;
 pub mod theme_picker;
+#[cfg(feature = "tiles")]
+pub mod tiles;
 pub mod typography;
 mod view_theme;
 

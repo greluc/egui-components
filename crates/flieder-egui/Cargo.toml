@@ -16,10 +16,12 @@ dock = ["dep:egui_dock"]
 icons = ["dep:egui_extras", "egui_extras/svg"]
 noto-sans = []
 theme-file = ["flieder-design/theme-file"]
+tiles = ["dep:egui_tiles"]
 fluent = ["dep:flieder-i18n"]
 
 [dependencies]
 egui_dock = { workspace = true, optional = true }
+egui_tiles = { workspace = true, optional = true }
 egui_extras = { version = "=0.38.1", default-features = false, optional = true }
 flieder-i18n = { workspace = true, optional = true }
 flieder-design.workspace = true
