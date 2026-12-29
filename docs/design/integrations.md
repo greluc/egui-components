@@ -141,10 +141,10 @@ and [personal teal](../../crates/flieder-egui-integrations/evidence/controls-cus
 | --- | --- | --- | --- |
 | Dark · custom `#008478` | `#14121B` and `#F8F6FF` | `#55AEA5` | [Teal with a white heading](../../crates/flieder-egui-integrations/evidence/custom-teal.png) |
 | Dark · custom `#E77E23` | `#14121B` and `#F8F6FF` | `#EA8F3F` | [Orange with a black heading](../../crates/flieder-egui-integrations/evidence/custom-orange.png) |
-| Dark | `#16181C` and `#F8F6FF` | `#AB91CE` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
-| Light | `#F1F2F4` and `#1E192A` | `#58279C` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
-| Dark high contrast | `#000000` and `#FFFFFF` | `#B69FD5` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
-| Light high contrast | `#FFFFFF` and `#000000` | `#58279C` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
+| Dark | `#16181C` and `#FFFFFF` | `#A673FF` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
+| Light | `#F1F2F4` and `#16092C` | `#6400CE` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
+| Dark high contrast | `#000000` and `#FFFFFF` | `#C38AFF` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
+| Light high contrast | `#FFFFFF` and `#000000` | `#5400BA` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
 
 Weekly reviews in the captures rise from 14 to 32. The six counts are
 14, 21, 17, 26, 22 and 32. The selected appearance and view are underlined.

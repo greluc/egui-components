@@ -52,7 +52,7 @@ who checked the affected views. Increment the revision on every issued
 change and retain the prior issued copy.
 
 Keep fine lines at 0.25 mm and principal outlines at 0.5 mm in these
-masters. Screen PDFs use #F8F6FF lines and #AB91CE labels on #16181C.
+masters. Screen PDFs use #FFFFFF lines and #A673FF labels on #16181C.
 The light proofs and editable paper masters use black lines and #3C1F66
 labels on white. Keep the sender white and the drawing title lime
 (#B2EC5E) on the #3C1F66 field. Preserve technical line colours.

@@ -119,7 +119,7 @@ Write ‘4 March 2027’ or ‘4. März 2027’ for the same example date. State
 
 ### Violet and lime
 
-Use deep violet for covers and headers. Keep the workspace neutral grey. Use lime for the main action or a short title on violet.
+Use deep violet for covers and headers. Keep the workspace neutral grey. Use lime for the main action or a short title on violet. Use strong violet for focus and selection. Choose saturated red, amber and green for feedback.
 
 > White on deep violet (#3C1F66) gives 13.29:1. Deep violet on lime (#B2EC5E) gives 9.53:1. Both ratios are rounded.
 
@@ -137,7 +137,7 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #58279C on #F1F2F4, dark #AB91CE on #16181C. High contrast light #58279C on #FFFFFF, dark #B69FD5 on #000000.
+> Links on each canvas. Light #6400CE on #F1F2F4, dark #A673FF on #16181C. High contrast light #5400BA on #FFFFFF, dark #C38AFF on #000000.
 
 #### Test the rendered pair
 

@@ -27,6 +27,8 @@ fn export_uses_stable_mode_names_and_shared_units() {
 
 #[test]
 fn brand_pairs_lime_with_aubergine_and_keeps_violet_focus() {
+    const MIN_SATURATION_PERCENT: u16 = 45;
+
     assert_eq!(Rgb::AUBERGINE, Rgb::new(0x3c, 0x1f, 0x66), "brand field");
     assert!(Rgb::WHITE.contrast(Rgb::AUBERGINE) >= 7.0, "title ink");
     for mode in Mode::ALL {
@@ -43,11 +45,20 @@ fn brand_pairs_lime_with_aubergine_and_keeps_violet_focus() {
             Theme::Violet.profile(Density::Touch).palette(mode),
             "preset"
         );
-        assert_eq!(
+        for ink in [
             palette.accent,
-            Palette::new(mode, Rgb::VIOLET).accent,
-            "focus"
-        );
+            palette.error,
+            palette.warning,
+            palette.success,
+        ] {
+            let mut channels = [ink.red, ink.green, ink.blue];
+            channels.sort_unstable();
+            let [low, _, high] = channels;
+            assert!(
+                high > 0 && u16::from(high - low) * 100 >= u16::from(high) * MIN_SATURATION_PERCENT,
+                "saturated ink {ink:?} in {mode:?}"
+            );
+        }
         assert_eq!(palette.validate(), Ok(()), "all roles in {mode:?}");
     }
 }

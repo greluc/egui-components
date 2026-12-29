@@ -73,7 +73,7 @@ fn controls(ui: &mut Ui, scale: Scale) {
     );
 }
 
-fn system_palette() -> Palette {
+const fn system_palette() -> Palette {
     let mut system = Palette::brand(Mode::DarkContrast);
     system.control = system.canvas;
     system.accent = system.text;

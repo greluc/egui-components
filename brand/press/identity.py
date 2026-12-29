@@ -72,10 +72,11 @@ def modes(page, y):
         page.rule(x + 14, top + 60, x + 14 + width("Read"), top + 60, palette["accent"])
         page.label(x + 59, top + 57, palette["accent"], 12, palette["text"])
         page.label(x + 158, top + 57, palette["canvas"], 12, palette["text"])
+    frame = MODES["dark"]["border"]
     for edge in (MARGIN, MARGIN + MEASURE):
-        page.rule(edge, y, edge, y + 162, MODES["light"]["border"], 0.6)
+        page.rule(edge, y, edge, y + 162, frame, 0.6)
     for edge in (y, y + 162):
-        page.rule(MARGIN, edge, MARGIN + MEASURE, edge, MODES["light"]["border"], 0.6)
+        page.rule(MARGIN, edge, MARGIN + MEASURE, edge, frame, 0.6)
     return 162
 
 

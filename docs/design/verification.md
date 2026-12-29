@@ -18,10 +18,14 @@ This local change follows [decision 0009](../adr/0009-lime.md). The published
 The local checks covered Windows egui and WebView2, the three browser
 engines, handbook and document PDFs, Office templates and drawing proofs.
 An isolated host check found two equality tests pinned to the earlier
-brand. After updating the four bundled defaults and contrast tables,
-the host passed all 71 theme tests. Reviewed screenshots cover the form,
-controls, dialog, menu, table, notification and context menu. Personal
-themes stayed unchanged.
+brand. The host also relied on the brand's error colour as a fallback
+on custom hover surfaces. The saturated red works on the default surfaces
+but falls short on a medium grey. The host trial checks a personal error
+colour when no inherited error text colour passes. It retains the full
+contrast checks. With that change and the four bundled defaults updated,
+the host passed all 71 theme tests. The review covered the form, controls,
+dialog, menu, table, notification and context menu. Personal packs stayed
+unchanged.
 Physical print, screen readers and native macOS and Linux rendering
 remain separate acceptance checks.
 

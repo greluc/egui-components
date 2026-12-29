@@ -87,18 +87,11 @@ impl Profile {
     /// Returns the profile's starting surfaces for product overrides.
     #[must_use]
     pub fn surfaces(self, mode: Mode) -> Surfaces {
-        let mut surfaces = Surfaces::for_mode(mode);
         if self.uses_brand() {
-            match mode {
-                Mode::Dark => {
-                    surfaces.canvas = Rgb::new(0x16, 0x18, 0x1c);
-                    surfaces.panel = Rgb::new(0x22, 0x25, 0x2a);
-                }
-                Mode::Light => surfaces.canvas = Rgb::new(0xf1, 0xf2, 0xf4),
-                Mode::DarkContrast | Mode::LightContrast => {}
-            }
+            Palette::brand(mode).surfaces()
+        } else {
+            Surfaces::for_mode(mode)
         }
-        surfaces
     }
 
     /// Selects the personal profile, then the team profile, then the product default.
@@ -110,16 +103,11 @@ impl Profile {
     /// Resolves the selected accent against the user's mode.
     #[must_use]
     pub fn palette(self, mode: Mode) -> Palette {
-        self.resolve_palette(mode, self.surfaces(mode))
-    }
-
-    fn resolve_palette(self, mode: Mode, surfaces: Surfaces) -> Palette {
-        let mut palette = Palette::from_surfaces(mode, self.accent, surfaces);
         if self.uses_brand() {
-            palette.accent_fill = Rgb::LIME;
-            palette.on_accent = Rgb::AUBERGINE;
+            Palette::brand(mode)
+        } else {
+            Palette::new(mode, self.accent)
         }
-        palette
     }
 
     /// Resolves the accent against product surfaces and checks all resulting pairs.
@@ -145,7 +133,11 @@ impl Profile {
         mode: Mode,
         surfaces: Surfaces,
     ) -> Result<Palette, ContrastError> {
-        let palette = self.resolve_palette(mode, surfaces);
+        let palette = if self.uses_brand() {
+            Palette::brand(mode).with_brand_surfaces(surfaces)
+        } else {
+            Palette::from_surfaces(mode, self.accent, surfaces)
+        };
         palette.validate()?;
         Ok(palette)
     }
