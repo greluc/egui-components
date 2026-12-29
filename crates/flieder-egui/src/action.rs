@@ -9,6 +9,9 @@ use crate::{ControlLayout, ViewTheme, appearance};
 
 enum Kind {
     Standard,
+    Flat,
+    Link,
+    QuietDestructive,
     Destructive,
     Toolbar,
     Toggle(bool),
@@ -58,6 +61,47 @@ impl<'label> Action<'label> {
         }
     }
 
+    /// Returns activation of a labelled text link without opening a location.
+    pub const fn link(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::Link,
+            ..Self::new(id, label)
+        }
+    }
+
+    /// Uses an unframed command for low-emphasis actions.
+    pub const fn flat(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::Flat,
+            ..Self::new(id, label)
+        }
+    }
+
+    /// Uses the error ink without a permanent destructive frame.
+    pub const fn quiet_destructive(id: Id, label: &'label str) -> Self {
+        Self {
+            kind: Kind::QuietDestructive,
+            ..Self::new(id, label)
+        }
+    }
+
+    fn layout(&self, ui: &Ui) -> ControlLayout {
+        ControlLayout::new(
+            ui,
+            if matches!(self.kind, Kind::Toolbar) {
+                ControlRole::Toolbar
+            } else {
+                ControlRole::Action
+            },
+        )
+    }
+
+    /// Measures the natural single-line target including padding and minimum size.
+    #[must_use]
+    pub fn width(&self, ui: &Ui) -> f32 {
+        natural_width(ui, self.label, &self.layout(ui))
+    }
+
     /// Creates a shorter command for toolbars and table rows with a full hit area.
     pub const fn toolbar(id: Id, label: &'label str) -> Self {
         Self {
@@ -89,6 +133,22 @@ impl<'label> Action<'label> {
         let visuals = ui.visuals();
         let normal = visuals.widgets.inactive.text_color();
         match self.kind {
+            Kind::Link => {
+                let ink = visuals.hyperlink_color;
+                (
+                    Button::new(RichText::new(self.label).color(ink).underline())
+                        .frame_when_inactive(false),
+                    ink,
+                )
+            }
+            Kind::Flat => (Button::new(self.label).frame_when_inactive(false), normal),
+            Kind::QuietDestructive => {
+                let ink = visuals.error_fg_color;
+                (
+                    Button::new(RichText::new(self.label).color(ink)).frame_when_inactive(false),
+                    ink,
+                )
+            }
             Kind::Standard | Kind::Toolbar => (Button::new(self.label), normal),
             Kind::Destructive => {
                 let ink = visuals.error_fg_color;
@@ -148,12 +208,7 @@ impl<'label> Action<'label> {
 impl Widget for Action<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let toolbar = matches!(self.kind, Kind::Toolbar);
-        let role = if toolbar {
-            ControlRole::Toolbar
-        } else {
-            ControlRole::Action
-        };
-        let layout = ControlLayout::new(ui, role);
+        let layout = self.layout(ui);
         wrap_row(ui, self.label, &layout);
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
             ui.style_mut().override_font_id = Some(layout.font.clone());
@@ -184,6 +239,11 @@ impl Widget for Action<'_> {
             if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
                 ui.ctx()
                     .accesskit_node_builder(response.id, |node| node.set_label(name));
+            }
+            if matches!(self.kind, Kind::Link) {
+                ui.ctx().accesskit_node_builder(response.id, |node| {
+                    node.set_role(egui::accesskit::Role::Link);
+                });
             }
             if self.polite {
                 ui.ctx()
@@ -238,13 +298,17 @@ fn wrap_row(ui: &mut Ui, label: &str, layout: &ControlLayout) {
     if remaining >= ui.available_width() {
         return;
     }
+    if remaining < natural_width(ui, label, layout) {
+        ui.end_row();
+    }
+}
+
+fn natural_width(ui: &Ui, label: &str, layout: &ControlLayout) -> f32 {
     let galley = ui.painter().layout_no_wrap(
         label.to_owned(),
         layout.font.clone(),
         ui.visuals().text_color(),
     );
     let width = ui.spacing().button_padding.x.mul_add(2.0, galley.size().x);
-    if remaining < layout.minimum.x.max(width) {
-        ui.end_row();
-    }
+    layout.minimum.x.max(width)
 }
