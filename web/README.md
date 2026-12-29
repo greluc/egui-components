@@ -115,17 +115,27 @@ The host can restore saved choices by rendering the checked attributes.
 
 ## Reproduce the checks
 
-Use a separate scratch directory for Node tooling. The gallery needs no
-packages at runtime. Run the tests from the checkout with Playwright 1.66.1
-and axe-core 4.11.1 on the module search path. For example, after preparing
-a task-specific temporary directory in `$env:TEMP` on Windows, run
+The gallery runs offline without runtime packages. The [private test
+manifest](tests/package.json) and [lockfile](tests/package-lock.json)
+pin Playwright and axe-core for the gallery, articles and slides.
+
+On Windows, set `$env:TEMP` to an empty task directory. Run these commands
+from the repository root in PowerShell 7. The initial download needs
+network access. In the same session, repeat the three Node commands
+to run the checks offline.
 
 ```powershell
-npm install --prefix $env:TEMP --no-save playwright@1.66.1 axe-core@4.11.1
-$env:NODE_PATH = Join-Path $env:TEMP 'node_modules'
+$tools = Join-Path $env:TEMP 'browser-tests'
+New-Item -ItemType Directory -Path $tools | Out-Null
+Copy-Item -LiteralPath 'web/tests/package.json','web/tests/package-lock.json' -Destination $tools
+$env:npm_config_cache = Join-Path $env:TEMP 'npm-cache'
+$env:NODE_PATH = Join-Path $tools 'node_modules'
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:TEMP 'browsers'
-& (Join-Path $env:NODE_PATH '.bin/playwright.cmd') install chromium firefox webkit
-node web/tests/gallery.cjs
+npm ci --prefix $tools --include=dev --ignore-scripts --no-audit --no-fund &&
+& (Join-Path $env:NODE_PATH '.bin/playwright.cmd') install chromium firefox webkit &&
+node web/tests/gallery.cjs &&
+node documents/site/test_publications.cjs &&
+node presentations/test_slides.cjs
 ```
 
 Alternatively use matching preinstalled engines via `FLIEDER_CHROMIUM`,
