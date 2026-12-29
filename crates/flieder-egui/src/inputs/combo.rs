@@ -5,7 +5,7 @@ use egui::{
 };
 use flieder_design::ControlRole;
 
-use super::{Bridge, Choice, Choices, choices, option, roving};
+use super::{Bridge, Choice, Choices, option, roving};
 use crate::{ControlLayout, Field, ViewTheme};
 
 /// Independent selection and adjacent command results.
@@ -196,7 +196,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
             let rect = result.response.rect;
             node.set_role(Role::ListBox);
             node.set_label(self.label);
-            node.set_bounds(choices::bounds(rect));
+            node.set_bounds(crate::accesskit_bounds(rect));
             node.set_clips_children();
         });
         if result.inner.is_some() || result.response.should_close() {

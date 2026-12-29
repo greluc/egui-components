@@ -48,3 +48,12 @@ pub use flieder_i18n as i18n;
 pub use notice::{Notice, NoticeStyle, Severity};
 pub use search::SearchEvent;
 pub use view_theme::ViewTheme;
+
+fn accesskit_bounds(rect: egui::Rect) -> egui::accesskit::Rect {
+    egui::accesskit::Rect {
+        x0: rect.min.x.into(),
+        y0: rect.min.y.into(),
+        x1: rect.max.x.into(),
+        y1: rect.max.y.into(),
+    }
+}

@@ -130,6 +130,14 @@ anchor yourself, use `context_menu_for` with `MenuPlace::Pointer(point)`
 or `MenuPlace::Keyboard(rect)` from `flieder_egui::collections`.
 Keep the opener and menu ID stable and pass `None` on subsequent frames.
 The point-only methods treat an explicit point as a pointer request.
+
+Context menus use the width of their translated commands and retain the
+profile's minimum target height. Long menus scroll inside the window.
+Scrolling with the pointer leaves keyboard focus on its command. Moving
+focus brings the new command into view. The named AccessKit `Menu` exposes
+the visible frame including its margins. Use that rectangle to test
+placement even when some children are outside the scroll area. See the
+[window edge tests](../../crates/flieder-egui/tests/menu_bounds.rs).
 See the [table example](collection-selection.md#cell-navigation-and-row-names)
 and [input tests](../../crates/flieder-egui/tests/pointer_menus.rs).
 

@@ -1,5 +1,5 @@
-use egui::accesskit::{Rect as Bounds, Role};
-use egui::{AsIdSalt, Id, Key, Label, Memory, Rect, Ui, UiBuilder};
+use egui::accesskit::Role;
+use egui::{AsIdSalt, Id, Key, Label, Memory, Ui, UiBuilder};
 
 use super::{option, roving};
 
@@ -149,7 +149,7 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
             }
         });
         ui.ctx().accesskit_node_builder(result.response.id, |node| {
-            node.set_bounds(bounds(result.response.rect));
+            node.set_bounds(crate::accesskit_bounds(result.response.rect));
         });
         result.inner
     }
@@ -166,14 +166,5 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
                 && ui.memory(|mem| mem.has_focus(target)))
             .then_some(active.key)
         })
-    }
-}
-
-pub(super) fn bounds(rect: Rect) -> Bounds {
-    Bounds {
-        x0: rect.min.x.into(),
-        y0: rect.min.y.into(),
-        x1: rect.max.x.into(),
-        y1: rect.max.y.into(),
     }
 }

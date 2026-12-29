@@ -97,8 +97,31 @@ pub(super) fn paint_focus(ui: &Ui, response: &Response) {
         let tolerance = 0.5 / ui.ctx().pixels_per_point();
         let outside = response.rect.top() < clip.top() - tolerance
             || response.rect.bottom() > clip.bottom() + tolerance;
-        if response.gained_focus() || (outside && height <= clip.height()) {
+        let reflow = reveal_on_reflow(ui, response);
+        if response.gained_focus() || (reflow && outside && height <= clip.height()) {
             ui.scroll_to_rect(response.rect.expand(clearance), Some(Align::Center));
         }
     }
+}
+
+fn reveal_on_reflow(ui: &Ui, response: &Response) -> bool {
+    if !ui
+        .stack()
+        .iter()
+        .any(|entry| entry.kind() == Some(egui::UiKind::Menu))
+    {
+        return true;
+    }
+    // A row's position within the scroll content stays fixed during manual scrolling.
+    let key = ui.scope_id().with("focus-geometry");
+    let row = response.rect.translate(-ui.min_rect().min.to_vec2());
+    let geometry = (ui.clip_rect(), row);
+    ui.data_mut(|data| {
+        if data.get_temp(key) == Some(geometry) {
+            false
+        } else {
+            data.insert_temp(key, geometry);
+            true
+        }
+    })
 }
