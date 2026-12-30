@@ -5,11 +5,13 @@ use egui::{Align, Id, Key, Modifiers, Response, TextStyle, Ui};
 mod activity;
 mod queue;
 mod readout;
+mod swatch;
 mod toast;
 
 pub use activity::activity;
 pub use queue::Queue;
 pub use readout::{details, line, show, show_named};
+pub use swatch::swatch;
 pub use toast::ToastOutcome;
 
 pub(crate) fn read_message(
