@@ -14,6 +14,27 @@ fn rgb(colour: Color32) -> Rgb {
 }
 
 #[test]
+fn brand_progress_uses_status_ink_on_a_passive_track() {
+    for mode in Mode::ALL {
+        let palette = Palette::brand(mode);
+        let host = Harness::new_ui(|ui| {
+            appearance::complete(
+                ui.style_mut(),
+                &palette,
+                flieder_egui::Density::Touch,
+                appearance::Motion::Reduced,
+            );
+            progress::show(ui, 0.5, "50 %");
+        });
+        let bar = host.get_by_role(Role::ProgressIndicator).rect();
+        assert!((bar.height() - 8.0).abs() < 0.1, "passive track {bar:?}");
+        assert!(host.output().shapes.iter().any(|clip| matches!(&clip.shape,
+            Shape::Rect(r) if r.fill == appearance::colour(palette.success) && bar.contains(r.rect.center()))),
+            "distinct progress ink in {mode:?}");
+    }
+}
+
+#[test]
 fn progress_has_a_separate_label_and_visible_fill() {
     let label = "Dateien lesen · 25 %";
     for mode in Mode::ALL {

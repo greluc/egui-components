@@ -1,0 +1,29 @@
+//! Layered work surfaces shared by native windows and embedded views.
+
+mod colours;
+mod details;
+mod diagram;
+mod surfaces;
+
+use crate::typography;
+pub use details::{Details, Pane};
+pub use diagram::diagram;
+use egui::{Align, Layout, RichText, Ui};
+pub use surfaces::{header, panel, section, title};
+
+pub use colours::colours;
+
+pub(crate) fn summary(ui: &mut Ui, project: &str, context: &str, status: &str) {
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        ui.label(RichText::new(project).font(typography::semibold(ui.style())));
+        if !context.is_empty() {
+            ui.label(RichText::new(context).weak());
+        }
+    });
+    if !status.is_empty() {
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(status);
+        });
+    }
+}

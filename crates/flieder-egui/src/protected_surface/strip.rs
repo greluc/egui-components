@@ -50,6 +50,20 @@ pub struct Strip<'ui> {
 }
 
 impl Strip<'_> {
+    /// Fills the free part of a horizontal strip after reserving the mandatory targets.
+    pub fn summary(&mut self, project: &str, context: &str, status: &str) {
+        let room = self.ui.available_rect_before_wrap().intersect(self.bounds);
+        if room.is_positive() {
+            let layout = Layout::left_to_right(egui::Align::Center).with_main_wrap(true);
+            let mut child = self
+                .ui
+                .new_child(UiBuilder::new().max_rect(room).layout(layout));
+            child.shrink_clip_rect(room);
+            crate::workspace::summary(&mut child, project, context, status);
+            self.ui.advance_cursor_after_rect(room);
+        }
+    }
+
     /// Gives a host-painted button a stable target and accessible name.
     /// The shortcut is descriptive only. Handle input and release in the host.
     ///

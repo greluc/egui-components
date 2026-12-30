@@ -10,6 +10,49 @@ use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::design::{Mode, Palette};
 use flieder_egui::{Action, Density, Motion, ViewTheme, dialog, first_presses, protected_surface};
 
+#[test]
+fn the_protected_heading_leaves_the_target_and_focus_margin_free() {
+    let mut host = Harness::builder().with_size([800.0, 600.0]).build_ui(|ui| {
+        ViewTheme::new(Palette::default(), Density::Touch, Motion::Reduced).apply(ui.style_mut());
+        let guard = Id::unique("guard");
+        let result = protected_surface::show(
+            ui,
+            guard,
+            54.0,
+            Layout::right_to_left(Align::Center),
+            |strip| {
+                strip.button(
+                    guard.with(1),
+                    Vec2::new(120.0, 48.0),
+                    LABEL,
+                    None,
+                    |_, _| {},
+                )?;
+                strip.summary("Project", "Context", "Simulation");
+                Ok(())
+            },
+            |ui| {
+                ui.label("Work");
+            },
+        );
+        if let Err(error) = result {
+            ui.label(error.to_string());
+        }
+    });
+    host.run();
+    let target = host.get_by_label(LABEL).rect();
+    let status = host.get_by_label("Simulation").rect();
+    assert!(status.right() + 11.9 <= target.left(), "separate status");
+    assert!(
+        host.get_by_label("Project").rect().left() < 36.0,
+        "project at the start"
+    );
+    assert!(
+        host.get_by_label("Work").rect().top() > target.bottom(),
+        "work below"
+    );
+}
+
 const LABEL: &str = "Pause capture";
 const SHORTCUT: &str = "Shift+F8";
 

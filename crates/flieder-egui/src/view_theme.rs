@@ -146,7 +146,7 @@ impl ViewTheme {
         }
     }
 
-    fn current(stack: &UiStack) -> Option<&Self> {
+    pub(crate) fn current(stack: &UiStack) -> Option<&Self> {
         stack
             .iter()
             .find_map(|node| node.tags().get_downcast::<Self>(VIEW))

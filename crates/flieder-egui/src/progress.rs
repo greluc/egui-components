@@ -6,6 +6,11 @@ pub use counted::{Count, Task, task};
 
 use egui::accesskit::Role;
 use egui::{Id, ProgressBar, Response, Ui, UiBuilder};
+use flieder_design::Palette;
+
+use crate::{ViewTheme, appearance};
+
+const TRACK_HEIGHT: f32 = 8.0;
 
 /// Shows a fraction from zero to one with the supplied status above the bar.
 /// Include the formatted value in the label when it is needed visually.
@@ -65,10 +70,16 @@ fn percentage(fraction: f32) -> f64 {
 fn indicator(ui: &mut Ui, fraction: f32, label: &str, name: Option<&str>) -> Response {
     ui.vertical(|ui| {
         let caption = ui.label(label);
-        let fill = ui.visuals().widgets.active.bg_stroke.color;
+        let fill = ViewTheme::palette_for(ui)
+            .filter(|palette| *palette == Palette::brand(palette.mode))
+            .map_or_else(
+                || ui.visuals().widgets.active.bg_stroke.color,
+                |palette| appearance::colour(palette.success),
+            );
         // A rounded egui bar paints a minimum cap even at zero.
         let bar = ProgressBar::new(fraction)
             .fill(fill)
+            .desired_height(TRACK_HEIGHT)
             .desired_width(ui.available_width())
             .corner_radius(0);
         let response = ui.add(bar);
