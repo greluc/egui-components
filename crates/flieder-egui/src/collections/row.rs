@@ -125,6 +125,11 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             }
             if state.selection != Selection::None {
                 node.set_selected(self.selected);
+                if self.selected
+                    && let Some(text) = self.view.selected_description
+                {
+                    node.set_description(text);
+                }
             }
             if ui.is_enabled() {
                 node.add_action(Action::Focus);

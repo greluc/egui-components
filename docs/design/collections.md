@@ -48,6 +48,48 @@ Supply the ascending comparison for both directions. The widget applies the
 requested direction. Sorts preserve equal-key order within each sibling group.
 The first cell names its row. Numeric cells align to the end of the column.
 
+### Divide the width and describe selection
+
+Columns have equal width by default. Give a column a positive finite
+weight with `try_weight`. Invalid values return `InvalidWeight`. Each
+unspecified weight is one. Headers and cells share the usable width
+after gaps and the vertical scroll bar. A column that would fall below
+the target minimum keeps that minimum. The remaining columns divide the
+rest in proportion. If all minima cannot fit, the table scrolls
+horizontally and follows the active cell when the view changes size.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::collections::{Collection, Column, InvalidWeight, Outcome, State};
+
+fn log(ui: &mut Ui, state: &mut State<usize>, selected: impl Fn(usize) -> bool,
+       text: impl FnMut(usize, usize) -> String)
+    -> Result<Outcome<usize>, InvalidWeight>
+{
+    let columns = [
+        Column::new("Time"),
+        Column::new("Direction"),
+        Column::new("Source"),
+        Column::new("Message").try_weight(4.0)?,
+    ];
+    Ok(Collection::table(Id::unique("log"), "Messages", &columns)
+        .cell_navigation()
+        .with_menu()
+        .with_row_name(&|parts| parts.join(", "))
+        .selected_description("Selected")
+        .show_external(ui, state, selected, text))
+}
+```
+
+Update `State::set_indexed` with both directions of the projection after
+sorting or filtering. Apply selection requests after drawing and use
+`menu.key` for the context target. A translated `selected_description`
+adds an AccessKit description only while a row is selected. Row and cell
+names, positions and selection flags keep their own meanings. Without
+this option there is no extra description. The
+[table tests](../../crates/flieder-egui/tests/table_weights.rs) follow
+a selected object across 100,000 rows, sorting, filtering and resizing.
+
 ## List and tree
 
 A list takes the same flat projection as a table. Trees take the keys in
