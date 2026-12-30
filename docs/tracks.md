@@ -46,6 +46,39 @@ previewing. Accept one commit on release or restore the confirmed value
 on `Change::Revert`. The shorter `show` and `show_phased` calls still
 return only the value or change.
 
+## Place the readout in the host
+
+Use `external_labels()` when a panel already shows the caption and value.
+This draws only the track. The accessible name, formatted value and units
+remain on the slider. Supply the same localised formatter used by the
+panel. Keep a separate stop action reachable when resizing.
+
+```rust
+use egui::{Id, InnerResponse, Ui};
+use flieder_egui::inputs::{InvalidScale, Scale, Slider};
+
+fn speed(ui: &mut Ui, value: f64, available: f32, format: impl Fn(f64) -> String)
+    -> Result<InnerResponse<Option<f64>>, InvalidScale>
+{
+    ui.label("Speed");
+    ui.label(format(value));
+    let scale = Scale::try_new(0.0..=100.0, 1.0)?;
+    Ok(Slider::new(Id::unique("speed"), "Speed", scale)
+        .external_labels()
+        .vertical()
+        .touch_thumb()
+        .length(available)
+        .show_with_response(ui, value, format))
+}
+```
+
+Reserve space for all other controls first. `length` is the full track
+extent in logical points including both end positions of the thumb.
+It has a minimum of two thumb diameters. Non-positive or non-finite
+values restore automatic sizing. Omit `vertical()` to place the same
+slider horizontally. If the track cannot fit, rearrange the panel while
+keeping the stop and other protected actions independently reachable.
+
 ## Seek through a short recording
 
 ```rust

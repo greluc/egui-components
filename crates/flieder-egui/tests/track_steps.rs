@@ -162,3 +162,62 @@ fn the_response_and_readout_change_in_the_same_pass() -> Result<(), InvalidScale
     }
     Ok(())
 }
+
+#[test]
+fn external_caption_and_value_leave_one_named_track_on_either_axis() -> Result<(), InvalidScale> {
+    let scale = Scale::try_new(0.0..=100.0, 1.0)?;
+    for vertical in [true, false] {
+        let mut host = Harness::builder()
+            .with_size(egui::vec2(480.0, 360.0))
+            .build_ui_state(
+                move |ui, value: &mut f64| {
+                    ui.label("Speed");
+                    ui.label(format!("{value} %"));
+                    let slider = Slider::new(Id::unique("level"), "Speed", scale)
+                        .external_labels()
+                        .length(160.0)
+                        .touch_thumb()
+                        .seek_on_press();
+                    let slider = if vertical { slider.vertical() } else { slider };
+                    if let Some(next) = slider.show(ui, *value, |v| format!("{v} %")) {
+                        *value = next;
+                    }
+                    let _stop = ui.button("Stop");
+                },
+                0.0,
+            );
+        let track = host.get_by_role_and_label(Role::Slider, "Speed");
+        let rect = track.rect();
+        let length = if vertical {
+            rect.height()
+        } else {
+            rect.width()
+        };
+        assert!((length - 160.0).abs() < 0.1, "length {length}");
+        assert_eq!(
+            track.accesskit_node().data().value(),
+            Some("0 %"),
+            "spoken value"
+        );
+        assert_eq!(
+            host.get_all_by_role(Role::Label).count(),
+            2,
+            "one caption and one value"
+        );
+        assert!(
+            host.get_by_role(Role::Button).rect().bottom() <= 360.0,
+            "stop visible"
+        );
+        track.click();
+        host.run();
+        assert_numeric(&host, 50.0);
+        host.key_press(if vertical {
+            Key::ArrowUp
+        } else {
+            Key::ArrowRight
+        });
+        host.run();
+        assert_numeric(&host, 51.0);
+    }
+    Ok(())
+}

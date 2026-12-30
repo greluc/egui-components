@@ -1,5 +1,4 @@
 use egui::{Id, Response, Ui};
-use flieder_design::metrics;
 
 use super::FormPass;
 
@@ -26,29 +25,14 @@ impl FormPass {
         if !response.enabled() {
             return;
         }
-        let Some(reveal) = update(ui, |pass| {
+        let initial = update(ui, |pass| {
             if error.is_some_and(|text| !text.trim().is_empty()) {
                 pass.input = Input::Blocked;
             }
             std::mem::take(&mut pass.focus_first)
-        }) else {
-            return;
-        };
-        if reveal {
-            response.request_focus();
-        }
-        if !reveal && !response.has_focus() {
-            return;
-        }
-        let target = ui
-            .min_rect()
-            .expand(f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH));
-        let resized = ui.data_mut(|data| {
-            let last = data.get_temp_mut_or_default::<egui::Vec2>(response.id.with("field_size"));
-            std::mem::replace(last, target.size()) != target.size()
         });
-        if (reveal || response.gained_focus() || resized) && !ui.clip_rect().contains_rect(target) {
-            ui.scroll_to_rect(target, None);
+        if initial == Some(true) {
+            response.request_focus();
         }
     }
 

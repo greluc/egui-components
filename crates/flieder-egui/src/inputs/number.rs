@@ -118,21 +118,25 @@ impl<'label> Number<'label> {
         self
     }
 
-    /// Displays a selectable, immutable value with its confirmed numeric measurement.
+    /// Displays a selectable, immutable value, using the placeholder for a missing measurement.
     pub fn read_only(
         self,
         ui: &mut Ui,
-        value: f64,
+        value: impl Into<Option<f64>>,
         format: impl FnOnce(f64) -> String,
     ) -> Response {
-        let text = format(value);
-        let response = self
-            .edit
-            .draw(ui, &mut text.as_str(), Align2::RIGHT_CENTER, "");
+        let value = value.into().filter(|n| n.is_finite());
+        let text = value.map_or_default(format);
+        let response = self.edit.draw(
+            ui,
+            &mut text.as_str(),
+            Align2::RIGHT_CENTER,
+            self.placeholder,
+        );
         if let Steps::Unbounded(step) = self.steps {
             increments::expose_unbounded(ui, &response, step, None);
         }
-        self.expose(ui, &response, Some(value), &text);
+        self.expose(ui, &response, value, &text);
         ui.ctx()
             .accesskit_node_builder(response.id, Node::set_read_only);
         response

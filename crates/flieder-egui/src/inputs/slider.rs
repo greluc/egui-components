@@ -6,7 +6,7 @@ use flieder_design::{ControlRole, Density, Rgb};
 
 use super::gesture::{self, TrackPress};
 use super::{Change, Scale};
-use crate::{ControlLayout, Field, appearance};
+use crate::{ControlLayout, Field, ViewTheme, appearance};
 
 #[derive(Clone, Copy, Debug)]
 struct TrackColours {
@@ -15,7 +15,7 @@ struct TrackColours {
     thumb: Color32,
 }
 
-/// A single focusable track with a visible, non-interactive value readout.
+/// A single focusable track with an optional, non-interactive value readout.
 #[derive(Clone, Copy, Debug)]
 #[must_use]
 pub struct Slider<'label> {
@@ -27,6 +27,8 @@ pub struct Slider<'label> {
     track_press: TrackPress,
     colours: Option<TrackColours>,
     touch_thumb: bool,
+    external_labels: bool,
+    length: Option<f32>,
 }
 
 impl<'label> Slider<'label> {
@@ -41,7 +43,26 @@ impl<'label> Slider<'label> {
             track_press: TrackPress::Page,
             colours: None,
             touch_thumb: false,
+            external_labels: false,
+            length: None,
         }
+    }
+
+    /// Leaves the visible caption and value to the host, retaining both for assistive technology.
+    pub const fn external_labels(mut self) -> Self {
+        self.external_labels = true;
+        self
+    }
+
+    /// Requests the track length in logical points, with room for at least two thumb diameters.
+    /// Non-positive and non-finite lengths use the automatic size.
+    pub const fn length(mut self, points: f32) -> Self {
+        self.length = if points.is_finite() && points > 0.0 {
+            Some(points)
+        } else {
+            None
+        };
+        self
     }
 
     /// Keeps the thumb and its hit area at least as large as a touch target.
@@ -215,7 +236,9 @@ impl<'label> Slider<'label> {
             geometry.place(self.scale.fraction(value)),
             self.colours,
         );
-        ui.add(Label::new(text).selectable(false).wrap());
+        if !self.external_labels {
+            ui.add(Label::new(text).selectable(false).wrap());
+        }
     }
 
     pub(crate) fn cancel(ui: &Ui, id: Id) -> bool {
@@ -236,11 +259,13 @@ impl<'label> Slider<'label> {
                     .max(widgets.active.bg_stroke.width);
                 diameter = diameter.max(Density::Touch.target() + stroke);
             }
-            let length = match self.axis {
-                Orientation::Horizontal => ui.available_width(),
-                Orientation::Vertical => ui.spacing().slider_width,
-            }
-            .max(2.0 * diameter);
+            let length = self
+                .length
+                .unwrap_or_else(|| match self.axis {
+                    Orientation::Horizontal => ui.available_width(),
+                    Orientation::Vertical => ui.spacing().slider_width,
+                })
+                .max(2.0 * diameter);
             let size = match self.axis {
                 Orientation::Horizontal => egui::vec2(length, diameter),
                 Orientation::Vertical => egui::vec2(diameter, length),
@@ -253,7 +278,13 @@ impl<'label> Slider<'label> {
                 .accesskit_node_builder(response.id, |node| node.set_orientation(self.axis));
             response
         };
-        let response = ui.add(Field::new(self.id, self.label, track));
+        let response = if self.external_labels {
+            let response = track(ui);
+            ViewTheme::paint_input(ui, &response, false);
+            response
+        } else {
+            ui.add(Field::new(self.id, self.label, track))
+        };
         if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
             ui.ctx().accesskit_node_builder(response.id, |node| {
                 node.clear_labelled_by();

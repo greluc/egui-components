@@ -58,7 +58,6 @@ before drawing. The same target survives translation and changes to layout.
 ```rust
 use egui::text::{CCursor, CCursorRange};
 use egui::{Id, Ui};
-use flieder_egui::ViewTheme;
 use flieder_egui::inputs::{Edit, EditOutput};
 
 fn pattern(ui: &mut Ui, draft: &mut String, saved: &str, entering: bool) -> EditOutput {
@@ -70,19 +69,21 @@ fn pattern(ui: &mut Ui, draft: &mut String, saved: &str, entering: bool) -> Edit
         target.request_focus(ui.ctx());
         target.select(ui.ctx(), CCursorRange::one(CCursor::new(0)));
     }
-    let output = field.show_editor(ui, draft, saved);
-    if output.response.gained_focus() {
-        ui.scroll_to_rect(ViewTheme::focus_rect(&output.response), None);
-    }
-    output
+    field.show_editor(ui, draft, saved)
 }
 ```
 
 Request focus once when entering the form. Query `target.has_focus(ui.ctx())`
 or read the latest selection with `target.selection(ui.ctx())`. Indices use
 Unicode scalar positions. Pass a range valid for the replacement draft.
-`CCursorRange::two(start, end)` selects text. When adding a correction, include
-its bottom edge in the scroll target and repeat the reveal on size changes.
+`CCursorRange::two(start, end)` selects text. A focused field reveals its
+outline and correction when focus arrives, the message changes or the
+layout resizes. This includes `ShortcutField::with_error` in a host
+`ScrollArea`. Pass the current correction on every frame. Leave room inside
+the scroll area for the outer focus ring. When the message exceeds the
+viewport, the editor stays at the start of the correction. The reader can
+scroll to its last line without the field snapping back. Avoid issuing
+another scroll request for just the editor.
 The [nested scroll test](../crates/flieder-egui/tests/editor_focus.rs)
 covers forward and reverse Tab at 225% text size.
 
@@ -135,6 +136,23 @@ typed. Arrow Up and Arrow Down move by one step, Page Up and Page Down by
 ten. AccessKit reports the same small step and page increment and leaves
 the bounds unset. Read-only values expose no editing actions. A result
 outside finite floating-point values is ignored.
+
+An immutable field can display an absent or mixed value without inventing
+a number. The placeholder also supplies its accessible value. Only a
+confirmed, finite measurement invokes the formatter. Keep editable drafts
+in host state across layout, language and focus changes.
+
+```rust
+use egui::{Id, Response, Ui};
+use flieder_egui::inputs::Number;
+
+fn measurement(ui: &mut Ui, current: Option<f64>) -> Response {
+    Number::unbounded(Id::unique("length"), "Length")
+        .placeholder("Mixed")
+        .unit("mm")
+        .read_only(ui, current, |value| value.to_string())
+}
+```
 
 ## Integration checks
 

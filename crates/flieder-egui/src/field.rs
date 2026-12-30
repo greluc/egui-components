@@ -165,9 +165,36 @@ impl<Control: Widget> Field<'_, Control> {
                 correction(ui, &response, hint, message);
             }
             FormPass::register(ui, &response, error);
+            reveal(ui, &response, error);
             response
         })
         .inner
+    }
+}
+
+fn reveal(ui: &Ui, response: &Response, error: Option<&str>) {
+    if !response.has_focus() {
+        return;
+    }
+    let ring = ViewTheme::focus_rect(response);
+    let bounds = ring.union(ui.min_rect());
+    let visible = ui.clip_rect();
+    let state = (bounds.size(), visible.size(), response.id.with(error));
+    let changed = ui.data_mut(|data| {
+        let id = response.id.with("field_geometry");
+        let previous = data.get_temp(id);
+        data.insert_temp(id, state);
+        previous != Some(state)
+    });
+    if (response.gained_focus() || changed) && !visible.contains_rect(bounds) {
+        let mut target = bounds;
+        if bounds.height() > visible.height() {
+            // Anchor the editor once so a longer correction remains freely scrollable.
+            target.min.y = ring.top();
+            let available = ui.spacing().item_spacing.y.mul_add(-2.0, visible.height());
+            target.max.y = target.max.y.min(ring.top() + available.max(ring.height()));
+        }
+        ui.scroll_to_rect(target, None);
     }
 }
 
