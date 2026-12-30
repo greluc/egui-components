@@ -26,8 +26,9 @@ Keep the `fliederInput(root, picker)` call and the `data-input` and
 `data-density` attributes. The call returns a function to detach the
 binding. If WebAssembly cannot run or the browser refuses device queries,
 standalone pages retain desktop controls. Do not relax a host's policy
-for the adapter. Keep the browser crate private to the workspace.
-The three registry packages have no new dependencies.
+for the adapter. The original workspace-only restriction is superseded by
+[0015](0015-web-package.md). The native libraries have no new browser
+dependencies.
 
 ## Verification and rollback
 

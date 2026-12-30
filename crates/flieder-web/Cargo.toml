@@ -3,10 +3,14 @@ name = "flieder-web"
 version.workspace = true
 edition.workspace = true
 rust-version = "1.100"
-publish = false
+publish.workspace = true
 license = "MIT OR Apache-2.0"
 repository.workspace = true
 description = "Flieder browser input binding for Rust and WebAssembly hosts"
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+targets = []
 
 [dependencies]
 flieder-design.workspace = true

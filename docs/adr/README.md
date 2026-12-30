@@ -15,7 +15,8 @@
 | [0011](0011-workspaces.md) | Partly superseded by 0012 | Shared application workspaces, primary actions and status contrast |
 | [0012](0012-design-d.md) | Accepted | Design D, horizontal navigation, shared selection and adaptive details |
 | [0013](0013-touch.md) | Accepted | Desktop sizes until direct touch is confirmed |
-| [0014](0014-web-input.md) | Accepted | Rust and WebAssembly for browser touch detection |
+| [0014](0014-web-input.md) | Distribution superseded by 0015 | Rust and WebAssembly for browser touch detection |
+| [0015](0015-web-package.md) | Accepted | Registry package for Rust browser hosts |
 
 Keep accepted rationale intact. Record superseding scope, compatibility, release impact,
 the owner's decision and rollback in the successor. Link each new record here.

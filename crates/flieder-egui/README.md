@@ -4,21 +4,21 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-Flieder UI 0.9.0 uses lime primary actions in Dark and violet in Light.
+Flieder UI 0.10.0 uses lime primary actions in Dark and violet in Light.
 Use `Action::default_button` for the default role, `Toolbar::commands`
 for priority routing and `workspace` for responsive layouts. Start with
 desktop controls and require confirmed touch for larger touch targets.
 Run the `workspaces` example from the repository with the `studio`
 feature on `flieder-egui-integrations`.
 
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.9.0/docs/hosting.md)
-and [0.9.0 migration checks](https://github.com/greluc/flieder/blob/v0.9.0/docs/design/verification.md#flieder-ui-090)
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.10.0/docs/hosting.md)
+and [0.10.0 migration checks](https://github.com/greluc/flieder/blob/v0.10.0/docs/design/verification.md#flieder-ui-0100)
 for application setup. This example uses the host's own fonts.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.9.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.10.0", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
@@ -30,7 +30,7 @@ With `fluent`, use `Catalogue::loader` and its
 `icons` feature provides named Tabler button and painting APIs. Distribute
 the [Tabler notice](assets/tabler/LICENSE) with those assets.
 
-For free panel layouts in this checkout, use `workspace::dock_area` after
+For free panel layouts, use `workspace::dock_area` after
 reserving any protected commands with `protected_surface::docked_pair`.
 Use `workspace::panel_viewport` inside a short pane for local vertical
 scrolling of its tabs, menu and content. Choose `tiles::resizable`
@@ -40,14 +40,13 @@ a bounded page. Measure its heading with `workspace::measure_headline`.
 For platform contrast, pass complete pairs to
 `system::Settings::with_forced_colours` and retain the saved theme.
 
-In a source checkout, use `workspace::NavigationHeader` to fit a product
+Use `workspace::NavigationHeader` to fit a product
 name, optional host texture, workspace tabs, status and ordinary commands.
 Measure commands with their current labels and include the gaps. Keep
 the product name readable when the mark cannot fit. Use
 `Item::tab(key, label)` for a text tab or add a distinct outline with
 `.icon(Icon::Browse)` when the `icons` feature is enabled. Recheck
-`Bar::tabs_width` after changing the artwork or language. These additions
-require a revision beyond 0.9.0.
+`Bar::tabs_width` after changing the artwork or language. Keep the same tab keys across layout changes.
 
 Enable `dock` for `dock::show_fixed` with `egui_dock` 0.23.0. The host
 owns the arrangement and supplies localised titles and panel content.

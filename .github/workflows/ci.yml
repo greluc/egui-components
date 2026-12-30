@@ -66,4 +66,11 @@ jobs:
       - run: npm ci --prefix web/tests --include=dev --ignore-scripts --no-audit --no-fund
       - run: node web/build-input.mjs --check
       - run: web/tests/node_modules/.bin/playwright.cmd install chromium firefox webkit
-      - run: node web/tests/gallery.cjs
+      - name: Test the gallery, articles and offline slides
+        shell: pwsh
+        run: |
+          $env:NODE_PATH = Join-Path $env:GITHUB_WORKSPACE 'web/tests/node_modules'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node web/tests/gallery.cjs
+          node documents/site/test_publications.cjs
+          node presentations/test_slides.cjs

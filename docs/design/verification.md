@@ -2,7 +2,7 @@
 
 ## Browser input in Rust
 
-For the [workspace adapter](../../crates/flieder-web/README.md), verify
+For the [browser adapter](../../crates/flieder-web/README.md), verify
 a single module in the host, keyboard operation and localised values
 before and after a touch. Check multiple roots and drop the binding
 when unmounting. For [standalone pages](../../web/README.md#resolve-control-size),
@@ -10,6 +10,32 @@ open the exported HTML offline. Repeat with WebAssembly missing or blocked
 and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
+
+## Flieder UI 0.10.0
+
+After registry publication, pin each direct Flieder dependency to
+`=0.10.0` and update the application lockfile. Rust 1.99 supports the
+design core and Fluent. Both adapters need Rust 1.100. Keep egui 0.38.1
+and the existing font provider. When upgrading from before 0.9.0,
+also follow the [Design D checks](#flieder-ui-090).
+
+- Refresh built-in palette copies and both CSS exports. Test the violet
+  marker on the revised dark selection and keep saved personal accents,
+  system colour pairs and safety surfaces intact.
+- Remeasure labelled tabs, commands and host marks after a language,
+  scale or icon change. A text tab reserves no icon space. Use
+  [one viewport per short pane](workspaces.md#fit-a-short-pane) and
+  retain the table ID, columns and state through narrow layouts.
+  Let Flieder paint the full panel header including its menu.
+- For a Rust browser host, add [flieder-web](../../crates/flieder-web/README.md)
+  to the wasm32 target and run the [input checks](#browser-input-in-rust).
+  For offline HTML, replace `web/input.js` and regenerate embedded copies.
+- Use the [print roles](../../documents/README.md#spacing-and-tables) for
+  ordinary documents and the [sheet title](../../drawings/README.md#calibrated-sheets)
+  for full-size drawings. Verify margins and scale at actual size.
+- To roll back, detach any web binding. Remove calls to the new APIs
+  and restore the previous dependency pins, lockfile, built-in profiles
+  and assets as a set.
 
 ## Flieder UI 0.9.0
 
