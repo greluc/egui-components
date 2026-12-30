@@ -5,6 +5,7 @@ use flieder_design::ControlRole;
 use super::Collection;
 use super::collection::Kind;
 use super::viewport;
+use super::widths::Widths;
 use crate::{ControlLayout, ViewTheme};
 
 const INDENT: f32 = 16.0;
@@ -15,7 +16,7 @@ pub(super) struct Geometry {
     pub stride: f32,
     pub height: f32,
     pub bar: f32,
-    column: f32,
+    columns: Widths,
 }
 
 impl Geometry {
@@ -36,7 +37,7 @@ impl Geometry {
             0.0
         };
         let width = (ui.available_width() - bar).max(viewport::points(columns, cell) + indent);
-        let column = width / viewport::points(columns, 1.0);
+        let columns = Widths::new(view.columns, width, gap, layout.minimum.x);
         let header = if view.kind == Kind::Table {
             stride
         } else {
@@ -49,7 +50,7 @@ impl Geometry {
             stride,
             height,
             bar,
-            column,
+            columns,
         }
     }
 
@@ -60,8 +61,9 @@ impl Geometry {
 
     pub(super) fn cell(&self, row: Rect, index: usize) -> Rect {
         let mut cell = row;
-        cell.min.x += viewport::points(index, self.column);
-        cell.max.x = cell.min.x + self.column - self.layout.size.gap;
+        let range = self.columns.cell(index, self.layout.size.gap);
+        cell.min.x += range.min;
+        cell.max.x = row.min.x + range.max;
         cell
     }
 

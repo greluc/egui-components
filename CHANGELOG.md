@@ -4,6 +4,38 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.8.0
+
+### Added
+
+- Choose separate dimensions for actions and toolbar controls in a profile.
+  Announce a shortcut without binding it and show passive button states.
+- Align captions across text, number, choice and shortcut fields.
+  Give an unbounded number an optional step without imposing limits.
+- Use public editor targets to focus and select text. Limit ordinary
+  and masked input without losing the text after a replacement and
+  detect rejected input through the editor result.
+- Limit the height of a suggestion editor, follow its caret, mark text
+  ranges and attach details to candidates. Choosing an option with the
+  pointer keeps the editor focused.
+- Navigate long lines with the keyboard and inspect or set each reading
+  column's horizontal position independently.
+- Give table columns relative weights and describe selected rows to
+  assistive technology. Equal widths remain the default.
+- Set separate pointer, arrow and page distances for sliders and playback.
+  Use the track response for focus, request a touch-sized grip and
+  select track, fill and grip colours from the current palette.
+- Expose an interactive preview as a canvas and keep its focus outline
+  inside the visible drawing area.
+
+### Fixed
+
+- Measure an action with its drawn outline and wrap whole commands when
+  space runs out. Remove any extra allowance for a primary or destructive
+  border in host measurements.
+- Keep the focused command in view in low dialogs. Form buttons scroll
+  with the body when the fixed footer would crowd out the field.
+
 ## 0.7.0
 
 ### Changed

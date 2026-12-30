@@ -12,10 +12,11 @@ mod row;
 mod row_menu;
 mod state;
 mod viewport;
+mod widths;
 
 pub use cell::Cell;
 pub use collection::{Collection, Outcome};
-pub use column::{Column, Direction, Sort};
+pub use column::{Column, Direction, InvalidWeight, Sort};
 pub use projection::DataError;
 pub use request::{RangeMode, Request};
 pub use row_menu::{MenuPlace, RowMenu};

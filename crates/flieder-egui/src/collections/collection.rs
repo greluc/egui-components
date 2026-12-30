@@ -31,6 +31,7 @@ pub struct Collection<'a> {
     pub(super) cells: bool,
     pub(super) decorate: Option<Decorate<'a>>,
     pub(super) stripe: RowStyle,
+    pub(super) selected_description: Option<&'a str>,
     pub(super) row_name: Option<RowName<'a>>,
     label: &'a str,
 }
@@ -82,6 +83,7 @@ impl<'a> Collection<'a> {
             menu: false,
             cells: false,
             row_name: None,
+            selected_description: None,
             decorate: None,
             stripe: RowStyle::Plain,
             label,
@@ -139,6 +141,12 @@ impl<'a> Collection<'a> {
         if matches!(self.kind, Kind::Table) {
             self.row_name = Some(name);
         }
+        self
+    }
+
+    /// Adds localised context to selected rows without changing row or cell names.
+    pub fn selected_description(mut self, text: &'a str) -> Self {
+        self.selected_description = (!text.trim().is_empty()).then_some(text);
         self
     }
 
@@ -220,6 +228,11 @@ impl<'a> Collection<'a> {
                 .is_some_and(|index| !self.headings().any(|i| i == index))
             {
                 state.header = None;
+            }
+            if self.cells && ui.response().has_focus() {
+                state
+                    .viewport
+                    .follow_resize(ui.available_width(), layout.height, layout.stride);
             }
             if ui.response().gained_focus() {
                 state.viewport.reveal = true;

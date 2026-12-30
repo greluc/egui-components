@@ -11,6 +11,12 @@ See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
 
+**Flieder UI 0.8.0** adds [responsive fields](docs/fields.md),
+[weighted tables](docs/design/collections.md#divide-the-width-and-describe-selection),
+[reading and suggestion controls](docs/reading-editors.md) and
+[separate slider steps](docs/tracks.md). Check [action widths and dialog
+layout](docs/action-layout.md) before [upgrading](docs/design/verification.md#flieder-ui-080).
+
 **Flieder UI 0.7.0** updates the greluc preset across all four modes.
 Personal accents and theme files keep their colours. Retain the chosen
 theme ID and [check bundled brand palettes](docs/design/verification.md#violet-and-lime)
@@ -80,7 +86,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.7.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.8.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

@@ -1,4 +1,5 @@
-use egui::{Id, Label, RichText, ScrollArea, TextStyle, Ui};
+use super::{Column, column};
+use egui::{Context, Id, Label, RichText, ScrollArea, TextStyle, Ui};
 
 /// Structural mark that has a visible prefix even without colour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,6 +72,7 @@ pub struct Lines {
     count: usize,
     lanes: usize,
     gutter: Option<f32>,
+    offsets: [Option<f32>; 2],
 }
 impl Lines {
     /// Uses zero-based indices for visible rows.
@@ -80,6 +82,7 @@ impl Lines {
             count,
             lanes: 1,
             gutter: None,
+            offsets: [None; 2],
         }
     }
     /// Reserves two aligned lanes. Missing lines keep their vertical slot.
@@ -106,6 +109,38 @@ impl Lines {
         self,
         ui: &mut Ui,
         jump: Option<usize>,
+        source: impl FnMut(usize, usize) -> Option<Line<'a>>,
+        inspect: impl FnMut(usize, usize, egui::Response),
+    ) {
+        self.show_named(ui, jump, &[], source, inspect);
+    }
+
+    /// Requests a horizontal jump in one lane for this pass.
+    /// Non-finite offsets and unavailable lanes are ignored.
+    pub fn horizontal_offset(mut self, side: usize, offset: f32) -> Self {
+        if let Some(target) = self.offsets.get_mut(side)
+            && offset.is_finite()
+        {
+            *target = Some(offset.max(0.0));
+        }
+        self
+    }
+
+    /// Retrieves the last measured state for this lane after drawing.
+    #[must_use]
+    pub fn column(self, ctx: &Context, side: usize) -> Option<Column> {
+        if side >= self.lanes {
+            return None;
+        }
+        ctx.data(|data| data.get_temp(self.id.with(side)))
+    }
+
+    /// Supplies localised accessible names in lane order, starting at zero.
+    pub fn show_named<'a>(
+        self,
+        ui: &mut Ui,
+        jump: Option<usize>,
+        names: &[&str],
         mut source: impl FnMut(usize, usize) -> Option<Line<'a>>,
         mut inspect: impl FnMut(usize, usize, egui::Response),
     ) {
@@ -125,9 +160,13 @@ impl Lines {
         scroll.show_rows(ui, height, self.count, |ui, rows| {
             ui.columns(self.lanes, |cols| {
                 for (side, lane) in cols.iter_mut().enumerate() {
-                    ScrollArea::horizontal()
-                        .id_salt(self.id.with(side))
-                        .show(lane, |ui| {
+                    let offset = self.offsets.get(side).copied().flatten();
+                    column::show(
+                        lane,
+                        self.id.with(side),
+                        names.get(side).copied(),
+                        offset,
+                        |ui| {
                             for index in rows.clone() {
                                 ui.push_id(self.id.with((side, index)), |ui| {
                                     ui.set_min_height(height);
@@ -136,7 +175,8 @@ impl Lines {
                                     }
                                 });
                             }
-                        });
+                        },
+                    );
                 }
             });
         });

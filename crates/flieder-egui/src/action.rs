@@ -1,10 +1,12 @@
 use egui::accesskit::Live;
 use egui::epaint::RectShape;
 use egui::{
-    Button, Color32, Id, Response, RichText, Shape, Stroke, StrokeKind, Ui, UiBuilder, Widget,
+    Button, Color32, Frame, Id, Margin, Response, RichText, Shape, Stroke, StrokeKind,
+    TextWrapMode, Ui, UiBuilder, Vec2, Widget,
 };
 use flieder_design::{ControlColours, ControlRole, Palette};
 
+use crate::segmented::PreviewState;
 use crate::{ControlLayout, ViewTheme, appearance};
 
 enum Kind {
@@ -25,6 +27,7 @@ pub struct Action<'label> {
     id: Id,
     label: &'label str,
     name: Option<&'label str>,
+    shortcut: Option<&'label str>,
     polite: bool,
     kind: Kind,
 }
@@ -36,6 +39,7 @@ impl<'label> Action<'label> {
             id,
             label,
             name: None,
+            shortcut: None,
             polite: false,
             kind: Kind::Standard,
         }
@@ -44,6 +48,12 @@ impl<'label> Action<'label> {
     /// Supplies the full localised name for a shortened or line-broken caption.
     pub const fn accessible_name(mut self, name: &'label str) -> Self {
         self.name = Some(name);
+        self
+    }
+
+    /// Announces the host's localised shortcut without consuming any key.
+    pub const fn shortcut(mut self, caption: &'label str) -> Self {
+        self.shortcut = Some(caption);
         self
     }
 
@@ -86,20 +96,34 @@ impl<'label> Action<'label> {
     }
 
     fn layout(&self, ui: &Ui) -> ControlLayout {
-        ControlLayout::new(
-            ui,
-            if matches!(self.kind, Kind::Toolbar) {
-                ControlRole::Toolbar
-            } else {
-                ControlRole::Action
-            },
-        )
+        let role = if matches!(self.kind, Kind::Toolbar) {
+            ControlRole::Toolbar
+        } else {
+            ControlRole::Action
+        };
+        let mut layout = ControlLayout::new(ui, role);
+        if let Some(stroke) = self.outline(ui, ViewTheme::controls(ui.stack()))
+            && ViewTheme::metrics(ui.stack(), role).is_none()
+        {
+            // Reserve the explicit border against the resting frame in every interaction state.
+            let rest = ViewTheme::resting_visuals(ui);
+            let frame = Frame::new()
+                .inner_margin(Margin::from(layout.padding))
+                .apply_stroke_and_expansion_without_layout_shift(rest.bg_stroke, rest.expansion)
+                .stroke(stroke);
+            layout.padding = Margin::from(frame.total_margin()).left_top();
+        }
+        layout
     }
 
     /// Measures the natural single-line target including padding and minimum size.
     #[must_use]
     pub fn width(&self, ui: &Ui) -> f32 {
-        natural_width(ui, self.label, &self.layout(ui))
+        self.size(ui, f32::INFINITY).x
+    }
+
+    pub(crate) fn size(&self, ui: &Ui, width: f32) -> Vec2 {
+        self.layout(ui).label_size(ui, self.label, width)
     }
 
     /// Creates a shorter command for toolbars and table rows with a full hit area.
@@ -149,12 +173,14 @@ impl<'label> Action<'label> {
                     ink,
                 )
             }
-            Kind::Standard | Kind::Toolbar => (Button::new(self.label), normal),
+            Kind::Standard | Kind::Toolbar => (
+                Button::new(self.label).frame_when_inactive(visuals.button_frame),
+                normal,
+            ),
             Kind::Destructive => {
                 let ink = visuals.error_fg_color;
                 let button = Button::new(RichText::new(self.label).color(ink))
-                    .fill(visuals.widgets.inactive.weak_bg_fill)
-                    .stroke(Stroke::new(2.0, ink));
+                    .fill(ViewTheme::resting_visuals(ui).weak_bg_fill);
                 (button, ink)
             }
             Kind::Toggle(selected) => {
@@ -175,16 +201,29 @@ impl<'label> Action<'label> {
                 (button, ink)
             }
             Kind::Primary { fill, ink } => {
-                let mut edge = visuals.widgets.active.bg_stroke;
-                if let Some(pack) = controls {
-                    edge.color = appearance::colour(pack.edge);
-                }
-                let button = Button::new(RichText::new(self.label).color(ink))
-                    .fill(fill)
-                    .stroke(edge);
+                let button = Button::new(RichText::new(self.label).color(ink)).fill(fill);
                 (button, ink)
             }
         }
+    }
+
+    fn outline(&self, ui: &Ui, controls: Option<ControlColours>) -> Option<Stroke> {
+        Some(match self.kind {
+            Kind::Destructive => Stroke::new(2.0, ui.visuals().error_fg_color),
+            Kind::Primary { .. } => {
+                let mut edge = ui.visuals().widgets.active.bg_stroke;
+                if let Some(pack) = controls {
+                    edge.color = appearance::colour(pack.edge);
+                }
+                edge
+            }
+            Kind::Standard
+            | Kind::Flat
+            | Kind::Link
+            | Kind::QuietDestructive
+            | Kind::Toolbar
+            | Kind::Toggle(_) => return None,
+        })
     }
 
     pub(crate) fn pick<Choice: Copy + Eq>(
@@ -205,24 +244,17 @@ impl<'label> Action<'label> {
     }
 }
 
-impl Widget for Action<'_> {
-    fn ui(self, ui: &mut Ui) -> Response {
-        let toolbar = matches!(self.kind, Kind::Toolbar);
-        let layout = self.layout(ui);
-        wrap_row(ui, self.label, &layout);
-        ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
-            ui.style_mut().override_font_id = Some(layout.font.clone());
-            let controls = ViewTheme::controls(ui.stack());
-            let (button, ink) = self.button(ui, controls);
-            let button = button.wrap().min_size(layout.minimum);
-            let response = if toolbar && layout.size.visual < layout.size.target {
+impl Action<'_> {
+    fn show(&self, ui: &mut Ui, layout: &ControlLayout, wrap: TextWrapMode) -> Response {
+        ui.style_mut().override_font_id = Some(layout.font.clone());
+        ui.spacing_mut().button_padding = layout.padding;
+        let controls = ViewTheme::controls(ui.stack());
+        let (button, ink) = self.button(ui, controls);
+        let button = button.frame(true).wrap_mode(wrap).min_size(layout.minimum);
+        let response =
+            if matches!(self.kind, Kind::Toolbar) && layout.size.visual < layout.size.target {
                 let background = ui.painter().add(Shape::Noop);
-                let response = ui.add(
-                    button
-                        .frame(true)
-                        .fill(Color32::TRANSPARENT)
-                        .stroke(Stroke::NONE),
-                );
+                let response = stroked_button(ui, button.fill(Color32::TRANSPARENT), Stroke::NONE);
                 let visuals = ui.style().interact(&response);
                 let frame = RectShape::new(
                     layout.surface(response.rect),
@@ -233,82 +265,123 @@ impl Widget for Action<'_> {
                 );
                 ui.painter().set(background, frame);
                 response
+            } else if let Some(stroke) = self.outline(ui, controls) {
+                stroked_button(ui, button, stroke)
             } else {
                 ui.add(button)
             };
+        self.announce(ui, &response);
+        self.decorate(ui, &response, ink, controls);
+        response
+    }
+
+    fn announce(&self, ui: &Ui, response: &Response) {
+        ui.ctx().accesskit_node_builder(response.id, |node| {
             if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
-                ui.ctx()
-                    .accesskit_node_builder(response.id, |node| node.set_label(name));
+                node.set_label(name);
             }
             if matches!(self.kind, Kind::Link) {
-                ui.ctx().accesskit_node_builder(response.id, |node| {
-                    node.set_role(egui::accesskit::Role::Link);
-                });
+                node.set_role(egui::accesskit::Role::Link);
             }
             if self.polite {
-                ui.ctx()
-                    .accesskit_node_builder(response.id, |node| node.set_live(Live::Polite));
+                node.set_live(Live::Polite);
             }
-            if matches!(self.kind, Kind::Toggle(true)) {
-                let edge = response.rect.shrink(4.0);
-                ui.painter().line_segment(
-                    [edge.left_bottom(), edge.right_bottom()],
-                    Stroke::new(2.0, ink),
-                );
+            if let Some(shortcut) = self.shortcut {
+                node.set_keyboard_shortcut(shortcut);
             }
-            if matches!(self.kind, Kind::Primary { .. } | Kind::Destructive)
-                && (response.hovered() || response.is_pointer_button_down_on())
-            {
-                let width = if response.is_pointer_button_down_on() {
-                    2.0
-                } else {
-                    1.0
-                };
-                ui.painter().rect_stroke(
-                    response.rect.shrink(2.0),
-                    ui.visuals().widgets.active.corner_radius,
-                    Stroke::new(width, ink),
-                    StrokeKind::Inside,
-                );
+        });
+    }
+
+    fn decorate(
+        &self,
+        ui: &Ui,
+        response: &Response,
+        ink: Color32,
+        controls: Option<ControlColours>,
+    ) {
+        let sample = ViewTheme::preview_state(ui);
+        let down = sample.map_or_else(
+            || response.is_pointer_button_down_on(),
+            |state| state == PreviewState::Pressed,
+        );
+        let hover = sample.map_or_else(
+            || response.hovered(),
+            |state| state == PreviewState::Hovered,
+        );
+        if matches!(self.kind, Kind::Toggle(true)) {
+            let edge = response.rect.shrink(4.0);
+            ui.painter().line_segment(
+                [edge.left_bottom(), edge.right_bottom()],
+                Stroke::new(2.0, ink),
+            );
+        }
+        if matches!(self.kind, Kind::Primary { .. } | Kind::Destructive) && (hover || down) {
+            ui.painter().rect_stroke(
+                response.rect.shrink(2.0),
+                ui.visuals().widgets.active.corner_radius,
+                Stroke::new(if down { 2.0 } else { 1.0 }, ink),
+                StrokeKind::Inside,
+            );
+        }
+        if ViewTheme::unavailable(ui) {
+            let edge = response.rect.shrink(4.0);
+            ui.painter().extend(Shape::dashed_line(
+                &[edge.left_top(), edge.right_top()],
+                Stroke::new(1.0, ink),
+                4.0,
+                3.0,
+            ));
+        }
+        if sample.map_or_else(
+            || response.has_focus(),
+            |state| state == PreviewState::Focused,
+        ) {
+            ViewTheme::paint_focus(ui, response, controls.map(|pack| pack.focus));
+        }
+    }
+}
+
+// The frame must know the stroke before egui resolves its internal padding.
+fn stroked_button(ui: &mut Ui, button: Button<'_>, stroke: Stroke) -> Response {
+    let widgets = &mut ui.visuals_mut().widgets;
+    let original = [
+        widgets.inactive.bg_stroke,
+        widgets.hovered.bg_stroke,
+        widgets.active.bg_stroke,
+    ];
+    [
+        widgets.inactive.bg_stroke,
+        widgets.hovered.bg_stroke,
+        widgets.active.bg_stroke,
+    ] = [stroke; 3];
+    let response = ui.add(button);
+    let widgets = &mut ui.visuals_mut().widgets;
+    [
+        widgets.inactive.bg_stroke,
+        widgets.hovered.bg_stroke,
+        widgets.active.bg_stroke,
+    ] = original;
+    response
+}
+
+impl Widget for Action<'_> {
+    fn ui(self, ui: &mut Ui) -> Response {
+        let layout = self.layout(ui);
+        let width = layout.label_size(ui, self.label, f32::INFINITY).x;
+        if ui.layout().is_horizontal() && ui.layout().main_wrap() {
+            let remaining = ui.available_size_before_wrap().x;
+            if remaining < ui.available_width() && remaining < width {
+                ui.end_row();
             }
-            if !response.enabled() {
-                let edge = response.rect.shrink(4.0);
-                ui.painter().extend(Shape::dashed_line(
-                    &[edge.left_top(), edge.right_top()],
-                    Stroke::new(1.0, ink),
-                    4.0,
-                    3.0,
-                ));
-            }
-            if response.has_focus() {
-                ViewTheme::paint_focus(ui, &response, controls.map(|pack| pack.focus));
-            }
-            response
+        }
+        let wrap = if width <= ui.available_width() {
+            TextWrapMode::Extend
+        } else {
+            TextWrapMode::Wrap
+        };
+        ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
+            self.show(ui, &layout, wrap)
         })
         .inner
     }
-}
-
-// An explicit identity scope starts at the current cursor, even when the row is full.
-fn wrap_row(ui: &mut Ui, label: &str, layout: &ControlLayout) {
-    if !ui.layout().is_horizontal() || !ui.layout().main_wrap() {
-        return;
-    }
-    let remaining = ui.available_size_before_wrap().x;
-    if remaining >= ui.available_width() {
-        return;
-    }
-    if remaining < natural_width(ui, label, layout) {
-        ui.end_row();
-    }
-}
-
-fn natural_width(ui: &Ui, label: &str, layout: &ControlLayout) -> f32 {
-    let galley = ui.painter().layout_no_wrap(
-        label.to_owned(),
-        layout.font.clone(),
-        ui.visuals().text_color(),
-    );
-    let width = ui.spacing().button_padding.x.mul_add(2.0, galley.size().x);
-    layout.minimum.x.max(width)
 }

@@ -36,7 +36,7 @@ impl PositionAxis {
         format: &impl Fn(f32) -> String,
         interactive: bool,
     ) -> Option<Change<Position>> {
-        let slider = Slider::new(id.with(self), label, Scale::POSITION);
+        let slider = Slider::new(id.with(self), label, Scale::UNIT);
         let response = slider.track(ui);
         let confirmed = match self {
             Self::Across => position.x(),
@@ -109,7 +109,7 @@ impl PositionAxis {
             Self::Across => Orientation::Horizontal,
             Self::Down => Orientation::Vertical,
         };
-        let scale = Scale::POSITION;
+        let scale = Scale::UNIT;
         let next = scale.adjustment_on(
             ui,
             response,

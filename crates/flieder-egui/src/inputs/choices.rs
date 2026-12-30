@@ -2,6 +2,7 @@ use egui::accesskit::Role;
 use egui::{AsIdSalt, Id, Key, Label, Memory, Ui, UiBuilder};
 
 use super::{option, roving};
+use crate::LabelPosition;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum RadioLayout {
@@ -69,7 +70,7 @@ impl<'label, K> Choice<'label, K> {
 pub struct Choices<'items, K> {
     pub(super) id: Id,
     pub(super) label: &'items str,
-    pub(super) side: bool,
+    pub(super) position: LabelPosition,
     pub(super) hint: Option<&'items str>,
     pub(super) items: &'items [Choice<'items, K>],
     pub(super) bridge: Bridge,
@@ -83,7 +84,7 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
         Self {
             id,
             label,
-            side: false,
+            position: LabelPosition::Above,
             hint: None,
             items,
             bridge: Bridge::default(),
@@ -93,8 +94,13 @@ impl<'items, K: Copy + Eq + AsIdSalt> Choices<'items, K> {
     }
 
     /// Places the caption beside the field when both fit on one line.
-    pub const fn side_label(mut self) -> Self {
-        self.side = true;
+    pub const fn side_label(self) -> Self {
+        self.label_position(LabelPosition::Beside)
+    }
+
+    /// Shares a caption layout with other controls in the same form.
+    pub const fn label_position(mut self, position: LabelPosition) -> Self {
+        self.position = position;
         self
     }
 

@@ -3,7 +3,7 @@ use egui::{AsIdSalt, Pos2, Rect, Response, Sense, Shape, Stroke, Ui, WidgetInfo}
 use flieder_design::ControlRole;
 
 use super::choices::RadioLayout;
-use super::{Choice, Choices, preview};
+use super::{Choice, Choices};
 use crate::segmented::PreviewState;
 use crate::{ControlLayout, ViewTheme};
 
@@ -64,7 +64,7 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
             response.request_focus();
             activated = Some(item.key);
         }
-        let sample = preview::state(ui).map(|state| {
+        let sample = ViewTheme::preview_state(ui).map(|state| {
             if item.enabled && item.key == active.key {
                 state
             } else {
@@ -74,10 +74,12 @@ pub(super) fn show<K: Copy + Eq + AsIdSalt>(
         marker(ui, &response, role, checked, sample);
         let origin = rect.left_center() + egui::vec2(gutter, -text.size().y * 0.5);
         ui.painter().galley(origin, text, ui.visuals().text_color());
-        if !item.enabled || preview::unavailable(ui) {
+        if !item.enabled || ViewTheme::unavailable(ui) {
             dashed(ui, rect);
         }
-        if available || (item.enabled && item.key == active.key && preview::state(ui).is_some()) {
+        if available
+            || (item.enabled && item.key == active.key && ViewTheme::preview_state(ui).is_some())
+        {
             ViewTheme::paint_input(ui, &response, false);
         }
         if response.gained_focus() {
@@ -100,7 +102,7 @@ fn marker(ui: &Ui, response: &Response, role: Role, checked: bool, sample: Optio
     let radius = ui.spacing().icon_width * 0.5;
     let centre: Pos2 = response.rect.left_center() + egui::vec2(radius, 0.0);
     let visual = if sample == Some(PreviewState::Rest) {
-        preview::resting(ui)
+        ViewTheme::resting_visuals(ui)
     } else if sample.is_some() && sample != Some(PreviewState::Disabled) {
         &ui.visuals().widgets.inactive
     } else {

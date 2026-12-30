@@ -40,7 +40,7 @@ pub use action::Action;
 pub use activation::first_presses;
 pub use appearance::Motion;
 pub use control_layout::ControlLayout;
-pub use field::Field;
+pub use field::{Field, LabelPosition};
 pub use flieder_design as design;
 pub use flieder_design::Density;
 #[cfg(feature = "fluent")]

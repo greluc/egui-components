@@ -1,10 +1,19 @@
 use egui::accesskit::{Orientation, Role};
-use egui::{Id, Label, Pos2, Rect, Response, Sense, Stroke, Ui, Vec2, WidgetInfo};
-use flieder_design::ControlRole;
+use egui::{
+    Color32, Id, InnerResponse, Label, Pos2, Rect, Response, Sense, Stroke, Ui, Vec2, WidgetInfo,
+};
+use flieder_design::{ControlRole, Density, Rgb};
 
 use super::gesture::{self, TrackPress};
 use super::{Change, Scale};
-use crate::{ControlLayout, Field};
+use crate::{ControlLayout, Field, appearance};
+
+#[derive(Clone, Copy, Debug)]
+struct TrackColours {
+    track: Color32,
+    fill: Color32,
+    thumb: Color32,
+}
 
 /// A single focusable track with a visible, non-interactive value readout.
 #[derive(Clone, Copy, Debug)]
@@ -16,6 +25,8 @@ pub struct Slider<'label> {
     scale: Scale,
     axis: Orientation,
     track_press: TrackPress,
+    colours: Option<TrackColours>,
+    touch_thumb: bool,
 }
 
 impl<'label> Slider<'label> {
@@ -28,7 +39,25 @@ impl<'label> Slider<'label> {
             scale,
             axis: Orientation::Horizontal,
             track_press: TrackPress::Page,
+            colours: None,
+            touch_thumb: false,
         }
+    }
+
+    /// Keeps the thumb and its hit area at least as large as a touch target.
+    pub const fn touch_thumb(mut self) -> Self {
+        self.touch_thumb = true;
+        self
+    }
+
+    /// Uses resolved track, fill and thumb roles from the active palette when enabled.
+    pub const fn colours(mut self, track: Rgb, fill: Rgb, thumb: Rgb) -> Self {
+        self.colours = Some(TrackColours {
+            track: appearance::colour(track),
+            fill: appearance::colour(fill),
+            thumb: appearance::colour(thumb),
+        });
+        self
     }
 
     /// Supplies a distinct accessible name while keeping the visible caption.
@@ -79,15 +108,42 @@ impl<'label> Slider<'label> {
         confirmed: f64,
         format: impl FnOnce(f64) -> String,
     ) -> Option<Change<f64>> {
+        self.show_phased_with_response(ui, confirmed, format).inner
+    }
+
+    /// Returns the focusable track and the proposal for a reversible gesture.
+    #[must_use]
+    pub fn show_phased_with_response(
+        self,
+        ui: &mut Ui,
+        confirmed: f64,
+        format: impl FnOnce(f64) -> String,
+    ) -> InnerResponse<Option<Change<f64>>> {
         self.render(ui, confirmed, format, Update::Phased)
     }
 
     /// Returns an adjustment within the scale and displays the formatted value with its unit.
     #[must_use]
     pub fn show(self, ui: &mut Ui, value: f64, format: impl FnOnce(f64) -> String) -> Option<f64> {
-        match self.render(ui, value, format, Update::Immediate)? {
+        self.show_with_response(ui, value, format).inner
+    }
+
+    /// Returns the focusable track together with the immediate value adjustment.
+    #[must_use]
+    pub fn show_with_response(
+        self,
+        ui: &mut Ui,
+        value: f64,
+        format: impl FnOnce(f64) -> String,
+    ) -> InnerResponse<Option<f64>> {
+        let output = self.render(ui, value, format, Update::Immediate);
+        let inner = output.inner.and_then(|event| match event {
             Change::Preview(next) | Change::Commit { value: next, .. } => Some(next),
             Change::Revert => None,
+        });
+        InnerResponse {
+            inner,
+            response: output.response,
         }
     }
 
@@ -97,11 +153,21 @@ impl<'label> Slider<'label> {
         confirmed: f64,
         format: impl FnOnce(f64) -> String,
         update: Update,
-    ) -> Option<Change<f64>> {
+    ) -> InnerResponse<Option<Change<f64>>> {
         let confirmed = self.scale.bound(confirmed);
-        let response = self.track(ui);
+        let mut response = self.track(ui);
         let draft = gesture::draft::<f64>(ui, response.id);
-        let input = self.pointer(ui, &response, confirmed).or_else(|| {
+        let changed_scale = draft.is_some()
+            && ui.data(|data| data.get_temp::<Scale>(response.id)) != Some(self.scale);
+        let pointer = if changed_scale && gesture::cancel(ui, response.id) {
+            Some(Change::Revert)
+        } else {
+            self.pointer(ui, &response, confirmed)
+        };
+        if gesture::captured::<f64>(ui, response.id) && draft.is_none() {
+            ui.data_mut(|data| data.insert_temp(response.id, self.scale));
+        }
+        let input = pointer.or_else(|| {
             if draft.is_some() || response.is_pointer_button_down_on() {
                 return None;
             }
@@ -115,35 +181,61 @@ impl<'label> Slider<'label> {
         let change = if update == Update::Phased
             && let Some(Change::Commit { value, changed }) = input
         {
-            let value = self.scale.snap(value);
+            let value = self.scale.commit(value);
             value
                 .ne(&confirmed)
                 .then_some(Change::Commit { value, changed })
         } else {
             input
         };
-        let display = match update {
+        let previous = draft.unwrap_or(confirmed);
+        let current = match update {
             Update::Immediate => confirmed,
-            Update::Phased => change.map_or_else(
-                || draft.unwrap_or(confirmed),
-                |event| event.display(confirmed),
-            ),
+            Update::Phased => previous,
         };
+        let display = change.map_or(current, |event| event.display(confirmed));
+        if matches!(change, Some(Change::Preview(_) | Change::Commit { .. }))
+            && display.ne(&previous)
+        {
+            response.mark_changed();
+        }
         self.paint(ui, &response, display, format(display));
-        change
+        InnerResponse {
+            inner: change,
+            response,
+        }
     }
 
     pub(super) fn paint(self, ui: &mut Ui, response: &Response, value: f64, text: String) {
         self.scale.expose(ui, response, Role::Slider, value, &text);
         let geometry = Track::new(response.rect, self.axis);
-        geometry.paint(ui, response, geometry.place(self.scale.fraction(value)));
+        geometry.paint(
+            ui,
+            response,
+            geometry.place(self.scale.fraction(value)),
+            self.colours,
+        );
         ui.add(Label::new(text).selectable(false).wrap());
+    }
+
+    pub(crate) fn cancel(ui: &Ui, id: Id) -> bool {
+        gesture::cancel(ui, id.with("track"))
     }
 
     pub(super) fn track(self, ui: &mut Ui) -> Response {
         let track = |ui: &mut Ui| {
             let layout = ControlLayout::new(ui, ControlRole::Action);
-            let diameter = layout.minimum.y.max(layout.minimum.x);
+            let mut diameter = layout.minimum.y.max(layout.minimum.x);
+            if self.touch_thumb {
+                let widgets = &ui.visuals().widgets;
+                let stroke = widgets
+                    .inactive
+                    .bg_stroke
+                    .width
+                    .max(widgets.hovered.bg_stroke.width)
+                    .max(widgets.active.bg_stroke.width);
+                diameter = diameter.max(Density::Touch.target() + stroke);
+            }
             let length = match self.axis {
                 Orientation::Horizontal => ui.available_width(),
                 Orientation::Vertical => ui.spacing().slider_width,
@@ -153,7 +245,8 @@ impl<'label> Slider<'label> {
                 Orientation::Horizontal => egui::vec2(length, diameter),
                 Orientation::Vertical => egui::vec2(diameter, length),
             };
-            let (_, response) = ui.allocate_exact_size(size, Sense::click_and_drag());
+            let (_, rect) = ui.allocate_space(size);
+            let response = ui.interact(rect, self.id.with("track"), Sense::click_and_drag());
             response
                 .widget_info(|| WidgetInfo::labeled(Role::Slider, response.enabled(), self.label));
             ui.ctx()
@@ -233,20 +326,27 @@ impl Track {
         (projection / denominator).clamp(0.0, 1.0)
     }
 
-    fn paint(&self, ui: &Ui, response: &Response, thumb: Pos2) {
+    fn paint(&self, ui: &Ui, response: &Response, thumb: Pos2, colours: Option<TrackColours>) {
         let ink = ui.style().interact(response);
         let accent = ui.visuals().widgets.active.bg_stroke;
+        let tones = colours
+            .filter(|_| response.enabled())
+            .unwrap_or(TrackColours {
+                track: ink.bg_stroke.color,
+                fill: accent.color,
+                thumb: ink.fg_stroke.color,
+            });
         let painter = ui.painter();
         let width = accent.width * 2.0;
         painter.line_segment(
             [self.start, self.place(1.0)],
-            Stroke::new(width, ink.bg_stroke.color),
+            Stroke::new(width, tones.track),
         );
-        painter.line_segment([self.start, thumb], Stroke::new(width, accent.color));
+        painter.line_segment([self.start, thumb], Stroke::new(width, tones.fill));
         painter.circle(
             thumb,
             self.diameter.mul_add(0.5, -ink.bg_stroke.width),
-            ink.fg_stroke.color,
+            tones.thumb,
             ink.bg_stroke,
         );
     }

@@ -2,13 +2,15 @@ use egui::{
     Context, Frame, Id, InnerResponse, Popup, Response, Stroke, StrokeKind, Style, Ui, UiBuilder,
     UiKind, UiStack, UiStackInfo, ViewportId,
 };
-use flieder_design::{ControlColours, Density, Focus, Palette, metrics};
 #[cfg(feature = "theme-file")]
-use flieder_design::{Mode, ThemeFile};
+use flieder_design::ThemeFile;
+use flieder_design::{
+    ActionMetrics, ControlColours, ControlRole, Density, Focus, Mode, Palette, Profile, metrics,
+};
 
 use crate::{Motion, appearance};
 
-const CONTROLS: &str = "flieder.control-colours";
+const VIEW: &str = "flieder.view";
 
 /// The resolved appearance of one view, including its detached pop-ups.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -22,6 +24,10 @@ pub struct ViewTheme {
     pub motion: Motion,
     /// Separate pack colours for links, outlines and selected items.
     pub controls: Option<ControlColours>,
+    /// Optional per-view dimensions for actions and toggles.
+    pub action_metrics: Option<ActionMetrics>,
+    /// Optional per-view dimensions for toolbars.
+    pub toolbar_metrics: Option<ActionMetrics>,
 }
 
 impl ViewTheme {
@@ -40,7 +46,23 @@ impl ViewTheme {
             density,
             motion,
             controls: None,
+            action_metrics: None,
+            toolbar_metrics: None,
         }
+    }
+
+    /// Resolves colours and scoped command dimensions from a host profile.
+    #[must_use]
+    pub fn from_profile(profile: Profile, mode: Mode, motion: Motion) -> Self {
+        Self::new(profile.palette(mode), profile.density, motion).with_metrics(&profile)
+    }
+
+    /// Copies only command dimensions, keeping this view's palette, motion and density.
+    #[must_use]
+    pub const fn with_metrics(mut self, profile: &Profile) -> Self {
+        self.action_metrics = profile.action_metrics;
+        self.toolbar_metrics = profile.toolbar_metrics;
+        self
     }
 
     /// Adds independent control roles validated against this palette by the host.
@@ -60,7 +82,7 @@ impl ViewTheme {
     }
 
     /// Applies native egui roles before creating panels.
-    /// Use [`Self::scope`] for Flieder controls with independent focus and selection colours.
+    /// Use [`Self::scope`] for role-specific dimensions, focus and selection colours.
     pub fn apply(&self, style: &mut Style) {
         appearance::complete(style, &self.palette, self.density, self.motion);
         if let Some(controls) = self.controls {
@@ -91,7 +113,7 @@ impl ViewTheme {
         id: Id,
         draw: impl FnOnce(&mut Ui) -> R,
     ) -> InnerResponse<R> {
-        ui.scope_builder(self.builder(ui).scope_id(id), |ui| {
+        ui.scope_builder(self.builder().scope_id(id), |ui| {
             self.apply(ui.style_mut());
             Frame::new()
                 .fill(ui.visuals().panel_fill)
@@ -109,32 +131,40 @@ impl ViewTheme {
         let theme = *self;
         popup
             .style(move |style: &mut Style| theme.apply(style))
-            .show(|ui| ui.scope_builder(self.builder(ui), draw).inner)
+            .show(|ui| ui.scope_builder(self.builder(), draw).inner)
     }
 
-    fn builder(&self, ui: &Ui) -> UiBuilder {
-        let builder = UiBuilder::new();
-        if self.controls.is_none() && Self::controls(ui.stack()).is_none() {
-            return builder;
-        }
-        // An explicit None shadows an outer pack when a nested preview uses the default.
-        builder.ui_stack_info(UiStackInfo::default().with_tag_value(CONTROLS, self.controls))
+    fn builder(&self) -> UiBuilder {
+        UiBuilder::new().ui_stack_info(UiStackInfo::default().with_tag_value(VIEW, *self))
     }
 
     pub(crate) fn detached_info(parent: &Ui, kind: UiKind) -> UiStackInfo {
         let info = UiStackInfo::new(kind);
-        match Self::controls(parent.stack()) {
-            Some(controls) => info.with_tag_value(CONTROLS, Some(controls)),
+        match Self::current(parent.stack()) {
+            Some(theme) => info.with_tag_value(VIEW, *theme),
             None => info,
         }
     }
 
-    pub(crate) fn controls(stack: &UiStack) -> Option<ControlColours> {
+    fn current(stack: &UiStack) -> Option<&Self> {
         stack
             .iter()
-            .find_map(|node| node.tags().get_downcast::<Option<ControlColours>>(CONTROLS))
-            .copied()
-            .flatten()
+            .find_map(|node| node.tags().get_downcast::<Self>(VIEW))
+    }
+
+    pub(crate) fn controls(stack: &UiStack) -> Option<ControlColours> {
+        Self::current(stack)?.controls
+    }
+
+    pub(crate) fn metrics(stack: &UiStack, role: ControlRole) -> Option<ActionMetrics> {
+        let theme = Self::current(stack)?;
+        if role == ControlRole::Action {
+            theme.action_metrics
+        } else if role == ControlRole::Toolbar {
+            theme.toolbar_metrics
+        } else {
+            None
+        }
     }
 
     /// Returns the control bounds including the full outer keyboard focus ring.

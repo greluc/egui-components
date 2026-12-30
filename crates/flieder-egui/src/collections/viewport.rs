@@ -6,6 +6,7 @@ pub(super) struct Viewport {
     offset: f32,
     stride: f32,
     height: f32,
+    width: f32,
     restore: bool,
     pub reveal: bool,
 }
@@ -20,6 +21,13 @@ impl Viewport {
             self.first = first;
         }
         self.restore = true;
+    }
+
+    pub(super) fn follow_resize(&mut self, width: f32, height: f32, stride: f32) {
+        self.reveal |= (width - self.width).abs() > f32::EPSILON
+            || (height - self.height).abs() > f32::EPSILON
+            || (stride - self.stride).abs() > f32::EPSILON;
+        self.width = width;
     }
 
     pub(super) fn area(

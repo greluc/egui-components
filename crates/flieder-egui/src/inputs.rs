@@ -1,12 +1,16 @@
 //! Localised input controls with stable identities and accessible values.
 
+mod annotation;
 mod capture;
 mod change;
 mod channels;
 mod choices;
 mod combo;
 mod edit;
+mod editor_target;
 mod gesture;
+mod increments;
+mod limit;
 mod number;
 mod option;
 mod pages;
@@ -19,14 +23,17 @@ mod scale;
 mod setting;
 mod shortcut;
 mod slider;
+mod suggestion_popup;
 mod suggestions;
 
+pub use annotation::Annotation;
 pub use capture::{CapturedKey, EscapeKey, KeyOverlap};
 pub use change::Change;
 pub use channels::Channels;
 pub use choices::{Bridge, Choice, Choices};
 pub use combo::{ComboResponse, PickerResponse};
-pub use edit::{Edit, EditEvent, EditResponse};
+pub use edit::{Edit, EditEvent, EditOutput, EditResponse};
+pub use editor_target::EditorTarget;
 pub use number::{Number, NumberError, NumberEvent};
 pub use position::Position;
 pub use position_preview::PositionPreview;
@@ -35,4 +42,4 @@ pub use scale::{InvalidScale, Scale};
 pub use setting::{Setting, check};
 pub use shortcut::{ShortcutEvent, ShortcutField};
 pub use slider::Slider;
-pub use suggestions::{Completion, Proposition, Suggestions};
+pub use suggestions::{Completion, Proposition, SuggestionResponse, Suggestions};

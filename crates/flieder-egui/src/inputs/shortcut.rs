@@ -4,7 +4,7 @@ use egui::{
 use flieder_design::ControlRole;
 
 use super::capture::{self, Capture, CapturedKey, EscapeKey, KeyOverlap};
-use crate::{Action, ControlLayout, Field};
+use crate::{Action, ControlLayout, Field, LabelPosition};
 
 #[derive(Clone, Copy, Default)]
 struct Recording {
@@ -32,7 +32,7 @@ pub enum ShortcutEvent<T, E> {
 pub struct ShortcutField<'copy> {
     id: Id,
     label: &'copy str,
-    side: bool,
+    position: LabelPosition,
     overlap: KeyOverlap,
     prompt: &'copy str,
     error: Option<&'copy str>,
@@ -44,7 +44,7 @@ impl<'copy> ShortcutField<'copy> {
         Self {
             id,
             label,
-            side: false,
+            position: LabelPosition::Above,
             overlap: KeyOverlap::KeepFirst,
             prompt,
             error: None,
@@ -69,8 +69,13 @@ impl<'copy> ShortcutField<'copy> {
     }
 
     /// Places the caption beside the field when both fit on one line.
-    pub const fn side_label(mut self) -> Self {
-        self.side = true;
+    pub const fn side_label(self) -> Self {
+        self.label_position(LabelPosition::Beside)
+    }
+
+    /// Shares a caption layout with other controls in the same form.
+    pub const fn label_position(mut self, position: LabelPosition) -> Self {
+        self.position = position;
         self
     }
 
@@ -125,7 +130,7 @@ impl<'copy> ShortcutField<'copy> {
         let field = Field::new(self.id, self.label, control)
             .native_frame(ui.visuals().button_frame)
             .with_error(self.error);
-        ui.add(if self.side { field.side_label() } else { field })
+        ui.add(field.label_position(self.position))
     }
 
     fn record<T, E>(

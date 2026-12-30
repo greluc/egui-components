@@ -1,5 +1,5 @@
 use egui::style::WidgetVisuals;
-use egui::{Response, Stroke, StrokeKind, Ui, UiBuilder, UiStackInfo};
+use egui::{Id, Response, Stroke, StrokeKind, Ui, UiBuilder, UiStackInfo};
 use flieder_design::metrics;
 
 use crate::ViewTheme;
@@ -12,7 +12,7 @@ struct Sample {
     resting: WidgetVisuals,
 }
 
-/// Paints a non-interactive sample of standard fields with their normal names and values.
+/// Paints a non-interactive sample of actions and standard fields with their normal names and values.
 /// Use distinct field identities for each sample. Radio feedback follows the active option.
 pub fn preview(ui: &mut Ui, state: PreviewState, draw: impl FnOnce(&mut Ui)) {
     let info = UiStackInfo::default().with_tag_value(
@@ -22,7 +22,7 @@ pub fn preview(ui: &mut Ui, state: PreviewState, draw: impl FnOnce(&mut Ui)) {
             resting: ui.visuals().widgets.inactive,
         },
     );
-    ui.scope_builder(UiBuilder::new().ui_stack_info(info), |ui| {
+    let group = ui.scope_builder(UiBuilder::new().ui_stack_info(info), |ui| {
         let opacity = ui.opacity();
         ui.disable();
         if state != PreviewState::Disabled {
@@ -36,6 +36,23 @@ pub fn preview(ui: &mut Ui, state: PreviewState, draw: impl FnOnce(&mut Ui)) {
         };
         draw(ui);
     });
+    preserve_focus(ui, &group.response);
+}
+
+fn preserve_focus(ui: &Ui, sample: &Response) {
+    let key = sample.id.with(SAMPLE);
+    let pressed = sample.contains_pointer()
+        && ui.input(|input| input.pointer.any_pressed() || input.pointer.any_click());
+    ui.memory_mut(|memory| {
+        if let Some(id) = memory.focused() {
+            memory.data.insert_temp(key, id);
+        } else if let Some(id) = memory.data.get_temp::<Id>(key)
+            && pressed
+            && memory.had_focus_last_frame(id)
+        {
+            memory.request_focus(id);
+        }
+    });
 }
 
 fn sample(ui: &Ui) -> Option<&Sample> {
@@ -44,21 +61,22 @@ fn sample(ui: &Ui) -> Option<&Sample> {
         .find_map(|node| node.tags().get_downcast::<Sample>(SAMPLE))
 }
 
-pub(super) fn state(ui: &Ui) -> Option<PreviewState> {
-    sample(ui).map(|s| s.state)
-}
-
-pub(super) fn resting(ui: &Ui) -> &WidgetVisuals {
-    sample(ui).map_or_else(|| &ui.visuals().widgets.inactive, |s| &s.resting)
-}
-
-pub(super) fn unavailable(ui: &Ui) -> bool {
-    !ui.is_enabled() && state(ui).is_none_or(|state| state == PreviewState::Disabled)
-}
-
 impl ViewTheme {
+    pub(crate) fn preview_state(ui: &Ui) -> Option<PreviewState> {
+        sample(ui).map(|s| s.state)
+    }
+
+    pub(crate) fn resting_visuals(ui: &Ui) -> &WidgetVisuals {
+        sample(ui).map_or_else(|| &ui.visuals().widgets.inactive, |s| &s.resting)
+    }
+
+    pub(crate) fn unavailable(ui: &Ui) -> bool {
+        !ui.is_enabled()
+            && Self::preview_state(ui).is_none_or(|state| state == PreviewState::Disabled)
+    }
+
     pub(crate) fn paint_input(ui: &Ui, response: &Response, framed: bool) {
-        let sample = state(ui);
+        let sample = Self::preview_state(ui);
         let pressed = sample.map_or_else(
             || response.is_pointer_button_down_on(),
             |s| s == PreviewState::Pressed,
@@ -66,7 +84,7 @@ impl ViewTheme {
         let hovered = sample.map_or_else(|| response.hovered(), |s| s == PreviewState::Hovered);
         let widgets = &ui.visuals().widgets;
         let focus = sample.map_or_else(|| response.has_focus(), |s| s == PreviewState::Focused);
-        let rest = resting(ui);
+        let rest = Self::resting_visuals(ui);
         let distinct_border =
             widgets.hovered.bg_stroke != rest.bg_stroke && !widgets.hovered.bg_stroke.is_empty();
         let native_hover =

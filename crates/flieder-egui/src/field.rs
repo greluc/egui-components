@@ -4,13 +4,59 @@ use egui::{Id, Label, Response, RichText, Stroke, StrokeKind, Ui, UiBuilder, Wid
 use crate::ViewTheme;
 use crate::dialog::FormPass;
 
+/// Placement shared by text editors, combo boxes and shortcut buttons.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub enum LabelPosition {
+    /// Stack the caption and control.
+    #[default]
+    Above,
+    /// Use the caption's natural width if the preferred editor width fits.
+    Beside,
+    /// Give the caption a fraction of the available width after spacing.
+    /// A share outside (0, 1) or insufficient space puts the caption above.
+    Column(f32),
+}
+
+impl LabelPosition {
+    fn width(self, ui: &Ui, label: &str) -> Option<f32> {
+        if matches!(self, Self::Above) || !ui.available_width().is_finite() {
+            return None;
+        }
+        let spacing = ui.spacing();
+        let available = ui.available_width() - spacing.item_spacing.x;
+        let font = ui
+            .style()
+            .override_font_id
+            .clone()
+            .unwrap_or_else(|| egui::TextStyle::Body.resolve(ui.style()));
+        let text = ui
+            .painter()
+            .layout_no_wrap(label.to_owned(), font, ui.visuals().text_color());
+        if text.rows.len() > 1 {
+            return None;
+        }
+        let caption = text.size().x;
+        match self {
+            Self::Above => None,
+            Self::Beside => (available >= caption + spacing.text_edit_width).then_some(caption),
+            Self::Column(share) => {
+                let width = available * share;
+                let minimum = spacing.combo_width.max(spacing.interact_size.x);
+                (share > 0.0 && share < 1.0 && caption <= width && available - width >= minimum)
+                    .then_some(width)
+            }
+        }
+    }
+}
+
 /// A visible wrapping label and optional correction for one editable native widget.
 /// The widget must return the response of the focusable control.
 #[must_use]
 pub struct Field<'copy, Control> {
     id: Id,
     label: &'copy str,
-    side: bool,
+    position: LabelPosition,
     framed: bool,
     control: Control,
     hint: Option<&'copy str>,
@@ -23,7 +69,7 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
         Self {
             id,
             label,
-            side: false,
+            position: LabelPosition::Above,
             framed: false,
             control,
             hint: None,
@@ -37,8 +83,13 @@ impl<'copy, Control: Widget> Field<'copy, Control> {
     }
 
     /// Places the caption beside the field when both fit on one line.
-    pub const fn side_label(mut self) -> Self {
-        self.side = true;
+    pub const fn side_label(self) -> Self {
+        self.label_position(LabelPosition::Beside)
+    }
+
+    /// Shares a caption layout with other controls in the same form.
+    pub const fn label_position(mut self, position: LabelPosition) -> Self {
+        self.position = position;
         self
     }
 
@@ -72,34 +123,48 @@ impl ViewTheme {
 
 impl<Control: Widget> Widget for Field<'_, Control> {
     fn ui(self, ui: &mut Ui) -> Response {
+        self.show_validated(ui, |ui, control| (ui.add(control), None))
+    }
+}
+
+impl<Control: Widget> Field<'_, Control> {
+    /// Associates any correction produced by the current edit with its native response.
+    pub(crate) fn show_validated(
+        self,
+        ui: &mut Ui,
+        render: impl FnOnce(&mut Ui, Control) -> (Response, Option<String>),
+    ) -> Response {
         ui.scope_builder(UiBuilder::new().scope_id(self.id), |ui| {
-            let beside = self.side && {
-                let font = egui::TextStyle::Body.resolve(ui.style());
-                let label = ui.painter().layout_no_wrap(
-                    self.label.to_owned(),
-                    font,
-                    ui.visuals().text_color(),
-                );
-                label.size().x + ui.spacing().item_spacing.x + ui.spacing().text_edit_width
-                    <= ui.available_width()
-            };
+            let width = self.position.width(ui, self.label);
             let draw = |ui: &mut Ui| {
-                let caption = ui.add(Label::new(self.label).wrap());
-                ui.add(self.control).labelled_by(caption.id)
+                let label = Label::new(self.label).wrap();
+                let caption =
+                    if let (LabelPosition::Column(_), Some(width)) = (self.position, width) {
+                        ui.horizontal(|ui| {
+                            ui.set_width(width);
+                            ui.add(label)
+                        })
+                        .inner
+                    } else {
+                        ui.add(label)
+                    };
+                let (response, correction) = render(ui, self.control);
+                (response.labelled_by(caption.id), correction)
             };
-            let response = if beside {
-                ui.horizontal(draw).inner
-            } else if self.side {
-                ui.vertical(draw).inner
-            } else {
-                draw(ui)
+            let (response, validation) = match self.position {
+                LabelPosition::Above => draw(ui),
+                LabelPosition::Column(_) | LabelPosition::Beside if width.is_some() => {
+                    ui.horizontal(draw).inner
+                }
+                LabelPosition::Column(_) | LabelPosition::Beside => ui.vertical(draw).inner,
             };
             ViewTheme::paint_input(ui, &response, self.framed);
             let hint = ViewTheme::paint_hint(ui, &response, self.hint);
-            if let Some(message) = self.error.filter(|copy| !copy.trim().is_empty()) {
+            let error = validation.as_deref().or(self.error);
+            if let Some(message) = error.filter(|copy| !copy.trim().is_empty()) {
                 correction(ui, &response, hint, message);
             }
-            FormPass::register(ui, &response, self.error);
+            FormPass::register(ui, &response, error);
             response
         })
         .inner
