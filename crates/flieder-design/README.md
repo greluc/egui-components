@@ -6,7 +6,7 @@ support for reading schema 1. Pin the crate in your application's manifest.
 
 ```toml
 [dependencies]
-flieder-design = { version = "=0.7.0", features = ["theme-file"] }
+flieder-design = { version = "=0.8.0", features = ["theme-file"] }
 ```
 
 Enable `theme-file` for [local TOML themes](examples/harbour.theme.toml).
@@ -39,6 +39,6 @@ assert_eq!(reopened.theme().accent(), Rgb::SKY);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The [design system](https://github.com/greluc/flieder/blob/v0.7.0/docs/design/README.md) defines role semantics and host responsibilities.
-All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.7.0/docs/development.md).
+The [design system](https://github.com/greluc/flieder/blob/v0.8.0/docs/design/README.md) defines role semantics and host responsibilities.
+All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.8.0/docs/development.md).
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

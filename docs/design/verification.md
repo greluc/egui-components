@@ -1,8 +1,35 @@
 # Verification and migration
 
+## Flieder UI 0.8.0
+
+Pin all direct Flieder crates to `=0.8.0` together. Keep egui 0.38.1 and
+the host's existing features. The theme format, palette and font assets
+are unchanged. Run the [palette checks](#violet-and-lime) for personal
+themes and system colours when changing the host's integration.
+
+1. Remove manual border compensation from calls to `Action::width`.
+   [Measure and draw](../action-layout.md) with the same profile. Check
+   exact fits and narrow rows after changing focus or language. Review
+   reference images for moved commands and the resulting table position.
+   Tab through every command in a low dialog and back to the opener.
+2. Adopt [shared label columns and editor targets](../fields.md) one form
+   at a time. Exercise selection replacement, rejected input, IME and
+   focus recovery. Remove private editor ID lookups and avoid trimming
+   the whole string after insertion.
+3. Exercise [weighted tables](collections.md#divide-the-width-and-describe-selection)
+   with the host's selection and sort order. Check that the selected
+   row, active cell and context menu still identify the same object.
+4. Check [reading columns and suggestions](../reading-editors.md) with
+   long text. Test [playback and sliders](../tracks.md) with the shortest
+   supported interval before retiring local keyboard handlers.
+
+Keep the previous manifest and lockfile. To roll back, revert calls to
+the new APIs and restore the 0.7.0 pins, host measurements and references
+together. Keep the user's theme and language settings.
+
 ## Violet and lime
 
-Pin all direct Flieder dependencies to `=0.7.0` together. The greluc
+For the 0.7.0 release, pin all direct Flieder dependencies to `=0.7.0`. The greluc
 preset follows [decision 0009](../adr/0009-lime.md). Repeat the
 [0.6.0 checks](#flieder-ui-060) and verify the host colours below.
 To roll back, restore the 0.6.0 pins, lockfile, assets and bundled

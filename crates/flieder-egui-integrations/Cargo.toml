@@ -24,7 +24,7 @@ studio = [
 ]
 
 [dependencies]
-flieder-egui = { version = "=0.7.0", path = "../flieder-egui", optional = true }
+flieder-egui = { version = "=0.8.0", path = "../flieder-egui", optional = true }
 egui = { version = "=0.38.1", default-features = false, optional = true }
 egui_dock = { workspace = true, optional = true }
 egui_extras = { version = "=0.38.1", default-features = false, optional = true }
