@@ -33,6 +33,8 @@ also follow the [Design D checks](#flieder-ui-090).
 - Use the [print roles](../../documents/README.md#spacing-and-tables) for
   ordinary documents and the [sheet title](../../drawings/README.md#calibrated-sheets)
   for full-size drawings. Verify margins and scale at actual size.
+  Use the [shared CSS](../../documents/site/README.md#reuse-headings-and-tables)
+  for existing HTML. Include `article.css` when copying a complete article.
 - To roll back, detach any web binding. Remove calls to the new APIs
   and restore the previous dependency pins, lockfile, built-in profiles
   and assets as a set.

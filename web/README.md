@@ -360,7 +360,7 @@ For document tables, use `--flieder-document-stripe` for even rows.
 Light print uses white paper and a separate pale grey stripe. The two
 high-contrast modes use the same surface on both rows and a contrasting
 divider. Forced system colours use `Canvas` for the stripe. Refresh the
-[token sheet and publication styles](../documents/site/README.md) together
+[token sheet and publication styles](../documents/site/README.md#reuse-headings-and-tables) together
 when rebuilding offline pages.
 
 | Choice | Group `print` | Equivalent in `paper` |

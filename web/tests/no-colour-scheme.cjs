@@ -8,7 +8,7 @@ module.exports = async function noColourScheme(page) {
         window.matchMedia = query => match(query.replaceAll('prefers-color-scheme:', 'unsupported-scheme:'));
     });
     await page.reload();
-    for (const file of ['../tokens.css', '../../documents/site/publication.css']) {
+    for (const file of ['../tokens.css', '../../documents/site/article.css']) {
         const sheet = page.locator('link[href$="' + path.basename(file) + '"]');
         if (await sheet.count() === 0) continue;
         const css = fs.readFileSync(path.resolve(__dirname, file), 'utf8');

@@ -71,6 +71,9 @@ See the [pending fragments](changelog.d/).
 - Keep alternating rows on white paper when print and screen colours
   differ. The publication stylesheet respects the A4 orientation selected
   with native radio buttons.
+- Use `publication.css` for document headings and tables in existing pages.
+  It keeps the title gap without a cover and leaves column sizes to the
+  host. Include `article.css` for the [full template](documents/site/README.md#reuse-headings-and-tables).
 - Panel tabs keep a reachable menu at narrow widths. Tab panels expose
   their visible bounds and disabled state to assistive technology.
 - Returning from narrow details restores the opening row and scroll

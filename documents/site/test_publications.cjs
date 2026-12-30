@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium, firefox, webkit } = require('playwright');
 const audit = require('../../web/tests/audit.cjs');
 
+const hostLayout = require('./host-layout.cjs');
 const printAppearance = require('../../web/tests/print.cjs');
 const { brand, modes } = require('../../tokens/flieder.tokens.json');
 const articles = ['report', 'guide', 'technical'].flatMap(family =>
@@ -30,6 +31,9 @@ async function paperSize(page, landscape) {
     const expected = starts.map((_, index) => landscape && index === starts.length - 1 ? 'page' : 'auto');
     assert.deepEqual(starts, expected, 'only the final landscape chapter starts a new page');
     await publicationStyle(page, 'dark');
+    const edges = await page.locator('.article-table thead th:is(:first-child, :last-child)')
+        .evaluateAll(cells => cells.map(cell => Math.round(cell.getBoundingClientRect().width * 25.4 / 96)));
+    assert.deepEqual(edges, landscape ? [62, 143] : [46, 84], 'article columns in mm');
     await checkPages(page, landscape, landscape ? 2 : 1);
     await page.emulateMedia({ media: 'screen' });
 }
@@ -201,7 +205,7 @@ async function publication(page, name, engine) {
     page.off('requestfailed', record);
     assert.deepEqual(failures, [], 'publication loading');
     const sheets = await page.evaluate(() => Array.from(document.styleSheets, sheet => sheet.href.split('/').pop()));
-    assert.deepEqual(sheets, ['tokens.css', 'flieder.css', 'layout.css', 'publication.css']);
+    assert.deepEqual(sheets, ['tokens.css', 'flieder.css', 'layout.css', 'publication.css', 'article.css']);
     if (name.startsWith('report-')) {
         assert.equal(await page.locator('thead th.numeric').count(), 1);
         assert.equal(await page.locator('tbody td.numeric').count(), 3);
@@ -255,8 +259,10 @@ async function radioTables(page, table, engine) {
                 document.querySelector('[name=orientation][value=' + value + ']').checked = true;
             }
         }, format);
-        if (engine === chromium && format !== 'system-screen') {
-            await checkPages(page, format === 'landscape', 1);
+        if (format !== 'system-screen') {
+            const landscape = format === 'landscape';
+            await hostLayout(page, landscape);
+            if (engine === chromium) await checkPages(page, landscape, 1);
         }
         for (const mode of Object.keys(modes)) {
             await page.evaluate(print => {

@@ -14,6 +14,7 @@
         <link rel="stylesheet" href="../../web/flieder.css"/>
         <link rel="stylesheet" href="layout.css"/>
         <link rel="stylesheet" href="publication.css"/>
+        <link rel="stylesheet" href="article.css"/>
         <script defer="defer" src="../../web/input.js"><xsl:text> </xsl:text></script>
         <script defer="defer" src="publication.js"><xsl:text> </xsl:text></script>
       </head>
@@ -48,7 +49,7 @@
         </header>
         <div class="wrap page">
           <nav aria-label="On this page">
-            <strong>On this page</strong>
+            <strong class="contents-title">On this page</strong>
             <ul><xsl:apply-templates select="d:section" mode="contents"/></ul>
           </nav>
           <main id="content" tabindex="-1">
@@ -96,7 +97,7 @@
   <xsl:template match="d:procedure"><ol><xsl:apply-templates/></ol></xsl:template>
   <xsl:template match="d:step"><li><xsl:apply-templates/></li></xsl:template>
   <xsl:template match="d:informaltable">
-    <table aria-labelledby="{../@xml:id}"><xsl:apply-templates/></table>
+    <table class="article-table" aria-labelledby="{../@xml:id}"><xsl:apply-templates/></table>
   </xsl:template>
   <xsl:template match="d:thead | d:tbody | d:tr | d:th | d:td">
     <xsl:element name="{local-name()}">

@@ -56,6 +56,38 @@ Keep the Markdown source for subsequent changes.
 python -B web/offline.py documents/site/guide-example.html path/to/guide.html
 ```
 
+## Reuse headings and tables
+
+For an existing page, load one token sheet and the three shared styles
+in this order. The paths below start at the repository root.
+
+1. [tokens-radio.css](../../web/tokens-radio.css) for [native print controls](../../web/print.html)
+   or [tokens.css](../../web/tokens.css) for attribute selection
+2. [flieder.css](../../web/flieder.css) for the base styles
+3. [layout.css](layout.css) for the generated measurements
+4. [publication.css](publication.css) for headings and tables
+
+Apply `flieder` to the document container. Use one `h1` for the title,
+including a title inside `main` without a cover. It leaves 14 pt before
+the following paragraph. Use `h2` to `h6` for the first five chapter
+levels and `role="heading" aria-level="7"` for the sixth. Mark a contents
+heading with `class="contents-title"`.
+
+The host chooses outer margins and column widths. For a full-width A4
+document, use `body.flieder { margin: 0; }` to leave the side margins
+to the named page. A 20 mm margin on each side leaves 170 mm in
+portrait and 257 mm in landscape. Check two, three and six columns
+in both orientations. With fixed layout and no column hints, the columns
+share the available space equally. Even rows use
+`--flieder-document-stripe`. On white paper the Light stripe is
+`#F4F6F7`. Keep screen and print colours independent.
+
+Only the supplied article template adds [article.css](article.css)
+after the shared styles. It controls the cover, navigation, page layout
+and print selector. Its three-column proportions apply to
+`class="article-table"`. When copying a complete article, include this
+file and regenerate any offline bundle.
+
 ## Edit once
 
 Edit [the report](../report/template.md), [technical reference](../technical/template.md)
@@ -87,13 +119,6 @@ occupies HTML h1. Chapter levels one to five use h2 to h6 and the sixth
 uses the accessible heading role at level seven. Mark numeric columns
 with `---:` in Markdown. The XML carries the right alignment and HTML
 uses the `numeric` class, including on the column heading.
-
-When using the [native print controls](../../web/print.html), load
-`web/tokens-radio.css`, `web/flieder.css`, `layout.css` and `publication.css`
-in that order. The shared named pages set the A4 size and margins.
-Keep screen and print choices independent. Even rows use
-`--flieder-document-stripe` from the selected palette. On white paper
-the Light stripe is `#F4F6F7`. Check the exported PDF in both orientations.
 
 ```text
 python -B -m documents.site.build
