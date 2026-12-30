@@ -1,4 +1,4 @@
-use crate::{ContrastError, Input, Mode, Palette, Rgb, Surfaces};
+use crate::{ActionMetrics, ContrastError, Input, Mode, Palette, Rgb, Surfaces};
 
 /// Control sizes in logical points before host scaling.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -52,6 +52,10 @@ pub struct Profile {
     pub accent: Rgb,
     /// Preferred spacing before any host-specific target adjustment.
     pub density: Density,
+    /// Local dimensions for actions and toggles. Omit to use density defaults.
+    pub action_metrics: Option<ActionMetrics>,
+    /// Independent dimensions for tools.
+    pub toolbar_metrics: Option<ActionMetrics>,
     brand: bool,
 }
 
@@ -68,6 +72,8 @@ impl Profile {
         Self {
             accent,
             density,
+            action_metrics: None,
+            toolbar_metrics: None,
             brand: false,
         }
     }
@@ -76,8 +82,24 @@ impl Profile {
         Self {
             accent: Rgb::VIOLET,
             density,
+            action_metrics: None,
+            toolbar_metrics: None,
             brand: true,
         }
+    }
+
+    /// Adjusts actions and toggles without changing toolbars.
+    #[must_use]
+    pub const fn with_action_metrics(mut self, metrics: ActionMetrics) -> Self {
+        self.action_metrics = Some(metrics);
+        self
+    }
+
+    /// Adjusts toolbars without changing other actions.
+    #[must_use]
+    pub const fn with_toolbar_metrics(mut self, metrics: ActionMetrics) -> Self {
+        self.toolbar_metrics = Some(metrics);
+        self
     }
 
     fn uses_brand(self) -> bool {

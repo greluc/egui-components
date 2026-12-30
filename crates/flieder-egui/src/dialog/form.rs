@@ -1,5 +1,5 @@
 use egui::accesskit::Role;
-use egui::{AsIdSalt, Frame, Id, Response, ScrollArea, Ui, UiBuilder, UiStackInfo};
+use egui::{AsIdSalt, Frame, Id, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiStackInfo};
 use flieder_design::ControlRole;
 
 use super::decision::Kind;
@@ -28,7 +28,7 @@ impl From<&Response> for FormAnchor {
     }
 }
 
-/// Shows a scrollable form with a separate action area and a safe default.
+/// Shows a form with a safe default and a footer that scrolls when space is tight.
 ///
 /// Return whether submission is valid after handling field events. Include a cancel
 /// action, use distinct choice keys and keep calling when closed to restore focus.
@@ -84,40 +84,80 @@ pub fn form_at<K: Copy + AsIdSalt>(
             ..FormPass::default()
         };
         ui.data_mut(|data| data.insert_temp(id, pass));
-        let available = height - footer_height(ui, choices) - ui.spacing().item_spacing.y;
+        let footer = Footer {
+            anchor: opener.id,
+            choices,
+            active,
+            destructive,
+        };
+        let available = height - footer.height(ui) - ui.spacing().item_spacing.y;
+        let field = ControlLayout::new(ui, ControlRole::Search).minimum.y
+            + ui.text_style_height(&TextStyle::Body)
+            + ui.spacing().item_spacing.y
+            + f32::from(2 * sheet::CONTENT_MARGIN);
         let mut scroll = ScrollArea::vertical()
             .min_scrolled_height(1.0)
-            .max_height(available.max(1.0))
             .auto_shrink([false, true])
             .animated(false);
         if !active {
             scroll = scroll.vertical_scroll_offset(0.0);
         }
-        let valid = scroll
-            .show(ui, |ui| {
-                let info = UiStackInfo::default().with_tag_value(FORM, id);
-                Frame::new()
-                    .inner_margin(sheet::CONTENT_MARGIN)
-                    .show(ui, |ui| {
-                        ui.heading(title);
-                        ui.scope_builder(UiBuilder::new().ui_stack_info(info), draw_and_validate)
-                            .inner
-                    })
-                    .inner
-            })
-            .inner;
+        let content = |ui: &mut Ui| {
+            let info = UiStackInfo::default().with_tag_value(FORM, id);
+            ui.heading(title);
+            ui.scope_builder(UiBuilder::new().ui_stack_info(info), draw_and_validate)
+                .inner
+        };
+        let frame = Frame::new().inner_margin(sheet::CONTENT_MARGIN);
+        if available < field {
+            scroll
+                .max_height(height)
+                .show(ui, |ui| {
+                    frame
+                        .show(ui, |ui| {
+                            let valid = content(ui);
+                            footer.show(ui, valid, Placement::Scrolling)
+                        })
+                        .inner
+                })
+                .inner
+        } else {
+            let valid = scroll
+                .max_height(available)
+                .show(ui, |ui| frame.show(ui, content).inner)
+                .inner;
+            footer.show(ui, valid, Placement::Fixed)
+        }
+    })
+}
+
+#[derive(Clone, Copy)]
+enum Placement {
+    Scrolling,
+    Fixed,
+}
+
+struct Footer<'form, K> {
+    anchor: Id,
+    choices: &'form [Choice<'form, K>],
+    active: bool,
+    destructive: bool,
+}
+
+impl<K: Copy + AsIdSalt> Footer<'_, K> {
+    fn show(&self, ui: &mut Ui, valid: bool, placement: Placement) -> Option<K> {
         let pass = ui
-            .data_mut(|data| data.remove_temp::<FormPass>(id))
+            .data_mut(|data| data.remove_temp::<FormPass>(self.anchor.with(FORM)))
             .unwrap_or_default();
         let enabled = valid && !matches!(pass.input, Input::Blocked);
-        let default = choices
-            .iter()
-            .position(|choice| enabled && !destructive && matches!(choice.kind, Kind::Primary(_)));
+        let default = self.choices.iter().position(|choice| {
+            enabled && !self.destructive && matches!(choice.kind, Kind::Primary(_))
+        });
         ui.horizontal_wrapped(|ui| {
             let mut picked = None;
-            for (index, choice) in choices.iter().enumerate() {
+            for (index, choice) in self.choices.iter().enumerate() {
                 let cancel = matches!(choice.kind, Kind::Cancel);
-                let action = choice.action(opener.id.with(choice.key));
+                let action = choice.action(self.anchor.with(choice.key));
                 let button = ui.add_enabled(enabled || cancel, action);
                 let primary = Some(index) == default;
                 if primary {
@@ -125,10 +165,14 @@ pub fn form_at<K: Copy + AsIdSalt>(
                         node.set_role(Role::DefaultButton);
                     });
                 }
-                if !active && (pass.focus_first || destructive) && cancel {
+                let initial = !self.active && (pass.focus_first || self.destructive) && cancel;
+                if matches!(placement, Placement::Scrolling) {
+                    sheet::reveal(ui, &button, initial);
+                } else if initial {
                     button.request_focus();
                 }
-                if active && (button.clicked() || (primary && matches!(pass.input, Input::Submit)))
+                if self.active
+                    && (button.clicked() || (primary && matches!(pass.input, Input::Submit)))
                 {
                     picked = Some(choice.key);
                 }
@@ -136,25 +180,24 @@ pub fn form_at<K: Copy + AsIdSalt>(
             picked
         })
         .inner
-    })
-}
-
-fn footer_height<K>(ui: &Ui, choices: &[Choice<'_, K>]) -> f32 {
-    let layout = ControlLayout::new(ui, ControlRole::Action);
-    let gap = ui.spacing().item_spacing;
-    let width = ui.available_width();
-    let mut height = 0.0;
-    let mut row = 0.0_f32;
-    let mut used = 0.0;
-    for choice in choices {
-        let target = sheet::action_size(ui, &layout, choice.label);
-        if used > 0.0 && used + target.x > width {
-            height += row + gap.y;
-            used = 0.0;
-            row = 0.0;
-        }
-        used += target.x + gap.x;
-        row = row.max(target.y);
     }
-    height + row
+
+    fn height(&self, ui: &Ui) -> f32 {
+        let gap = ui.spacing().item_spacing;
+        let width = ui.available_width();
+        let mut height = 0.0;
+        let mut row = 0.0_f32;
+        let mut used = 0.0;
+        for choice in self.choices {
+            let target = choice.action(self.anchor.with(choice.key)).size(ui, width);
+            if used > 0.0 && used + target.x > width {
+                height += row + gap.y;
+                used = 0.0;
+                row = 0.0;
+            }
+            used += target.x + gap.x;
+            row = row.max(target.y);
+        }
+        height + row
+    }
 }

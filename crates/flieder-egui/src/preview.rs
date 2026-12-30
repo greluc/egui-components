@@ -134,6 +134,7 @@ impl<'a> Playback<'a> {
 pub struct Viewport<'a> {
     id: Id,
     name: &'a str,
+    role: Role,
 }
 /// Geometry and commands for one preview pass.
 pub struct View {
@@ -149,10 +150,23 @@ pub struct View {
 impl<'a> Viewport<'a> {
     /// Associates a stable identity and translated name.
     pub const fn new(id: Id, name: &'a str) -> Self {
-        Self { id, name }
+        Self {
+            id,
+            name,
+            role: Role::Group,
+        }
     }
+
+    /// Identifies an interactive drawing surface to assistive technology.
+    pub const fn canvas(mut self) -> Self {
+        self.role = Role::Canvas;
+        self
+    }
+
     /// Reserves controls before accepting canvas input. Home resets the focused view.
     pub fn show(self, ui: &mut Ui, reset: &str, draw: impl FnOnce(&mut Ui)) -> View {
+        use flieder_design::metrics;
+
         let tools = ui.horizontal_wrapped(|ui| {
             let request = ui
                 .add(Action::toolbar(self.id.with("reset"), reset))
@@ -160,7 +174,9 @@ impl<'a> Viewport<'a> {
             draw(ui);
             request
         });
-        let rect = ui.available_rect_before_wrap();
+        let allocated = ui.available_rect_before_wrap();
+        let clearance = f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH);
+        let rect = allocated.intersect(ui.clip_rect().shrink(clearance));
         let response = ui.interact(rect, self.id, Sense::click_and_drag());
         if response.clicked() || response.drag_started() {
             response.request_focus();
@@ -174,13 +190,13 @@ impl<'a> Viewport<'a> {
             );
         }
         ui.ctx().accesskit_node_builder(self.id, |node| {
-            node.set_role(Role::Group);
+            node.set_role(self.role);
             node.set_label(self.name);
         });
         let home = response.enabled()
             && focused
             && ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Home));
-        ui.advance_cursor_after_rect(rect);
+        ui.advance_cursor_after_rect(allocated);
         View {
             response,
             visible: rect.intersect(ui.clip_rect()),

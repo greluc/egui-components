@@ -4,7 +4,7 @@ use egui::{
 };
 use flieder_design::ControlRole;
 
-use super::{option, preview};
+use super::option;
 use crate::{ControlLayout, ViewTheme, appearance};
 
 /// Shows a two-state or mixed checkbox and returns the requested binary state.
@@ -149,7 +149,7 @@ fn switch(ui: &mut Ui, layout: ControlLayout, label: &str, on: bool) -> Response
         visuals.bg_stroke.width.mul_add(-2.0, radius).max(1.0),
         thumb,
     );
-    if preview::unavailable(ui) {
+    if ViewTheme::unavailable(ui) {
         option::dashed(ui, row);
     }
     response

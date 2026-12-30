@@ -111,6 +111,7 @@ pub fn decide<K: Copy + AsIdSalt>(
         |ui, active, height| {
             ScrollArea::vertical()
                 .min_scrolled_height(1.0)
+                .animated(false)
                 .max_height(height)
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
@@ -122,12 +123,7 @@ pub fn decide<K: Copy + AsIdSalt>(
                             for (index, choice) in choices.iter().enumerate() {
                                 let id = opener.id.with(choice.key);
                                 let button = ui.add(choice.action(id));
-                                if !active && Some(index) == safe {
-                                    button.request_focus();
-                                }
-                                if button.gained_focus() || (!active && Some(index) == safe) {
-                                    button.scroll_to_me(None);
-                                }
+                                sheet::reveal(ui, &button, !active && Some(index) == safe);
                                 if active && button.clicked() {
                                     picked = Some(choice.key);
                                 }

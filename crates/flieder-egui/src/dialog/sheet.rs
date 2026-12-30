@@ -1,5 +1,5 @@
 use egui::accesskit::Role;
-use egui::{Frame, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind, Vec2};
+use egui::{Frame, Id, Modal, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiKind};
 use flieder_design::ControlRole;
 
 use super::{FormAnchor, Outcome};
@@ -86,20 +86,27 @@ enum Placement {
     Scrolling,
 }
 
-pub(super) fn action_size(ui: &Ui, layout: &ControlLayout, label: &str) -> Vec2 {
-    let padding = ui.spacing().button_padding * 2.0;
-    let text = ui.painter().layout(
-        label.to_owned(),
-        layout.font.clone(),
-        ui.visuals().text_color(),
-        (ui.available_width() - padding.x).max(1.0),
-    );
-    layout.minimum.max(text.size() + padding)
+pub(super) fn reveal(ui: &Ui, button: &Response, initial: bool) {
+    if initial {
+        button.request_focus();
+    } else if !button.has_focus() {
+        return;
+    }
+    let target = ViewTheme::focus_rect(button);
+    let clip = ui.clip_rect();
+    let size = (target.size(), clip.size());
+    let resized = ui.data_mut(|data| {
+        let last = data.get_temp_mut_or_default(button.id.with("action_size"));
+        std::mem::replace(last, size) != size
+    });
+    if (initial || button.gained_focus() || resized) && !clip.contains_rect(target) {
+        ui.scroll_to_rect(target, None);
+    }
 }
 
 fn placement(ui: &Ui, height: f32, dismiss: &str) -> Placement {
     let action = ControlLayout::new(ui, ControlRole::Action);
-    let target = action_size(ui, &action, dismiss);
+    let target = Action::new(Id::NULL, dismiss).size(ui, ui.available_width());
     let gap = ui.spacing().item_spacing;
     let width = ui.available_width();
     let first_lines =
@@ -148,6 +155,7 @@ pub(super) fn show<K>(
     });
     ctx.accesskit_node_builder(id, |node| {
         node.set_modal();
+        node.set_bounds(crate::accesskit_bounds(result.response.rect));
         if matches!(kind, Kind::DestructiveForm) {
             node.set_role(Role::AlertDialog);
         }

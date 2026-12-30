@@ -1,5 +1,6 @@
 //! Renderer-independent design roles, contrast and language keys.
 
+mod action_metrics;
 mod brand;
 mod contrast;
 mod control_colours;
@@ -24,6 +25,7 @@ mod theme_file;
 mod theme_file_error;
 mod viewport;
 
+pub use action_metrics::ActionMetrics;
 pub use contrast::{ContrastError, Foreground, Surface};
 pub use control_colours::{ControlColours, ControlSurfaces, Focus, Selection};
 pub use control_size::{ControlRole, ControlSize};

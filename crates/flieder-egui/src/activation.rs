@@ -17,9 +17,9 @@ impl Action<'_> {
     /// Bind each shortcut to one visible command in the current scope.
     #[must_use]
     pub fn command(self, ui: &mut Ui, shortcut: KeyboardShortcut, caption: &str) -> bool {
-        let response = ui.add(self).on_hover_text(caption);
-        ui.ctx()
-            .accesskit_node_builder(response.id, |node| node.set_keyboard_shortcut(caption));
+        let response = ui
+            .add(Action::shortcut(self, caption))
+            .on_hover_text(caption);
         if !interactive(ui, &response) {
             return false;
         }
