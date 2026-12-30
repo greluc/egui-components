@@ -57,8 +57,8 @@ integration tests. Never publish that version over an existing release.
 
 Use Node and the locked Rust toolchain for [token generation](../tokens/README.md).
 The Windows and Linux workflow checks the JSON, CSS and both HTML signatures
-against the shared tokens. It checks the presentation packages with the
-standard Python library.
+against the shared tokens. It checks the [artwork](../brand/marks/README.md)
+and presentation packages with the standard Python library.
 For the remaining local checks, prepare Python 3.12 with the
 [handbook](../brand/requirements.txt), [document](../documents/requirements.txt)
 and [drawing](../drawings/requirements.txt) requirements. Install Playwright
@@ -69,6 +69,7 @@ profiles, browser engines and any platform runtime.
 ```powershell
 node tokens/check.mjs
 node web/tests/gallery.cjs
+python -B brand/test_marks.py
 python -B brand/check.py brand/greluc.pdf
 python -B documents/check.py
 python -B -m documents.site.build --check

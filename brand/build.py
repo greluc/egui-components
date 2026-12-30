@@ -66,12 +66,18 @@ def manuscript():
 
 
 def cover(canvas, edition, front):
-    """Set the sender in live text on the brand field."""
+    """Show the personal and project marks in use on the cover."""
     sender, title, description = front
     page = Page(canvas, edition, "cover", title)
-    page.paragraph(56, sender.removeprefix("# "), size=24, face=STRONG, ink=WHITE)
-    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=HIGHLIGHT, role="H1")
-    page.paragraph(446, description, size=19, leading=27, measure=345, ink=WHITE)
+    with marked(page, "Figure", description=sender.removeprefix("# ")):
+        page.artwork("greluc/logo-on-violet.png", MARGIN, 48, 132)
+    page.paragraph(141, title, size=54, face=STRONG, ink=HIGHLIGHT, role="H1")
+    page.paragraph(228, description, size=19, leading=27, ink=WHITE)
+    caption = "Illustration of the greluc notebook and a board with the LucWerk symbol."
+    image_top = 305
+    with marked(page, "Figure", description=caption):
+        height = page.artwork("workbench.png", MARGIN, image_top, MEASURE)
+    page.paragraph(image_top + height + 12, caption, ink=WHITE, role="Artifact")
     with marked(page, "Artifact"):
         page.rule(MARGIN, 741, WIDTH - MARGIN, 741, HIGHLIGHT)
     page.paragraph(764, "Flieder", size=14, face=STRONG, ink=WHITE)
@@ -187,8 +193,8 @@ def build(mode="dark"):
     canvas.setTitle(f"greluc | Brand handbook | {mode.capitalize()}")
     canvas.setAuthor("greluc")
     canvas.setCreator("Flieder")
-    canvas.setSubject("Flieder across products, publications and presentations")
     front, chapters = manuscript()
+    canvas.setSubject(front[2])
     pages = [cover(canvas, edition, front), contents(canvas, edition, chapters)]
     for articles in chapters.values():
         for index, article in enumerate(articles):

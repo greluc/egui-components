@@ -15,3 +15,4 @@
 *.dxf -text
 presentations/standalone.html -diff -text
 crates/flieder-egui/assets/noto-sans/OFL.txt -text whitespace=-trailing-space
+brand/marks/*/OFL.txt -text whitespace=-trailing-space

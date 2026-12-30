@@ -4,6 +4,7 @@ import re
 import sys
 from pathlib import Path
 
+from PIL import Image
 from pypdf import PdfReader
 
 from press.contrast import verify_colours
@@ -65,9 +66,28 @@ def check_text(reader, source):
             assert copy in visible, copy
 
 
+def check_artwork(reader, titles):
+    """Match the cover scene and both tagged identities to the distributed PNGs."""
+    for title, files in (
+        ("Brand handbook", ("greluc/logo-on-violet.png", "workbench.png")),
+        ("Names and attribution", ("greluc/logo-on-violet.png", "lucwerk/logo-on-violet.png")),
+    ):
+        page = reader.pages[titles.index(title)]
+        images = page["/Resources"].get("/XObject", {})
+        drawn = [images[args[0]] for args, op in page.get_contents().operations if op == b"Do"]
+        for image, file in zip(drawn, files, strict=True):
+            with Image.open(ROOT / "brand/marks" / file) as source:
+                assert (image["/Width"], image["/Height"]) == source.size, file
+                assert image.get_data() == source.convert("RGB").tobytes(), file
+                if "A" in source.getbands():
+                    assert image["/SMask"].get_data() == source.getchannel("A").tobytes(), file
+
+
 def check_examples(reader, elements):
     """Keep the text equivalents in sync with the distributed assets."""
     alternatives = [node["/Alt"] for node in elements if node["/S"] == "/Figure"]
+    assert "greluc" in alternatives
+    assert any("greluc" in text and "LucWerk" in text and "lime" in text for text in alternatives)
     for palette in MODES.values():
         pair = f"{palette['accent']} on {palette['canvas']}"
         assert any(pair in text for text in alternatives), pair
@@ -109,6 +129,7 @@ def check(path, mode):
         lines += verify_colours(page, mode, title)
     elements = [ref.get_object() for page in reader.pages
                 for ref in parent_tree[page["/StructParents"]]]
+    check_artwork(reader, pages)
     check_examples(reader, elements)
     translations = sum(node.get("/Lang") == "de-DE" for node in elements)
     assert translations == source.count('<span lang="de-DE">') > 0

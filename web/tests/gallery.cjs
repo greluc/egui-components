@@ -41,6 +41,8 @@ async function exercise(page) {
     assert.equal(await field.getAttribute('aria-describedby'), null);
     await page.fill('#notes', 'The lift is beside the ticket office.');
     await page.selectOption('#language', 'de-DE');
+    assert.ok(await page.getByRole('link', { name: 'greluc-Logo (SVG)' }).isVisible());
+    assert.ok(await page.getByRole('link', { name: 'LucWerk-Bildzeichen (SVG)' }).isVisible());
     assert.equal(await page.inputValue('#notes'), 'The lift is beside the ticket office.');
     assert.match(await page.inputValue('#title'), /資料/);
     await page.focus('#preview');
@@ -70,6 +72,34 @@ async function exercise(page) {
     assert.equal(await page.inputValue('#title'), 'Wegweiser für den Bahnhof');
     assert.equal(await page.inputValue('#notes'), 'Der Aufzug ist neben dem Fahrkartenschalter.');
     assert.equal(await page.locator('#progress').evaluate(el => el.value), 1);
+}
+
+async function identities(page) {
+    const masthead = page.locator('.masthead');
+    const logo = masthead.getByRole('img', { name: 'LucWerk' });
+    assert.equal(await logo.getAttribute('src'), '../brand/marks/lucwerk/logo-on-violet.svg');
+    assert.ok(await logo.evaluate(image => image.naturalWidth > 0));
+    const sender = masthead.getByText('LucWerk', { exact: true });
+    assert.equal(await sender.isVisible(), false);
+    for (const media of [{ media: 'print' }, { media: 'screen', forcedColors: 'active' }]) {
+        await page.emulateMedia(media);
+        assert.equal(await logo.isVisible(), false);
+        assert.ok(await sender.isVisible());
+    }
+    await page.emulateMedia({ media: 'screen', forcedColors: 'none' });
+    assert.ok(await logo.isVisible());
+    const files = await page.locator('#marks a').evaluateAll(nodes => nodes.map(node => node.href));
+    for (const name of ['greluc', 'lucwerk']) {
+        assert.ok(files.some(url => url.endsWith('/' + name + '/logo-on-light.svg')), name);
+        assert.ok(files.some(url => url.endsWith('/' + name + '/symbol-black.svg')), name);
+    }
+    const previews = await page.locator('#marks .signatures img').evaluateAll(images =>
+        images.map(image => image.naturalWidth > 0 && image.getAttribute('src')));
+    assert.deepEqual(previews, ['../brand/marks/greluc/logo-on-violet.svg',
+        '../brand/marks/lucwerk/logo-on-violet.svg']);
+    const example = await page.locator('#marks > img').evaluate(image => image.src);
+    assert.ok(files.includes(example), 'the illustration links to its full-size source');
+    for (const file of files) assert.ok(require('node:fs').statSync(new URL(file)).size > 0, file);
 }
 
 async function downloads(page) {
@@ -260,6 +290,7 @@ async function verify(engine) {
         page.on('pageerror', err => errors.push(err.message));
         await page.goto(gallery);
         await page.setDefaultTimeout(5000);
+        await identities(page);
         await downloads(page);
         await exercise(page);
         await page.evaluate(() => { document.documentElement.style.fontSize = '12px'; });

@@ -1,4 +1,8 @@
-# greluc brand handbook
+# greluc and LucWerk brand handbook
+
+Use [the artwork collection](marks/README.md) to choose between the personal
+greluc signature and the LucWerk project mark. The [web gallery](../web/index.html#marks)
+shows both in context. Keep personal correspondence in live text.
 
 [Open the dark handbook](greluc.pdf) for the default screen edition. Choose
 [the light A4 edition](greluc-light.pdf) for ordinary printing or
@@ -9,7 +13,7 @@ and use dark otherwise. Forced system colours take priority.
 
 | Start here | Use it to |
 | --- | --- |
-| [Identity and language](handbook.md#identity-and-language) | Place an approved mark or the greluc sender and write in German or British English. |
+| [Identity and language](handbook.md#identity-and-language) | Choose the sender, place the mark and write in German or British English. |
 | [Visual system](handbook.md#visual-system) | Pair violet and lime, set type and check the meaning of icons, images and charts. |
 | [Interaction](handbook.md#interaction) | Adapt a task to available space, input, motion and writing direction. |
 | [Applications](handbook.md#applications) | Prepare correspondence, presentations, technical references, user guides and drawings. |
@@ -40,6 +44,7 @@ For articles listed in `FIGURES` in [build.py](build.py), the first block quote
 describes the specimen. This text is also the PDF alternative. Other block quotes
 are writing samples. Wrap each German sample line in
 `<span lang="de-DE">…</span>`. Keep the map in step with any title changes.
+The cover and attribution page use the [distributed artwork](marks/README.md).
 Specimens read the [portable tokens](../tokens/flieder.tokens.json),
 [signature](../email/signature.txt), [Tabler outlines](../crates/flieder-egui/assets/tabler/) and
 [training schedule](../drawings/a4/connectors-example.svg).
@@ -57,9 +62,15 @@ with the distributed files.
 
 ```powershell
 python -m pip install -r brand/requirements.txt
+python -B brand/test_marks.py
 python -B brand/build.py brand/greluc.pdf
 python -B brand/check.py brand/greluc.pdf
 ```
+
+The artwork tests compare SVG outlines across colour variants, check the
+component shapes and palette, and verify PNG dimensions. After replacing
+any artwork, update the matching exports and rebuild both PDFs. The PDF
+check compares the embedded pixels and transparency with the supplied files.
 
 The build checks glyph coverage, line widths and page fit. The verifier compares
 the text, source links, examples and navigation with the manuscript and local
