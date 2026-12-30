@@ -46,13 +46,23 @@ body.flieder {
     gap: var(--gap);
 }
 
+@media screen {
+    header { background-color: var(--flieder-header); }
+    .flieder nav {
+        background-color: var(--flieder-panel);
+        border: var(--frame);
+        border-radius: var(--flieder-shape-radius);
+        padding: 1rem;
+    }
+    .flieder tbody { background-color: var(--flieder-panel); }
+}
 .bar { padding-block: 1rem; }
 .bar strong { color: var(--flieder-accent); font-size: 1.375rem; }
 .cover {
     padding-block: clamp(2rem, 5vw, 4rem);
     color: var(--on-banner);
     background-color: var(--banner);
-    border-block-end: var(--edge);
+    border-block-end: var(--frame);
 }
 
 .cover h1 { color: var(--cover-title); font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
@@ -88,7 +98,7 @@ ol li::marker { color: var(--flieder-accent); font-weight: 600; }
 th:first-child { inline-size: 28%; }
 th:last-child { inline-size: 45%; }
 footer {
-    border-block-start: var(--edge);
+    border-block-start: var(--frame);
     justify-content: space-between;
     padding-block: 1.25rem 3rem;
 }

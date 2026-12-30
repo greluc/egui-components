@@ -12,7 +12,7 @@ def theme(palette):
     colours = add(elements, "a:clrScheme", name="Flieder")
     for slot, role in (
         ("dk1", "text"), ("lt1", "paper"), ("dk2", "secondary"), ("lt2", "control"),
-        ("accent1", "accent-fill"), ("accent2", "field"), ("accent3", "accent"),
+        ("accent1", "accent-fill"), ("accent2", "highlight"), ("accent3", "accent"),
         ("accent4", "selection"), ("accent5", "border"), ("accent6", "secondary"),
         ("hlink", "accent"), ("folHlink", "heading"),
     ):

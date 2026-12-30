@@ -14,7 +14,10 @@ for publishing systems.
 
 ## Use an edition
 
-The contents link to the headings on the same page. Tab to **Skip to text**
+The screen header uses the shared neutral header colour. The document
+cover keeps the brand colours. The contents panel, table headers, links
+and print controls follow the selected appearance. The contents link
+to the headings on the same page. Tab to **Skip to text**
 for the main reading order. **System** follows the screen colour scheme and
 increased contrast. Dark is the fallback without a colour scheme. Forced
 colours take precedence. Without scripts the full text, section links
