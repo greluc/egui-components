@@ -310,6 +310,13 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             })
         });
         if role == Role::TabList {
+            // The horizontal title scroller consumes both axes of a scroll request.
+            if let Some(id) = menu.visible
+                && ui.memory(|memory| memory.has_focus(id))
+                && let Some(tab) = ui.ctx().read_response(id)
+            {
+                crate::reveal_vertical_focus(ui, id, tab.rect);
+            }
             let visible = result.response.rect.intersect(ui.clip_rect());
             ui.ctx().accesskit_node_builder(result.response.id, |node| {
                 if visible.is_positive() {
@@ -454,6 +461,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             let activated = response.clicked() || access == Some(id);
             if scrollable
                 && ((resized && response.has_focus())
+                    || (role == Role::TabList && response.gained_focus())
                     || (role == Role::TabList && (changed || resized) && Some(id) == stop)
                     || activated
                     || menu.open == Some(id))

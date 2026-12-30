@@ -70,3 +70,35 @@ fn accesskit_bounds(rect: egui::Rect) -> egui::accesskit::Rect {
         y1: rect.max.y.into(),
     }
 }
+
+/// Reveals the focused control when focus or its position in the content changes.
+fn reveal_vertical_focus(ui: &egui::Ui, focus: egui::Id, rect: egui::Rect) {
+    let Some(area) = ui
+        .stack()
+        .iter()
+        .find(|entry| entry.kind() == Some(egui::UiKind::ScrollArea))
+    else {
+        return;
+    };
+    let clip = ui.clip_rect();
+    // Wheel scrolling translates the target and the content origin together.
+    let geometry = (
+        focus,
+        clip.size(),
+        rect.height(),
+        rect.top() - area.max_rect.top(),
+    );
+    let changed = ui.data_mut(|data| {
+        let id = area.unique_id.with("focused_control");
+        if data.get_temp(id) == Some(geometry) {
+            false
+        } else {
+            data.insert_temp(id, geometry);
+            true
+        }
+    });
+    let outside = rect.top() < clip.top() || rect.bottom() > clip.bottom();
+    if outside && (changed || !ui.memory(|m| m.had_focus_last_frame(focus))) {
+        ui.scroll_to_rect(rect, Some(egui::Align::Center));
+    }
+}

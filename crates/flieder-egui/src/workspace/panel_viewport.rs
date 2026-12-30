@@ -1,4 +1,4 @@
-use egui::{Align, Id, Memory, ScrollArea, Ui};
+use egui::{Id, Memory, ScrollArea, Ui};
 
 use crate::workspace;
 
@@ -34,25 +34,7 @@ fn reveal_focus(ui: &Ui) {
         (layer == owner && position > start && widget.visible && widget.enabled)
             .then_some(widget.rect)
     });
-    let Some(rect) = target else {
-        return;
-    };
-    let clip = ui.clip_rect();
-    let geometry = (
-        focus,
-        clip.size(),
-        rect.height(),
-        rect.top() - ui.min_rect().top(),
-    );
-    let changed = ui.data_mut(|data| {
-        let id = area.with("focused_control");
-        let previous = data.get_temp(id);
-        data.insert_temp(id, geometry);
-        previous != Some(geometry)
-    });
-    if (changed || !ui.memory(|m| m.had_focus_last_frame(focus)))
-        && (rect.top() < clip.top() || rect.bottom() > clip.bottom())
-    {
-        ui.scroll_to_rect(rect, Some(Align::Center));
+    if let Some(rect) = target {
+        crate::reveal_vertical_focus(ui, focus, rect);
     }
 }

@@ -28,6 +28,16 @@ and its limits on the group. Scrolling the group or revealing a tab
 preserves the selection. Arrow keys, Home and End move the selection
 and bring the focused title into view. See the [geometry tests](../../crates/flieder-egui/tests/tab_geometry.rs).
 
+A focused tab may scroll out of view when the user turns the wheel to
+read a result. Preserve the active tab and the manual scroll position.
+Move the strip back into view when keyboard focus changes, the available
+space changes or layout moves the strip within its content. This also
+works when the titles themselves scroll horizontally. Keep the same bar
+ID and item keys and let the bar reveal the target. An unconditional
+`scroll_to_me` on every frame would pull the user away from the results.
+The [wheel and keyboard tests](../../crates/flieder-egui/tests/panel_tab_scroll.rs)
+exercise both scroll directions and English and German titles.
+
 Use `panel_tabs_with` for the row above a panel. A tinted selection
 and a three-point underline in `marker` identify the active view. Dock,
 Tiles and segmented view choices share that cue. Hover outlines survive
