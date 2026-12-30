@@ -9,7 +9,7 @@ from pypdf import PdfReader
 
 from press.contrast import verify_colours
 from press.engineering import schedule
-from press.page import ACTION, FIELD, ICONS, MODES, ROOT, dimension, editions
+from press.page import FIELD, HIGHLIGHT, ICONS, MODES, ROOT, dimension, editions
 
 
 def check_page(page, expected, parent_tree):
@@ -91,7 +91,13 @@ def check_examples(reader, elements):
     for palette in MODES.values():
         pair = f"{palette['accent']} on {palette['canvas']}"
         assert any(pair in text for text in alternatives), pair
-    assert any(FIELD in text and ACTION in text for text in alternatives)
+    assert any(FIELD in text and HIGHLIGHT in text for text in alternatives)
+    inventory = next(text for text in alternatives if "Camera 01" in text)
+    assert "Table" in inventory and "desk" in inventory
+    example = next(text for page in reader.pages if "Camera 01" in (text := page.extract_text()))
+    specimen = " ".join(example.split()).partition(inventory)[0]
+    for item in ("Camera 01", "Desk"):
+        assert specimen.count(item) == 2, item
     for name in ("compact", "comfortable", "touch"):
         pair = f"{dimension('target', name)} and {dimension('gap', name)}"
         assert any(pair in text for text in alternatives), name

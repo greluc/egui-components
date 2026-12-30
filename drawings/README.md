@@ -52,7 +52,8 @@ who checked the affected views. Increment the revision on every issued
 change and retain the prior issued copy.
 
 Keep fine lines at 0.25 mm and principal outlines at 0.5 mm in these
-masters. Screen PDFs use #F4F6FA lines and #C1A8FF labels on #14171C.
+masters. Screen PDFs use the [design D tokens](../tokens/flieder.tokens.json)
+for text, accent and canvas. Use #F7F9FC lines and #CEB7FF labels on #10181E.
 The light proofs and editable paper masters use black lines and #3C1F66
 labels on white. Keep the sender white and the drawing title lime
 (#B2EC5E) on the #3C1F66 field. Preserve technical line colours.
@@ -122,12 +123,12 @@ renders at 254 dpi, ten pixels per millimetre.
 - On Windows x86-64 all 18 Draw packages passed ODF 1.3 validation
   and rendered in LibreOffice Draw 26.2.4.2 with Noto Sans. The
   [TechDraw](TechDraw.md#evidence-and-limits) and [DXF](DXF.md)
-  checks use the same three paper geometries. All 60 A4 portrait
-  and A3 landscape files reproduced byte for byte.
+  checks use the same three paper geometries. Rebuilding the screen
+  editions preserves all 72 print proofs and editable masters byte for byte.
 - All 18 screen and paper pairs have matching vector paths and text
   anchors. Checks cover the media, crop and trim boxes, extracted text
   order, field values and viewing directions. The lowest text contrast
-  was 6.78∶1. The lowest line contrast against the canvas was 17.33∶1.
+  was 9.53∶1. The lowest line contrast against the canvas was 17.00∶1.
   These are rounded results. Tests compare unrounded values.
 - Each A4 landscape sheet carries its description in the SVG, Draw page
   and PDF subject. Both PDFs embed the Noto Sans fonts and request

@@ -1,6 +1,6 @@
 """Scale drawings of greluc applications on screen and paper."""
 
-from .page import ACTION, FIELD, HIGHLIGHT, MARGIN, MEASURE, ON_ACTION, ROOT, STRONG, WHITE
+from .page import FIELD, HIGHLIGHT, MARGIN, MEASURE, ROOT, STRONG, WHITE
 from .page import dimension, width
 
 
@@ -13,9 +13,11 @@ def panes(page, y):
         for slot, label in enumerate(labels):
             x = start + slot * unit
             active = label == "Draft"
-            page.field(x, y, unit, 88, page.colours.control if active else page.colours.panel)
+            page.field(x, y, unit, 88, page.colours.selection if active else page.colours.panel)
             if active:
-                page.rule(x, y + 2, x + unit, y + 2, page.colours.accent, dimension("shape", "tab-workspace"))
+                weight = dimension("shape", "tab-panel")
+                line = y + 88 - weight / 2
+                page.rule(x, line, x + unit, line, page.colours.marker, weight)
             ink = page.colours.text if active else page.colours.muted
             page.label(x + (unit - width(label)) / 2, y + 49, label, 12, ink)
         page.label(start, y + 111, ("Narrow", "Two panes", "Extra context")[index], 12, page.colours.muted)
@@ -69,6 +71,20 @@ def targets(page, y):
     return 116
 
 
+def command(page, x, y, label, *, align_end=False):
+    """Draw the main action in the current edition and return its width."""
+    height = dimension("target", "comfortable")
+    radius = dimension("shape", "radius")
+    size = dimension("type", "ui-body")
+    span = width(label, size, STRONG) + 32
+    if align_end:
+        x -= span
+    page.field(x, y, span, height, page.colours.primary_edge, radius)
+    page.field(x + 1, y + 1, span - 2, height - 2, page.colours.action, radius - 1)
+    page.label(x + 16, y + height / 2 + 5, label, size, page.colours.on_action, STRONG)
+    return span
+
+
 def review(page, y):
     """Show a primary and secondary action in task order."""
     page.field(MARGIN, y, MEASURE, 147, page.colours.tint)
@@ -77,12 +93,9 @@ def review(page, y):
     page.label(x, y + 66, "Two changes need your attention.", 14)
     height = dimension("target", "comfortable")
     radius = dimension("shape", "radius")
-    primary = 146
+    primary = command(page, x, y + 90, "Review changes")
     secondary = 103
     next_x = x + primary + dimension("gap", "comfortable")
-    page.field(x, y + 90, primary, height, page.colours.primary_edge, radius)
-    page.field(x + 1, y + 91, primary - 2, height - 2, ACTION, radius - 1)
-    page.label(x + 16, y + 113, "Review changes", 14, ON_ACTION, STRONG, primary - 32)
     page.field(next_x, y + 90, secondary, height, page.colours.border, radius)
     page.field(next_x + 1, y + 91, secondary - 2, height - 2, page.colours.control, radius - 1)
     page.label(next_x + 16, y + 113, "Save draft", 14, page.colours.text, STRONG, secondary - 32)

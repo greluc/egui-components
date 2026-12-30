@@ -68,7 +68,7 @@ async function publication(page, name, engine) {
         await page.selectOption('#mode', mode);
         assert.equal(await page.locator('html').getAttribute('data-mode'), mode);
         const palette = require('../../tokens/flieder.tokens.json').modes[mode];
-        for (const [selector, role] of [['header', 'header'], ['#print', 'control'], ['thead', 'control']]) {
+        for (const [selector, role] of [['header', 'header'], ['#print', 'control'], ['thead', 'plot']]) {
             const actual = await page.locator(selector).first().evaluate(node => getComputedStyle(node).backgroundColor);
             const rgb = palette[role].$value.components.map(x => Math.round(x * 255));
             assert.equal(actual, 'rgb(' + rgb.join(', ') + ')', selector + ' in ' + mode);

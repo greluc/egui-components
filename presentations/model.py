@@ -120,6 +120,7 @@ def source():
 def palette(tokens, mode):
     """Use the mode canvas in place of large violet areas in high contrast."""
     colours = {k: v["$value"]["hex"] for k, v in (tokens["brand"] | tokens["modes"][mode]).items()}
+    colours["brand-field"] = colours["field"]
     colours["cover-title"] = colours["highlight"]
     if mode.endswith("-contrast"):
         colours["field"], colours["on-field"] = colours["canvas"], colours["text"]

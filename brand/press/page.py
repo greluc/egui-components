@@ -23,9 +23,12 @@ STRONG = "NotoSemiBold"
 TOKENS = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 
 
-def dimension(group, name):
+def dimension(*path):
     """Read an unscaled logical length for the reference specimens."""
-    return TOKENS[group][name]["$value"]["value"]
+    token = TOKENS
+    for name in path:
+        token = token[name]
+    return token["$value"]["value"]
 
 
 def read_colours():
@@ -43,8 +46,6 @@ BRAND, MODES = read_colours()
 FIELD = BRAND["field"]
 WHITE = BRAND["on-field"]
 HIGHLIGHT = BRAND["highlight"]
-ACTION = MODES["dark"]["accent-fill"]
-ON_ACTION = MODES["dark"]["on-accent"]
 
 
 class Edition:
@@ -59,6 +60,13 @@ class Edition:
         self.text = palette["text"]
         self.muted = palette["secondary"]
         self.accent = palette["accent"]
+        self.action = palette["accent-fill"]
+        self.on_action = palette["on-accent"]
+        self.navigation = palette["nav-marker"]
+        self.marker = palette["marker"]
+        self.selection = palette["selection"]
+        self.header = palette["header"]
+        self.canvas = palette["canvas"]
         self.heading = self.accent if dark else FIELD
         self.title = self.text if dark else FIELD
         self.lead = self.muted if dark else FIELD
@@ -66,8 +74,8 @@ class Edition:
         self.control = palette["control"]
         self.primary_edge = palette["primary-edge"]
         self.border = palette["border"]
-        self.background = palette["canvas"] if dark else self.panel
-        self.tint = self.panel if dark else palette["canvas"]
+        self.background = self.canvas if dark else self.panel
+        self.tint = self.panel if dark else self.canvas
 
 
 def editions(output):

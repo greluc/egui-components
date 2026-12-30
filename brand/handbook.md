@@ -119,13 +119,13 @@ Write ‘4 March 2027’ or ‘4. März 2027’ for the same example date. State
 
 ### Violet and lime
 
-Use deep violet for covers and the main command. Reserve lime for identity marks and short titles on violet. Give windows neutral layers. Keep status red, amber and green distinct.
+Deep violet and lime identify greluc and LucWerk on covers and marks. In applications the main command changes colour with the surface. Keep red, amber and green available for status.
 
 > White on deep violet (#3C1F66) gives 13.29:1. Deep violet on lime (#B2EC5E) gives 9.53:1. Both ratios are rounded.
 
 #### Set the hierarchy
 
-Use a broad, flat field for a cover, a chapter break or a site introduction. Show one main action per task. Set its text and symbols in #F4F6FA on #3C1F66 (12.28:1). In high contrast use white on violet. Keep other actions neutral and underline links.
+Give each task one main action. In dark mode use #152305 on lime #B2EC5E (11.81:1). In light mode use white #FFFFFF on violet #40216D (12.68:1). Use white on deep violet in high contrast. Keep secondary actions neutral and underline links.
 
 #### Protect meaning
 
@@ -137,11 +137,11 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #58279C on #DFE3E8, dark #C1A8FF on #14171C. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
+> Links on each canvas. Light #502983 on #F4F6F7, dark #CEB7FF on #10181E. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
 
 #### Test the rendered pair
 
-Use the accent for links and focus. Give dark primary buttons a fine #A98CDB edge. Keep focus outside that edge with a clear gap. Check every surface after compositing, including selection, controls and pop-ups.
+Use the accent for links and focus. Leave a clear gap between the focus ring and the button edge. Check every surface after compositing, including selection, controls and pop-ups.
 
 #### Set a clear floor
 
@@ -158,7 +158,7 @@ Noto Sans Regular carries the text. SemiBold marks headings, important values an
 
 #### Set type for the medium
 
-On desktop start at 12 logical points for supporting text, 14 for body and controls and 20 for headings. On the web use 1rem for body text with a line height near 1.5. Aim for roughly 66 characters per line in long Latin text. For print start at 12 pt with 18 pt leading. Increase the type for the reader and viewing distance.
+Use 12 logical points for supporting text, 14 for controls and body copy, 20 for section headings, 30 for a detail title and 36 for a workspace title. On the web use 1rem for body text with a line height near 1.5. Aim for 66 characters per line in long Latin text. For print start at 12 pt with 18 pt leading. Increase type for the viewing distance.
 
 #### Cover the writing system
 
@@ -239,27 +239,39 @@ State the sample size, uncertainty and any exclusions. Include the same figures 
 
 ### Workspaces in every application
 
-Follow design F on desktop and web. Keep document colours, diagrams, alarms and personal choices independent of command styling.
+Use design D across desktop and web. Keep product marks, documents, diagrams, alarms and personal themes under the host’s control.
 
 #### Find the task
 
-Use a quiet text menu with distinct open, hover and focus states. Group project, context and status in one row. Reserve space for protected commands even during a dialog.
+Group the product name, horizontal navigation and status in the header. Keep menus quiet with clear open, hover and focus states. Protect access to safety commands during dialogs. Place a short context label above the main heading and the main action alongside it.
 
-Give the active workspace a raised tab, icon, SemiBold name and three-point upper accent. Join the local tab to its panel with a neutral two-point top edge. Keep the panel menu reachable.
+Underline the active workspace by three units in lime on dark or violet on light. Use a SemiBold name with an icon. Underline the active local view by three units in violet on a tinted surface. Keep its menu reachable.
 
-At normal text size, workspace and panel tabs measure 26 and 24 units high in Compact, 32 and 28 in Comfortable, 36 and 32 in Touch. Align tabs to the bottom. Keep the space above each tab inside its target.
+At normal type size, workspace and local tabs measure 26 and 24 units high in Compact, 32 and 28 in Comfortable, 36 and 32 in Touch. Align them to the bottom. Include the space above in each target, keeping 48 units in Touch.
 
 #### Act on a selection
 
-Keep search and frequent commands close to the data. Put occasional and destructive commands in a named actions menu. Ask for confirmation before an irreversible change. A default command and a focused command can differ.
-
-Pin sortable headings. Mark each selected row with a four-point bar, a quiet fill and an emphatic identifier. Draw cell focus separately. Group inspector values under a title and subtitle. On narrow screens offer a route back to the same selection and draft.
+Keep search and frequent commands close to the data. Put occasional and destructive commands in a named actions menu. Confirm irreversible changes. Show focus separately from the default command.
 
 #### Read changing values
 
-Align digits and show units. Give each slider one value and an accessible name. Keep corrections beside their fields. Use a neutral plot, fine grid, direct labels, a legend and a text equivalent. Inset captions by 12 units on each side to align with the toolbar.
+Align digits and show units. Give each slider one value and an accessible name. Keep corrections beside fields. Give plots a fine grid, direct labels, a legend and a text equivalent. Inset captions by 12 units on both sides to align with the toolbar.
 
 [Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+
+### One selection across views
+
+Keep the same item selected across Images, Table and Data sheet. Use its stable identifier when sorting or switching views.
+
+> The Table view shows Camera 01 at the desk. The inspector repeats the selected name and location.
+
+#### Show what changed
+
+Pin sortable headings. Mark the selected row with a four-unit bar, a quiet tint and a bold name. Show keyboard focus separately. Keep the selection, draft and scroll position when returning from a narrow detail view.
+
+#### Give details room
+
+Centre the workspace at a maximum width of 1,800 units. Leave a gap of 20 units before the inspector. Give it 340 to 456 units of width, 24 units of padding and a three-unit violet top edge. In narrow windows open details separately.
 
 ### Space follows the task
 

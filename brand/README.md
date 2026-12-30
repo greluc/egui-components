@@ -76,9 +76,11 @@ The build checks glyph coverage, line widths and page fit. The verifier compares
 the text, source links, examples and navigation with the manuscript and local
 assets. It checks embedded Unicode fonts, tags, language changes and the
 connection between links and their annotations. It also checks the actual
-page fills, the signature colours, the contrast of text and strokes
-against their backgrounds and identical text across both editions. The cover retains the deep violet
-field. The drawing specimen uses light linework on screen and black on paper.
+page fills, signature colours, text and stroke contrast and identical text across
+both editions. The [design D example](handbook.md#one-selection-across-views)
+uses the edition’s primary action, navigation cue, local selection and inspector
+edge. The cover retains the deep violet field. The drawing specimen uses light
+linework on screen and black on paper.
 
 Render every page, for example with Poppler and a task-specific temporary path.
 

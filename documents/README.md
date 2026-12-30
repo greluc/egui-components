@@ -5,7 +5,11 @@ Start with a [report](#report), [technical reference](#technical-reference) or
 of four colour editions. Dark is the default for desktop templates and tagged
 PDFs. Each PDF shows a template or completed example in print. The
 [web and XML editions](site/README.md) use the same Markdown sources.
-On screen, HTML follows system preferences.
+On screen, HTML follows system preferences. [Design D](../docs/design/README.md)
+supplies the paper, body ink, secondary ink and links. The publication
+table headings keep lime on the violet brand field. In the Word theme,
+Accent 1 and Accent 2 are the two fixed identity colours, while Accent 3
+follows the mode. Rebuild the Office, PDF and web editions together.
 
 The station guide, review figures, dates and revision numbers illustrate the
 format. Try the user guide with the working [review form](../web/index.html).

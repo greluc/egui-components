@@ -9,7 +9,7 @@ import re
 from reportlab.pdfbase.pdfdoc import PDFString
 from reportlab.pdfgen.canvas import Canvas
 
-from press import applications, engineering, identity
+from press import applications, engineering, identity, workspace
 from press.page import HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, WHITE, Edition, editions
 from press.page import REGULAR, STRONG, WIDTH, Page, load_faces, width
 from press.structure import marked, tag_pdf
@@ -23,6 +23,7 @@ FIGURES = {
     "Alignment and space": identity.intervals,
     "Icons with a purpose": identity.icons,
     "Charts people can check": identity.chart,
+    "One selection across views": workspace.collection,
     "Space follows the task": applications.panes,
     "Shared edges": applications.shared_edges,
     "Input and focus": applications.targets,

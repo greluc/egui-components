@@ -67,14 +67,20 @@ class Templates(unittest.TestCase):
             gap = tokens["gap"][name]["$value"]["value"]
             self.assertEqual(list(map(content, row.findall("td"))), [f"{size} × {size}", str(gap)])
 
-    def test_brand_and_action_colours(self):
+    def test_theme_colours(self):
+        tokens = json.loads((ROOT.parent / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
+        brand = tokens["brand"]
         for mode, suffix in product(MODES, ("potx", "pptx")):
             path = ROOT / f"flieder-{mode}.{suffix}"
             with self.subTest(file=path.name), ZipFile(path) as package:
                 theme = ET.fromstring(package.read("ppt/theme/theme1.xml"))
-                for key, expected in (("accent2", "3C1F66"), ("accent3", "B2EC5E")):
+                palette = tokens["modes"][mode]
+                roles = {"lt1": palette["canvas"], "dk1": palette["text"],
+                         "accent1": palette["accent"], "accent2": brand["field"],
+                         "accent3": brand["highlight"], "hlink": palette["accent"]}
+                for key, role in roles.items():
                     colour = theme.find(f".//{{*}}{key}/{{*}}srgbClr")
-                    self.assertEqual(colour.get("val"), expected)
+                    self.assertEqual(colour.get("val"), role["$value"]["hex"].removeprefix("#"), key)
 
     def test_powerpoint(self):
         for mode, suffix in product(MODES, ("potx", "pptx")):

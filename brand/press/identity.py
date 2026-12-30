@@ -49,8 +49,8 @@ def brand_pair(page, y):
     """Pair the two brand surfaces with their approved foreground."""
     split = round(MEASURE * 0.60)
     for x, w, fill, ink, usage in [
-        (MARGIN, split, FIELD, WHITE, "Large fields"),
-        (MARGIN + split, MEASURE - split, HIGHLIGHT, FIELD, "Identity"),
+        (MARGIN, split, FIELD, WHITE, "Covers"),
+        (MARGIN + split, MEASURE - split, HIGHLIGHT, FIELD, "Marks and actions"),
     ]:
         page.field(x, y, w, 134, fill)
         page.label(x + 18, y + 39, usage, 14, ink)
@@ -103,7 +103,7 @@ def intervals(page, y):
     return 132
 
 
-def outline(page, x, y, name, size):
+def outline(page, x, y, name, size, ink=None):
     """Render a distributed Tabler outline on its native top-left SVG grid."""
     root = ElementTree.parse(ICONS / f"{name}.svg").getroot()
     if root.attrib["viewBox"] != "0 0 24 24":
@@ -115,7 +115,7 @@ def outline(page, x, y, name, size):
     canvas.setLineCap(1)
     canvas.setLineJoin(1)
     canvas.setLineWidth(float(root.attrib["stroke-width"]))
-    canvas.setStrokeColor(HexColor(page.colours.heading))
+    canvas.setStrokeColor(HexColor(ink or page.colours.heading))
     target = canvas.beginPath()
     for path in root:
         if path.get("stroke") != "none":

@@ -25,8 +25,10 @@ when needed. The opening and closing titles use lime on violet.
 The navigation controls use the shared [component stylesheet](../web/flieder.css).
 Table headings use neutral control surfaces, with distinct dividers below
 each row. PowerPoint exposes deep violet and lime as separate editable
-theme colours in the second and third accent slots. Native high
-contrast versions use the canvas and text pair instead.
+theme colours in the second and third accent slots. These slots stay fixed
+when the main action changes between lime in dark mode and violet in light
+mode. Body text, links and the slide background use the design D palette.
+High contrast covers use the canvas and text pair.
 
 - In PowerPoint, create a presentation from the POTX and select a Flieder
   layout under **New Slide**. Use **View → Slide Master** to edit the

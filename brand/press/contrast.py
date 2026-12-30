@@ -98,6 +98,7 @@ def verify_colours(page, mode, title):
     expected = FIELD if page.page_number == 0 else paper
     surfaces = []
     sample = []
+    rules = set()
     runs = 0
     for mark in paints(page):
         if isinstance(mark, Surface):
@@ -106,6 +107,8 @@ def verify_colours(page, mode, title):
         ink, (x, y), figure, text = mark
         background = next(s.colour for s in reversed(surfaces) if s.contains(x, y))
         threshold = 4.5 if text else 3.0
+        if figure and not text:
+            rules.add((ink, background))
         if figure and text:
             sample.append((ink, background))
             if title == "Four modes" and background in ("#FFFFFF", "#000000"):
@@ -115,6 +118,12 @@ def verify_colours(page, mode, title):
     sheet = surfaces[0]
     assert sheet.colour == expected and sheet.contains(0, 0), (mode, title, sheet)
     assert sheet.contains(page.mediabox.width - 1, page.mediabox.height - 1), title
+    if title in ("A review page", "One selection across views"):
+        assert (palette["on-accent"], palette["accent-fill"]) in sample, (mode, title)
+    if title == "One selection across views":
+        assert (palette["nav-marker"], palette["header"]) in rules, mode
+        for role in ("selection", "panel"):
+            assert (palette["marker"], palette[role]) in rules, (mode, role)
     if title == "Email signature":
         signature(mode, sample)
     return runs
