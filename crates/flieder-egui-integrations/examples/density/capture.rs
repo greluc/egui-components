@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use egui::{Context, ViewportCommand};
-use flieder_egui::design::DensityPreference;
+use flieder_egui::design::{Capabilities, DensityPreference};
 
 use crate::queue::Queue;
 use crate::snapshot::Snapshot;
@@ -40,7 +40,8 @@ impl<'report> Capture<'report> {
         ctx.send_viewport_cmd(ViewportCommand::Visible(false));
         ctx.send_viewport_cmd(ViewportCommand::RequestPaintWhileHidden);
         if let Some((saved, _)) = self.remaining.first() {
-            queue.saved = *saved;
+            queue.size.devices = Capabilities::Hybrid;
+            queue.size.saved = *saved;
         }
     }
 

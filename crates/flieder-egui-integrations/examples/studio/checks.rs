@@ -29,7 +29,7 @@ fn theme_settings_also_reflow_the_live_controls_independently_of_colour()
             ThemeSettings::default(),
         );
     let original = host.state_mut().resolve(Mode::Dark);
-    assert_eq!(original.density, Density::Touch, "automatic hybrid");
+    assert_eq!(original.density, Density::Comfortable, "desktop start");
     host.get_by_role_and_label(Role::RadioButton, "Compact")
         .click();
     host.run();

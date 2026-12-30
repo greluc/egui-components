@@ -3,6 +3,8 @@
 pub mod capture;
 #[cfg(test)]
 mod checks;
+#[path = "../shared/devices.rs"]
+pub mod devices;
 pub mod document;
 #[path = "../shared/native.rs"]
 pub mod native;
@@ -43,6 +45,8 @@ impl App for Review<'_> {
         });
         if let Some(run) = &mut self.capture {
             run.advance(ui.ctx());
+        } else {
+            self.queue.size.observe(ui.ctx());
         }
     }
 }

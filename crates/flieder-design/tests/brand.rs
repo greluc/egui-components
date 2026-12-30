@@ -71,8 +71,12 @@ fn input_and_available_space_are_independent() {
     ] {
         assert_eq!(
             density.for_input(Input::Precise),
-            density,
-            "explicit density"
+            if density == Density::Touch {
+                Density::Comfortable
+            } else {
+                density
+            },
+            "precise input always uses a desktop size"
         );
         assert_eq!(density.for_input(Input::Touch), Density::Touch, "hybrid");
         assert!((density.target() - target).abs() < f32::EPSILON, "size");

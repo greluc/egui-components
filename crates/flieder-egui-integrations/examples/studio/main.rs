@@ -3,6 +3,8 @@
 #[cfg(test)]
 mod checks;
 pub mod controls;
+#[path = "../shared/devices.rs"]
+pub mod devices;
 pub mod handbook;
 #[path = "../shared/native.rs"]
 pub mod native;

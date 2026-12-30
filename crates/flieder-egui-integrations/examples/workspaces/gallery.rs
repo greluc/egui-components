@@ -1,13 +1,14 @@
 use std::error::Error;
 
 use egui::{Align, Frame, Id, Layout, Margin, Ui};
-use flieder_egui::design::{Mode, Palette};
+use flieder_egui::design::{Capabilities, DensityPreference, Mode, Palette};
 use flieder_egui::icons::{Icon, IconSize, Turn};
 use flieder_egui::inputs::Scale;
 use flieder_egui::navigation::Event;
 use flieder_egui::workspace::{self, Details, Pane};
 use flieder_egui::{Density, Motion, ViewTheme, appearance};
 
+use crate::devices::Sizing;
 use crate::{cards, materials, tasks, top};
 
 pub(super) struct Gallery {
@@ -25,7 +26,7 @@ pub(super) struct Gallery {
     pub(super) note: String,
     details: Details,
     mode: Mode,
-    pub(super) density: Density,
+    pub(super) size: Sizing,
 }
 
 impl Gallery {
@@ -45,7 +46,7 @@ impl Gallery {
             note: String::new(),
             details: Details::default(),
             mode,
-            density: Density::Comfortable,
+            size: Sizing::default(),
         })
     }
 
@@ -58,12 +59,13 @@ impl Gallery {
     }
 
     pub(super) const fn with_density(mut self, density: Density) -> Self {
-        self.density = density;
+        self.size.devices = Capabilities::Hybrid;
+        self.size.saved = DensityPreference::fixed(density);
         self
     }
 
     pub(super) fn show(&mut self, ui: &mut Ui) {
-        let view = ViewTheme::new(self.palette(), self.density, Motion::Reduced);
+        let view = ViewTheme::new(self.palette(), self.size.density(), Motion::Reduced);
         view.apply(ui.style_mut());
         ui.painter().rect_filled(
             ui.content_rect(),
@@ -73,6 +75,7 @@ impl Gallery {
         let compact = Self::compact(ui);
         crate::guard::show(ui, self, compact);
         crate::filters::dialog(ui, self);
+        self.size.observe(ui.ctx());
     }
 
     pub(super) fn compact(ui: &Ui) -> bool {
@@ -100,7 +103,7 @@ impl Gallery {
             Some(Event::Activate(12)) => match Self::new(self.mode) {
                 Ok(mut initial) => {
                     initial.english = self.english;
-                    initial.density = self.density;
+                    initial.size = self.size;
                     *self = initial;
                 }
                 Err(error) => self.note = error.to_string(),
@@ -117,11 +120,11 @@ impl Gallery {
                 self.english = !self.english;
                 self.note.clear();
             }
-            Some(Event::Activate(17)) => {
-                self.density = if self.density == Density::Touch {
-                    Density::Comfortable
+            Some(Event::Activate(17)) if self.size.devices == Capabilities::Hybrid => {
+                self.size.saved = if self.size.density() == Density::Touch {
+                    DensityPreference::Comfortable
                 } else {
-                    Density::Touch
+                    DensityPreference::Automatic
                 };
             }
             Some(Event::Activate(11)) => {

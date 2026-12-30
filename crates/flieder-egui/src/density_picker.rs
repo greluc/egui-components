@@ -6,7 +6,7 @@ use flieder_design::{Capabilities, Density, DensityPreference};
 use crate::segmented::{self, Kind, Preview, Segment};
 
 /// Shows the automatic result alongside the fixed choices and returns a new preference.
-/// The application retains the preference when the available devices change.
+/// Without confirmed touch, a saved Touch choice displays as Automatic and stays stored.
 #[must_use]
 pub fn show<'label>(
     ui: &mut Ui,
@@ -18,7 +18,8 @@ pub fn show<'label>(
     label: impl Fn(DensityPreference) -> &'label str,
 ) -> Option<DensityPreference> {
     with_options(capabilities, desktop, label, |options| {
-        segmented::show(ui, id, name, Kind::Text, saved, options)
+        let selected = selection(saved, capabilities);
+        segmented::show(ui, id, name, Kind::Text, selected, options)
     })
 }
 
@@ -33,8 +34,20 @@ pub fn preview<'label>(
     label: impl Fn(DensityPreference) -> &'label str,
 ) {
     with_options(capabilities, desktop, label, |options| {
+        let sample = Preview {
+            selected: selection(sample.selected, capabilities),
+            ..sample
+        };
         segmented::preview(ui, id, name, Kind::Text, sample, options);
     });
+}
+
+fn selection(saved: DensityPreference, capabilities: Capabilities) -> DensityPreference {
+    if saved == DensityPreference::Touch && !capabilities.has_touch() {
+        DensityPreference::Automatic
+    } else {
+        saved
+    }
 }
 
 fn with_options<'label, R>(
@@ -51,10 +64,15 @@ fn with_options<'label, R>(
         label(Automatic),
         label(DensityPreference::fixed(automatic))
     );
+    let touch = Segment::new(Touch, label(Touch));
     draw(&[
         Segment::new(Automatic, &summary),
         Segment::new(Compact, label(Compact)),
         Segment::new(Comfortable, label(Comfortable)),
-        Segment::new(Touch, label(Touch)),
+        if capabilities.has_touch() {
+            touch
+        } else {
+            touch.disabled()
+        },
     ])
 }

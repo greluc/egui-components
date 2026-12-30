@@ -4,6 +4,8 @@
 pub mod cards;
 /// Vehicle cards, inventory rows and the record navigator.
 pub mod catalogue;
+#[path = "../shared/devices.rs"]
+pub mod devices;
 /// Synthetic plan and timetable.
 pub mod diagram;
 /// Filters and comparison of the local demonstration stock.
@@ -228,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn view_menu_switches_between_desktop_and_touch() -> Result<(), Box<dyn Error>> {
+    fn view_menu_requires_confirmed_touch() -> Result<(), Box<dyn Error>> {
         let mut host = Harness::builder()
             .with_size([1280.0, 900.0])
             .with_context_setup(native::install)
@@ -238,7 +240,29 @@ mod tests {
             );
         host.state_mut().task = 1;
         host.run();
-        for (touch, height) in [(false, 36.0), (true, 48.0), (false, 36.0)] {
+        for label in ["Strom aus", "Not-Halt", "Pause"] {
+            assert_eq!(
+                host.get_by_role_and_label(Role::Button, label)
+                    .rect()
+                    .height(),
+                36.0
+            );
+        }
+        host.get_by_role_and_label(Role::MenuItem, "Ansicht")
+            .click();
+        host.run();
+        assert!(
+            host.get_by_label("Touch-Bedienung")
+                .accesskit_node()
+                .is_disabled()
+        );
+        host.key_press(egui::Key::Escape);
+        host.run();
+        host.event(egui::Event::MouseMoved(egui::vec2(4.0, 1.0)));
+        host.run();
+        assert_eq!(host.get_by_label("Not-Halt").rect().height(), 36.0);
+        super::workbench::tap(&mut host);
+        for (touch, height) in [(true, 48.0), (false, 36.0), (true, 48.0)] {
             for label in ["Strom aus", "Not-Halt", "Pause"] {
                 let rect = host.get_by_role_and_label(Role::Button, label).rect();
                 assert!(

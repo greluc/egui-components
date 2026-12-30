@@ -1,32 +1,27 @@
-//! Hybrid pointer profile and English labels for the native samples.
+//! Size picker and labels for the native examples.
 
 use egui::{Id, Ui};
 use flieder_egui::density_picker;
-use flieder_egui::design::{Capabilities, Density, DensityPreference};
+use flieder_egui::design::{Density, DensityPreference};
 
-const INPUT: Capabilities = Capabilities::Hybrid;
-const DESKTOP: Density = Density::Comfortable;
+use crate::devices::Sizing;
 
-pub(super) const fn resolve(saved: DensityPreference) -> Density {
-    saved.resolve(INPUT, DESKTOP)
-}
-
-pub(super) fn choose(ui: &mut Ui, saved: &mut DensityPreference) {
+pub(super) fn choose(ui: &mut Ui, size: &mut Sizing) {
     if let Some(selected) = density_picker::show(
         ui,
         Id::unique("density"),
         "Control size",
-        *saved,
-        INPUT,
-        DESKTOP,
+        size.saved,
+        size.devices,
+        Density::Comfortable,
         label,
     ) {
-        *saved = selected;
+        size.saved = selected;
         ui.ctx().request_repaint();
     }
 }
 
-const fn label(choice: DensityPreference) -> &'static str {
+pub(super) const fn label(choice: DensityPreference) -> &'static str {
     match choice {
         DensityPreference::Automatic => "Automatic",
         DensityPreference::Compact => "Compact",

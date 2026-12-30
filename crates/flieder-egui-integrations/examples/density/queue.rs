@@ -1,10 +1,11 @@
 //! A small consumer using only public Flieder and egui APIs.
 
 use egui::{Grid, Id, ScrollArea, Style, Ui};
-use flieder_egui::design::{ControlRole, DensityPreference, Mode, Palette};
+use flieder_egui::design::{ControlRole, Mode, Palette};
 use flieder_egui::segmented::{self, Kind, Segment};
 use flieder_egui::{Action, ControlLayout, Field, Motion, appearance};
 
+use crate::devices::Sizing;
 use crate::document::{self, DOCUMENTS, Document, Status};
 use crate::sizing;
 
@@ -17,7 +18,7 @@ enum Order {
 
 #[derive(Default)]
 pub(super) struct Queue {
-    pub(super) saved: DensityPreference,
+    pub(super) size: Sizing,
     query: String,
     status: Option<Status>,
     minimum: u8,
@@ -27,18 +28,13 @@ pub(super) struct Queue {
 
 impl Queue {
     pub(super) fn apply(&self, style: &mut Style) {
-        let _palette = appearance::brand(
-            style,
-            Mode::Dark,
-            sizing::resolve(self.saved),
-            Motion::Reduced,
-        );
+        let _palette = appearance::brand(style, Mode::Dark, self.size.density(), Motion::Reduced);
     }
 
     pub(super) fn show(&mut self, ui: &mut Ui) {
         ui.heading("Review queue");
-        ui.label("Control size on a hybrid display");
-        sizing::choose(ui, &mut self.saved);
+        ui.label("Control size");
+        sizing::choose(ui, &mut self.size);
         ui.separator();
         let mut copy = false;
         ui.horizontal_wrapped(|ui| {

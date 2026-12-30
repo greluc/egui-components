@@ -1,10 +1,17 @@
 //! Control size gallery with five static samples and a separate practice value.
 
+#[path = "shared/devices.rs"]
+pub mod devices;
+#[path = "shared/sizing.rs"]
+pub mod sizing;
+
 use eframe::{App, Frame, NativeOptions};
 use egui::{CentralPanel, Id, ScrollArea, Ui, ViewportBuilder};
-use flieder_egui::design::{Capabilities, DensityPreference as Choice, Mode, Palette};
+use flieder_egui::design::{DensityPreference as Choice, Mode, Palette};
 use flieder_egui::segmented::{Preview, PreviewState};
 use flieder_egui::{Density, Motion, ViewTheme, density_picker, typography};
+
+use crate::devices::Sizing;
 
 const SAMPLES: [(PreviewState, &str); 5] = [
     (PreviewState::Rest, "At rest"),
@@ -14,23 +21,17 @@ const SAMPLES: [(PreviewState, &str); 5] = [
     (PreviewState::Disabled, "Compact unavailable"),
 ];
 
-const fn label(option: Choice) -> &'static str {
-    match option {
-        Choice::Automatic => "Automatic",
-        Choice::Compact => "Compact",
-        Choice::Comfortable => "Comfortable",
-        Choice::Touch => "Touch",
-        _ => "Other",
-    }
-}
-
 struct Gallery {
-    practice: Choice,
+    size: Sizing,
 }
 
 impl App for Gallery {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
-        let view = ViewTheme::new(Palette::brand(Mode::Light), Density::Touch, Motion::Reduced);
+        let view = ViewTheme::new(
+            Palette::brand(Mode::Light),
+            self.size.density(),
+            Motion::Reduced,
+        );
         view.apply(ui.style_mut());
         CentralPanel::default().show(ui, |ui| {
             ScrollArea::vertical().show(ui, |ui| {
@@ -46,26 +47,17 @@ impl App for Gallery {
                             target: Choice::Compact,
                             state,
                         },
-                        Capabilities::Hybrid,
+                        self.size.devices,
                         Density::Comfortable,
-                        label,
+                        sizing::label,
                     );
                 }
                 ui.separator();
                 ui.label("Try a size");
-                if let Some(next) = density_picker::show(
-                    ui,
-                    Id::unique("practice"),
-                    "Try a size",
-                    self.practice,
-                    Capabilities::Hybrid,
-                    Density::Comfortable,
-                    label,
-                ) {
-                    self.practice = next;
-                }
+                sizing::choose(ui, &mut self.size);
             });
         });
+        self.size.observe(ui.ctx());
     }
 }
 
@@ -83,7 +75,7 @@ fn main() -> eframe::Result {
             cc.egui_ctx.set_fonts(fonts);
             cc.egui_ctx.all_styles_mut(typography::apply);
             Ok(Box::new(Gallery {
-                practice: Choice::Automatic,
+                size: Sizing::default(),
             }))
         }),
     )

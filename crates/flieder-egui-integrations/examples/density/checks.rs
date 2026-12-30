@@ -4,6 +4,8 @@ use egui::accesskit::Role;
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 
+use flieder_egui::design::Capabilities;
+
 use crate::queue::Queue;
 
 #[test]
@@ -21,6 +23,8 @@ fn narrow_controls_fit_the_visible_width_at_double_scale() {
             },
             Queue::default(),
         );
+    assert!(host.get_by_label("Touch").accesskit_node().is_disabled());
+    host.get_by_label("Automatic · Comfortable");
     for (role, label) in [
         (Role::RadioButton, "Touch"),
         (Role::TextInput, "Search"),
@@ -50,6 +54,8 @@ fn the_hybrid_queue_switches_sizes_without_losing_filter_state() {
             },
             Queue::default(),
         );
+    host.state_mut().size.devices = Capabilities::Hybrid;
+    host.run();
     host.get_by_label("Ready (2)").click();
     host.run();
     for (choice, width) in [("Compact", 42.0), ("Comfortable", 54.0), ("Touch", 72.0)] {

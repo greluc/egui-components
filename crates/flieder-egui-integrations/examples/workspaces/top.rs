@@ -1,5 +1,5 @@
 use egui::{Align, Id, Layout, RichText, Ui};
-use flieder_egui::design::ControlRole;
+use flieder_egui::design::{Capabilities, ControlRole};
 use flieder_egui::icons::Icon;
 use flieder_egui::navigation::{Bar, Event, Item};
 use flieder_egui::{ControlLayout, Density, typography};
@@ -10,6 +10,7 @@ pub(super) struct Navigation {
     task: usize,
     english: bool,
     touch: bool,
+    hybrid: bool,
 }
 
 impl Navigation {
@@ -17,7 +18,8 @@ impl Navigation {
         Self {
             task: app.task,
             english: app.english,
-            touch: app.density == Density::Touch,
+            touch: app.size.density() == Density::Touch,
+            hybrid: app.size.devices == Capabilities::Hybrid,
         }
     }
 
@@ -89,10 +91,15 @@ impl Navigation {
                 "Über die Galerie",
             ]
         };
+        let toggle = Item::check(17, touch, self.touch);
         let entries = [
             Item::command(10, language),
             Item::command(11, mode),
-            Item::check(17, touch, self.touch),
+            if self.hybrid {
+                toggle
+            } else {
+                toggle.disabled()
+            },
             Item::command(12, reset),
             Item::command(16, about),
         ];

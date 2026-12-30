@@ -3,7 +3,7 @@
 use eframe::CreationContext;
 use egui::{Context, Id, Ui};
 use egui_webview::{Error, WebViewEvent, WebViewInstance, WebViewSource};
-use flieder_egui::design::Palette;
+use flieder_egui::design::{Density, Palette};
 use flieder_egui_integrations::webview;
 
 const TOKENS: &str = include_str!("../../../../web/tokens.css");
@@ -11,7 +11,7 @@ const ARTICLE: &str = include_str!("report.html");
 
 pub(super) struct Handbook {
     page: WebViewInstance,
-    applied: Option<Palette>,
+    applied: Option<(Palette, Density)>,
     observed: Option<String>,
 }
 
@@ -38,7 +38,12 @@ impl Handbook {
             .place(context, &output.platform_output.embedded_views);
     }
 
-    pub(super) fn show(&mut self, ui: &mut Ui, palette: &Palette) -> Result<(), String> {
+    pub(super) fn show(
+        &mut self,
+        ui: &mut Ui,
+        palette: &Palette,
+        density: Density,
+    ) -> Result<(), String> {
         let response = self.page.ui(ui, ui.available_size());
         for event in response.events {
             match event {
@@ -53,10 +58,20 @@ impl Handbook {
                 }
             }
         }
-        if self.applied.as_ref() != Some(palette) {
+        if self.applied != Some((*palette, density)) {
             self.observed = None;
+            let name = if density == Density::Compact {
+                "compact"
+            } else if density == Density::Touch {
+                "touch"
+            } else {
+                "comfortable"
+            };
+            self.page.evaluate_script(format!(
+                "document.documentElement.dataset.density = '{name}'"
+            ));
             webview::apply_palette(&mut self.page, palette);
-            self.applied = Some(*palette);
+            self.applied = Some((*palette, density));
         }
         Ok(())
     }
@@ -69,9 +84,9 @@ impl Handbook {
         self.observed.as_deref()
     }
 
-    pub(super) fn matches(&self, palette: &Palette) -> bool {
+    pub(super) fn matches(&self, palette: &Palette, density: Density) -> bool {
         let expected = format!(
-            "{} rgb({}, {}, {}) rgb({}, {}, {}) rgb({}, {}, {})",
+            "{} rgb({}, {}, {}) rgb({}, {}, {}) rgb({}, {}, {}) {}px",
             palette.mode.token_name(),
             palette.canvas.red,
             palette.canvas.green,
@@ -81,7 +96,8 @@ impl Handbook {
             palette.text.blue,
             palette.accent.red,
             palette.accent.green,
-            palette.accent.blue
+            palette.accent.blue,
+            density.target()
         );
         self.observation() == Some(&expected)
     }

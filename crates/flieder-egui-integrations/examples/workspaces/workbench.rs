@@ -69,16 +69,33 @@ fn navigation_and_selection_leave_the_guard_clear() -> Result<(), Box<dyn Error>
     Ok(())
 }
 
+pub(super) fn tap(host: &mut Harness<'_, Gallery>) {
+    for (phase, height) in [
+        (egui::TouchPhase::Start, 36.0),
+        (egui::TouchPhase::End, 48.0),
+    ] {
+        host.event(egui::Event::Touch {
+            device_id: egui::TouchDeviceId(1),
+            id: egui::TouchId(1),
+            phase,
+            pos: egui::pos2(1.0, 1.0),
+            force: None,
+        });
+        host.run();
+        assert_eq!(
+            host.get_by_label("Not-Halt").rect().height(),
+            height,
+            "phase {phase:?}"
+        );
+    }
+}
+
 #[test]
 fn touch_desktop_keeps_all_workspace_titles_visible() -> Result<(), Box<dyn Error>> {
     let mut host = gallery(0)?;
     host.set_size(egui::vec2(1280.0, 900.0));
     host.run();
-    host.get_by_role_and_label(Role::MenuItem, "Ansicht")
-        .click();
-    host.run();
-    host.get_by_label("Touch-Bedienung").click_accesskit();
-    host.run();
+    tap(&mut host);
     for (english, last, menu) in [(false, "Betreiben", "Ansicht"), (true, "Operate", "View")] {
         host.state_mut().english = english;
         host.run();
@@ -89,6 +106,14 @@ fn touch_desktop_keeps_all_workspace_titles_visible() -> Result<(), Box<dyn Erro
             "{final_tab:?} must fit before {view:?}"
         );
     }
+    host.event(egui::Event::WindowFocused(false));
+    host.run();
+    host.event(egui::Event::WindowFocused(true));
+    host.run();
+    assert_eq!(
+        host.state().size.density(),
+        flieder_egui::Density::Comfortable
+    );
     Ok(())
 }
 
