@@ -221,6 +221,20 @@ async function publication(page, name, engine) {
     await layout(page, 320);
 }
 
+async function withoutWasm(browser, entry) {
+    const page = await browser.newPage({ offline: true, hasTouch: true });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => Object.defineProperty(window, 'WebAssembly', { value: undefined }));
+    await page.goto(entry);
+    await linksAndPrint(page);
+    await page.selectOption('#mode', 'light');
+    assert.equal(await page.locator('html').getAttribute('data-mode'), 'light');
+    assert.equal(await page.locator('#print').evaluate(el => getComputedStyle(el).minHeight), '36px');
+    assert.deepEqual(errors, [], 'article without WebAssembly');
+    await page.close();
+}
+
 async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
@@ -245,6 +259,7 @@ async function verify(engine) {
             for (const width of [320, 1920]) await layout(desktop, width, 36);
         }
         await desktop.close();
+        await withoutWasm(browser, entry);
         await printAppearance(browser, entry, 'body', publicationStyle);
         await reading.goto(entry);
         assert.equal(await reading.locator('#mode:visible, #print:visible').count(), 0);

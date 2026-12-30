@@ -51,10 +51,10 @@ High contrast covers use the canvas and text pair.
   precedence. Enable background graphics and CSS page size for one wide
   slide per page. Without scripts the illustration uses its dark version.
 
-The [single-file HTML deck](standalone.html) includes the fonts, licence, CSS,
-scripts and screenshots. To export a fresh copy, run the following command
-from the repository root with a new destination path. The file embeds
-the styles, navigation, four captures, Noto Sans and its licence.
+The [single-file HTML deck](standalone.html) embeds the navigation,
+four captures, Noto Sans, its licence, the styles and the Rust input
+module. Re-export it after changing the [browser bundle](../web/input.js).
+Use a new destination path from the repository root.
 
 ```text
 python -B web/offline.py presentations/index.html path/to/review.html
@@ -82,10 +82,11 @@ checks follow [Microsoft’s accessibility guidance](https://support.microsoft.c
 and [WAI’s guidance for presenters](https://www.w3.org/WAI/teach-advocate/accessible-presentations/).
 The example uses the shared `--action` minimum from
 [Flieder’s button styles](../web/flieder.css). The presentation calls
-[`fliederInput`](../web/input.js) on its navigation bar. Automatic uses
-36 CSS pixels by default. Confirmed touch support or a touch interaction
-raises this to 48. A narrow window or a coarse pointer alone leaves the
-desktop size in place. [Personal density](../docs/design/density.md)
+[`fliederInput`](../web/README.md#resolve-control-size) on its navigation bar.
+The embedded Rust module confirms touch support or a touch interaction
+before increasing the default from 36 to 48 CSS pixels. Navigation stays
+usable at desktop size if WebAssembly is unavailable or blocked.
+[Personal density](../docs/design/density.md)
 lets people choose smaller controls on hybrid devices. A saved Touch
 choice takes effect only while touch is available.
 

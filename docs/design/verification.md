@@ -1,5 +1,16 @@
 # Verification and migration
 
+## Browser input in Rust
+
+For the [workspace adapter](../../crates/flieder-web/README.md), verify
+a single module in the host, keyboard operation and localised values
+before and after a touch. Check multiple roots and drop the binding
+when unmounting. For [standalone pages](../../web/README.md#resolve-control-size),
+open the exported HTML offline. Repeat with WebAssembly missing or blocked
+and with device queries denied. Confirm that Automatic uses desktop sizes
+in each fallback and Compact remains available where a picker is present.
+Check hardware changes and screen-reader output separately on the device.
+
 ## Flieder UI 0.9.0
 
 Upgrade all direct Flieder dependencies to `=0.9.0` together after registry
