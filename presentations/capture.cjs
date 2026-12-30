@@ -15,7 +15,9 @@ async function capture(page, mode) {
     assert.equal(await page.locator('#title:focus-visible').count(), 1);
     assert.equal(await page.locator('#error').innerText(), 'Enter a title for the document.');
     await page.evaluate(() => document.fonts.ready);
+    await page.locator('#review').evaluate(form => form.scrollIntoView({ block: 'start' }));
     const form = await page.locator('#review').boundingBox();
+    assert.ok(form.y >= -1, 'include the form heading');
     const message = await page.locator('#error').boundingBox();
     const audience = await page.locator('fieldset').boundingBox();
     const bottom = (message.y + message.height + audience.y) / 2;

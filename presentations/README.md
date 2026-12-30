@@ -21,7 +21,11 @@ available to the desktop editor. The code example uses Consolas. Choose a
 local monospace replacement and check the line breaks if it is unavailable.
 Desktop files use installed fonts. Each includes its own editable contents
 and one embedded screenshot. Start with Dark and choose a different edition
-when needed. The opening and closing titles use lime on violet. Native high
+when needed. The opening and closing titles use lime on violet.
+The navigation controls use the shared [component stylesheet](../web/flieder.css).
+Table headings use neutral control surfaces, with distinct dividers below
+each row. PowerPoint exposes deep violet and lime as separate editable
+theme colours in the second and third accent slots. Native high
 contrast versions use the canvas and text pair instead.
 
 - In PowerPoint, create a presentation from the POTX and select a Flieder

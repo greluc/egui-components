@@ -45,6 +45,15 @@ async function checkWidth(page, width) {
 }
 
 async function checkEdges(page, mode) {
+    const palette = require('../tokens/flieder.tokens.json').modes[mode];
+    const background = selector => page.locator(selector).evaluate(async node => {
+        await Promise.all(node.getAnimations().map(anim => anim.finished));
+        return getComputedStyle(node).backgroundColor;
+    });
+    const rgb = role => 'rgb(' + palette[role].$value.components.map(x => Math.round(x * 255)).join(', ') + ')';
+    assert.equal(await background('nav'), rgb('header'));
+    assert.equal(await background('#all'), rgb('selection'));
+    assert.equal(await background('thead'), rgb('control'));
     const expected = mode.endsWith('-contrast') ? '2px' : '1px';
     for (const selector of ['nav button', 'nav select', 'th', 'td']) {
         const edges = await page.locator(selector).evaluateAll(nodes =>

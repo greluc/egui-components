@@ -67,6 +67,15 @@ class Templates(unittest.TestCase):
             gap = tokens["gap"][name]["$value"]["value"]
             self.assertEqual(list(map(content, row.findall("td"))), [f"{size} × {size}", str(gap)])
 
+    def test_brand_and_action_colours(self):
+        for mode, suffix in product(MODES, ("potx", "pptx")):
+            path = ROOT / f"flieder-{mode}.{suffix}"
+            with self.subTest(file=path.name), ZipFile(path) as package:
+                theme = ET.fromstring(package.read("ppt/theme/theme1.xml"))
+                for key, expected in (("accent2", "3C1F66"), ("accent3", "B2EC5E")):
+                    colour = theme.find(f".//{{*}}{key}/{{*}}srgbClr")
+                    self.assertEqual(colour.get("val"), expected)
+
     def test_powerpoint(self):
         for mode, suffix in product(MODES, ("potx", "pptx")):
             path = ROOT / f"flieder-{mode}.{suffix}"

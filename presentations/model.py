@@ -100,7 +100,7 @@ def typography(page, slot, palette):
     """Resolve the foreground colour of the master or page frame."""
     size, face, key = TYPE[slot.role]
     if page.field:
-        key = "highlight" if slot.role == Role.DISPLAY else "on-field"
+        key = "cover-title" if slot.role == Role.DISPLAY else "on-field"
     return size, face, palette[key]
 
 
@@ -120,11 +120,10 @@ def source():
 def palette(tokens, mode):
     """Use the mode canvas in place of large violet areas in high contrast."""
     colours = {k: v["$value"]["hex"] for k, v in (tokens["brand"] | tokens["modes"][mode]).items()}
-    colours["header"], colours["on-header"] = colours["field"], colours["on-field"]
+    colours["cover-title"] = colours["highlight"]
     if mode.endswith("-contrast"):
         colours["field"], colours["on-field"] = colours["canvas"], colours["text"]
-        colours["header"], colours["on-header"] = colours["text"], colours["canvas"]
-        colours["highlight"] = colours["text"]
+        colours["cover-title"] = colours["text"]
     return colours
 
 

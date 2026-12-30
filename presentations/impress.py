@@ -125,11 +125,11 @@ def table(parent, slot, automatic, palette):
     node(style(automatic, "Row", "table-row"), "style:table-row-properties", {
         "style:row-height": f"{slot.box.height / len(slot.rows):g}pt",
     })
-    for name, fill, ink, face in (("Header", "header", "on-header", SEMIBOLD), ("Value", "panel", "text", FAMILY)):
+    for name, fill, ink, face in (("Header", "control", "secondary", SEMIBOLD), ("Value", "panel", "text", FAMILY)):
         cell = style(automatic, name, "table-cell")
         node(cell, "style:table-cell-properties", {
             "fo:background-color": palette[fill], "style:vertical-align": "middle",
-            "fo:border-bottom": "1pt solid " + palette["border"], "fo:padding": "12pt",
+            "fo:border-bottom": "1pt solid " + palette["divider"], "fo:padding": "12pt",
         })
         type_style(style(automatic, name + "Text", "paragraph"), 18, face, palette[ink], slot.language)
     for index, row in enumerate(slot.rows):
