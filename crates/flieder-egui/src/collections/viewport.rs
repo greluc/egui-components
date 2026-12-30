@@ -1,4 +1,6 @@
-use egui::{ScrollArea, Ui};
+use std::ops::Range;
+
+use egui::{Rect, ScrollArea, Ui};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Viewport {
@@ -74,9 +76,21 @@ impl Viewport {
     }
 }
 
+pub(super) fn visible(ui: &mut Ui, window: Rect, stride: f32, count: usize) -> Range<usize> {
+    let first = lines(window.top(), stride).min(count);
+    let whole = lines(window.bottom(), stride);
+    let end = whole.saturating_add(usize::from(points(whole, stride) < window.bottom()));
+    ui.set_min_height(points(count, stride));
+    ui.add_space(points(first, stride));
+    ui.skip_ahead_auto_ids(first);
+    // A one-row viewport still needs a neighbouring AccessKit target for forward navigation.
+    let minimum = first.saturating_add(2);
+    first..end.max(minimum).min(count)
+}
+
 #[expect(
     clippy::cast_precision_loss,
-    reason = "egui show_rows computes virtual row offsets in f32 logical points"
+    reason = "egui computes virtual row offsets in f32 logical points"
 )]
 pub(super) fn points(count: usize, stride: f32) -> f32 {
     (count as f32) * stride
@@ -85,7 +99,7 @@ pub(super) fn points(count: usize, stride: f32) -> f32 {
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
-    reason = "egui show_rows floors a non-negative logical offset to a virtual row index"
+    reason = "A virtual viewport floors a non-negative logical offset to a virtual row index"
 )]
 fn lines(offset: f32, stride: f32) -> usize {
     (offset / stride) as usize

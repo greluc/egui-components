@@ -2,7 +2,10 @@ use egui::accesskit::Role;
 use egui::{AsIdSalt, Id, Layout, Rect, Response, ScrollArea, Sense, Ui, UiBuilder};
 
 use super::geometry::Geometry;
-use super::{Column, Request, RowMenu, Selection, Sort, State, header, keyboard, row};
+use super::viewport;
+use super::{
+    Column, IndexedFrame, Request, RowMenu, Selection, Sort, State, header, keyboard, row,
+};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) enum Kind {
@@ -129,7 +132,7 @@ impl<'a> Collection<'a> {
         self
     }
 
-    /// Alternates resting rows and draws one bottom rule per unselected row.
+    /// Alternates resting row fills while keeping the shared separators.
     pub const fn striped(mut self) -> Self {
         self.stripe = RowStyle::Striped;
         self
@@ -175,7 +178,7 @@ impl<'a> Collection<'a> {
         state: &mut State<K>,
         text: impl FnMut(K, usize) -> T,
     ) -> Outcome<K> {
-        self.render(ui, state, None, text)
+        IndexedFrame::stored(state).show(ui, self, text)
     }
 
     /// Draws selection from the host, querying only the rendered rows.
@@ -188,20 +191,20 @@ impl<'a> Collection<'a> {
         selected: impl Fn(K) -> bool,
         text: impl FnMut(K, usize) -> T,
     ) -> Outcome<K> {
-        self.render(ui, state, Some(&selected), text)
+        IndexedFrame::stored(state).show_external(ui, self, selected, text)
     }
 
-    fn render<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
+    pub(super) fn render<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
         self,
         ui: &mut Ui,
-        state: &mut State<K>,
+        frame: &mut IndexedFrame<'_, K>,
         external: Option<&dyn Fn(K) -> bool>,
         mut text: impl FnMut(K, usize) -> T,
     ) -> Outcome<K> {
         let group = UiBuilder::new()
             .scope_id(self.id)
             .accessibility_label(self.label)
-            .accessibility_role(self.role(state.selection))
+            .accessibility_role(self.role(frame.state.selection))
             .sense(Sense::focusable_noninteractive())
             .layout(Layout::top_down(egui::Align::Min));
         let mut changes = Changes {
@@ -215,39 +218,45 @@ impl<'a> Collection<'a> {
             active: None,
         };
         let response = ui.scope_builder(group, |ui| {
-            let layout = Geometry::new(ui, &self, state.rows.depth);
-            state.column = if self.cells {
-                state.column.min(self.columns.len().saturating_sub(1))
+            let layout = Geometry::new(ui, &self, frame.state.rows.depth);
+            frame.state.column = if self.cells {
+                frame.state.column.min(self.columns.len().saturating_sub(1))
             } else {
                 0
             };
-            if self.cells && state.rows.len() == 0 && !self.columns.is_empty() {
-                state.header = Some(state.column);
-            } else if state
-                .header
-                .is_some_and(|index| !self.headings().any(|i| i == index))
+            if self.cells && frame.rows().len() == 0 && !self.columns.is_empty() {
+                frame.state.resume_cell |=
+                    frame.state.header.is_none() && frame.state.preferred.is_some();
+                frame.state.header = Some(frame.state.column);
+            } else if std::mem::take(&mut frame.state.resume_cell)
+                || frame
+                    .state
+                    .header
+                    .is_some_and(|index| !self.headings().any(|i| i == index))
             {
-                state.header = None;
+                frame.state.header = None;
             }
             if self.cells && ui.response().has_focus() {
-                state
-                    .viewport
-                    .follow_resize(ui.available_width(), layout.height, layout.stride);
+                frame.state.viewport.follow_resize(
+                    ui.available_width(),
+                    layout.height,
+                    layout.stride,
+                );
             }
             if ui.response().gained_focus() {
-                state.viewport.reveal = true;
+                frame.state.viewport.reveal = true;
             }
-            keyboard::handle(ui, &self, state, &mut changes, &mut text);
-            let reveal = state.viewport.reveal;
+            keyboard::handle(ui, &self, frame, &mut changes, &mut text);
+            let reveal = frame.state.viewport.reveal;
             ui.spacing_mut().item_spacing.y = 0.0;
             ScrollArea::horizontal()
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
                     ui.set_min_width(layout.width + layout.bar);
                     if self.kind == Kind::Table {
-                        header::draw(ui, &self, state, &mut changes, &layout);
+                        header::draw(ui, &self, frame.state, &mut changes, &layout);
                     }
-                    self.body(ui, state, &mut changes, &layout, &mut text);
+                    self.body(ui, frame, &mut changes, &layout, &mut text);
                     if self.cells
                         && reveal
                         && let Some(rect) = changes.active
@@ -257,16 +266,16 @@ impl<'a> Collection<'a> {
                     }
                 });
             ui.ctx().accesskit_node_builder(self.id, |node| {
-                node.set_size_of_set(state.rows.len());
+                node.set_size_of_set(frame.rows().len());
                 if self.kind == Kind::Table {
-                    node.set_row_count(state.rows.len());
+                    node.set_row_count(frame.rows().len());
                     node.set_column_count(self.columns.len().max(1));
                 }
-                if state.selection == Selection::Multiple {
+                if frame.state.selection == Selection::Multiple {
                     node.set_multiselectable();
                 }
             });
-            reveal || state.viewport.reveal
+            reveal || frame.state.viewport.reveal
         });
         // The composite response can surrender focus to a clicked child as the scope ends.
         if changes.request_focus {
@@ -291,41 +300,52 @@ impl<'a> Collection<'a> {
     fn body<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
         &self,
         ui: &mut Ui,
-        state: &mut State<K>,
+        frame: &mut IndexedFrame<'_, K>,
         changes: &mut Changes<K>,
         layout: &Geometry,
         text: &mut impl FnMut(K, usize) -> T,
     ) {
-        let count = state.rows.len();
-        let scroll = state
+        let count = frame.rows().len();
+        let scroll = frame
+            .state
             .viewport
-            .area(ui, layout.height, layout.stride, state.index, count)
-            .show_rows(ui, layout.stride, count, |ui, range| {
+            .area(ui, layout.height, layout.stride, frame.state.index, count)
+            .show_viewport(ui, |ui, window| {
+                let range = viewport::visible(ui, window, layout.stride, count);
                 let mut labels = Vec::new();
                 for index in range {
                     let rect = layout.allocate(ui);
-                    if let Some(item) = state.rows.get(index) {
+                    if let Some(item) = frame.rows().get(index) {
                         row::Row {
                             view: self,
                             layout,
                             item,
-                            selected: state.selection != Selection::None
+                            selected: frame.state.selection != Selection::None
                                 && changes.external.map_or_else(
-                                    || state.is_selected(item.key),
+                                    || frame.state.is_selected(item.key),
                                     |selected| selected(item.key),
                                 ),
                             index,
                             rect,
                         }
-                        .draw(ui, state, changes, text, &mut labels);
+                        .draw(ui, frame, changes, text, &mut labels);
                     }
                 }
             });
-        state.viewport.record(
+        frame.state.viewport.record(
             scroll.state.clamped_offset().y,
             scroll.inner_rect.height(),
             layout.stride,
         );
+        if frame.index.is_some() {
+            let first = frame
+                .rows()
+                .get(frame.state.viewport.first())
+                .map(|row| row.key);
+            if let Some(bookmark) = &mut frame.state.bookmark {
+                bookmark.first = first;
+            }
+        }
     }
 
     pub(super) fn active<K>(&self, ui: &Ui, changes: &mut Changes<K>, response: &Response) {

@@ -221,3 +221,101 @@ fn the_active_row_stays_visible_when_only_the_height_changes() -> Result<(), Inv
     }
     Ok(())
 }
+
+#[test]
+fn a_frame_can_borrow_a_non_sync_index_across_sort_and_filter() -> Result<(), InvalidWeight> {
+    use std::cell::Cell;
+
+    struct Host {
+        state: State<usize>,
+        count: usize,
+        reverse: bool,
+        menu: Option<usize>,
+        selected: bool,
+    }
+
+    let columns = [Column::new("Name"), Column::new("Details").try_weight(3.0)?];
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(480.0, 360.0))
+        .build_ui_state(
+            |ui, host: &mut Host| {
+                let queries = Cell::new(0);
+                let key = |i| {
+                    queries.set(queries.get() + 1);
+                    if host.reverse { host.count - 1 - i } else { i }
+                };
+                let position = |id| (id < host.count).then(|| key(id));
+                let collection = Collection::table(Id::unique("borrowed"), "Objects", &columns)
+                    .with_menu()
+                    .cell_navigation()
+                    .selected_description("Selected");
+                let mut rows = host.state.indexed(host.count, &key, &position, None);
+                let result = rows.show_external(
+                    ui,
+                    collection,
+                    |id| host.selected && id == 1,
+                    |id, column| format!("{id}.{column}"),
+                );
+                if let Some(menu) = result.menu {
+                    host.menu = Some(menu.key);
+                }
+                if host.count >= 4 {
+                    assert_eq!(
+                        rows.range(1, 3).count(),
+                        3,
+                        "range uses the frame's projection"
+                    );
+                }
+                assert!(queries.get() < 100, "no full projection on a normal frame");
+            },
+            Host {
+                state: State::new(Selection::Multiple),
+                count: 100_000,
+                reverse: false,
+                menu: None,
+                selected: true,
+            },
+        );
+    for key in [Key::Tab, Key::ArrowDown, Key::ArrowRight] {
+        host.key_press(key);
+        host.run();
+    }
+    host.state_mut().reverse = true;
+    for count in [100_000, 4, 1, 0, 100_000] {
+        host.state_mut().count = count;
+        host.run();
+        if count <= 1 {
+            assert_eq!(
+                host.state().state.current(),
+                (count == 1).then_some(0),
+                "visible fallback"
+            );
+            continue;
+        }
+        let cell = host.get_by_role_and_label(Role::GridCell, "1.1");
+        assert!(cell.is_focused(), "focus follows key across filtering");
+        assert_eq!(
+            cell.accesskit_node().data().position_in_set(),
+            Some(count - 2),
+            "reordered cell"
+        );
+        let row = host.get_by_role_and_label(Role::Row, "1.0");
+        assert_eq!(
+            row.accesskit_node().data().description(),
+            Some("Selected"),
+            "selection follows key"
+        );
+    }
+    host.key_press(Key::Menu);
+    host.run();
+    assert_eq!(host.state().menu, Some(1), "stable menu target");
+    host.state_mut().selected = false;
+    host.run();
+    let row = host.get_by_role_and_label(Role::Row, "1.0");
+    assert_eq!(
+        row.accesskit_node().data().description(),
+        None,
+        "cleared selection"
+    );
+    Ok(())
+}

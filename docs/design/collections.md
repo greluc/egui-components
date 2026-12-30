@@ -47,6 +47,10 @@ With several sortable columns choose a comparison using `sort.column`.
 Supply the ascending comparison for both directions. The widget applies the
 requested direction. Sorts preserve equal-key order within each sibling group.
 The first cell names its row. Numeric cells align to the end of the column.
+The pinned heading and the first label of each selected row use the
+heading family at the row's normal size. A rule separates adjacent rows.
+A selected row has a subtle fill and its own four-point marker. Cell
+focus has its own outline. The same row treatment applies to lists and trees.
 
 ### Divide the width and describe selection
 
@@ -89,6 +93,53 @@ names, positions and selection flags keep their own meanings. Without
 this option there is no extra description. The
 [table tests](../../crates/flieder-egui/tests/table_weights.rs) follow
 a selected object across 100,000 rows, sorting, filtering and resizing.
+
+### Borrow a projection for one frame
+
+Use `state.indexed` when the host only lends the current view. It borrows
+both lookups without requiring `Send`, `Sync` or `'static`. Recreate the
+frame on each pass and keep the same `State`. Supply unique stable keys
+and matching positions in the current filtered order. The reverse lookup
+can come from the host's existing index, even when its row interface
+only supplies the forward mapping. Avoid scanning every row or copying
+keys on a paint pass.
+
+```rust
+use std::borrow::Cow;
+use egui::{Id, Ui};
+use flieder_egui::collections::{Collection, Column, InvalidWeight, Outcome, Sort, State};
+
+trait TableRows {
+    fn count(&self) -> usize;
+    fn id(&self, row: usize) -> u64;
+    fn text(&self, row: usize, column: usize) -> Cow<'_, str>;
+    fn is_selected(&self, row: usize) -> bool;
+}
+
+fn objects(ui: &mut Ui, state: &mut State<u64>, rows: &dyn TableRows,
+           position: &dyn Fn(u64) -> Option<usize>, order: Option<Sort>)
+    -> Result<Outcome<u64>, InvalidWeight>
+{
+    let columns = [Column::new("Name").sortable("Ascending", "Descending"),
+                   Column::new("Details").try_weight(3.0)?];
+    let view = Collection::table(Id::unique("objects"), "Objects", &columns)
+        .cell_navigation()
+        .with_menu()
+        .selected_description("Selected");
+    let key = |i| rows.id(i);
+    let mut frame = state.indexed(rows.count(), &key, position, order);
+    Ok(frame.show_external(ui, view,
+        |id| position(id).is_some_and(|i| rows.is_selected(i)),
+        |id, column| position(id).map_or_default(|i| rows.text(i, column))))
+}
+```
+
+Use `frame.focus(key)` and `frame.range(anchor, focused)` while the
+lookups are borrowed. Apply sort, selection and menu requests after
+drawing. Keep `menu.key` for the whole lifetime of a context menu.
+The view stores focus, the first visible key and the selection anchor
+between frames. `frame.show` uses selection stored in `State`.
+`show_external` leaves the selected set entirely with the host.
 
 ## List and tree
 
@@ -146,6 +197,7 @@ The count covers all rows in the current projection, including the rows
 outside the viewport. Row indices and positions in the set start at zero.
 
 Row height follows the current density and enlarged font metrics. Drawing
-queries the visible range plus egui's overscan. Type-ahead can inspect more
+queries rows intersecting the table viewport. A one-row viewport also exposes
+the next AccessKit target for forward navigation. Type-ahead can inspect more
 labels. Keep the callback local and inexpensive. Text that does not fit is
 ellipsised, with its full value in the tooltip and accessible name.
