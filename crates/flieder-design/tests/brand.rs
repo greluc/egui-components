@@ -26,31 +26,30 @@ fn export_uses_stable_mode_names_and_shared_units() {
 }
 
 #[test]
-fn brand_pairs_lime_with_aubergine_and_keeps_violet_focus() {
+fn primary_uses_standard_white_and_status_inks_stay_distinct() {
     const MIN_SATURATION_PERCENT: u16 = 45;
 
     assert_eq!(Rgb::AUBERGINE, Rgb::new(0x3c, 0x1f, 0x66), "brand field");
     assert!(Rgb::WHITE.contrast(Rgb::AUBERGINE) >= 7.0, "title ink");
     for mode in Mode::ALL {
         let palette = Palette::brand(mode);
+        assert_eq!(palette.accent_fill, Rgb::AUBERGINE, "primary in {mode:?}");
         assert_eq!(
-            palette.accent_fill,
-            Rgb::new(0xb2, 0xec, 0x5e),
-            "primary in {mode:?}"
+            palette.on_accent,
+            if mode.is_contrast() {
+                Rgb::WHITE
+            } else {
+                Rgb::new(0xf4, 0xf6, 0xfa)
+            },
+            "action ink in {mode:?}"
         );
-        assert_eq!(palette.on_accent, Rgb::AUBERGINE, "action ink in {mode:?}");
         assert_eq!(palette, Profile::default().palette(mode), "default profile");
         assert_eq!(
             palette,
             Theme::Violet.profile(Density::Touch).palette(mode),
             "preset"
         );
-        for ink in [
-            palette.accent,
-            palette.error,
-            palette.warning,
-            palette.success,
-        ] {
+        for ink in [palette.error, palette.warning, palette.success] {
             let mut channels = [ink.red, ink.green, ink.blue];
             channels.sort_unstable();
             let [low, _, high] = channels;
@@ -125,10 +124,10 @@ fn brand_workspaces_use_neutral_greys_and_respect_contrast_modes() {
     for (mode, canvas, panel) in [
         (
             Mode::Dark,
-            Rgb::new(0x16, 0x18, 0x1c),
-            Rgb::new(0x22, 0x25, 0x2a),
+            Rgb::new(0x14, 0x17, 0x1c),
+            Rgb::new(0x24, 0x29, 0x30),
         ),
-        (Mode::Light, Rgb::new(0xf1, 0xf2, 0xf4), Rgb::WHITE),
+        (Mode::Light, Rgb::new(0xdf, 0xe3, 0xe8), Rgb::WHITE),
         (Mode::DarkContrast, Rgb::BLACK, Rgb::BLACK),
         (Mode::LightContrast, Rgb::WHITE, Rgb::WHITE),
     ] {

@@ -104,6 +104,16 @@ function forcedPalette(selector) {
     return `${selector} {
     color-scheme: light dark;
     --flieder-canvas: Canvas;
+    --flieder-header: Canvas;
+    --flieder-frame: CanvasText;
+    --flieder-divider: CanvasText;
+    --flieder-plot: Canvas;
+    --flieder-grid: GrayText;
+    --flieder-marker: Highlight;
+    --flieder-primary-edge: ButtonText;
+    --flieder-primary-hover: Highlight;
+    --flieder-primary-hover-edge: ButtonText;
+    --flieder-primary-pressed: Highlight;
     --flieder-panel: Canvas;
     --flieder-control: ButtonFace;
     --flieder-selection: ButtonFace;

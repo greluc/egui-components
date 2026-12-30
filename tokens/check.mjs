@@ -4,9 +4,39 @@ import { build } from './export.mjs';
 
 const data = JSON.parse(readFileSync(new URL('flieder.tokens.json', import.meta.url), 'utf8'));
 assert.equal(data.brand.highlight.$value.hex, '#B2EC5E');
-for (const palette of Object.values(data.modes)) {
-    assert.deepEqual(palette['accent-fill'], data.brand.highlight);
-    assert.deepEqual(palette['on-accent'], data.brand.field);
+for (const [mode, palette] of Object.entries(data.modes)) {
+    const contrast = mode.endsWith('-contrast');
+    const ink = contrast ? '#FFFFFF' : '#F4F6FA';
+    assert.deepEqual(palette['accent-fill'], data.brand.field);
+    assert.equal(palette['on-accent'].$value.hex, ink);
+    assert.equal(palette['primary-hover'].$value.hex, '#522E81');
+    assert.equal(palette['primary-pressed'].$value.hex, '#2C144E');
+    const luminance = role => {
+        const [r, g, b] = palette[role].$value.components.map(channel =>
+            channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const check = (foreground, background, minimum) => {
+        const colours = [foreground, background].map(luminance);
+        const ratio = (Math.max(...colours) + 0.05) / (Math.min(...colours) + 0.05);
+        assert.ok(ratio >= minimum, [mode, foreground, background, ratio].join(' '));
+    };
+    for (const fill of ['accent-fill', 'primary-hover', 'primary-pressed']) {
+        check('on-accent', fill, contrast ? 7 : 4.5);
+    }
+    for (const surface of ['canvas', 'header', 'panel', 'control', 'selection', 'plot']) {
+        for (const role of ['accent', 'secondary', 'text', 'success', 'warning', 'error']) {
+            check(role, surface, contrast ? 7 : 4.5);
+        }
+        for (const edge of ['marker', 'border', 'primary-edge', 'primary-hover-edge']) {
+            check(edge, surface, 3);
+        }
+    }
+}
+
+assert.equal(data.motion.standard.$value.value, 120);
+for (const [key, width] of Object.entries({ radius: 6, 'tab-workspace': 3, 'tab-panel': 2, 'row-marker': 4 })) {
+    assert.equal(data.shape[key].$value.value, width, key);
 }
 
 for (const [density, action, tool, label] of [

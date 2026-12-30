@@ -9,7 +9,11 @@ pub const FOCUS_GAP: u8 = 1;
 /// Width of a keyboard focus indicator.
 pub const FOCUS_WIDTH: u8 = 2;
 /// Width of a selected row's leading marker.
-pub const SELECTION_WIDTH: i8 = 3;
+pub const SELECTION_WIDTH: i8 = 4;
+/// Upper edge of the current workspace.
+pub const WORKSPACE_TAB: u8 = 3;
+/// Upper edge of a local panel tab.
+pub const PANEL_TAB: u8 = 2;
 /// Clear space between the marker and the selected fill.
 pub const SELECTION_GAP: i8 = 1;
 /// Supporting text in a desktop control.

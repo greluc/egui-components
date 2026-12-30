@@ -20,7 +20,7 @@ pub struct Palette {
     pub secondary: Rgb,
     /// Control boundaries and separators.
     pub border: Rgb,
-    /// Link ink, focus and primary action outline.
+    /// Link ink and keyboard focus.
     pub accent: Rgb,
     /// Primary action surface, distinct from link ink.
     pub accent_fill: Rgb,

@@ -39,6 +39,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("type.ui-body", metrics::BODY),
         ("type.ui-heading", metrics::HEADING),
         ("shape.radius", metrics::CONTROL_RADIUS),
+        ("shape.tab-workspace", metrics::WORKSPACE_TAB),
+        ("shape.tab-panel", metrics::PANEL_TAB),
         ("shape.focus", metrics::FOCUS_WIDTH),
         ("shape.clearance", metrics::FOCUS_GAP),
     ] {
@@ -53,6 +55,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         writeln!(output, "gap.{name} {}", density.gap())?;
         controls(&mut output, name, density)?;
     }
+    writeln!(output, "shape.row-marker {}", metrics::SELECTION_WIDTH)?;
     let names = ["medium", "expanded", "large", "wide"];
     for (name, width) in names.into_iter().zip(Viewport::THRESHOLDS) {
         writeln!(output, "viewport.{name} {width}")?;
@@ -61,21 +64,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let name = mode.token_name();
         let p = Palette::brand(mode);
         p.validate()?;
-        for (role, value) in [
-            ("canvas", p.canvas),
-            ("panel", p.panel),
-            ("control", p.control),
-            ("selection", p.selection),
-            ("text", p.text),
-            ("secondary", p.secondary),
-            ("border", p.border),
-            ("accent", p.accent),
-            ("accent-fill", p.accent_fill),
-            ("on-accent", p.on_accent),
-            ("warning", p.warning),
-            ("error", p.error),
-            ("success", p.success),
-        ] {
+        for (role, value) in p.roles() {
             colour(&mut output, &format!("modes.{name}.{role}"), value)?;
         }
     }

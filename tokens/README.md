@@ -12,12 +12,34 @@ a new contract version and an explicit migration.
 | Group | Consumer contract |
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
-| `modes` | Pick one complete group by `Mode::token_name()`. Use the 13 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 23 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
-| `shape`, `space`, `viewport` | Control radius, focus width and clearance, spacing steps and width thresholds. Treat px as logical design units. |
+| `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |
 | `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
 | `motion` | Short standard duration and zero reduced duration in ms. |
+
+### Resolve the standard workspace
+
+Use `accent-fill` with `on-accent` for one primary action per task.
+The default fill is deep violet. Its text and icons use `#F4F6FA`, or
+`#FFFFFF` in high contrast. Use `primary-edge` at rest,
+`primary-hover` with `primary-hover-edge` under the pointer and
+`primary-pressed` with the same hover edge under pressure.
+Keep the separate focus outline visible in each state.
+Use `control` for ordinary buttons and `header` for context and menus.
+
+`frame`, `divider` and `grid` are decorative. Required boundaries use
+`border`. The neutral drawing surface is `plot`. Use `marker` for
+a workspace tab or selected row and `secondary` for the local tab edge.
+Their widths come from `shape.tab-workspace`, `shape.row-marker` and
+`shape.tab-panel`. Retain the distinct `accent` for focus and links.
+
+All version 1 keys remain available. Update the JSON and CSS together.
+Resolve custom profile values before filling missing roles. For a profile
+with its own primary pair and no interactive fills, reuse that pair in
+all three states and distinguish hover and pressure by outline.
+Never replace the saved choice with the current default.
 
 ### Python consumer
 
@@ -27,9 +49,9 @@ from pathlib import Path
 
 system = json.loads(Path("tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 theme = system["modes"]["dark-contrast"]
-button = {role: theme[role]["$value"]["hex"] for role in ("accent-fill", "on-accent", "accent")}
+button = {role: theme[role]["$value"]["hex"] for role in ("accent-fill", "on-accent", "primary-edge")}
 touch = system["target"]["touch"]["$value"]["value"]
-assert button["accent-fill"] == "#B2EC5E" and button["on-accent"] == "#3C1F66"
+assert button["accent-fill"] == "#3C1F66" and button["on-accent"] == "#FFFFFF"
 assert touch == 48
 toolbar = system["controls"]["comfortable"]["toolbar"]
 assert toolbar["visual"]["$value"]["value"] == 32

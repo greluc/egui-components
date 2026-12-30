@@ -12,7 +12,7 @@ pub struct Rgb {
 impl Rgb {
     /// Large brand surfaces with white typography.
     pub const AUBERGINE: Self = Self::new(0x3c, 0x1f, 0x66);
-    /// Primary greluc action surface with aubergine lettering.
+    /// Identity highlight for marks and print.
     pub const LIME: Self = Self::new(0xb2, 0xec, 0x5e);
     /// Violet seed for links, focus and selection.
     pub const VIOLET: Self = Self::new(0x58, 0x27, 0x9c);
