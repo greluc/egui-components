@@ -11,6 +11,9 @@ use flieder_egui::design::Mode;
 use flieder_egui::navigation::{Bar, Event, Item};
 use flieder_egui::{Action, Density, Motion, appearance};
 
+#[path = "narrow_panel_tabs/edges.rs"]
+mod edges;
+
 const TOUCH_GAP: f32 = 12.0;
 const FIRST: &str = "Object catalogue";
 const SECOND: &str = "Connection properties and diagnostics";
