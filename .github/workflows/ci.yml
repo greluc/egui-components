@@ -21,6 +21,7 @@ jobs:
           persist-credentials: false
       - run: cargo fmt --all -- --check
       - run: node tokens/check.mjs
+      - run: python -B brand/test_marks.py
       - run: python -B presentations/build.py --check
       - run: python -B -m presentations.test_templates
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings

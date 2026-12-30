@@ -11,14 +11,14 @@ from .page import ON_ACTION, REGULAR, STRONG, WHITE, width
 
 
 def names(page, y):
-    """Distinguish the brand, system and library names at reading size."""
-    page.field(MARGIN, y, MEASURE, 113, page.colours.tint)
-    for i, (name, purpose) in enumerate([
-        ("greluc", "Umbrella brand"), ("Flieder", "Design system"), ("Flieder UI", "Libraries")
+    """Place the two full signatures at matching optical heights."""
+    page.field(MARGIN, y, MEASURE, 113, FIELD)
+    for column, (name, label, size) in enumerate([
+        ("greluc", "Personal", 161), ("lucwerk", "Projects", 205)
     ]):
-        x = MARGIN + 18 + i * 156
-        page.label(x, y + 51, name, 23, page.colours.heading, STRONG)
-        page.label(x, y + 79, purpose, 12, page.colours.muted)
+        centre = MARGIN + (column + 0.5) * MEASURE / 2
+        page.artwork(f"{name}/logo-on-violet.png", centre - size / 2, y + 16, size)
+        page.label(centre - width(label) / 2, y + 91, label, 12, WHITE)
     return 113
 
 

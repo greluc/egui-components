@@ -2,7 +2,7 @@
 
 Brand handbook
 
-Flieder across products, publications and presentations
+Personal work by greluc and projects by LucWerk
 
 ## Identity and language
 
@@ -28,25 +28,25 @@ When the page feels crowded, protect the task, the evidence and the way back. Re
 
 ### Names and attribution
 
-A reader opening a project needs its name. A reader checking a design decision needs to know which system it follows.
+Use greluc for the person behind the work and LucWerk for projects. Give each product its own name.
 
-> greluc is the umbrella brand and sender. Flieder is the design system. Flieder UI is the name of the software libraries.
+> The greluc g has a lime dot. LucWerk pairs a white L with a solid lime W.
 
 #### Choose the right name
 
-A project page leads with the project name. A short ‘by greluc’ in the introduction or footer gives attribution where helpful. A slide for a shared audience can lead with greluc. In implementation notes, use exact package names such as flieder-egui.
+Sign a personal note or a photograph as greluc. Use LucWerk on a project page, a software release or a circuit board. The cover shows both uses. Keep Flieder as the name of the design system and Flieder UI for its libraries.
 
 #### Keep the identity intact
 
-Write greluc in lower case, including at the start of a sentence. Keep Flieder and product names in their approved spelling across languages. Do not invent a symbol, an initial, a translated brand name or a registered mark.
+Keep greluc in lower case and the capital L and W in LucWerk across languages. Use the complete logo when introducing a project. Use the 16 px symbol for a small screen icon. On a dark board, print the LW in white. Check that the gap between the letters stays open and the W stays connected.
 
 #### Share the stage
 
-Preserve approved product and partner artwork, including its original colours. Use separate, optically balanced positions for partners. Confirm permission and ordering before distribution. Use violet for the surrounding brand design.
+Preserve product and partner artwork in its original colours. Agree permission and order before distribution. A host using Flieder keeps its own identity and theme.
 
 ### Sender and clear space
 
-Use live Noto Sans SemiBold text when a signed-off logo is unavailable. The text is an attribution, so it remains searchable and resizable.
+Use live Noto Sans SemiBold for names in email, forced colours and text-only layouts. Keep the sender searchable and resizable.
 
 > Keep at least one em of clear space on all sides of greluc when it stands alone. The dotted perimeter shows the protected area.
 
@@ -56,7 +56,7 @@ One em equals the sender’s type size. At 20 CSS pixels reserve 20 CSS pixels o
 
 #### Place it
 
-Align the sender with the leading edge of the title or the footer. Use white on deep violet, deep violet on a light ground and the light violet accent on a dark canvas. Keep the area flat. Move the sender away from a busy image. Never distort, outline, recolour or crop an approved logo. Its own minimum size and clear space take precedence.
+Align the sender with the title or footer. Use the logo for the actual surface. Choose the violet artwork for light or lime backgrounds. On violet and dark grey, LucWerk keeps its white L and lime W. For greluc, the white g and lime dot on violet swap colours on dark grey. Keep the proportions and colours intact. Give an informative logo the name as its text alternative.
 
 [Reference for artwork handling](https://www.gov.uk/government/publications/uk-space-agency-communications-resources/branding-guidelines)
 
@@ -574,7 +574,7 @@ Use the repository assets with their accompanying terms. Keep a record of the or
 
 #### Typography
 
-Noto Sans Regular and SemiBold are supplied under the SIL Open Font License 1.1. Copyright 2022 The Noto Project Authors. Keep the copyright and licence with redistributed font files. Check language coverage on each target system. A fallback font needs its own distribution review.
+Noto Sans Regular and SemiBold are the reading faces. Copyright 2022 The Noto Project Authors. The greluc lettering uses Plus Jakarta Sans and LucWerk uses Archivo. All three font families use the SIL Open Font License 1.1. Keep the notices with redistributed fonts.
 
 #### Icons
 
@@ -582,7 +582,7 @@ The examples use the Tabler Outline set from release 3.63.0 under the MIT licenc
 
 #### Reuse
 
-A design library licence does not itself grant permission to present a derivative as an official greluc product. Agree attribution and endorsement separately. Keep recognised third-party marks in their approved contexts and remove unlicensed assets before hand-off.
+Agree use of the greluc and LucWerk marks with the owner. A library licence alone does not establish endorsement or trade mark clearance. The cover is an AI-generated illustration. Use a verified drawing for production.
 
 [Noto licence](https://openfontlicense.org/open-font-license-official-text/)
 [Tabler source](https://github.com/tabler/tabler-icons/releases/tag/v3.63.0)

@@ -1,7 +1,9 @@
 # Flieder
 
-Flieder is the design system for **greluc**. Flieder UI supplies the Rust
-libraries for applications across brands. The greluc default pairs deep violet
+Flieder is the design system by **greluc** for **LucWerk** projects.
+The [artwork collection](brand/marks/README.md) includes both identities.
+Flieder UI supplies Rust libraries for applications across brands.
+The greluc default pairs deep violet
 with lime actions on neutral grey workspaces.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
@@ -55,7 +57,8 @@ signatures and PDF exports. You can choose a light edition for paper.
 
 | I want to… | Start here |
 | --- | --- |
-| Understand greluc | [Dark handbook](brand/greluc.pdf) · [Light print edition](brand/greluc-light.pdf) · [Markdown source](brand/handbook.md) · [Editorial workflow](brand/README.md) |
+| Choose a logo | [greluc and LucWerk artwork](brand/marks/README.md) · [Examples and downloads](web/index.html#marks) |
+| Read the brand handbook | [Dark handbook](brand/greluc.pdf) · [Light print edition](brand/greluc-light.pdf) · [Markdown source](brand/handbook.md) · [Editorial workflow](brand/README.md) |
 | Design a screen | [System rules](docs/design/README.md) · [Components](docs/components.md) · [Standards and decisions](docs/design/research.md) |
 | Try a form with touch, keyboard or a pointer | [Interactive gallery](web/index.html) · [CSS and integration](web/README.md) |
 | Implement another platform | [Portable tokens](tokens/README.md) · [DTCG JSON](tokens/flieder.tokens.json) · [Tabler artwork](icons/README.md) |
@@ -113,3 +116,5 @@ Report problems using the [security policy](SECURITY.md) or public issue forms a
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for the code.
 Retain the [Noto Sans licence](crates/flieder-egui/assets/noto-sans/OFL.txt)
 and [Tabler notice](crates/flieder-egui/assets/tabler/LICENSE) with those assets.
+See [artwork and font notices](brand/marks/README.md#source-and-reuse) for
+greluc and LucWerk. Agree use of the identities with the owner.

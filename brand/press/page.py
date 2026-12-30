@@ -5,6 +5,7 @@ from pathlib import Path
 
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
@@ -145,6 +146,14 @@ class Page:
         """Paint one flat surface."""
         self.canvas.setFillColor(HexColor(colour))
         self.canvas.roundRect(x, HEIGHT - y - h, w, h, radius, stroke=0, fill=1)
+
+    def artwork(self, file, x, y, width):
+        """Scale a supplied image to its intended width without changing the aspect ratio."""
+        image = ImageReader(str(ROOT / "brand/marks" / file))
+        pixels, rows = image.getSize()
+        height = width * rows / pixels
+        self.canvas.drawImage(image, x, HEIGHT - y - height, width, height, mask="auto")
+        return height
 
     def finish(self):
         """Set the running matter apart from the article text."""

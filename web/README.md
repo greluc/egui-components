@@ -7,9 +7,17 @@ offline with no storage or submission to a server. Under **Templates and files**
 choose a publication and edition or paper size. Reports, technical references
 and guides offer A4 portrait and landscape for Word, Writer and PDF. Drawings
 also offer A3 landscape. Open the HTML articles in place to keep access to
-the styles and fonts. Choose their print layout in the article. The gallery
+the styles and fonts. Choose their print layout in the article. The template chooser
 links 263 downloads and six articles. Templates start in Dark independently
 of the gallery's appearance.
+
+Under [Logos and symbols](index.html#marks), download the greluc personal
+and LucWerk project logos for light surfaces, their black symbols for print
+or the [16 px LucWerk symbol](../brand/marks/lucwerk/symbol-16-on-violet.svg)
+for violet backgrounds. See the [artwork guide](../brand/marks/README.md)
+for all variants. The gallery shows the LucWerk logo on violet and its name
+as text in forced colours and in print. The shared stylesheets work
+independently of the gallery artwork.
 
 ## Use the CSS
 
@@ -26,7 +34,7 @@ illustrate a two-pane application.
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Entwurf prüfen · greluc</title>
+  <title>Entwurf prüfen · LucWerk</title>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="flieder.css">
 </head>

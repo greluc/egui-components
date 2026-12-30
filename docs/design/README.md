@@ -5,7 +5,9 @@ recover from a mistake. Begin with the task and its reading order. Make the
 current object, consequences and available actions explicit. Test the task
 after changing language, size, mode and input method in mid-edit.
 
-The [brand handbook](../../brand/handbook.md) covers greluc, voice, imagery,
+Use [greluc](../../brand/marks/README.md) for personal attribution and
+LucWerk for projects. Hosts keep their own artwork and personal themes.
+The [brand handbook](../../brand/handbook.md) covers voice, imagery,
 print and publication. Use the [standards notes](research.md) to distinguish
 external requirements from the greluc choices below.
 
@@ -15,7 +17,7 @@ external requirements from the greluc choices below.
 | Web | [Ready CSS](../../web/README.md), [working form](../../web/index.html) |
 | Rust | [Components](../components.md), [host contract](../hosting.md), [egui matrix](egui.md), [native integrations](integrations.md) |
 | Office and print | [Slides](../../presentations/README.md), [reports, references and manuals](../../documents/README.md), [drawings](../../drawings/README.md), [email](../../email/README.md) |
-| Adoption | [Brand](../adr/0005-flieder.md), [personal themes in egui](../adr/0006-personal-themes.md), [evidence and release checks](verification.md) |
+| Adoption | [Identity](../adr/0010-identities.md), [media](../adr/0005-flieder.md), [personal themes in egui](../adr/0006-personal-themes.md), [evidence and release checks](verification.md) |
 
 ## Resolve appearance
 
