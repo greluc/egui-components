@@ -1,6 +1,7 @@
 use egui::accesskit::{HasPopup, Role};
 use egui::{
-    AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Ui, UiBuilder,
+    AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Shape, Ui,
+    UiBuilder,
 };
 use flieder_design::ControlRole;
 
@@ -126,36 +127,45 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         actions: impl FnOnce(&mut Ui) -> R,
     ) -> (Option<Event<K>>, R) {
         let minimum = ControlLayout::new(ui, ControlRole::PanelTab).minimum;
+        let span = ui.available_rect_before_wrap().x_range();
         let remaining = ui.available_width() - width;
-        if remaining < minimum.x + minimum_gap {
-            return ui
-                .vertical(|ui| {
-                    let gap = ui.spacing().item_spacing.y;
-                    ui.spacing_mut().item_spacing.y = gap.max(minimum_gap);
-                    let tabs = self.panel_tabs(ui, selected);
-                    let commands = ui.horizontal(|ui| {
-                        ui.add_space(remaining.max(0.0));
-                        actions(ui)
-                    });
-                    (tabs, commands.inner)
-                })
-                .inner;
+        let titles =
+            |ui: &mut Ui| self.show(ui, Role::TabList, Some(selected), Presentation::PanelTitles);
+        // The menu determines the final height, but both controls paint above this surface.
+        let background = [Shape::Noop, Shape::Noop].map(|shape| ui.painter().add(shape));
+        let header = if remaining < minimum.x + minimum_gap {
+            ui.vertical(|ui| {
+                let gap = ui.spacing().item_spacing.y;
+                ui.spacing_mut().item_spacing.y = gap.max(minimum_gap);
+                let tabs = titles(ui);
+                let commands = ui.horizontal(|ui| {
+                    ui.add_space(remaining.max(0.0));
+                    actions(ui)
+                });
+                (tabs, commands.inner)
+            })
+        } else {
+            ui.horizontal(|ui| {
+                let gap = ui.spacing().item_spacing.x;
+                let space = (remaining - gap.max(minimum_gap)).max(minimum.x);
+                ui.spacing_mut().item_spacing.x = remaining - space;
+                let tabs = ui
+                    .allocate_ui(egui::vec2(space, minimum.y), |ui| {
+                        ui.spacing_mut().item_spacing.x = gap;
+                        ui.set_min_width(space);
+                        titles(ui)
+                    })
+                    .inner;
+                ui.spacing_mut().item_spacing.x = gap;
+                (tabs, actions(ui))
+            })
+        };
+        let rect = Rect::from_x_y_ranges(span, header.response.rect.y_range());
+        let surface = Presentation::PanelTitles.surface(ui, rect);
+        for (index, shape) in background.into_iter().zip(surface) {
+            ui.painter().set(index, shape);
         }
-        ui.horizontal(|ui| {
-            let gap = ui.spacing().item_spacing.x;
-            let space = (remaining - gap.max(minimum_gap)).max(minimum.x);
-            ui.spacing_mut().item_spacing.x = remaining - space;
-            let tabs = ui
-                .allocate_ui(egui::vec2(space, minimum.y), |ui| {
-                    ui.spacing_mut().item_spacing.x = gap;
-                    ui.set_min_width(space);
-                    self.panel_tabs(ui, selected)
-                })
-                .inner;
-            ui.spacing_mut().item_spacing.x = gap;
-            (tabs, actions(ui))
-        })
-        .inner
+        header.inner
     }
 
     /// Routes a host focus request to an enabled title before drawing its row.
@@ -303,7 +313,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                     None
                 }
                 Presentation::Titles(space) => Some(space),
-                Presentation::Panels => None,
+                Presentation::Panels | Presentation::PanelTitles => None,
             };
             strip.responsive(ui, self.id, space, |ui, strip| {
                 self.row(ui, strip, selected, &mut menu, presentation)
@@ -437,8 +447,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 rect,
                 stop,
                 role: item.role(role),
-                draggable: matches!(presentation, Presentation::Panels)
-                    && matches!(item.kind, Kind::Tab),
+                draggable: presentation.is_panel() && matches!(item.kind, Kind::Tab),
             };
             let surface = if target.role == Role::Tab {
                 layout.surface(rect)

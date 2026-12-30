@@ -51,6 +51,14 @@ target available to the pointer, keyboard focus and assistive technology.
 
 ### Space for the panel menu
 
+The bar paints one panel surface across the titles, gap and command slot.
+A single divider runs below the last row, including a wrapped menu.
+Leave the host background and rule out of this area. Use a named
+`Action::flat` for the menu. Its resting state lets the panel show through.
+Keep the focus ring and interaction feedback visible. The
+[header tests](../../crates/flieder-egui/tests/panel_header.rs) cover
+the shared surface and the menu states.
+
 Pass the [measured menu width](#host-rendered-panel-tabs) to
 `Bar::panel_tabs_with`. Only the titles scroll. On Compact and Comfortable
 the gap can shrink to zero before the menu moves below the titles.

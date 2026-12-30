@@ -1,6 +1,6 @@
 use egui::accesskit::{Action, ActionData, Role, ScrollUnit};
 use egui::emath::GuiRounding;
-use egui::{Id, ScrollArea, Ui, Vec2};
+use egui::{Id, Rect, ScrollArea, Shape, Stroke, Ui, Vec2};
 use flieder_design::ControlRole;
 
 use super::Item;
@@ -9,7 +9,7 @@ use super::item::Kind;
 use super::tile::Tile;
 use crate::ControlLayout;
 
-pub(super) fn reveal(ui: &Ui, title: egui::Rect) {
+pub(super) fn reveal(ui: &Ui, title: Rect) {
     let clip = ui.clip_rect();
     let tolerance = 0.5 / ui.ctx().pixels_per_point();
     let clipped =
@@ -35,6 +35,30 @@ pub(super) enum Presentation {
     Overflow,
     Titles(MenuSpace),
     Panels,
+    PanelTitles,
+}
+
+impl Presentation {
+    pub(super) const fn is_panel(self) -> bool {
+        matches!(self, Self::Panels | Self::PanelTitles)
+    }
+
+    pub(super) fn surface(self, ui: &Ui, rect: Rect) -> [Shape; 2] {
+        let colours = crate::workspace::colours(ui);
+        let fill = if self.is_panel() {
+            ui.visuals().window_fill
+        } else {
+            colours.header
+        };
+        [
+            Shape::rect_filled(rect, 0.0, fill),
+            Shape::hline(
+                rect.x_range(),
+                rect.bottom() - 0.5,
+                Stroke::new(1.0, colours.divider),
+            ),
+        ]
+    }
 }
 
 pub(super) struct Button {
@@ -59,7 +83,7 @@ impl Strip {
         presentation: Presentation,
     ) -> Self {
         let control = match (role, presentation) {
-            (Role::TabList, Presentation::Panels) => ControlRole::PanelTab,
+            (Role::TabList, kind) if kind.is_panel() => ControlRole::PanelTab,
             (Role::TabList, _) => ControlRole::WorkspaceTab,
             _ => ControlRole::Toolbar,
         };
@@ -68,7 +92,7 @@ impl Strip {
             .iter()
             .map(|item| {
                 let tile = if role == Role::TabList && matches!(item.kind, Kind::Tab) {
-                    let face = if matches!(presentation, Presentation::Panels) {
+                    let face = if presentation.is_panel() {
                         Face::Panel
                     } else {
                         Face::Workspace
@@ -107,7 +131,7 @@ impl Strip {
     }
 
     pub(super) fn background(&self, ui: &Ui, presentation: Presentation) {
-        if self.role == Role::Toolbar {
+        if self.role == Role::Toolbar || matches!(presentation, Presentation::PanelTitles) {
             return;
         }
         let area = ui.available_rect_before_wrap();
@@ -115,19 +139,8 @@ impl Strip {
             area.width().min(ui.clip_rect().width()).max(self.size.x),
             self.size.y,
         );
-        let rect = egui::Rect::from_min_size(area.min, size);
-        let colours = crate::workspace::colours(ui);
-        let fill = if matches!(presentation, Presentation::Panels) {
-            ui.visuals().window_fill
-        } else {
-            colours.header
-        };
-        ui.painter().rect_filled(rect, 0.0, fill);
-        ui.painter().hline(
-            rect.x_range(),
-            rect.bottom() - 0.5,
-            egui::Stroke::new(1.0, colours.divider),
-        );
+        let rect = Rect::from_min_size(area.min, size);
+        ui.painter().extend(presentation.surface(ui, rect));
     }
 
     pub(super) fn arrange(&mut self, width: f32) {
