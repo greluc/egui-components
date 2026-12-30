@@ -1,5 +1,8 @@
 //! Return focus and independent scroll positions in a compact workspace.
 
+#[path = "details_scroll/opening.rs"]
+mod opening;
+
 use egui::accesskit::Role;
 use egui::{Id, Key, Rect, ScrollArea, Ui};
 use egui_kittest::Harness;
@@ -11,6 +14,8 @@ use flieder_egui::{Action, Density, Motion, appearance};
 #[derive(Default)]
 struct Catalogue {
     route: Details,
+    mode: Mode,
+    density: Density,
     translated: bool,
     position: Option<[f32; 2]>,
     outer: f32,
@@ -19,19 +24,18 @@ struct Catalogue {
 }
 
 fn catalogue(ui: &mut Ui, model: &mut Catalogue) {
-    let _palette = appearance::brand(
-        ui.style_mut(),
-        Mode::Dark,
-        Density::Comfortable,
-        Motion::Reduced,
-    );
+    show_catalogue(ui, model, &["Search", "Filter", "Sort"]);
+}
+
+fn show_catalogue(ui: &mut Ui, model: &mut Catalogue, filters: &[&str]) {
+    let _palette = appearance::brand(ui.style_mut(), model.mode, model.density, Motion::Reduced);
     let mut outer = ScrollArea::vertical().id_salt("workspace").animated(false);
     let initial = model.position.take();
     if let Some([page, _]) = initial {
         outer = outer.vertical_scroll_offset(page);
     }
     let page = outer.show(ui, |ui| {
-        for title in ["Search", "Filter", "Sort"] {
+        for &title in filters {
             ui.add(Action::new(Id::unique(title), title));
         }
         let size = egui::vec2(560.0, 490.0);
@@ -71,6 +75,8 @@ fn catalogue(ui: &mut Ui, model: &mut Catalogue) {
                     }
                     Pane::Inspector => {
                         ui.label("Inspector");
+                        ui.allocate_space(egui::vec2(180.0, 60.0));
+                        ui.label("Preview");
                     }
                 },
             );

@@ -65,6 +65,28 @@ area. Opening narrow details reveals the return command. Enter returns
 focus to the opening row when present and restores the list position.
 If the opener has gone, retain a reachable route back to the list.
 
+### Open details below a filter
+
+`InspectorPlacement::Reveal` keeps a visible return command in place.
+For a preview below several rows of tools, set the placement on the
+view's `Details` instance before calling `show`.
+
+```rust
+use flieder_egui::workspace::{Details, InspectorPlacement};
+
+let mut details = Details::default();
+details.set_inspector_placement(InspectorPlacement::Top);
+```
+
+With `Top`, opening the narrow inspector moves the focus ring of the
+return command to the top of the enclosing scroll area, as far as the
+scroll range allows. The row action and the built-in details command
+use the same rule. Call `select(Pane::Inspector)` only when the user
+opens a row. Subsequent scrolling belongs to the reader. Remove any
+extra scroll request for the same transition. Enter on the return
+command restores the originating row and scroll positions. Wide
+two-pane layouts keep their positions.
+
 ## Give a dock the full window
 
 In each main or detached viewport, reserve protected controls and any

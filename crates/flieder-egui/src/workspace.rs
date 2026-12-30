@@ -12,7 +12,7 @@ mod surfaces;
 
 use crate::typography;
 pub use card::card;
-pub use details::{Details, Pane};
+pub use details::{Details, InspectorPlacement, Pane};
 pub use diagram::{diagram, diagram_caption};
 pub use dock_area::dock_area;
 use egui::{Align, Layout, RichText, Ui};
