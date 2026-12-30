@@ -58,6 +58,48 @@ egui boundary. If the person subsequently selects 200% text, the
 correction remains 1.25. Only text grows. A monitor change still uses
 the actual monitor DPI. Apply context-wide zoom once for shared windows.
 
+## Forced colour pairs
+
+Keep the saved `ViewTheme` and unscaled `Style` separate from the current
+report. Supply the complete set of opaque sRGB colours only while the
+platform is forcing its own scheme. A host reading Windows values maps
+Window and WindowText to `window`, ButtonFace and ButtonText to `button`,
+Highlight and HighlightText to `highlight`, and Hotlight to `hotlight`.
+The same roles work on other platforms. Check each pair together.
+Do not invent missing foregrounds or derive a button label from body text.
+Keep the last complete report while a read is incomplete. When forced
+colours are switched off, submit fresh settings without an override.
+
+```rust
+use egui::{Context, Style, ViewportId};
+use flieder_egui::ViewTheme;
+use flieder_egui::system::{ForcedColours, Settings};
+
+fn apply_report(
+    ctx: &Context,
+    window: ViewportId,
+    settings: &mut Settings,
+    baseline: &Style,
+    saved: ViewTheme,
+    preferences: Settings,
+    colours: Option<ForcedColours>,
+) -> (Style, ViewTheme) {
+    let report = colours.map_or(preferences, |c| preferences.with_forced_colours(c));
+    settings.update(ctx, window, Some(report));
+    (settings.style(baseline, saved), settings.resolve(saved))
+}
+```
+
+Call `appearance::install` once per context. Apply the returned style
+before the first panel, then use the resolved `ViewTheme::scope` and
+`ViewTheme::popup` for the window. This carries the independent foregrounds
+through controls, editable fields, selected rows, pop-ups and dialogs.
+Use the resolved palette for custom painting. The window pair determines
+lightness and the stronger contrast outlines. A two-tone focus ring,
+selection marks and unavailable-state dashes remain separate from colour.
+Repeat for each viewport. Reuse the saved theme when processing each
+new report to recover the personal colours and original text scale.
+
 ## Host symbols
 
 Keep the original artwork, both approved ink candidates and the backing

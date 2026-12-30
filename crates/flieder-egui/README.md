@@ -30,6 +30,14 @@ With `fluent`, use `Catalogue::loader` and its
 `icons` feature provides named Tabler button and painting APIs. Distribute
 the [Tabler notice](assets/tabler/LICENSE) with those assets.
 
+For free panel layouts in this checkout, use `workspace::dock_area` after
+reserving any protected commands with `protected_surface::docked_pair`.
+Choose `tiles::resizable` for tree-managed pointer resizing or
+`tiles::hosted` for host-managed dividers. Use `workspace::body` for
+a bounded page. Measure its heading with `workspace::measure_headline`.
+For platform contrast, pass complete pairs to
+`system::Settings::with_forced_colours` and retain the saved theme.
+
 In a source checkout, use `workspace::NavigationHeader` to fit a product
 name, optional host texture, workspace tabs, status and ordinary commands.
 Measure commands with their current labels and include the gaps. Keep

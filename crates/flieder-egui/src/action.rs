@@ -485,7 +485,18 @@ fn stroked_button(ui: &mut Ui, button: Button<'_>, stroke: Stroke) -> Response {
 }
 
 impl Widget for Action<'_> {
-    fn ui(self, ui: &mut Ui) -> Response {
+    fn ui(mut self, ui: &mut Ui) -> Response {
+        if let Some(view) = ViewTheme::current(ui.stack())
+            && view.forced_colours.is_some()
+        {
+            if matches!(self.kind, Kind::Primary(_)) {
+                self.kind = Kind::Primary(view.palette);
+            } else if matches!(self.kind, Kind::Destructive) {
+                self.kind = Kind::Standard;
+            } else if matches!(self.kind, Kind::QuietDestructive) {
+                self.kind = Kind::Flat;
+            }
+        }
         let layout = self.layout(ui);
         let width = layout.label_size(ui, self.label, f32::INFINITY).x;
         if ui.layout().is_horizontal() && ui.layout().main_wrap() {
