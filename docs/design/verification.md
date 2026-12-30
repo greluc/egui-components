@@ -1,11 +1,31 @@
 # Verification and migration
 
+## Flieder UI 0.9.0
+
+Upgrade all direct Flieder dependencies to `=0.9.0` together after registry
+publication. Keep egui 0.38.1, the existing features and font provider.
+Rust 1.99 supports the core and Fluent. The adapter needs Rust 1.100.
+When upgrading from 0.7.0 also apply the [0.8.0 checks](#flieder-ui-080)
+to the new version, especially the single allowance for action outlines.
+
+- Use [Design D](../adr/0012-design-d.md) for factory profiles. Keep
+  theme IDs, portable documents and application extensions intact.
+  Update bundled defaults, the `nav-marker` token and web assets together.
+- Pass current capabilities to `DensityPreference::resolve` and the size
+  picker. Remove host fallbacks that treat unknown input as touch.
+  Follow the [size matrix](density.md) and include `web/input.js` in
+  web distributions that detect devices.
+- Use `Action::default_button` independently of visual emphasis. Route
+  `Event::RequestConfirmation` to the host before executing a command.
+  Pass `None` to `Number::read_only` for a missing reading.
+- To roll back, remove calls to the new APIs and restore the previous
+  pins, lockfile, supplied profiles and reference assets as a set.
+  Preserve user themes and saved choices.
+
 ## Shared workspaces
 
-The development checkout implements [decision 0012](../adr/0012-design-d.md)
-and [these desktop and web examples](workspaces.md). The versioned sections
-below describe earlier releases. Wait for a reviewed registry release of
-the new source before changing a production pin.
+Check the [desktop and web examples](workspaces.md) against the same
+revision as the host. Repeat these checks with the registry packages.
 
 1. Compare `Palette::roles()`, JSON and both token sheets with
    `node tokens/check.mjs`. Replace supplied defaults and offline copies

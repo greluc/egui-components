@@ -6,11 +6,11 @@ change. The application owns the settings store, system signals, domain
 colours and commands. Keep [personal choices](adr/0006-personal-themes.md)
 available in every application.
 
-For evaluation, point all Flieder dependencies at the same
-[local checkout](design/integrations.md#adoption) and use egui 0.38.1.
-The [published 0.8.0 packages](https://github.com/greluc/flieder/tree/v0.8.0)
-predate this design. Repeat the checks against a reviewed registry release
-before updating product pins, lockfiles or vendored copies.
+Use egui 0.38.1. For evaluation, point all Flieder dependencies at the
+same [local checkout](design/integrations.md#adoption). For registry
+adoption, pin every direct Flieder dependency to `=0.9.0` once available.
+Repeat the [migration checks](design/verification.md#flieder-ui-090)
+against those packages before accepting the updated lockfile.
 
 ## Typography
 

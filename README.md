@@ -9,7 +9,8 @@ Dark pairs lime actions with slate surfaces. Light uses violet on white.
 Controls start at [desktop size](docs/design/density.md). Only confirmed
 touch input enables the larger targets in the
 [desktop and web examples](docs/design/verification.md#shared-workspaces).
-Published 0.8.0 packages retain their original palette.
+See the [0.9.0 migration checks](docs/design/verification.md#flieder-ui-090)
+before replacing the 0.8.0 defaults.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the
@@ -94,7 +95,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.8.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.9.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

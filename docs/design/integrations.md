@@ -24,12 +24,9 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-The [design contract](README.md) applies to every Flieder host. To evaluate
-design D, use a checkout with the new design. The published 0.8.0 packages
-contain the earlier defaults. Keep the application on its reviewed packages
-until the updated release passes the [consumer checks](../hosting.md#compatibility-checks).
-
-For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
+The [design contract](README.md) applies to every Flieder host.
+Use the [0.9.0 checks](verification.md#flieder-ui-090) before adopting
+Design D. To test [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 in an adjacent checkout, use the following dependencies.
 
 ```toml

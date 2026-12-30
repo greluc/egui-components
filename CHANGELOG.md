@@ -4,6 +4,36 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.9.0
+
+### Added
+
+- Use [shared workspaces](docs/design/workspaces.md) for a protected
+  heading, prioritised toolbar, responsive list and inspector. Share
+  selection across cards, tables and data sheets. Distinguish workspace
+  navigation from local panel tabs.
+- Set the default button role independently of emphasis. Handle
+  `Event::RequestConfirmation` in the host before executing a command.
+- Borrow indexed table projections, reveal corrections in grouped fields
+  and supply external labels for sliders. `Number::read_only` accepts
+  `None` as well as a numeric reading. Missing and non-finite readings
+  show the placeholder.
+- Use [greluc and LucWerk artwork](brand/marks/README.md) for personal
+  attribution and projects respectively. The repository includes both
+  identities, a dedicated 16 px LucWerk symbol and handbook examples.
+  Applications retain their own logos.
+
+### Changed
+
+- Design D applies across desktop, web, the brand handbook and templates.
+  Dark uses lime actions on slate. Light uses violet on white. Update
+  factory profiles, token sheets, embedded styles and reference images
+  together. Keep personal themes and protected command surfaces intact.
+- Default to desktop sizes when touch is unavailable or unconfirmed.
+  A saved Touch choice resumes when touch returns. Update device
+  adapters and include `web/input.js` in offline browser examples.
+  See the [migration checks](docs/design/verification.md#flieder-ui-090).
+
 ## 0.8.0
 
 ### Added
