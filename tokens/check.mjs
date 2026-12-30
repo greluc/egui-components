@@ -6,11 +6,13 @@ const data = JSON.parse(readFileSync(new URL('flieder.tokens.json', import.meta.
 assert.equal(data.brand.highlight.$value.hex, '#B2EC5E');
 for (const [mode, palette] of Object.entries(data.modes)) {
     const contrast = mode.endsWith('-contrast');
-    const ink = contrast ? '#FFFFFF' : '#F4F6FA';
-    assert.deepEqual(palette['accent-fill'], data.brand.field);
-    assert.equal(palette['on-accent'].$value.hex, ink);
-    assert.equal(palette['primary-hover'].$value.hex, '#522E81');
-    assert.equal(palette['primary-pressed'].$value.hex, '#2C144E');
+    const dark = mode === 'dark';
+    const fill = contrast ? data.brand.field.$value.hex : dark ? '#B2EC5E' : '#40216D';
+    assert.equal(palette['accent-fill'].$value.hex, fill);
+    assert.equal(palette['on-accent'].$value.hex, dark ? '#152305' : '#FFFFFF');
+    assert.equal(palette['primary-hover'].$value.hex, dark ? '#C5F789' : '#522E81');
+    assert.equal(palette['primary-pressed'].$value.hex, dark ? '#98D448' : '#2C144E');
+    assert.deepEqual(palette['nav-marker'], dark ? data.brand.highlight : palette.accent);
     const luminance = role => {
         const [r, g, b] = palette[role].$value.components.map(channel =>
             channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
@@ -28,16 +30,22 @@ for (const [mode, palette] of Object.entries(data.modes)) {
         for (const role of ['accent', 'secondary', 'text', 'success', 'warning', 'error']) {
             check(role, surface, contrast ? 7 : 4.5);
         }
-        for (const edge of ['marker', 'border', 'primary-edge', 'primary-hover-edge']) {
+        for (const edge of ['nav-marker', 'marker', 'border', 'primary-edge', 'primary-hover-edge']) {
             check(edge, surface, 3);
         }
     }
 }
 
 assert.equal(data.motion.standard.$value.value, 120);
-for (const [key, width] of Object.entries({ radius: 2, 'tab-workspace': 3, 'tab-panel': 2, 'row-marker': 4 })) {
+for (const [key, width] of Object.entries({ radius: 2, 'tab-workspace': 3, 'tab-panel': 3, inspector: 3, 'row-marker': 4 })) {
     assert.equal(data.shape[key].$value.value, width, key);
 }
+
+for (const [key, width] of Object.entries({gap: 20, caption: 12, inset: 24, min: 340, max: 456, limit: 1800})) {
+    assert.equal(data.workspace[key].$value.value, width, key);
+}
+assert.equal(data.type['ui-title'].$value.value, 36);
+assert.equal(data.type['ui-detail'].$value.value, 30);
 
 for (const [density, action, tool, workspace, panel, label] of [
     ['compact', 32, 28, 26, 24, 13], ['comfortable', 36, 32, 32, 28, 14], ['touch', 48, 48, 36, 32, 16]

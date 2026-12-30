@@ -62,6 +62,7 @@ struct State {
     modal: bool,
     host_presses: usize,
     ordinary: usize,
+    navigation: usize,
     custom: usize,
     rect: Option<Rect>,
     topmost: bool,
@@ -79,7 +80,7 @@ fn draw(ui: &mut Ui, state: &mut State) {
         48.0,
         Layout::left_to_right(Align::Center),
         |strip| {
-            strip.button(
+            let pause = strip.button(
                 id.with("pause"),
                 egui::vec2(180.0, 48.0),
                 LABEL,
@@ -93,7 +94,11 @@ fn draw(ui: &mut Ui, state: &mut State) {
                         ink,
                     );
                 },
-            )
+            )?;
+            strip.remaining(|ui| {
+                state.navigation += Action::new(id.with("tools"), "Tools").on_press(ui);
+            });
+            Ok(pause)
         },
         |ui| {
             state.ordinary += Action::new(id.with("ordinary"), "Ordinary").on_press(ui);
@@ -191,10 +196,20 @@ fn a_dialog_blocks_ordinary_actions_but_preserves_the_host_target() {
     assert!(host.output().shapes.iter().any(|clip| matches!(&clip.shape,
         Shape::Text(text) if text.galley.text() == LABEL && clip.clip_rect.contains_rect(text.visual_bounding_rect())
     )), "fully visible caption");
-    for label in ["Ordinary", "Custom"] {
+    let tools = host.get_by_label("Tools");
+    assert!(
+        tools.rect().left() > rect.right(),
+        "navigation leaves the target free"
+    );
+    assert!(
+        tools.accesskit_node().is_disabled(),
+        "no navigation through the modal"
+    );
+    for label in ["Ordinary", "Custom", "Tools"] {
         host.get_by_label(label).click_accesskit();
         host.run();
     }
+    assert_eq!(host.state().navigation, 0, "no command through the dialog");
     assert_eq!(
         (host.state().ordinary, host.state().custom),
         (0, 0),
@@ -237,6 +252,7 @@ fn a_dialog_blocks_ordinary_actions_but_preserves_the_host_target() {
     host.get_by_label("Ordinary").click_accesskit();
     host.get_by_label("Custom").click_accesskit();
     host.run();
+    assert_eq!(host.state().navigation, 0, "no command through the dialog");
     assert_eq!(
         (host.state().ordinary, host.state().custom),
         (1, 1),

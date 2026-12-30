@@ -54,47 +54,69 @@ pub fn panel<R>(
     heading: impl FnOnce(&mut Ui),
     body: impl FnOnce(&mut Ui) -> R,
 ) -> R {
-    let layers = workspace::colours(ui);
-    let width = ui.visuals().window_stroke.width;
-    let frame = Frame::new()
-        .fill(ui.visuals().window_fill)
-        .stroke(Stroke::new(width, layers.frame))
-        .corner_radius(metrics::CONTROL_RADIUS);
+    let frame = surface(ui);
     ui.scope_builder(UiBuilder::new().scope_id(id), |ui| {
         frame
             .show(ui, |ui| {
                 let gap = ui.spacing().item_spacing;
                 ui.spacing_mut().item_spacing.y = 0.0;
                 Frame::new()
-                    .inner_margin(Margin::symmetric(8, 0))
-                    .fill(layers.header)
+                    .inner_margin(Margin::symmetric(metrics::PANEL_INSET, 0))
                     .show(ui, |ui| {
                         ui.set_min_width(ui.available_width());
                         ui.spacing_mut().item_spacing = gap;
                         heading(ui);
                     });
-                let height = ui.available_height().max(1.0);
-                ScrollArea::vertical()
-                    .id_salt(id)
-                    .min_scrolled_height(1.0)
-                    .max_height(height)
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        ui.spacing_mut().item_spacing = gap;
-                        body(ui)
-                    })
-                    .inner
+                scroll(ui, id, |ui| {
+                    ui.spacing_mut().item_spacing = gap;
+                    body(ui)
+                })
             })
             .inner
     })
     .inner
 }
 
+fn surface(ui: &Ui) -> Frame {
+    Frame::new()
+        .fill(ui.visuals().window_fill)
+        .stroke(Stroke::new(
+            ui.visuals().window_stroke.width,
+            workspace::colours(ui).frame,
+        ))
+        .corner_radius(metrics::CONTROL_RADIUS)
+}
+
+fn scroll<R>(ui: &mut Ui, id: Id, draw: impl FnOnce(&mut Ui) -> R) -> R {
+    ScrollArea::vertical()
+        .id_salt(id)
+        .min_scrolled_height(1.0)
+        .max_height(ui.available_height().max(1.0))
+        .auto_shrink([false, false])
+        .show(ui, draw)
+        .inner
+}
+
+/// Places a scrollable selection summary below the inspector's accent rule.
+pub fn inspector<R>(ui: &mut Ui, id: Id, draw: impl FnOnce(&mut Ui) -> R) -> R {
+    let output = surface(ui)
+        .inner_margin(metrics::INSPECTOR_INSET)
+        .show(ui, |ui| scroll(ui, id, draw));
+    let rect = output.response.rect;
+    let width = f32::from(metrics::INSPECTOR_EDGE);
+    ui.painter().hline(
+        rect.x_range(),
+        width.mul_add(0.5, rect.top()),
+        Stroke::new(width, workspace::colours(ui).marker),
+    );
+    output.inner
+}
+
 /// Labels the inspected object or selection with a heading and secondary information.
 pub fn title(ui: &mut Ui, heading: &str, subtitle: &str) {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
-        ui.heading(heading);
+        super::headings::heading(ui, heading, metrics::DETAIL_TITLE);
         if !subtitle.is_empty() {
             ui.label(RichText::new(subtitle).weak());
         }
@@ -103,6 +125,7 @@ pub fn title(ui: &mut Ui, heading: &str, subtitle: &str) {
 
 /// Aligns localised property names with values, wrapping each column independently.
 pub fn section(ui: &mut Ui, heading: &str, entries: &[(&str, &str)]) {
+    ui.add_space(f32::from(metrics::PANEL_INSET));
     ui.separator();
     let font = typography::semibold(ui.style());
     ui.label(RichText::new(heading).font(font.clone()));

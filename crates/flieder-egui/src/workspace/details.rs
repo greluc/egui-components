@@ -1,5 +1,5 @@
 use egui::{Id, Rect, TextStyle, Ui, UiBuilder};
-use flieder_design::Viewport;
+use flieder_design::{Viewport, metrics};
 
 use crate::Action;
 
@@ -22,6 +22,12 @@ pub struct Details {
 }
 
 impl Details {
+    /// Opens a detail or list route, focusing the return command in a narrow layout.
+    pub const fn select(&mut self, pane: Pane) {
+        self.active = pane;
+        self.restore = true;
+    }
+
     /// Shows two panes when both fit and a reversible details route otherwise.
     /// Keep the same ID across language, scale and width changes.
     pub fn show(
@@ -32,10 +38,11 @@ impl Details {
         back: &str,
         mut draw: impl FnMut(&mut Ui, Pane),
     ) {
-        let gap = ui.spacing().item_spacing.x;
+        let gap = f32::from(metrics::WORKSPACE_GAP);
         let width = ui.available_width();
-        let sidebar = (width * 0.26)
-            .clamp(300.0, 420.0)
+        let maximum = f32::from(metrics::INSPECTOR_MAX);
+        let sidebar = (width * maximum / f32::from(metrics::WORKSPACE_LIMIT))
+            .clamp(f32::from(metrics::INSPECTOR_MIN), maximum)
             .max(ui.text_style_height(&TextStyle::Body) * 13.0);
         let dual = matches!(
             Viewport::from_width(width),
@@ -53,8 +60,7 @@ impl Details {
                 self.restore = false;
             }
             if change.clicked() {
-                self.active = next;
-                self.restore = true;
+                self.select(next);
                 ui.ctx().request_repaint();
             }
         }
@@ -63,6 +69,7 @@ impl Details {
             return;
         }
         if dual {
+            self.restore = false;
             let mut list = area;
             let mut inspector = area;
             inspector.min.x = area.right() - sidebar;

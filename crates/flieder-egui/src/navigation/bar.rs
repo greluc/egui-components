@@ -62,6 +62,21 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         self
     }
 
+    /// Measures the full horizontal workspace bar before choosing a compact header.
+    /// Include the caller's outer spacing and any separate commands in the space check.
+    #[must_use]
+    pub fn tabs_width(&self, ui: &Ui, selected: K) -> f32 {
+        let mut strip = Strip::measure(
+            ui,
+            self.items,
+            Role::TabList,
+            Some(&selected),
+            Presentation::Overflow,
+        );
+        strip.arrange(f32::INFINITY);
+        strip.size.x
+    }
+
     /// Shows the current selection and returns a request to change tabs or invoke a command.
     pub fn tabs(self, ui: &mut Ui, selected: K) -> Option<Event<K>> {
         self.show(ui, Role::TabList, Some(selected), Presentation::Overflow)

@@ -52,16 +52,35 @@ pub struct Strip<'ui> {
 impl Strip<'_> {
     /// Fills the free part of a horizontal strip after reserving the mandatory targets.
     pub fn summary(&mut self, project: &str, context: &str, status: &str) {
+        self.free_slot(false, |ui| {
+            crate::workspace::summary(ui, project, context, status);
+        });
+    }
+
+    /// Places ordinary navigation after all mandatory targets have been reserved.
+    /// The slot is clipped to the free area and disabled during a modal interaction.
+    /// Return events to the caller instead of processing global shortcuts here.
+    pub fn remaining<R>(&mut self, draw: impl FnOnce(&mut Ui) -> R) -> Option<R> {
+        self.free_slot(true, draw)
+    }
+
+    fn free_slot<R>(&mut self, navigation: bool, draw: impl FnOnce(&mut Ui) -> R) -> Option<R> {
         let room = self.ui.available_rect_before_wrap().intersect(self.bounds);
-        if room.is_positive() {
-            let layout = Layout::left_to_right(egui::Align::Center).with_main_wrap(true);
-            let mut child = self
-                .ui
-                .new_child(UiBuilder::new().max_rect(room).layout(layout));
-            child.shrink_clip_rect(room);
-            crate::workspace::summary(&mut child, project, context, status);
-            self.ui.advance_cursor_after_rect(room);
+        if !room.is_positive() {
+            return None;
         }
+        let layout = Layout::left_to_right(egui::Align::Center).with_main_wrap(!navigation);
+        let mut child = self
+            .ui
+            .new_child(UiBuilder::new().max_rect(room).layout(layout));
+        child.shrink_clip_rect(room);
+        let blocked = navigation && child.memory(|memory| memory.top_modal_layer().is_some());
+        if blocked {
+            child.disable();
+        }
+        let output = draw(&mut child);
+        self.ui.advance_cursor_after_rect(room);
+        (!blocked).then_some(output)
     }
 
     /// Gives a host-painted button a stable target and accessible name.

@@ -114,7 +114,7 @@ fn sky_can_keep_a_product_canvas_and_an_explicit_selection() -> Result<(), Box<d
 fn selection_participates_in_accent_resolution() -> Result<(), Box<dyn Error>> {
     let profile = Theme::Violet.profile(Density::Compact);
     let mut surfaces = Surfaces::for_mode(Mode::Dark);
-    let selected = Rgb::new(73, 73, 73);
+    let selected = Rgb::new(83, 83, 83);
     surfaces.selection = Some(selected);
     let original = profile.palette(Mode::Dark);
     let adjusted = profile.palette_with_surfaces(Mode::Dark, surfaces)?;

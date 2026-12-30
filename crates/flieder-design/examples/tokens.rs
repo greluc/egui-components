@@ -40,6 +40,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("type.ui-small", metrics::SUPPORT),
         ("type.ui-body", metrics::BODY),
         ("type.ui-heading", metrics::HEADING),
+        ("type.ui-title", metrics::WORKSPACE_TITLE),
+        ("type.ui-detail", metrics::DETAIL_TITLE),
+        ("shape.inspector", metrics::INSPECTOR_EDGE),
+        ("workspace.gap", metrics::WORKSPACE_GAP),
         ("shape.radius", metrics::CONTROL_RADIUS),
         ("shape.tab-workspace", metrics::WORKSPACE_TAB),
         ("shape.tab-panel", metrics::PANEL_TAB),
@@ -47,6 +51,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("shape.clearance", metrics::FOCUS_GAP),
     ] {
         writeln!(output, "{name} {value}")?;
+    }
+    writeln!(output, "workspace.caption {}", metrics::PANEL_INSET)?;
+    writeln!(output, "workspace.inset {}", metrics::INSPECTOR_INSET)?;
+    for (name, value) in [
+        ("min", metrics::INSPECTOR_MIN),
+        ("max", metrics::INSPECTOR_MAX),
+        ("limit", metrics::WORKSPACE_LIMIT),
+    ] {
+        writeln!(output, "workspace.{name} {value}")?;
     }
     for (name, density) in [
         ("compact", Density::Compact),

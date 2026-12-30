@@ -33,7 +33,7 @@ pub(crate) fn panel_face(
 
 #[cfg(feature = "dock")]
 pub(crate) fn panel_marker(painter: &egui::Painter, rect: egui::Rect, colour: egui::Color32) {
-    face::top_edge(
+    face::bottom_edge(
         painter,
         rect,
         f32::from(flieder_design::metrics::PANEL_TAB),

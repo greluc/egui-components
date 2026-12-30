@@ -80,7 +80,7 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.window_fill = colour(p.panel);
     visuals.window_stroke = border;
     visuals.weak_text_color = Some(colour(p.secondary));
-    visuals.table.header_fill = colour(p.control);
+    visuals.table.header_fill = colour(layers.plot);
     visuals.table.selected_row_fill = Some(colour(p.selection));
     visuals.selection.bg_fill = colour(p.accent);
     visuals.selection.stroke = Stroke::new(width + 1.0, colour(p.control));
@@ -124,7 +124,7 @@ pub fn complete(style: &mut Style, palette: &Palette, density: Density, motion: 
     visuals.grid.stripe_fill = Some(visuals.window_fill);
     let table = &mut visuals.table;
     table.stripe_fill = Some(visuals.window_fill);
-    table.hovered_row_fill = Some(colour(palette.control));
+    table.hovered_row_fill = Some(visuals.widgets.hovered.bg_fill);
     table.outer_stroke = border;
     table.header_stroke = border;
     table.row_stroke = visuals.widgets.noninteractive.bg_stroke;

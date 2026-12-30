@@ -1,4 +1,4 @@
-use egui::{Color32, CornerRadius, Rect, Response, Stroke, StrokeKind, Ui, pos2};
+use egui::{Color32, Rect, Response, Stroke, StrokeKind, Ui, pos2};
 use flieder_design::metrics;
 
 use crate::{Action, workspace};
@@ -50,29 +50,22 @@ impl Face {
         };
         let pressed = enabled && response.is_pointer_button_down_on();
         let hovered = visual.widgets.hovered.bg_fill;
-        if selected && matches!(self, Self::Workspace | Self::Panel) {
-            let (fill, mark, width) = if self == Self::Workspace {
-                (
-                    visual.widgets.inactive.weak_bg_fill,
-                    colours.marker,
-                    metrics::WORKSPACE_TAB,
-                )
+        if self == Self::Panel {
+            let fill = if selected || pressed || hover > 0.0 {
+                visual.widgets.active.weak_bg_fill
             } else {
-                (visual.window_fill, muted, metrics::PANEL_TAB)
+                visual.window_fill
             };
-            let radius = CornerRadius {
-                sw: 0,
-                se: 0,
-                ..radius
+            let edge = Stroke::new(visual.window_stroke.width, colours.frame);
+            painter.rect(rect, radius, fill, edge, StrokeKind::Inside);
+        }
+        if selected && matches!(self, Self::Workspace | Self::Panel) {
+            let (mark, width) = if self == Self::Workspace {
+                (colours.nav_marker, metrics::WORKSPACE_TAB)
+            } else {
+                (colours.marker, metrics::PANEL_TAB)
             };
-            let stroke = Stroke::new(visual.window_stroke.width, colours.frame);
-            painter.rect(rect, radius, fill, stroke, StrokeKind::Inside);
-            painter.hline(
-                rect.x_range().shrink(stroke.width),
-                stroke.width.mul_add(-0.5, rect.bottom()),
-                Stroke::new(stroke.width, fill),
-            );
-            top_edge(ui.painter(), rect, f32::from(width), mark);
+            bottom_edge(painter, rect, f32::from(width), mark);
         } else if self == (Self::Title { open: true }) {
             painter.rect_filled(rect, radius, visual.widgets.open.weak_bg_fill);
             painter.hline(
@@ -80,7 +73,7 @@ impl Face {
                 rect.bottom() - 1.0,
                 Stroke::new(2.0, text),
             );
-        } else if pressed || hover > 0.0 {
+        } else if self != Self::Panel && (pressed || hover > 0.0) {
             let fill = if pressed {
                 visual.widgets.active.weak_bg_fill
             } else {
@@ -91,7 +84,7 @@ impl Face {
         if enabled && response.hovered() {
             let mut outline = rect;
             if selected && matches!(self, Self::Workspace | Self::Panel) {
-                outline.min.y += f32::from(metrics::WORKSPACE_TAB);
+                outline.max.y -= f32::from(metrics::WORKSPACE_TAB);
             }
             painter.rect_stroke(
                 outline,
@@ -108,9 +101,9 @@ impl Face {
     }
 }
 
-pub(super) fn top_edge(painter: &egui::Painter, rect: Rect, width: f32, mark: Color32) {
+pub(super) fn bottom_edge(painter: &egui::Painter, rect: Rect, width: f32, mark: Color32) {
     let inset = f32::from(metrics::CONTROL_RADIUS);
-    let y = width.mul_add(0.5, rect.top());
+    let y = width.mul_add(-0.5, rect.bottom());
     painter.line_segment(
         [pos2(rect.left() + inset, y), pos2(rect.right() - inset, y)],
         Stroke::new(width, mark),

@@ -94,7 +94,7 @@ where
     }
 
     fn tab_bar_color(&self, visuals: &Visuals) -> Color32 {
-        visuals.widgets.noninteractive.weak_bg_fill
+        visuals.window_fill
     }
 
     fn tab_bg_color(
@@ -105,9 +105,9 @@ where
         state: &TabState,
     ) -> Color32 {
         if state.active {
-            visuals.window_fill
+            visuals.widgets.active.weak_bg_fill
         } else {
-            visuals.widgets.noninteractive.weak_bg_fill
+            visuals.window_fill
         }
     }
 

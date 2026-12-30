@@ -1,15 +1,19 @@
 //! Layered work surfaces shared by native windows and embedded views.
 
+mod card;
 mod colours;
 mod details;
 mod diagram;
+mod headings;
 mod surfaces;
 
 use crate::typography;
+pub use card::card;
 pub use details::{Details, Pane};
 pub use diagram::{diagram, diagram_caption};
 use egui::{Align, Layout, RichText, Ui};
-pub use surfaces::{header, panel, section, title};
+pub use headings::{body, headline, kicker};
+pub use surfaces::{header, inspector, panel, section, title};
 
 pub use colours::colours;
 

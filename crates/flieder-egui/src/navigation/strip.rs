@@ -116,10 +116,10 @@ impl Strip {
         );
         let rect = egui::Rect::from_min_size(area.min, size);
         let colours = crate::workspace::colours(ui);
-        let fill = if self.role == Role::MenuBar || matches!(presentation, Presentation::Panels) {
-            colours.header
+        let fill = if matches!(presentation, Presentation::Panels) {
+            ui.visuals().window_fill
         } else {
-            ui.visuals().panel_fill
+            colours.header
         };
         ui.painter().rect_filled(rect, 0.0, fill);
         ui.painter().hline(

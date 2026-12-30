@@ -31,6 +31,7 @@ pub fn colours(ui: &Ui) -> WorkspaceColours<Color32> {
             fallback.divider = v.widgets.noninteractive.bg_stroke.color;
             fallback.plot = v.panel_fill;
             fallback.marker = v.widgets.active.bg_stroke.color;
+            fallback.nav_marker = fallback.marker;
             fallback.primary_hover = v.selection.bg_fill;
             fallback.primary_pressed = v.selection.bg_fill;
             fallback
@@ -39,6 +40,7 @@ pub fn colours(ui: &Ui) -> WorkspaceColours<Color32> {
     );
     if let Some(pack) = ViewTheme::controls(ui.stack()) {
         layers.marker = appearance::colour(pack.selection.indicator);
+        layers.nav_marker = layers.marker;
         layers.primary_edge = appearance::colour(pack.edge);
         layers.primary_hover_edge = layers.primary_edge;
     }

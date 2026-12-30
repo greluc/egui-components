@@ -12,28 +12,31 @@ a new contract version and an explicit migration.
 | Group | Consumer contract |
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
-| `modes` | Pick one complete group by `Mode::token_name()`. Use the 23 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |
 | `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
+| `workspace` | Gap 20, caption inset 12, inspector inset 24, sidebar 340–456 and content limit 1800. Use the details route when space runs out. |
 | `motion` | Short standard duration and zero reduced duration in ms. |
 
 ### Resolve the standard workspace
 
 Use `accent-fill` with `on-accent` for one primary action per task.
-The default fill is deep violet. Its text and icons use `#F4F6FA`, or
-`#FFFFFF` in high contrast. Use `primary-edge` at rest,
+Use lime with dark ink in Dark, violet with white in Light and the
+violet brand field with white in both contrast modes. Use `primary-edge` at rest,
 `primary-hover` with `primary-hover-edge` under the pointer and
 `primary-pressed` with the same hover edge under pressure.
 Keep the separate focus outline visible in each state.
 Use `control` for ordinary buttons and `header` for context and menus.
 
 `frame`, `divider` and `grid` are decorative. Required boundaries use
-`border`. The neutral drawing surface is `plot`. Use `marker` for
-a workspace tab or selected row and `secondary` for the local tab edge.
-Their widths come from `shape.tab-workspace`, `shape.row-marker` and
-`shape.tab-panel`. Retain the distinct `accent` for focus and links.
+`border`. The `plot` role backs diagrams and column headings.
+Use `nav-marker` below the current workspace and `marker` for local views,
+the inspector and selected rows. Their dimensions are `shape.tab-workspace`,
+`shape.tab-panel`, `shape.inspector` and `shape.row-marker`. Use `accent`
+for focus and links. Resolve `type.ui-title` and `type.ui-detail` at the
+user's text scale.
 
 All version 1 keys remain available. Update the JSON and CSS together.
 Resolve custom profile values before filling missing roles. For a profile

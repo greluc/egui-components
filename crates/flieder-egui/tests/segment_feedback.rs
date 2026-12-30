@@ -97,6 +97,17 @@ fn filters_keep_contrast_during_a_press_and_cancel_outside_the_target() {
         let normal = check_label(&host, "New (21)", mode);
         let selected = check_label(&host, "All (64)", mode);
         let disabled = check_label(&host, "Old (43)", mode);
+        assert!(host.output().shapes.iter().any(|clip| matches!(&clip.shape,
+            Shape::Rect(frame) if frame.rect.contains(selected.center()) && frame.fill == appearance::colour(palette.selection)
+        )), "local selection fill in {mode:?}");
+        assert!(
+            host.output().shapes.iter().any(|clip| matches!(&clip.shape,
+                Shape::LineSegment {points: [start, end], stroke} if selected.contains(*start)
+                    && end.y > selected.center().y && (stroke.width - 3.0).abs() < 0.1
+                    && stroke.color == appearance::colour(palette.workspace().marker)
+            )),
+            "local accent line in {mode:?}"
+        );
         assert!(
             host.get_by_label("Old (43)").accesskit_node().is_disabled(),
             "disabled at {mode:?}"

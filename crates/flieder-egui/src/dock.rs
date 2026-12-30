@@ -18,7 +18,7 @@ pub fn style(style: &Style) -> DockStyle {
     dock.separator.color_idle = visual.window_stroke.color;
     dock.separator.color_hovered = focus;
     dock.separator.color_dragged = focus;
-    dock.tab_bar.bg_fill = visual.widgets.noninteractive.weak_bg_fill;
+    dock.tab_bar.bg_fill = visual.window_fill;
     dock.tab_bar.hline_color = visual.widgets.noninteractive.bg_stroke.color;
     dock.tab_bar.height = target.y;
     dock.tab_bar.show_scroll_bar_on_overflow = true;
@@ -47,7 +47,7 @@ pub fn style(style: &Style) -> DockStyle {
         &mut dock.tab.active_with_kb_focus,
         &mut dock.tab.focused_with_kb_focus,
     ] {
-        tab.bg_fill = visual.window_fill;
+        tab.bg_fill = visual.widgets.active.weak_bg_fill;
         tab.text_color = visual.text_color();
         tab.corner_radius = radius;
         tab.outline_color = visual.window_stroke.color;
@@ -120,7 +120,7 @@ pub fn show_fixed<'a, K: Copy + Eq + AsIdSalt>(
         focused: None,
         active: Vec::new(),
         title_font: crate::typography::semibold(ui.style()),
-        marker: ui.visuals().weak_text_color(),
+        marker: crate::workspace::colours(ui).marker,
     };
     if matches!(
         Viewport::from_width(width),

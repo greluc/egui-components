@@ -14,12 +14,16 @@ fn web_pages_follow_individual_role_changes_within_each_mode() {
         let mut palette = Palette::brand(mode);
         let initial = webview::palette_css(&palette);
         assert!(
-            initial.contains("--flieder-primary-hover: #522E81;"),
+            initial.contains(if mode == Mode::Dark {
+                "--flieder-primary-hover: #C5F789;"
+            } else {
+                "--flieder-primary-hover: #522E81;"
+            }),
             "primary state"
         );
         assert_eq!(
             initial.matches("--flieder-").count(),
-            23,
+            24,
             "all workspace roles"
         );
         palette.accent = Rgb::new(0x10, 0x7d, 0xfe);
@@ -30,7 +34,8 @@ fn web_pages_follow_individual_role_changes_within_each_mode() {
             "preserve print and forced colours in {mode:?}"
         );
         assert!(
-            css.contains("--flieder-accent: #107DFE;"),
+            css.contains("--flieder-accent: #107DFE;")
+                && css.contains("--flieder-nav-marker: #107DFE;"),
             "map the resolved link colour in {mode:?}"
         );
     }

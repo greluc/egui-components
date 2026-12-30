@@ -54,9 +54,39 @@ fn the_menu_has_no_idle_button_frames_and_opens_with_its_own_cue() {
 }
 
 #[test]
+fn the_complete_workspace_width_includes_symbols_and_gaps() {
+    for density in [Density::Compact, Density::Comfortable, Density::Touch] {
+        let host = Harness::builder()
+            .with_size([1080.0, 360.0])
+            .build_ui_state(
+                |ui, width: &mut f32| {
+                    let _palette =
+                        appearance::brand(ui.style_mut(), Mode::Dark, density, Motion::Reduced);
+                    let items = [
+                        Item::tab(1, "Planning"),
+                        Item::tab(2, "Inventory"),
+                        Item::tab(3, "Operations"),
+                    ];
+                    let bar = Bar::new(Id::unique("measured"), "Workspaces", &items);
+                    *width = bar.tabs_width(ui, 2);
+                    let _event = bar.tabs(ui, 2);
+                },
+                0.0,
+            );
+        let measured = host.state();
+        let painted = host.get_by_label("Operations").rect().right()
+            - host.get_by_label("Planning").rect().left();
+        assert!(
+            (measured - painted).abs() <= 1.0,
+            "required {measured}, allocated {painted}"
+        );
+    }
+}
+
+#[test]
 fn workspace_and_panel_marks_survive_focus() {
     let mut host = Harness::new_ui(draw);
-    for (name, width, height) in [("Planen", 3.0_f32, 36.0), ("Gleisplan", 2.0, 32.0)] {
+    for (name, width, height) in [("Planen", 3.0_f32, 36.0), ("Gleisplan", 3.0, 32.0)] {
         host.get_by_label(name).focus();
         host.run();
         let tab = host.get_by_label(name);
@@ -65,19 +95,26 @@ fn workspace_and_panel_marks_survive_focus() {
         assert!(rect.height() >= 48.0, "full touch target on {name}");
         let mut face = rect;
         face.min.y = rect.bottom() - height;
-        assert!(
+        assert_eq!(
             host.output().shapes.iter().any(|clip| {
                 matches!(&clip.shape, Shape::Rect(frame) if frame.rect == face && frame.fill.a() > 0)
             }),
-            "bottom-aligned {height} point face on {name}"
+            name == "Gleisplan", "only local tabs have a filled face on {name}"
         );
-        let top = host.output().shapes.iter().any(|clip| {
+        let palette = flieder_egui::design::Palette::default().workspace();
+        let marker = if name == "Planen" {
+            palette.nav_marker
+        } else {
+            palette.marker
+        };
+        let bottom = host.output().shapes.iter().any(|clip| {
             matches!(&clip.shape, Shape::LineSegment {points: [start, end], stroke}
                 if (stroke.width - width).abs() < 0.1
-                && width.mul_add(-0.5, start.y - face.top()).abs() < 0.5
+                && width.mul_add(-0.5, face.bottom() - start.y).abs() < 0.5
+                && stroke.color == appearance::colour(marker)
                 && end.x - start.x > rect.width() * 0.5)
         });
-        assert!(top, "visible top mark on {name}");
+        assert!(bottom, "visible bottom mark on {name}");
         #[cfg(feature = "icons")]
         if name == "Planen" {
             assert!(host.output().shapes.iter().any(|clip| {
@@ -205,23 +242,24 @@ fn the_fixed_tile_tree_uses_the_local_tab_marker() {
             points: [start, end],
             stroke,
         } = &clip.shape
-            && (stroke.width - 2.0).abs() < 0.1
+            && (stroke.width - 3.0).abs() < 0.1
+            && stroke.color == appearance::colour(flieder_egui::design::Palette::default().accent)
             && rect.contains(*start)
             && rect.contains(*end)
         {
-            return Some(stroke.width.mul_add(0.5, rect.bottom() - start.y));
+            return Some(stroke.width.mul_add(0.5, start.y - rect.bottom()));
         }
         None
     });
     assert!(
-        edge.is_some_and(|height| (height - 32.0).abs() < 0.5),
-        "panel face {edge:?} within {rect:?}"
+        edge.is_some_and(|offset| offset.abs() < 0.5),
+        "panel bottom offset {edge:?} within {rect:?}"
     );
 }
 
 #[cfg(feature = "dock")]
 #[test]
-fn the_fixed_dock_connects_active_tabs_to_the_panel() {
+fn the_fixed_dock_preserves_selection_and_focus() {
     let mut style = egui::Style::default();
     let _palette = appearance::brand(&mut style, Mode::Dark, Density::Touch, Motion::Reduced);
     let dock = flieder_egui::dock::style(&style);
@@ -230,7 +268,7 @@ fn the_fixed_dock_connects_active_tabs_to_the_panel() {
         "unbroken active panel"
     );
     assert_eq!(
-        dock.tab.focused.bg_fill, style.visuals.window_fill,
+        dock.tab.focused.bg_fill, style.visuals.widgets.active.weak_bg_fill,
         "active panel colour"
     );
     assert_eq!(
