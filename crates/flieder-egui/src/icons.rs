@@ -129,6 +129,13 @@ outlines! {
     NewWindow => "app-window",
     FullScreen => "maximize",
     LeaveFullScreen => "minimize",
+    Browse => "folder",
+    Compare => "file-diff",
+    Query => "database-search",
+    Language => "language",
+    Tags => "tags",
+    Object => "cube",
+    Person => "user",
 }
 
 impl Icon {
