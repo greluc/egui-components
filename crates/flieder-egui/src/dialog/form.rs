@@ -1,4 +1,3 @@
-use egui::accesskit::Role;
 use egui::{AsIdSalt, Frame, Id, Response, ScrollArea, TextStyle, Ui, UiBuilder, UiStackInfo};
 use flieder_design::ControlRole;
 
@@ -158,13 +157,13 @@ impl<K: Copy + AsIdSalt> Footer<'_, K> {
             for (index, choice) in self.choices.iter().enumerate() {
                 let cancel = matches!(choice.kind, Kind::Cancel);
                 let action = choice.action(self.anchor.with(choice.key));
-                let button = ui.add_enabled(enabled || cancel, action);
                 let primary = Some(index) == default;
-                if primary {
-                    ui.ctx().accesskit_node_builder(button.id, |node| {
-                        node.set_role(Role::DefaultButton);
-                    });
-                }
+                let action = if primary {
+                    action.default_button()
+                } else {
+                    action
+                };
+                let button = ui.add_enabled(enabled || cancel, action);
                 let initial = !self.active && (pass.focus_first || self.destructive) && cancel;
                 if matches!(placement, Placement::Scrolling) {
                     sheet::reveal(ui, &button, initial);

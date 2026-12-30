@@ -1,0 +1,223 @@
+//! Visible hierarchy of the application menu, workspace and panel tabs.
+
+use egui::{Id, Key, Shape, Ui};
+use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
+use flieder_egui::design::Mode;
+use flieder_egui::navigation::{Bar, Item, MenuSpace};
+use flieder_egui::{Density, Motion, appearance};
+
+fn draw(ui: &mut Ui) {
+    let _palette = appearance::brand(ui.style_mut(), Mode::Dark, Density::Touch, Motion::Reduced);
+    let menu = [Item::command(1, "Öffnen")];
+    let entries = [Item::submenu(2, "Datei", &menu)];
+    let space = MenuSpace {
+        available: ui.available_size(),
+        fixed_height: 96.0,
+        content_height: 48.0,
+    };
+    let _event = Bar::new(Id::unique("menu"), "Menü", &entries).responsive_menu_bar(ui, space);
+    let first = Item::tab(3, "Planen");
+    #[cfg(feature = "icons")]
+    let first = first.icon(flieder_egui::icons::Icon::Settings);
+    let workspace = [first, Item::tab(4, "Bauen")];
+    let _event = Bar::new(Id::unique("work"), "Bereich", &workspace).tabs(ui, 3);
+    let panels = [Item::tab(5, "Gleisplan"), Item::tab(6, "Ebenen")];
+    let _response =
+        Bar::new(Id::unique("local"), "Panel", &panels)
+            .panel_tabs_with(ui, 5, 48.0, |ui| ui.button("…"));
+}
+
+#[test]
+fn the_menu_has_no_idle_button_frames_and_opens_with_its_own_cue() {
+    let mut host = Harness::new_ui(draw);
+    let title = host.get_by_label("Datei").rect();
+    let filled = |app: &Harness<'_, ()>| {
+        app.output().shapes.iter().any(|clip| {
+        matches!(&clip.shape, Shape::Rect(frame) if frame.rect == title && frame.fill.a() > 0)
+    })
+    };
+    assert!(!filled(&host), "idle menu titles are unframed");
+    host.key_press(Key::F10);
+    host.run();
+    assert!(
+        host.get_by_label("Datei").is_focused(),
+        "focus enters the bar"
+    );
+    host.key_press(Key::ArrowDown);
+    host.run();
+    assert!(
+        filled(&host),
+        "open title is still marked after focus enters menu"
+    );
+    assert!(host.get_by_label("Öffnen").is_focused(), "focus in menu");
+}
+
+#[test]
+fn workspace_and_panel_marks_survive_focus() {
+    let mut host = Harness::new_ui(draw);
+    for (name, width) in [("Planen", 3.0_f32), ("Gleisplan", 2.0)] {
+        host.get_by_label(name).focus();
+        host.run();
+        let tab = host.get_by_label(name);
+        assert!(tab.is_focused(), "focus on {name}");
+        let rect = tab.rect();
+        let top = host.output().shapes.iter().any(|clip| {
+            matches!(&clip.shape, Shape::LineSegment {points: [start, end], stroke}
+                if (stroke.width - width).abs() < 0.1
+                && width.mul_add(-0.5, start.y - rect.top()).abs() < 0.5
+                && end.x - start.x > rect.width() * 0.5)
+        });
+        assert!(top, "visible top mark on {name}");
+        #[cfg(feature = "icons")]
+        if name == "Planen" {
+            assert!(host.output().shapes.iter().any(|clip| {
+                matches!(&clip.shape, Shape::Rect(frame) if frame.brush.is_some() && rect.contains_rect(frame.rect))
+            }), "tab icon alongside the title");
+        }
+    }
+}
+#[cfg(feature = "tiles")]
+#[test]
+fn the_fixed_tile_tree_uses_the_local_tab_marker() {
+    use egui_kittest::kittest::NodeT;
+    use egui_tiles::Tree;
+    use flieder_egui::tiles;
+    let host = Harness::new_ui(|ui| {
+        let _palette =
+            appearance::brand(ui.style_mut(), Mode::Dark, Density::Touch, Motion::Reduced);
+        let mut tree = Tree::new_tabs(Id::unique("areas"), vec!["Liste", "Details"]);
+        let mut adapter = tiles::behaviour(
+            |title: &&str| (*title).into(),
+            |ui, _, title| {
+                ui.label(*title);
+            },
+        );
+        tree.ui(&mut adapter, ui);
+    });
+    let tab = host.get_by_role_and_label(egui::accesskit::Role::Tab, "Liste");
+    assert_eq!(
+        tab.accesskit_node().is_selected(),
+        Some(true),
+        "selected local tab"
+    );
+    let rect = tab.rect();
+    assert!(
+        host.output().shapes.iter().any(|clip| {
+            matches!(&clip.shape, Shape::LineSegment {points: [start, end], stroke}
+            if (stroke.width - 2.0).abs() < 0.1 && rect.contains(*start) && rect.contains(*end))
+        }),
+        "neutral edge belongs to active local tab"
+    );
+}
+
+#[cfg(feature = "dock")]
+#[test]
+fn the_fixed_dock_connects_active_tabs_to_the_panel() {
+    let mut style = egui::Style::default();
+    let _palette = appearance::brand(&mut style, Mode::Dark, Density::Touch, Motion::Reduced);
+    let dock = flieder_egui::dock::style(&style);
+    assert!(
+        !dock.tab.hline_below_active_tab_name,
+        "unbroken active panel"
+    );
+    assert_eq!(
+        dock.tab.focused.bg_fill, style.visuals.window_fill,
+        "active panel colour"
+    );
+    assert_eq!(
+        dock.tab.inactive.text_color,
+        style.visuals.weak_text_color(),
+        "secondary title"
+    );
+    assert_ne!(
+        dock.tab.active_with_kb_focus.outline_color, dock.tab.active.bg_fill,
+        "focus and selection"
+    );
+}
+
+#[test]
+fn changing_workspace_reveals_its_tab_without_moving_focus_out_of_the_editor() {
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(400.0, 300.0))
+        .with_pixels_per_point(2.0)
+        .build_ui_state(
+            |ui, key: &mut u8| {
+                let _palette =
+                    appearance::brand(ui.style_mut(), Mode::Dark, Density::Touch, Motion::Reduced);
+                let workspaces = [
+                    Item::tab(1, "Planen"),
+                    Item::tab(2, "Simulieren"),
+                    Item::tab(3, "Bauen"),
+                    Item::tab(4, "Verwalten"),
+                    Item::tab(5, "Betreiben"),
+                ];
+                let _event = Bar::new(Id::unique("spaces"), "Bereiche", &workspaces).tabs(ui, *key);
+                ui.button("Bearbeiten").on_hover_text("Bearbeiten");
+            },
+            1,
+        );
+    host.get_by_label("Bearbeiten").focus();
+    host.run();
+    *host.state_mut() = 5;
+    host.run();
+    assert!(
+        host.get_by_label("Bearbeiten").is_focused(),
+        "host control retains focus"
+    );
+    let last = host.get_by_label("Betreiben");
+    assert!(last.rect().right() <= 400.0, "new selection revealed");
+}
+
+#[test]
+fn the_hover_outline_survives_identical_system_fills() {
+    let edge = egui::Color32::from_rgb(0x12, 0xCD, 0x34);
+    let mut host = Harness::new_ui(|ui| {
+        let _palette = appearance::brand(
+            ui.style_mut(),
+            Mode::DarkContrast,
+            Density::Touch,
+            Motion::Reduced,
+        );
+        let widgets = &mut ui.visuals_mut().widgets;
+        widgets.hovered.bg_fill = widgets.noninteractive.weak_bg_fill;
+        widgets.hovered.bg_stroke.color = edge;
+        let entries = [Item::command(1, "Datei")];
+        let _event = Bar::new(Id::unique("menu"), "Menü", &entries).menu_bar(ui);
+        let tabs = [Item::tab(2, "Plan"), Item::tab(3, "Bau")];
+        let _event = Bar::new(Id::unique("work"), "Bereich", &tabs).tabs(ui, 2);
+    });
+    for name in ["Datei", "Plan", "Bau"] {
+        host.get_by_label(name).hover();
+        host.run();
+        assert_eq!(
+            host.output()
+                .shapes
+                .iter()
+                .filter(|clip| {
+                    matches!(&clip.shape, Shape::Rect(frame) if frame.stroke.color == edge)
+                })
+                .count(),
+            1,
+            "system edge on {name}"
+        );
+    }
+}
+#[test]
+fn the_panel_action_stays_at_the_end_even_with_short_titles() {
+    let mut host = Harness::builder()
+        .with_size(egui::vec2(800.0, 600.0))
+        .build_ui(draw);
+    host.run();
+    let trailing = host.get_by_label("…");
+    assert!(
+        trailing.rect().left() > 700.0,
+        "panel menu at trailing edge"
+    );
+    host.set_size(egui::vec2(181.0, 400.0));
+    host.run();
+    assert!(
+        host.get_by_label("…").rect().right() <= 181.0,
+        "panel menu remains reachable"
+    );
+}

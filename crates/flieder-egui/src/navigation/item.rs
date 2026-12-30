@@ -15,10 +15,26 @@ pub enum Event<K> {
     Select(K),
     /// Dispatch this command.
     Activate(K),
+    /// Ask the host for explicit confirmation before dispatching a destructive command.
+    RequestConfirmation(K),
     /// Ask to close this document, subject to the host's unsaved-work checks.
     Close(K),
     /// Begin dragging a panel by its stable key without selecting it.
     Drag(K),
+}
+
+/// Placement and activation policy for a command in [`crate::responsive::Toolbar::commands`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Priority {
+    /// Reserve room for one primary action before placing frequent commands.
+    Primary,
+    /// Keep a full button when it fits alongside higher priorities.
+    #[default]
+    Frequent,
+    /// Place the command in the named actions menu at every width.
+    Occasional,
+    /// Request explicit host confirmation from the actions menu.
+    Destructive,
 }
 
 /// A borrowed, translated entry with a stable key among its siblings.
@@ -26,6 +42,7 @@ pub enum Event<K> {
 #[must_use]
 pub struct Item<'a, K> {
     pub(super) key: K,
+    pub(super) priority: Priority,
     pub(super) label: &'a str,
     pub(super) kind: Kind<'a, K>,
     pub(super) enabled: bool,
@@ -68,6 +85,7 @@ impl<'a, K: Copy> Item<'a, K> {
         Self {
             key,
             label,
+            priority: Priority::Frequent,
             kind: Kind::Command,
             enabled: true,
             reason: None,
@@ -78,6 +96,12 @@ impl<'a, K: Copy> Item<'a, K> {
             #[cfg(feature = "icons")]
             icon: None,
         }
+    }
+
+    /// Sets toolbar placement and requires confirmation for destructive commands.
+    pub const fn priority(mut self, priority: Priority) -> Self {
+        self.priority = priority;
+        self
     }
 
     /// Creates a panel tab.
@@ -158,7 +182,7 @@ impl<'a, K: Copy> Item<'a, K> {
         self
     }
 
-    /// Shows a toolbar outline with the command's full name in its tooltip and overflow.
+    /// Pairs a tab or priority command with an outline and uses the outline alone in compact toolbars.
     #[cfg(feature = "icons")]
     pub const fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
@@ -185,7 +209,13 @@ impl<'a, K: Copy> Item<'a, K> {
         }
         match self.kind {
             Kind::Tab => Some(Event::Select(self.key)),
-            Kind::Check(_) | Kind::Radio(_) | Kind::Command => Some(Event::Activate(self.key)),
+            Kind::Check(_) | Kind::Radio(_) | Kind::Command => {
+                if matches!(self.priority, Priority::Destructive) {
+                    Some(Event::RequestConfirmation(self.key))
+                } else {
+                    Some(Event::Activate(self.key))
+                }
+            }
             Kind::Submenu(_) => None,
         }
     }

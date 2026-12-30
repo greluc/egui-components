@@ -112,30 +112,36 @@ pub(super) fn navigate<K: AsIdSalt + Copy + Eq>(
     bar: &Bar<'_, K>,
     vertical: bool,
 ) -> Option<Id> {
+    let stops = bar
+        .items
+        .iter()
+        .filter(|item| {
+            if vertical {
+                bar.menu_eligible(item)
+            } else {
+                item.enabled
+            }
+        })
+        .map(|entry| item::id(bar.id, entry.key));
+    navigate_stops(ui, stops, vertical)
+}
+
+pub(super) fn navigate_stops(
+    ui: &Ui,
+    stops: impl DoubleEndedIterator<Item = Id> + Clone,
+    vertical: bool,
+) -> Option<Id> {
     if !enabled(ui) {
         return None;
     }
-    let id = bar.id;
-    let items = bar.items;
-    let eligible = |item: &Item<'_, K>| {
-        if vertical {
-            bar.menu_eligible(item)
-        } else {
-            item.enabled
-        }
-    };
-    if let Some(item) = items.iter().find(|item| {
-        eligible(item)
-            && ui.input(|input| {
-                input.has_accesskit_action_request(item::id(id, item.key), Action::Focus)
-            })
-    }) {
-        focus(ui, item::id(id, item.key));
+    if let Some(id) = stops
+        .clone()
+        .find(|&id| ui.input(|input| input.has_accesskit_action_request(id, Action::Focus)))
+    {
+        focus(ui, id);
     }
     let current = ui.memory(Memory::focused)?;
-    let index = items
-        .iter()
-        .position(|item| eligible(item) && item::id(id, item.key) == current)?;
+    let index = stops.clone().position(|id| id == current)?;
     ui.memory_mut(|mem| {
         mem.set_focus_lock_filter(
             current,
@@ -152,18 +158,21 @@ pub(super) fn navigate<K: AsIdSalt + Copy + Eq>(
     } else {
         (Key::ArrowRight, Key::ArrowLeft)
     };
-    let next = if take(ui, forward) {
-        neighbour(items, index, true, eligible)
+    let target = if take(ui, forward) {
+        stops.cycle().nth(index + 1)
     } else if take(ui, backward) {
-        neighbour(items, index, false, eligible)
+        if index == 0 {
+            stops.last()
+        } else {
+            stops.into_iter().nth(index - 1)
+        }
     } else if take(ui, Key::Home) {
-        items.iter().find(|item| eligible(item))
+        stops.into_iter().next()
     } else if take(ui, Key::End) {
-        items.iter().rfind(|item| eligible(item))
+        stops.last()
     } else {
         None
     }?;
-    let target = item::id(id, next.key);
     focus(ui, target);
     Some(target)
 }

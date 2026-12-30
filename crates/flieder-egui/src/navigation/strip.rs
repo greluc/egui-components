@@ -2,6 +2,8 @@ use egui::accesskit::Role;
 use egui::{ScrollArea, Ui, Vec2};
 
 use super::Item;
+use super::face::Face;
+use super::item::Kind;
 use super::tile::Tile;
 use crate::ControlLayout;
 
@@ -47,12 +49,27 @@ pub(super) struct Strip {
 }
 
 impl Strip {
-    pub(super) fn measure<K>(ui: &Ui, items: &[Item<'_, K>], role: Role) -> Self {
+    pub(super) fn measure<K: Eq>(
+        ui: &Ui,
+        items: &[Item<'_, K>],
+        role: Role,
+        selected: Option<&K>,
+        presentation: Presentation,
+    ) -> Self {
         let layout = ControlLayout::new(ui, flieder_design::ControlRole::Toolbar);
         let buttons = items
             .iter()
             .map(|item| {
-                let tile = Tile::button(ui, &layout, item, role);
+                let tile = if role == Role::TabList && matches!(item.kind, Kind::Tab) {
+                    let face = if matches!(presentation, Presentation::Panels) {
+                        Face::Panel
+                    } else {
+                        Face::Workspace
+                    };
+                    Tile::with_label(ui, &layout, item, Some(face), selected == Some(&item.key))
+                } else {
+                    Tile::button(ui, &layout, item, role)
+                };
                 let mut width = tile.size.x;
                 if item.close.is_some() {
                     width += layout.size.gap + layout.minimum.x;
@@ -70,6 +87,40 @@ impl Strip {
             layout,
             role,
         }
+    }
+
+    pub(super) fn can_scroll_tabs(&self, width: f32) -> bool {
+        self.role == Role::TabList
+            && self.buttons.iter().all(|button| button.width <= width)
+            && self
+                .buttons
+                .iter()
+                .zip(self.buttons.iter().skip(1))
+                .any(|(a, b)| a.width + self.layout.size.gap + b.width <= width)
+    }
+
+    pub(super) fn background(&self, ui: &Ui, presentation: Presentation) {
+        if self.role == Role::Toolbar {
+            return;
+        }
+        let area = ui.available_rect_before_wrap();
+        let size = egui::vec2(
+            area.width().min(ui.clip_rect().width()).max(self.size.x),
+            self.size.y,
+        );
+        let rect = egui::Rect::from_min_size(area.min, size);
+        let colours = crate::workspace::colours(ui);
+        let fill = if self.role == Role::MenuBar || matches!(presentation, Presentation::Panels) {
+            colours.header
+        } else {
+            ui.visuals().panel_fill
+        };
+        ui.painter().rect_filled(rect, 0.0, fill);
+        ui.painter().hline(
+            rect.x_range(),
+            rect.bottom() - 0.5,
+            egui::Stroke::new(1.0, colours.divider),
+        );
     }
 
     pub(super) fn arrange(&mut self, width: f32) {

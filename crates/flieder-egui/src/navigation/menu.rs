@@ -18,6 +18,7 @@ use crate::{ControlLayout, ViewTheme};
 pub(super) struct Menu {
     pub(super) open: Option<Id>,
     pub(super) collapsed: Option<Id>,
+    pub(super) visible: Option<Id>,
     pub(super) title_extent: Option<egui::Vec2>,
     trail: Vec<Id>,
     pending: Option<Id>,
@@ -87,6 +88,15 @@ impl Menu {
         }
     }
 
+    pub(super) fn take_tab(&self, ui: &Ui) -> bool {
+        self.open.is_some()
+            && self.explanation.is_none()
+            && ui.input_mut(|input| {
+                input.consume_key(Modifiers::NONE, Key::Tab)
+                    || input.consume_key(Modifiers::SHIFT, Key::Tab)
+            })
+    }
+
     pub(super) fn keys<K: Copy + Eq + AsIdSalt>(
         &mut self,
         ui: &Ui,
@@ -110,12 +120,7 @@ impl Menu {
             }
         }
         let toggle = self.alt.enters_bar(ui);
-        let leave = responsive
-            && self.open.is_some()
-            && ui.input_mut(|input| {
-                input.consume_key(Modifiers::NONE, Key::Tab)
-                    || input.consume_key(Modifiers::SHIFT, Key::Tab)
-            });
+        let leave = responsive && self.take_tab(ui);
         if leave
             || (toggle && (on_bar || self.open.is_some()))
             || (self.open.is_none() && on_bar && keyboard::take(ui, Key::Escape))
@@ -387,7 +392,7 @@ impl Menu {
                 rect,
                 help,
             } = MenuRow::allocate(ui, layout, &entry, width, help);
-            tile.context = self.context.is_some();
+            tile.context = true;
             if index > 0 && item.separate {
                 tile::separator(ui, rect, layout.size.gap, true);
             }
@@ -398,7 +403,7 @@ impl Menu {
                 role: item.role(Role::Menu),
                 draggable: false,
             };
-            let response = tile.show(ui, target, &entry, selected);
+            let response = tile.show(ui, target, item, selected);
             if let Some(button) = help {
                 if menu_row::requested(ui, layout, &response, button, bar.explain, item.label) {
                     self.explanation = Some(Explanation::new(id));

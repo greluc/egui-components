@@ -1,6 +1,8 @@
 //! Tile behaviour with host-owned content, identity, persistence and commands.
 
-use egui::{Color32, Stroke, Style, Ui, Visuals, WidgetText};
+use crate::{ControlLayout, ViewTheme, navigation, typography};
+use egui::accesskit::Role;
+use egui::{Color32, Id, Response, Sense, Stroke, Style, Ui, Visuals, WidgetInfo, WidgetText};
 use egui_tiles::{Behavior, TabState, TileId, Tiles, UiResponse};
 
 mod hosted;
@@ -35,6 +37,46 @@ where
         (self.title)(pane)
     }
 
+    fn tab_ui(
+        &mut self,
+        tiles: &mut Tiles<Pane>,
+        ui: &mut Ui,
+        id: Id,
+        tile_id: TileId,
+        state: &TabState,
+    ) -> Response {
+        let title = self.tab_title_for_tile(tiles, tile_id);
+        let layout = ControlLayout::new(ui, flieder_design::ControlRole::Toolbar);
+        let mut font = layout.font;
+        if state.active {
+            font.family = typography::semibold(ui.style()).family;
+        }
+        let galley = title.into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, font);
+        let width = layout
+            .padding
+            .x
+            .mul_add(2.0, galley.size().x)
+            .max(layout.minimum.x);
+        let (_, rect) = ui.allocate_space(egui::vec2(
+            width,
+            ui.available_height().max(layout.minimum.y),
+        ));
+        let response = ui.interact(rect, id, Sense::click());
+        response.widget_info(|| WidgetInfo::labeled(Role::Tab, ui.is_enabled(), galley.text()));
+        ui.ctx()
+            .accesskit_node_builder(id, |node| node.set_selected(state.active));
+        if ui.is_rect_visible(rect) && !state.is_being_dragged {
+            let ink = navigation::panel_face(ui, &response, state.active);
+            ui.painter()
+                .galley(rect.center() - galley.rect.center().to_vec2(), galley, ink);
+            ViewTheme::focus_inside(ui, &response);
+        }
+        if response.gained_focus() {
+            response.scroll_to_me(Some(egui::Align::Center));
+        }
+        response
+    }
+
     fn is_tile_draggable(&self, _tiles: &Tiles<Pane>, _tile_id: TileId) -> bool {
         false
     }
@@ -48,7 +90,7 @@ where
     }
 
     fn tab_bar_color(&self, visuals: &Visuals) -> Color32 {
-        visuals.panel_fill
+        visuals.widgets.noninteractive.weak_bg_fill
     }
 
     fn tab_bg_color(
@@ -59,9 +101,9 @@ where
         state: &TabState,
     ) -> Color32 {
         if state.active {
-            visuals.widgets.active.bg_fill
+            visuals.window_fill
         } else {
-            visuals.panel_fill
+            visuals.widgets.noninteractive.weak_bg_fill
         }
     }
 
@@ -73,9 +115,9 @@ where
         state: &TabState,
     ) -> Stroke {
         if state.active {
-            visuals.widgets.active.bg_stroke
-        } else {
             visuals.window_stroke
+        } else {
+            Stroke::NONE
         }
     }
 }

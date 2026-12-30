@@ -1,5 +1,15 @@
 # Action rows, samples and drawing surfaces
 
+## Default and primary actions
+
+Use `Action::primary(id, caption, palette)` once per task. It pairs the
+palette's action ink and surface for every enabled state. Add
+`.default_button()` to the action that carries the AccessKit default role.
+This also works on a neutral action. Keep one owner for Enter, respect a
+focused editor and preserve the host's confirmation and shortcut policies.
+A default role never grants permission to bypass confirmation. See the
+[workspace examples](design/workspaces.md).
+
 ## Measure before placing
 
 Create each `Action` with its final caption and a stable command ID. Measure

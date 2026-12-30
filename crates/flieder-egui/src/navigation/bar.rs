@@ -3,6 +3,7 @@ use egui::{
     AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Ui, UiBuilder,
 };
 
+use super::face::Face;
 use super::item::{self, Kind};
 use super::menu::Menu;
 use super::strip::{MenuSpace, Presentation, Strip};
@@ -19,7 +20,7 @@ pub struct Bar<'a, K> {
     pub(super) id: Id,
     pub(super) name: &'a str,
     pub(super) items: &'a [Item<'a, K>],
-    focus_disabled: bool,
+    pub(super) focus_disabled: bool,
     pub(super) preselect: bool,
     pub(super) explain: &'a str,
     pub(super) dismiss: &'a str,
@@ -92,6 +93,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         ui.horizontal(|ui| {
             let tabs = ui
                 .allocate_ui(egui::vec2(space, ui.spacing().interact_size.y), |ui| {
+                    ui.set_min_width(space);
                     self.panel_tabs(ui, selected)
                 })
                 .inner;
@@ -233,14 +235,18 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 {
                     keyboard::focus(ui, stop);
                 }
-                let mut strip = Strip::measure(ui, self.items, role);
+                let mut strip =
+                    Strip::measure(ui, self.items, role, selected.as_ref(), presentation);
                 let space = match presentation {
                     Presentation::Overflow => {
                         strip.arrange(f32::INFINITY);
-                        if strip.size.x > ui.available_width() {
+                        if strip.size.x <= ui.available_width() {
+                            return self.row(ui, strip, selected, &mut menu, presentation);
+                        }
+                        if !strip.can_scroll_tabs(ui.available_width()) {
                             return self.overflow(ui, selected, &strip.layout, &mut menu);
                         }
-                        return self.row(ui, strip, selected, &mut menu, presentation);
+                        None
                     }
                     Presentation::Titles(space) => Some(space),
                     Presentation::Panels => None,
@@ -320,6 +326,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         menu: &mut Menu,
         presentation: Presentation,
     ) -> Option<Event<K>> {
+        strip.background(ui, presentation);
         let Strip {
             buttons,
             size,
@@ -334,18 +341,25 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         }
         let (_, strip) = ui.allocate_space(size);
         let extent = egui::vec2(ui.clip_rect().width(), size.x);
-        let scrollable = !matches!(presentation, Presentation::Overflow);
+        let scrollable = role == Role::TabList || !matches!(presentation, Presentation::Overflow);
         let resized = scrollable && menu.title_extent.replace(extent) != Some(extent);
         let moved = keyboard::navigate(ui, self, false);
         let access = (role == Role::MenuBar && menu.open.is_none())
             .then(|| keyboard::access(ui, self.id, self.items))
             .flatten();
         let stop = self.stop(ui, selected);
+        let changed = menu.visible != stop;
+        menu.visible = stop;
         let mut event = None;
         let mut opener = None;
         for (item, button) in self.items.iter().zip(buttons) {
-            let tile = button.tile;
+            let mut tile = button.tile;
             let id = item::id(self.id, item.key);
+            if role == Role::MenuBar {
+                tile.face = Some(Face::Title {
+                    open: menu.open == Some(id),
+                });
+            }
             let rect = Rect::from_min_size(strip.min + button.offset, tile.size);
             let target = Target {
                 id,
@@ -370,7 +384,10 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             }
             let activated = response.clicked() || access == Some(id);
             if scrollable
-                && ((resized && response.has_focus()) || activated || menu.open == Some(id))
+                && ((resized && response.has_focus())
+                    || (role == Role::TabList && (changed || resized) && Some(id) == stop)
+                    || activated
+                    || menu.open == Some(id))
             {
                 super::strip::reveal(ui, rect);
             }

@@ -18,19 +18,39 @@ pub fn style(style: &Style) -> DockStyle {
     dock.separator.color_idle = visual.window_stroke.color;
     dock.separator.color_hovered = focus;
     dock.separator.color_dragged = focus;
-    dock.tab_bar.bg_fill = visual.panel_fill;
+    dock.tab_bar.bg_fill = visual.widgets.noninteractive.weak_bg_fill;
+    dock.tab_bar.hline_color = visual.widgets.noninteractive.bg_stroke.color;
     dock.tab_bar.height = target.y;
     dock.tab_bar.show_scroll_bar_on_overflow = true;
     dock.tab.minimum_width = Some(target.x);
-    dock.tab.hline_below_active_tab_name = true;
+    dock.tab.hline_below_active_tab_name = false;
+    dock.tab.spacing = style.spacing.item_spacing.x;
     dock.tab.tab_body.bg_fill = visual.window_fill;
-    dock.tab.inactive.bg_fill = visual.panel_fill;
-    dock.tab.inactive.text_color = visual.text_color();
-    dock.tab.hovered.bg_fill = visual.widgets.inactive.bg_fill;
+    let radius = egui::CornerRadius {
+        sw: 0,
+        se: 0,
+        ..visual.widgets.inactive.corner_radius
+    };
+    for tab in [&mut dock.tab.inactive, &mut dock.tab.inactive_with_kb_focus] {
+        tab.bg_fill = dock.tab_bar.bg_fill;
+        tab.text_color = visual.weak_text_color();
+        tab.corner_radius = radius;
+        tab.outline_color = tab.bg_fill;
+    }
+    dock.tab.hovered.bg_fill = visual.widgets.hovered.bg_fill;
     dock.tab.hovered.text_color = visual.text_color();
-    for tab in [&mut dock.tab.active, &mut dock.tab.focused] {
-        tab.bg_fill = visual.widgets.active.bg_fill;
+    dock.tab.hovered.corner_radius = radius;
+    dock.tab.hovered.outline_color = visual.window_stroke.color;
+    for tab in [
+        &mut dock.tab.active,
+        &mut dock.tab.focused,
+        &mut dock.tab.active_with_kb_focus,
+        &mut dock.tab.focused_with_kb_focus,
+    ] {
+        tab.bg_fill = visual.window_fill;
         tab.text_color = visual.text_color();
+        tab.corner_radius = radius;
+        tab.outline_color = visual.window_stroke.color;
     }
     for tab in [
         &mut dock.tab.inactive_with_kb_focus,
@@ -98,6 +118,9 @@ pub fn show_fixed<'a, K: Copy + Eq + AsIdSalt>(
         title,
         draw,
         focused: None,
+        active: Vec::new(),
+        title_font: crate::typography::semibold(ui.style()),
+        marker: ui.visuals().weak_text_color(),
     };
     if matches!(
         Viewport::from_width(width),
@@ -109,6 +132,13 @@ pub fn show_fixed<'a, K: Copy + Eq + AsIdSalt>(
     {
         panels.ui(ui, &mut selected);
     } else {
+        panels.active = state
+            .iter_all_nodes()
+            .filter_map(|(_, node)| {
+                let leaf = node.get_leaf()?;
+                leaf.tabs.get(leaf.active.0).copied()
+            })
+            .collect();
         let scope = id.with("arrangement");
         ui.scope_builder(UiBuilder::new().scope_id(scope), |ui| {
             DockArea::new(state)
@@ -193,11 +223,14 @@ struct Panels<K, Title, Draw> {
     title: Title,
     draw: Draw,
     focused: Option<K>,
+    active: Vec<K>,
+    title_font: egui::FontId,
+    marker: egui::Color32,
 }
 
 impl<'a, K, Title, Draw> TabViewer for Panels<K, Title, Draw>
 where
-    K: Copy + AsIdSalt,
+    K: Copy + Eq + AsIdSalt,
     Title: Fn(K) -> &'a str,
     Draw: FnMut(&mut Ui, K),
 {
@@ -208,7 +241,24 @@ where
     }
 
     fn title(&mut self, key: &mut K) -> WidgetText {
-        (self.title)(*key).into()
+        let title = (self.title)(*key);
+        if self.active.contains(key) {
+            egui::RichText::new(title)
+                .font(self.title_font.clone())
+                .into()
+        } else {
+            title.into()
+        }
+    }
+
+    fn on_tab_button(&mut self, key: &mut K, response: &egui::Response) {
+        if self.active.contains(key) {
+            let painter = response
+                .ctx
+                .layer_painter(response.layer_id)
+                .with_clip_rect(response.interact_rect);
+            navigation::panel_marker(&painter, response.rect, self.marker);
+        }
     }
 
     fn ui(&mut self, ui: &mut Ui, key: &mut K) {
