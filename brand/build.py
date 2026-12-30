@@ -100,9 +100,9 @@ def contents(canvas, edition, chapters):
             y += 38
             for article in articles:
                 with marked(page, "Link"):
-                    page.label(x, y, f"{article.page:02d}", 12, page.colours.accent, STRONG)
-                    page.label(x + 27, y, article.title, ink=page.colours.accent, limit=column - 41)
-                    page.rule(x + 27, y + 3, x + 27 + width(article.title), y + 3, page.colours.accent, 0.75)
+                    page.label(x, y, f"{article.page:02d}", 12, page.colours.link, STRONG)
+                    page.label(x + 27, y, article.title, ink=page.colours.link, limit=column - 41)
+                    page.rule(x + 27, y + 3, x + 27 + width(article.title), y + 3, page.colours.link, 0.75)
                     bounds = (x, HEIGHT - y - 5, x + column - 9, HEIGHT - y + 14)
                     canvas.linkRect(article.title, str(article.page), bounds, relative=0, thickness=0)
                 y += 24
@@ -119,8 +119,8 @@ def references(page, links):
     for label, url in links:
         length = width(label)
         with marked(page, "Link"):
-            page.label(x, 733, label, 12, page.colours.accent, limit=WIDTH - MARGIN - x)
-            page.rule(x, 736, x + length, 736, page.colours.accent, 0.75)
+            page.label(x, 733, label, 12, page.colours.link, limit=WIDTH - MARGIN - x)
+            page.rule(x, 736, x + length, 736, page.colours.link, 0.75)
             page.canvas.linkURL(url, (x, HEIGHT - 740, x + length, HEIGHT - 718), Contents=PDFString(label))
         x += length + 19
 

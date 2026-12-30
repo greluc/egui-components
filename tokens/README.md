@@ -12,7 +12,7 @@ a new contract version and an explicit migration.
 | Group | Consumer contract |
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
-| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 application roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. The separate `document-heading` role supplies publication titles, the contents heading and H1 to H6. It is independent of application palettes. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 application roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Use `document-heading` for titles on paper, the contents heading and H1 to H6. Titles on violet covers use `brand.highlight`. Underline links in `document-link`. Publication roles are independent of application palettes. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |

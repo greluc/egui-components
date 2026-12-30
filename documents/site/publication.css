@@ -1,6 +1,8 @@
 body.flieder {
     --wrap: min(100% - 2rem, 72rem);
+    --link: var(--flieder-document-link);
     --banner: var(--flieder-field);
+    --cover-title: var(--flieder-highlight);
     --on-banner: var(--flieder-on-field);
     margin: 0;
 }
@@ -8,12 +10,14 @@ body.flieder {
 :root:is([data-mode="light"], [data-mode$="-contrast"]) .flieder {
     --banner: var(--flieder-canvas);
     --on-banner: var(--flieder-text);
+    --cover-title: var(--flieder-document-heading);
 }
 
 @media (prefers-color-scheme: light), (prefers-contrast: more) {
     :root:is(:not([data-mode]), [data-mode="system"]) .flieder {
         --banner: var(--flieder-canvas);
         --on-banner: var(--flieder-text);
+        --cover-title: var(--flieder-document-heading);
     }
 }
 
@@ -45,6 +49,7 @@ body.flieder {
 }
 
 @media screen {
+    .flieder .cover h1 { color: var(--cover-title); }
     header { background-color: var(--flieder-header); }
     .flieder nav {
         background-color: var(--flieder-panel);

@@ -60,6 +60,7 @@ class Edition:
         self.text = palette["text"]
         self.muted = palette["secondary"]
         self.accent = palette["accent"]
+        self.link = palette["document-link"]
         self.action = palette["accent-fill"]
         self.on_action = palette["on-accent"]
         self.navigation = palette["nav-marker"]
@@ -117,7 +118,7 @@ class Page:
 
     def __init__(self, canvas, edition, key, title, level=0):
         self.colours = edition
-        self.document_heading = MODES["dark" if key == "cover" else edition.mode]["document-heading"]
+        self.document_heading = HIGHLIGHT if key == "cover" else MODES[edition.mode]["document-heading"]
         self.canvas = canvas
         self.marks = []
         self.number = canvas.getPageNumber()

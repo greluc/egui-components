@@ -54,7 +54,7 @@ def styles(palette, page):
         entry = w(sheet, "style", type="character", styleId=name)
         w(entry, "name", val=name)
         run = w(entry, "rPr")
-        w(run, "color", val=palette["accent"][1:])
+        w(run, "color", val=palette["document-link"][1:])
         w(run, "u", val="single")
     return sheet
 

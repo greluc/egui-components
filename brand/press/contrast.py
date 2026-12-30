@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .page import FIELD, MODES, ROOT, WHITE
+from .page import FIELD, HIGHLIGHT, MODES, ROOT, WHITE
 
 
 def luminance(colour):
@@ -96,7 +96,7 @@ def verify_colours(page, mode, title):
     palette = MODES[mode]
     paper = palette["canvas"] if mode == "dark" else palette["panel"]
     expected = FIELD if page.page_number == 0 else paper
-    heading = MODES["dark" if expected == FIELD else mode]["document-heading"]
+    heading = HIGHLIGHT if expected == FIELD else palette["document-heading"]
     neutral = (WHITE,) if expected == FIELD else (palette["text"], palette["secondary"])
     surfaces = []
     sample = []
@@ -113,7 +113,7 @@ def verify_colours(page, mode, title):
         if text and role in ("/H1", "/H2", "/H3", "/H4", "/H5", "/H6"):
             assert ink == heading, (mode, title, role, ink, heading)
         if role == "/Link":
-            assert ink == palette["accent"] and ink != heading, (mode, title, role, ink)
+            assert ink == palette["document-link"] and ink != heading, (mode, title, role, ink)
             underlines += int(not text)
         if text and role == "/P":
             assert ink in neutral, (mode, title, role, ink)

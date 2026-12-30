@@ -5,7 +5,7 @@ const { chromium, firefox, webkit } = require('playwright');
 const audit = require('../../web/tests/audit.cjs');
 
 const printAppearance = require('../../web/tests/print.cjs');
-const { modes } = require('../../tokens/flieder.tokens.json');
+const { brand, modes } = require('../../tokens/flieder.tokens.json');
 const articles = ['report', 'guide', 'technical'].flatMap(family =>
     ['example', 'template'].map(edition => family + '-' + edition));
 
@@ -40,21 +40,30 @@ async function headings(page, mode) {
         const sample = document.createElement('section');
         for (const tag of ['h4', 'h5', 'h6']) sample.append(document.createElement(tag));
         document.querySelector('main').append(sample);
-        const titles = document.querySelectorAll('h1, h2, h3, h4, h5, h6, nav strong');
+        const titles = document.querySelectorAll('main h1, h2, h3, h4, h5, h6, nav strong');
         const result = Array.from(titles, node => getComputedStyle(node).color);
         sample.remove();
         const link = getComputedStyle(document.querySelector('nav a'));
         return {
             titles: [...new Set(result)],
+            cover: getComputedStyle(document.querySelector('.cover h1')).color,
+            screen: matchMedia('screen').matches,
+            background: getComputedStyle(document.querySelector('.cover')).backgroundColor,
             body: getComputedStyle(document.querySelector('main p')).color,
             link: link.color,
             decoration: link.textDecorationLine,
         };
     });
-    const rgb = role => 'rgb(' + modes[mode][role].$value.components.map(x => Math.round(x * 255)).join(', ') + ')';
+    const rgb = role => 'rgb(' + (modes[mode][role] ?? brand[role]).$value.components
+        .map(x => Math.round(x * 255)).join(', ') + ')';
+    const violetCover = colours.screen && mode === 'dark';
+    if (colours.screen) {
+        assert.equal(colours.background, rgb(violetCover ? 'field' : 'canvas'), mode + ' cover paper');
+    }
+    assert.equal(colours.cover, rgb(violetCover ? 'highlight' : 'document-heading'), mode + ' cover');
     assert.deepEqual(colours.titles, [rgb('document-heading')], mode + ' headings and contents title');
     assert.equal(colours.body, rgb('text'), mode + ' paragraph');
-    assert.equal(colours.link, rgb('accent'), mode + ' contents link');
+    assert.equal(colours.link, rgb('document-link'), mode + ' contents link');
     assert.match(colours.decoration, /underline/, mode + ' contents link');
 }
 

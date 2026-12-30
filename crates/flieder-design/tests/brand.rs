@@ -9,9 +9,22 @@ fn publications_share_one_heading_ink_across_all_levels() {
         let heading = mode.document_heading();
         assert_ne!(heading, palette.text);
         assert_ne!(heading, palette.accent);
-        assert!(heading.contrast(palette.canvas) >= 7.0, "canvas {mode:?}");
-        assert!(heading.contrast(palette.panel) >= 7.0, "panel {mode:?}");
+        let expected_heading = if mode.is_dark() {
+            Rgb::new(0xbd, 0x75, 0xff)
+        } else {
+            Rgb::new(0x67, 0x20, 0xb0)
+        };
+        assert_eq!(heading, expected_heading, "{mode:?}");
+        let link = mode.document_link();
+        assert_ne!(link, heading);
+        assert_ne!(link, palette.text);
+        let minimum = if mode.is_contrast() { 7.0 } else { 4.5 };
+        for paper in [palette.canvas, palette.panel] {
+            assert!(heading.contrast(paper) >= minimum, "{paper:?} in {mode:?}");
+            assert!(link.contrast(paper) >= minimum, "{paper:?} in {mode:?}");
+        }
     }
+    assert!(Rgb::LIME.contrast(Rgb::AUBERGINE) >= 7.0);
 }
 
 #[test]

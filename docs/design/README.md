@@ -63,7 +63,10 @@ violet brand field, white body copy and short lime highlights (#B2EC5E)
 for identity and publication. Preserve logo clear space and user content.
 For [documents](../../documents/README.md) use the paper mode's
 `document-heading` token for the title, contents heading and all six
-heading levels. Keep links underlined and separate from the headings.
+heading levels. Use `#BD75FF` on dark paper and `#6720B0` on light paper
+in both standard and high contrast editions. A title on a violet brand
+cover uses `brand.highlight` (`#B2EC5E`). Underline links and use the
+`document-link` token in both visited and unvisited states.
 
 | Layer | Dark | Light |
 | --- | --- | --- |

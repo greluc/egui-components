@@ -15,10 +15,10 @@ for publishing systems.
 ## Use an edition
 
 The screen header uses the shared neutral header colour. The document
-cover uses violet in Dark and the canvas in Light and high contrast.
-Headings from H1 to H6 and the contents title share
-`--flieder-document-heading` on screen and in print. The lime shade follows
-the current mode. Underlined contents links use the link colour and point
+cover in Dark uses a lime title on violet. Light and high contrast covers
+use the canvas. On paper, H1 to H6 and the contents title share
+`--flieder-document-heading` on screen and in print. The violet shade follows
+the current mode. Underlined contents links use `--flieder-document-link` and point
 to the headings on the same page. Tab to **Skip to text**
 for the main reading order. **System** follows the screen colour scheme and
 increased contrast. Dark is the fallback without a colour scheme. Forced

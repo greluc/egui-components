@@ -37,8 +37,9 @@ Maintain [handbook.md](handbook.md). Use one line per paragraph and a blank line
 between blocks. Its first three blocks set the cover. Each second-level heading
 starts a chapter. Each third-level heading opens one page with a lead paragraph.
 Use levels four to six in order for subsections. All headings, including the
-contents title, use the `document-heading` token for their surface. Both
-violet covers use the dark token. Put one descriptive HTTPS link per line in
+contents title, use the `document-heading` token on paper. Set the title
+on both violet covers in the lime `brand.highlight`. Use `document-link`
+for underlined contents entries and source links. Put one descriptive HTTPS link per line in
 the final block of an article. Links identify the guidance consulted. The specific
 palette, measures, examples and release decisions belong to greluc.
 

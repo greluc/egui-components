@@ -5,9 +5,19 @@ impl Mode {
     #[must_use]
     pub const fn document_heading(self) -> Rgb {
         if self.is_dark() {
-            Rgb::LIME
+            Rgb::new(0xbd, 0x75, 0xff)
         } else {
-            Rgb::new(0x36, 0x5c, 0x00)
+            Rgb::new(0x67, 0x20, 0xb0)
+        }
+    }
+
+    /// Returns the ink for underlined links on the mode's paper.
+    #[must_use]
+    pub const fn document_link(self) -> Rgb {
+        if self.is_dark() {
+            Rgb::new(0x59, 0xb3, 0xff)
+        } else {
+            Rgb::new(0x15, 0x4e, 0x96)
         }
     }
 }

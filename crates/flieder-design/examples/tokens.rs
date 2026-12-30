@@ -79,12 +79,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         let name = mode.token_name();
         let p = Palette::brand(mode);
         p.validate()?;
-        colour(
-            &mut output,
-            &format!("modes.{name}.document-heading"),
-            mode.document_heading(),
-        )?;
-        for (role, value) in p.roles() {
+        let publication = [
+            ("document-heading", mode.document_heading()),
+            ("document-link", mode.document_link()),
+        ];
+        for (role, value) in publication.into_iter().chain(p.roles()) {
             colour(&mut output, &format!("modes.{name}.{role}"), value)?;
         }
     }

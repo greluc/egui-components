@@ -47,7 +47,7 @@ def paragraph_styles(sheet, palette, page):
     for name, title in (("Hyperlink", "Internet link"), ("FollowedHyperlink", "Visited Internet Link")):
         item = style(sheet, name, "text", **{"style:display-name": title})
         add(item, "style:text-properties", **{
-            "fo:color": palette["accent"], "style:text-underline-style": "solid",
+            "fo:color": palette["document-link"], "style:text-underline-style": "solid",
             "style:text-underline-width": "auto", "style:text-underline-color": "font-color",
         })
     steps = add(sheet, "text:list-style", **{"style:name": "Procedure"})

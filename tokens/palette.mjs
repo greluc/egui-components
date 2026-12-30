@@ -120,6 +120,7 @@ function forcedPalette(selector) {
     --flieder-selection: ButtonFace;
     --flieder-text: CanvasText;
     --flieder-document-heading: CanvasText;
+    --flieder-document-link: LinkText;
     --flieder-secondary: CanvasText;
     --flieder-border: ButtonText;
     --flieder-accent: LinkText;

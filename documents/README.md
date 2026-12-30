@@ -8,11 +8,15 @@ PDFs. Each PDF shows a template or completed example in print. The
 On screen, HTML follows system preferences. [Design D](../docs/design/README.md)
 supplies the paper, body ink, secondary ink and links.
 Use the mode's `document-heading` for the title, the contents heading
-and Heading 1 through Heading 6. Size and space distinguish the levels.
-Keep links underlined in the link colour even after a visit. The
-[portable role](../tokens/README.md) applies to both Office families,
-their PDF proofs and the web edition. The publication
-table headings keep lime on the violet brand field. In the Word theme,
+and Heading 1 through Heading 6. Use vivid violet `#BD75FF` on dark
+paper and deep violet `#6720B0` on light paper, including the respective
+high contrast editions. Size and spacing distinguish the levels.
+Use `brand.highlight` (`#B2EC5E`) for titles on the violet brand field.
+Keep links underlined in `document-link` even after a visit. Use
+`#59B3FF` on dark paper and `#154E96` on light paper. These
+[portable roles](../tokens/README.md) apply to both Office families,
+their PDF proofs and the web edition. Table headings keep lime on
+the violet brand field. In the Word theme,
 Accent 1 and Accent 2 are the two fixed identity colours, while Accent 3
 follows the mode. Rebuild the Office, PDF and web editions together.
 

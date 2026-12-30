@@ -14,7 +14,7 @@ def theme(palette):
         ("dk1", "text"), ("lt1", "paper"), ("dk2", "secondary"), ("lt2", "control"),
         ("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent"),
         ("accent4", "selection"), ("accent5", "border"), ("accent6", "secondary"),
-        ("hlink", "accent"), ("folHlink", "accent"),
+        ("hlink", "document-link"), ("folHlink", "document-link"),
     ):
         add(add(colours, "a:" + slot), "a:srgbClr", val=palette[role][1:])
     fonts = add(elements, "a:fontScheme", name="Flieder")

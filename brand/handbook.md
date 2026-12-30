@@ -403,7 +403,7 @@ Use A4 portrait for letters and most reports. Choose A4 landscape for wide table
 
 #### Keep long documents usable
 
-Use heading styles H1 to H6 in order. Apply the document-heading colour to all headings, including the contents title. Use lime #B2EC5E on dark surfaces and deep lime #365C00 on light ones. Keep body text neutral and underline links in violet.
+Use H1 to H6 in order. Set all headings, including Contents, in #BD75FF on dark paper or #6720B0 on light paper. Use lime #B2EC5E for titles on violet covers. Underline links in blue.
 
 Link the contents to each section. Keep headings with their first paragraph and repeat table headers. Caption charts and cite sources. Include the short title, revision and page number. Offer a reflowable alternative to the PDF.
 

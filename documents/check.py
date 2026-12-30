@@ -32,7 +32,7 @@ def check_word(package, template, title, page, palette):
         assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["document-heading"][1:]], name
     for name in ("Hyperlink", "FollowedHyperlink"):
         entry = styles.find(f"w:style[@w:styleId='{name}']", ns)
-        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["accent"][1:]], name
+        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["document-link"][1:]], name
         assert entry.xpath("w:rPr/w:u/@w:val", namespaces=ns) == ["single"], name
     measure = word.twips(page.text_mm)
     width = f"{{{word.WORD}}}w"
@@ -75,7 +75,7 @@ def check_writer(package, template, title, page, palette):
             palette["document-heading"]], name
     for name in ("Internet link", "Visited Internet Link"):
         entry = styles.find(f".//style:style[@style:display-name='{name}']", ns)
-        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [palette["accent"]], name
+        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [palette["document-link"]], name
         assert entry.xpath("style:text-properties/@style:text-underline-style", namespaces=ns) == [
             "solid"], name
     layout = styles.find(".//style:page-layout-properties", ns)
@@ -110,7 +110,7 @@ def check_office(path, source, palette, template, page):
         if is_word:
             scheme = xml.fromstring(package.read("word/theme/theme1.xml"))
             for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent"),
-                              ("hlink", "accent"), ("folHlink", "accent")):
+                              ("hlink", "document-link"), ("folHlink", "document-link")):
                 colour = scheme.find(f".//{{*}}{key}/{{*}}srgbClr")
                 assert colour.get("val") == palette[role][1:], (path, key)
         verify = check_word if is_word else check_writer
@@ -161,7 +161,7 @@ def check(folder):
     for family in FAMILIES:
         for mode in MODES:
             palette = colours(mode)
-            assert len({palette["document-heading"], palette["text"], palette["accent"]}) == 3, mode
+            assert len({palette["document-heading"], palette["text"], palette["document-link"]}) == 3, mode
             for template in (True, False):
                 source = read(family, template)
                 kind = "flieder" if template else "example"
