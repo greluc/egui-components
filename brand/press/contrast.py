@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .page import FIELD, HIGHLIGHT, MODES, ROOT, WHITE
+from .page import FIELD, HIGHLIGHT, MODES, ROOT, RULE, WHITE
 
 
 def luminance(colour):
@@ -47,7 +47,9 @@ def paints(page):
     transforms = []
     role = None
     for args, op in page.get_contents().operations:
-        if op == b"rg":
+        if op == b"w":
+            assert float(args[0]) * 25.4 / 72 >= 0.25, (page.page_number, args)
+        elif op == b"rg":
             ink = rgb(args)
         elif op == b"RG":
             stroke = rgb(args)
@@ -135,6 +137,12 @@ def verify_colours(page, mode, title):
         assert (palette["nav-marker"], palette["header"]) in rules, mode
         for role in ("selection", "panel"):
             assert (palette["marker"], palette[role]) in rules, (mode, role)
+    if title == "Spacing and tables":
+        dividers = [s for s in surfaces if s.colour == palette["divider"]]
+        assert len(dividers) == 2, (mode, dividers)
+        for bar in dividers:
+            thickness = float(bar.top - bar.bottom)
+            assert abs(thickness - RULE) < 0.001 and thickness * 25.4 / 72 >= 0.25
     if title == "Email signature":
         signature(mode, sample)
     return runs

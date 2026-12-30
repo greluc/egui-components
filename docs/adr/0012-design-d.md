@@ -18,8 +18,14 @@ vocabulary, artwork, command routing and permissions.
 The [colour contract](../design/README.md#resolve-appearance) separates
 the navigation marker from local selection. In Dark use lime for the
 workspace marker and one principal action. Violet identifies local views,
-links and selected objects. Use violet actions in Light and preserve both
-high contrast palettes. The light control border is `#78848F` because
+links and selected objects. Use violet actions in Light. Match local
+markers to the default UI accent. Use `#BD75FF` on the dark selection
+`#362657` (4.55∶1). In Dark high contrast, use `#C383FF` on `#101418`
+(7.05∶1 or better). Both light modes use `#6720B0`. Preserve forced
+system pairs. Publication headings and links have separate roles so
+a personal accent cannot change the printed document.
+
+The light control border is `#78848F` because
 the study's `#85919D` falls below 3∶1 on selected items. Decorative lines
 may be quieter. Check text, focus, selection and protected signals against
 their actual backgrounds. Retain the 45% minimum HSV saturation for the

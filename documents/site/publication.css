@@ -23,7 +23,21 @@ body.flieder {
 
 .wrap { inline-size: var(--wrap); margin-inline: auto; }
 .flieder :where(main, h2, h3, h4, h5, h6) { scroll-margin-block: 1.5rem; }
-.flieder :is(h1, h2, h3, h4, h5, h6, nav strong) { color: var(--flieder-document-heading); }
+.flieder :is(h1, h2, h3, h4, h5, h6, [role="heading"], nav strong) {
+    color: var(--flieder-document-heading);
+    break-after: avoid;
+}
+
+.cover h1 { margin-block: var(--document-title-before) var(--document-title-after); }
+.flieder :is(nav strong, main h2) { margin-block: var(--document-h1-before) var(--document-h1-after); }
+.flieder main h3 { margin-block: var(--document-h2-before) var(--document-h2-after); }
+.flieder main h4 { margin-block: var(--document-h3-before) var(--document-h3-after); }
+.flieder main h5 { margin-block: var(--document-h4-before) var(--document-h4-after); }
+.flieder main h6 { margin-block: var(--document-h5-before) var(--document-h5-after); }
+main [role="heading"][aria-level="7"] {
+    margin-block: var(--document-h6-before) var(--document-h6-after);
+    font-weight: 600;
+}
 
 .skip {
     position: absolute;
@@ -57,7 +71,6 @@ body.flieder {
         border-radius: var(--flieder-shape-radius);
         padding: 1rem;
     }
-    .flieder tbody { background-color: var(--flieder-panel); }
 }
 .bar { padding-block: 1rem; }
 .bar strong { color: var(--flieder-accent); font-size: 1.375rem; }
@@ -71,7 +84,6 @@ body.flieder {
 .cover h1 { font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
 .flieder .cover p { margin: 0; }
 .flieder .cover p:first-child { margin-block-end: 1rem; font-size: 1.125rem; }
-.flieder .cover p:last-child { margin-block-start: 1.5rem; }
 
 .page {
     display: grid;
@@ -89,15 +101,39 @@ nav ul { list-style: none; padding: 0; margin: var(--gap) 0 0; }
 nav ul ul { padding-inline-start: 1.25rem; }
 nav li + li { margin-block-start: var(--gap); }
 nav a { inline-size: 100%; }
-nav strong { font-size: 1.125rem; }
+nav strong { display: block; font-size: 1.125rem; }
 main { font-size: 1.125rem; max-inline-size: 66ch; }
 .flieder .lead { font-size: clamp(1.25rem, 1.125rem + .55vw, 1.5rem); margin-block-start: 0; }
-section { margin-block-start: 2.25rem; }
-section section { margin-block-start: 1.75rem; }
 ol { padding-inline-start: 1.75rem; }
 ol li::marker { color: var(--flieder-accent); font-weight: 600; }
-.flieder table { inline-size: 100%; margin-block-start: 1.25rem; }
-.flieder :is(th, td) { padding: clamp(.375rem, 1vw, 1rem); vertical-align: top; }
+.flieder table {
+    --paper: light-dark(var(--flieder-panel), var(--flieder-canvas));
+    inline-size: 100%;
+    background-color: var(--paper);
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.flieder thead {
+    display: table-header-group;
+    background-color: var(--flieder-field);
+    color: var(--flieder-highlight);
+    font-weight: 600;
+    break-inside: avoid;
+    break-after: avoid;
+}
+.flieder tr { break-inside: avoid; }
+.flieder tbody tr { background-color: var(--paper); }
+.flieder tbody tr:nth-child(even) {
+    background-color: light-dark(var(--flieder-canvas), var(--flieder-panel));
+}
+.flieder :is(th, td) {
+    padding: var(--document-table-y) var(--document-table-x);
+    vertical-align: top;
+    border: 0;
+}
+.flieder tbody tr + tr > * { border-block-start: var(--document-table-rule) solid var(--flieder-divider); }
+.flieder table .numeric { text-align: end; font-variant-numeric: tabular-nums; }
 th:first-child { inline-size: 28%; }
 th:last-child { inline-size: 45%; }
 footer {
@@ -134,8 +170,7 @@ footer {
     .flieder h2 { font-size: 18pt; }
     .flieder h3 { font-size: 14pt; }
     .flieder p { max-inline-size: none; margin-block: 6pt; widows: 3; orphans: 3; }
-    .flieder table, section, section section { margin-block-start: 15pt; }
-    .flieder :is(th, td) { padding: 6pt; }
+    .flieder table { print-color-adjust: exact; }
     th:first-child { inline-size: 46mm; }
     th:last-child { inline-size: 84mm; }
     .flieder:has(#paper option[value="landscape"]:checked) {
@@ -143,11 +178,12 @@ footer {
 
         th:first-child { inline-size: 62mm; }
         th:last-child { inline-size: 143mm; }
-        table, section { margin-block-start: 6pt; }
-        :is(th, td) { padding-block: 3pt; }
-        p { margin-block: 3pt; }
+        main > section ~ section:last-of-type { break-before: page; }
     }
     ol { margin-block: 4pt; }
-    h1, h2, h3, h4, h5, h6, thead { break-after: avoid; }
-    li, tr { break-inside: avoid; }
+    li { break-inside: avoid; }
+}
+
+.flieder :is(h1, h2, h3, h4, h5, h6, [role="heading"], nav strong) + :is(p, ol, ul, pre, table) {
+    margin-block-start: 0;
 }

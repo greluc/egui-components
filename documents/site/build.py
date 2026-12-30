@@ -6,7 +6,7 @@ from pathlib import Path
 
 from lxml import etree
 
-from ..model import FAMILIES, read
+from ..model import FAMILIES, LAYOUT, TABLE, read
 from .docbook import article
 
 HERE = Path(__file__).parent
@@ -21,6 +21,16 @@ def output(path, data, check):
         path.write_bytes(data)
 
 
+def layout_css():
+    """Share print lengths between editable files and HTML."""
+    lengths = {f"{role}-{edge}": value for role, spacing in LAYOUT["headings"].items()
+               for edge, value in spacing.items()}
+    lengths.update({"table-x": TABLE["paddingX"], "table-y": TABLE["paddingY"],
+                    "table-rule": TABLE["rule"]})
+    declarations = [f"  --document-{key}: {value}{LAYOUT['unit']};" for key, value in lengths.items()]
+    return "\n".join([":root {", *declarations, "}", ""]).encode("utf-8")
+
+
 def main():
     """Render the common XML and HTML from the desktop document sources."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -29,6 +39,7 @@ def main():
     args = parser.parse_args()
     grammar = etree.RelaxNG(etree.parse(str(args.rng))) if args.rng else None
     transform = etree.XSLT(etree.parse(str(HERE / "article.xsl")), access_control=etree.XSLTAccessControl.DENY_ALL)
+    output(HERE / "layout.css", layout_css(), args.check)
     for family, template in product(FAMILIES, (False, True)):
         name = family + ("-template" if template else "-example")
         doc = article(read(family, template), name)

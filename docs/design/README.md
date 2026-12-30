@@ -66,15 +66,23 @@ For [documents](../../documents/README.md) use the paper mode's
 heading levels. Use `#BD75FF` on dark paper and `#6720B0` on light paper
 in both standard and high contrast editions. A title on a violet brand
 cover uses `brand.highlight` (`#B2EC5E`). Underline links and use the
-`document-link` token in both visited and unvisited states.
+`document-link` token in both visited and unvisited states. Follow the
+[print spacing and table rules](../../documents/README.md#spacing-and-tables)
+for each heading and the first block beneath it.
+
+Resolve interface `accent` and `marker` independently of publication ink.
+The dark selection surface keeps violet text above 4.5:1. Dark high
+contrast uses a brighter violet to reach 7:1 on the selected row.
+For active toggles use the paired selection ink on its own fill.
+Keep personal accents, system pairs, safety and domain roles intact.
 
 | Layer | Dark | Light |
 | --- | --- | --- |
 | Header / control | `#17181A` / `#202E39` | `#FFFFFF` / `#FFFFFF` |
 | Frame / divider | `#384955` / `#384955` | `#CED5DE` / `#CED5DE` |
 | Secondary / functional border | `#C0CDD8` / `#708593` | `#4E5E6D` / `#78848F` |
-| Selection / marker | `#39295A` / `#CEB7FF` | `#EDE6F9` / `#502983` |
-| Navigation marker | `#B2EC5E` | `#502983` |
+| Selection / marker | `#362657` / `#BD75FF` | `#EDE6F9` / `#6720B0` |
+| Navigation marker | `#B2EC5E` | `#6720B0` |
 | Plot and table header / grid | `#15212B` / `#253541` | `#E9EDF0` / `#DDE2E8` |
 | Primary fill / ink | `#B2EC5E` / `#152305` | `#40216D` / `#FFFFFF` |
 | Hover / press | `#C5F789` / `#98D448` | `#522E81` / `#2C144E` |
@@ -87,10 +95,10 @@ defines the saturation and migration rules.
 
 | Mode | Accent | Error | Warning | Success |
 | --- | --- | --- | --- | --- |
-| Dark | `#CEB7FF` | `#FF8C80` | `#FFC472` | `#50DCAD` |
-| Light | `#502983` | `#B60018` | `#945405` | `#086A4A` |
-| Dark high contrast | `#D7BFFF` | `#FF7A6B` | `#FFBA00` | `#00FF81` |
-| Light high contrast | `#480088` | `#900014` | `#703400` | `#004F30` |
+| Dark | `#BD75FF` | `#FF8C80` | `#FFC472` | `#50DCAD` |
+| Light | `#6720B0` | `#B60018` | `#945405` | `#086A4A` |
+| Dark high contrast | `#C383FF` | `#FF7A6B` | `#FFBA00` | `#00FF81` |
+| Light high contrast | `#6720B0` | `#900014` | `#703400` | `#004F30` |
 
 **Colour pairs.** `canvas` is the workspace, `panel` groups related content,
 `control` is an input surface and `selection` marks a selected or active item.

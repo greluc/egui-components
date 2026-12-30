@@ -19,24 +19,24 @@
       <thead>
         <tr>
           <th scope="col">Finding</th>
-          <th scope="col">Amount</th>
+          <th scope="col" align="right">Amount</th>
           <th scope="col">Implication</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <th scope="row">First finding</th>
-          <td>Value</td>
+          <td align="right">Value</td>
           <td>Explain what this affects.</td>
         </tr>
         <tr>
           <th scope="row">Second finding</th>
-          <td>Value</td>
+          <td align="right">Value</td>
           <td>State the remaining uncertainty.</td>
         </tr>
         <tr>
           <th scope="row">Third finding</th>
-          <td>Value</td>
+          <td align="right">Value</td>
           <td>Name the next check.</td>
         </tr>
       </tbody>

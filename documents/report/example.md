@@ -7,7 +7,7 @@ Please check the route to the lift and the platform number by 8 March. Four page
 Each page appears once. Both language editions use the same maps.
 
 | Status | Pages | Next step |
-| --- | --- | --- |
+| --- | ---: | --- |
 | Approved | 8 | Keep the current copy. |
 | Changes needed | 3 | Check the directions on pages 3 to 5. |
 | Awaiting review | 1 | Check the map on page 6. |

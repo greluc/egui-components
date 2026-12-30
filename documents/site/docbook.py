@@ -15,18 +15,22 @@ def add(parent, name, text=None, **attrs):
     return element
 
 
-def table(parent, rows):
+def table(parent, block: Table):
     """Use DocBook's HTML table vocabulary, including header scope."""
     grid = add(parent, "informaltable")
-    header = add(add(grid, "thead"), "tr")
-    for value in rows[0]:
-        add(header, "th", value, scope="col")
+    head = add(grid, "thead")
     body = add(grid, "tbody")
-    for row in rows[1:]:
-        tr = add(body, "tr")
-        add(tr, "th", row[0], scope="row")
-        for value in row[1:]:
-            add(tr, "td", value)
+    for row_index, row in enumerate(block.rows):
+        tr = add(head if row_index == 0 else body, "tr")
+        for column, (value, numeric) in enumerate(zip(row, block.numeric, strict=True)):
+            if row_index == 0:
+                cell = add(tr, "th", value, scope="col")
+            elif column == 0:
+                cell = add(tr, "th", value, scope="row")
+            else:
+                cell = add(tr, "td", value)
+            if numeric:
+                cell.set("align", "right")
 
 
 def metadata(article, document):
@@ -57,7 +61,7 @@ def article(document: Document, identity: str):
             continue
         procedure = None
         if isinstance(block, Table):
-            table(parents[-1], block.rows)
+            table(parents[-1], block)
         elif block.role == "Normal":
             add(parents[-1], "para", block.text)
         elif block.role in ("Heading1", "Heading2"):

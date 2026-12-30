@@ -192,7 +192,7 @@ async function views(page) {
 
 async function states(page) {
     await page.selectOption('#mode', 'dark');
-    for (const [selector, marker] of [['#records-tab', 'rgb(178, 236, 94)'], ['#drafts-tab', 'rgb(206, 183, 255)']]) {
+    for (const [selector, marker] of [['#records-tab', 'rgb(178, 236, 94)'], ['#drafts-tab', 'rgb(189, 117, 255)']]) {
         const tab = page.locator(selector);
         await tab.hover();
         await tab.focus();

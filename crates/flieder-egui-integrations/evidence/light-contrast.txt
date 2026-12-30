@@ -1,2 +1,2 @@
 wry (WebView2) at 1.5 pixels per point
-light-contrast rgb(255, 255, 255) rgb(0, 0, 0) rgb(72, 0, 136) 36px
+light-contrast rgb(255, 255, 255) rgb(0, 0, 0) rgb(103, 32, 176) 36px

@@ -10,8 +10,8 @@ from reportlab.pdfbase.pdfdoc import PDFString
 from reportlab.pdfgen.canvas import Canvas
 
 from press import applications, engineering, identity, workspace
-from press.page import HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, WHITE, Edition, editions
-from press.page import REGULAR, STRONG, WIDTH, Page, load_faces, width
+from press.page import HEIGHT, HIGHLIGHT, ICONS, LAYOUT, MARGIN, MEASURE, WHITE, Edition, editions
+from press.page import REGULAR, RULE, STRONG, WIDTH, Page, load_faces, width
 from press.structure import marked, tag_pdf
 
 FIGURES = {
@@ -29,6 +29,7 @@ FIGURES = {
     "Input and focus": applications.targets,
     "A review page": applications.review,
     "Reports and letters": applications.letter,
+    "Spacing and tables": applications.review_table,
     "Email signature": applications.signature,
     "Social and small formats": applications.social,
     "Presentations": applications.slides,
@@ -102,7 +103,7 @@ def contents(canvas, edition, chapters):
                 with marked(page, "Link"):
                     page.label(x, y, f"{article.page:02d}", 12, page.colours.link, STRONG)
                     page.label(x + 27, y, article.title, ink=page.colours.link, limit=column - 41)
-                    page.rule(x + 27, y + 3, x + 27 + width(article.title), y + 3, page.colours.link, 0.75)
+                    page.rule(x + 27, y + 3, x + 27 + width(article.title), y + 3, page.colours.link, RULE)
                     bounds = (x, HEIGHT - y - 5, x + column - 9, HEIGHT - y + 14)
                     canvas.linkRect(article.title, str(article.page), bounds, relative=0, thickness=0)
                 y += 24
@@ -120,7 +121,7 @@ def references(page, links):
         length = width(label)
         with marked(page, "Link"):
             page.label(x, 733, label, 12, page.colours.link, limit=WIDTH - MARGIN - x)
-            page.rule(x, 736, x + length, 736, page.colours.link, 0.75)
+            page.rule(x, 736, x + length, 736, page.colours.link, RULE)
             page.canvas.linkURL(url, (x, HEIGHT - 740, x + length, HEIGHT - 718), Contents=PDFString(label))
         x += length + 19
 
@@ -154,11 +155,12 @@ def article_page(canvas, edition, article, first):
                    role="H2" if first else "Artifact")
     y = page.paragraph(76, article.title, size=29, leading=37, face=STRONG, role="H3")
     lead, *body = article.body
-    y = page.paragraph(y + 14, lead, size=15, leading=22, ink=page.colours.muted) + 10
+    title_gap = LAYOUT["headings"]["title"]["after"]
+    y = page.paragraph(y + title_gap, lead, size=15, leading=22, ink=page.colours.muted)
     links = []
     figure = FIGURES.get(article.title)
+    gap = 21
     for block in body:
-        y += 11
         if block.startswith("["):
             for line in block.splitlines():
                 match = re.fullmatch(r"\[(.+?)\]\((https://.+)\)", line)
@@ -169,8 +171,14 @@ def article_page(canvas, edition, article, first):
         if heading := re.fullmatch(r"(#{4,6}) (.+)", block):
             depth = len(heading[1])
             size = {4: 15, 5: 13.5, 6: 12}[depth]
-            y = page.paragraph(y + 5, heading[2], size=size, leading=16, face=STRONG, role=f"H{depth}")
-        elif block.startswith("> ") and figure:
+            spacing = LAYOUT["headings"][f"h{depth}"]
+            y = page.paragraph(y + spacing["before"], heading[2], size=size, leading=16,
+                               face=STRONG, role=f"H{depth}")
+            gap = spacing["after"]
+            continue
+        y += gap
+        gap = 11
+        if block.startswith("> ") and figure:
             with marked(page, "Figure", description=block[2:]):
                 y += figure(page, y)
             y = page.paragraph(y + 10, block[2:], ink=page.colours.muted, leading=17, role="Artifact")

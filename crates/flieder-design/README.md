@@ -40,6 +40,18 @@ assert_eq!(reopened.theme().accent(), Rgb::SKY);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+## Publication layout on this development branch
+
+Use [`document::Heading` and `document::TABLE`](src/document.rs) for print
+measurements in points, in portrait or landscape. Apply
+`Heading::Contents.spacing().at_page_start()` at the top of a contents page.
+Convert `TABLE.rule` (0.75 pt) once at output and keep at least 0.25 mm.
+
+Use `Mode::document_heading()` on paper and `Rgb::LIME` on violet covers.
+Resolve the header, text, row backgrounds and divider with
+`Mode::document_table()`. Start `row(index)` at zero and continue counting
+data rows across page breaks. Skip repeated header rows.
+
 The [design system](https://github.com/greluc/flieder/blob/v0.9.0/docs/design/README.md) defines role semantics and host responsibilities.
 All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.9.0/docs/development.md).
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

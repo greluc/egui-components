@@ -84,6 +84,11 @@ python -B drawings/test_layouts.py
 python -B -m drawings.test_proofs
 ```
 
+For print layout changes run
+`python -B documents/test_flow.py --office $env:FLIEDER_SOFFICE`
+with the [Writer setup](../documents/README.md#regenerate-and-verify).
+It checks the heading gaps and repeating headers across page breaks.
+
 Check affected outputs after every source change. Use the linked build
 instructions for [the handbook](../brand/README.md),
 [Office files](../documents/README.md), [DocBook](../documents/site/README.md),

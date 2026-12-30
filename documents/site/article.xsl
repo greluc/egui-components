@@ -12,6 +12,7 @@
         <title><xsl:value-of select="d:info/d:title"/> · greluc</title>
         <link rel="stylesheet" href="../../web/tokens.css"/>
         <link rel="stylesheet" href="../../web/flieder.css"/>
+        <link rel="stylesheet" href="layout.css"/>
         <link rel="stylesheet" href="publication.css"/>
         <script defer="defer" src="../../web/input.js"><xsl:text> </xsl:text></script>
         <script defer="defer" src="publication.js"><xsl:text> </xsl:text></script>
@@ -74,11 +75,19 @@
 
   <xsl:template match="d:section">
     <section>
-      <xsl:element name="h{count(ancestor::d:section) + 2}">
-        <xsl:attribute name="id"><xsl:value-of select="@xml:id"/></xsl:attribute>
-        <xsl:attribute name="tabindex">-1</xsl:attribute>
-        <xsl:value-of select="d:title"/>
-      </xsl:element>
+      <xsl:variable name="level" select="count(ancestor::d:section) + 2"/>
+      <xsl:choose>
+        <xsl:when test="$level &lt;= 6">
+          <xsl:element name="h{$level}">
+            <xsl:attribute name="id"><xsl:value-of select="@xml:id"/></xsl:attribute>
+            <xsl:attribute name="tabindex">-1</xsl:attribute>
+            <xsl:value-of select="d:title"/>
+          </xsl:element>
+        </xsl:when>
+        <xsl:otherwise>
+          <div id="{@xml:id}" tabindex="-1" role="heading" aria-level="{$level}"><xsl:value-of select="d:title"/></div>
+        </xsl:otherwise>
+      </xsl:choose>
       <xsl:apply-templates select="*[not(self::d:title)]"/>
     </section>
   </xsl:template>
@@ -92,6 +101,7 @@
   <xsl:template match="d:thead | d:tbody | d:tr | d:th | d:td">
     <xsl:element name="{local-name()}">
       <xsl:copy-of select="@scope"/>
+      <xsl:if test="@align='right'"><xsl:attribute name="class">numeric</xsl:attribute></xsl:if>
       <xsl:apply-templates/>
     </xsl:element>
   </xsl:template>

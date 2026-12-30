@@ -1,6 +1,6 @@
 """Scale drawings of greluc applications on screen and paper."""
 
-from .page import FIELD, HIGHLIGHT, MARGIN, MEASURE, ROOT, STRONG, WHITE
+from .page import FIELD, HIGHLIGHT, LAYOUT, MARGIN, MEASURE, MODES, REGULAR, ROOT, RULE, STRONG, WHITE
 from .page import dimension, width
 
 
@@ -109,9 +109,32 @@ def letter(page, y):
     page.label(MARGIN + MEASURE - width("4 March 2027"), y + 34, "4 March 2027", 12, page.colours.muted)
     page.label(MARGIN, y + 77, "Review of the draft report", 18, page.document_heading, STRONG)
     page.label(MARGIN, y + 103, "Please check the two figures on page 3 by 8 March.", 12)
-    page.rule(MARGIN, y + 130, MARGIN + MEASURE, y + 130, page.colours.border, 0.6)
+    page.rule(MARGIN, y + 130, MARGIN + MEASURE, y + 130, page.colours.border, RULE)
     page.label(MARGIN, y + 151, "Draft report     /     Revision 3     /     Page 1", 12, page.colours.muted)
     return 159
+
+
+def review_table(page, y):
+    """Show numeric alignment and the alternating paper surfaces at print size."""
+    spec = LAYOUT["table"]
+    inset = spec["paddingX"]
+    height = 18 + 2 * spec["paddingY"]
+    palette = MODES[page.colours.mode]
+    rows = (("Status", "Pages", "Next step"), ("Approved", "8", "Keep the copy."),
+            ("Changes needed", "3", "Check the directions."), ("Awaiting review", "1", "Check the map."))
+    for index, (status, count, action) in enumerate(rows):
+        top = y + index * height
+        fill = page.colours.background if index % 2 else page.colours.tint
+        page.field(MARGIN, top, MEASURE, height, fill if index else FIELD)
+        if index > 1:
+            page.field(MARGIN, top, MEASURE, RULE, palette[spec["divider"]])
+        face, ink = (REGULAR, page.colours.text) if index else (STRONG, HIGHLIGHT)
+        baseline = top + spec["paddingY"] + 13
+        page.label(MARGIN + inset, baseline, status, 12, ink, face)
+        edge = MARGIN + MEASURE / 2
+        page.label(edge - inset - width(count, 12, face), baseline, count, 12, ink, face)
+        page.label(edge + inset, baseline, action, 12, ink, face)
+    return height * len(rows)
 
 
 def signature(page, y):

@@ -86,6 +86,22 @@ actual root type size. A Kotlin host can map the selected hex value through
 editor must preserve system colours, host fonts and live accessibility
 preferences when applying these values.
 
+### Print layout
+
+Run `node tokens/export.mjs` to export the [Rust print measurements](../crates/flieder-design/src/document.rs).
+Rust hosts can use `flieder_design::document::{Heading, TABLE}` and
+`Mode::document_table()` directly. Convert `TABLE.rule` (0.75 pt) at the
+point of output and keep a minimum width of 0.25 mm.
+
+Use [document-layout.json](document-layout.json) alongside the colour
+tokens. Its numeric lengths are points. Keep the print measurements
+separate from CSS pixel dimensions. Look up `contentsTitle` in
+`headings` and use the table's role names in the chosen mode and
+brand group. Read `table.dark` for either dark mode and `table.light`
+for either light mode. Apply the [flow rules](../documents/README.md#spacing-and-tables)
+and regenerate the [publication CSS](../documents/site/layout.css) with
+`python -B -m documents.site.build`.
+
 ### Maintain the exports
 
 From the repository root with the locked Rust toolchain and Node 24.2+

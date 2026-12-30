@@ -1,13 +1,16 @@
 use crate::{Mode, Palette, Rgb, Surfaces};
 
+const VIOLET_ON_DARK: Rgb = Rgb::new(0xbd, 0x75, 0xff);
+const VIOLET_ON_LIGHT: Rgb = Rgb::new(0x67, 0x20, 0xb0);
+
 impl Mode {
     /// Returns the shared ink for publication headings on the mode's paper.
     #[must_use]
     pub const fn document_heading(self) -> Rgb {
         if self.is_dark() {
-            Rgb::new(0xbd, 0x75, 0xff)
+            VIOLET_ON_DARK
         } else {
-            Rgb::new(0x67, 0x20, 0xb0)
+            VIOLET_ON_LIGHT
         }
     }
 
@@ -32,11 +35,11 @@ impl Palette {
                 canvas: Rgb::new(0x10, 0x18, 0x1e),
                 panel: Rgb::new(0x20, 0x2e, 0x39),
                 control: Rgb::new(0x20, 0x2e, 0x39),
-                selection: Rgb::new(0x39, 0x29, 0x5a),
+                selection: Rgb::new(0x36, 0x26, 0x57),
                 text: Rgb::new(0xf7, 0xf9, 0xfc),
                 secondary: Rgb::new(0xc0, 0xcd, 0xd8),
                 border: Rgb::new(0x70, 0x85, 0x93),
-                accent: Rgb::new(0xce, 0xb7, 0xff),
+                accent: VIOLET_ON_DARK,
                 warning: Rgb::new(0xff, 0xc4, 0x72),
                 error: Rgb::new(0xff, 0x8c, 0x80),
                 success: Rgb::new(0x50, 0xdc, 0xad),
@@ -52,7 +55,7 @@ impl Palette {
                 text: Rgb::new(0x19, 0x22, 0x2d),
                 secondary: Rgb::new(0x4e, 0x5e, 0x6d),
                 border: Rgb::new(0x78, 0x84, 0x8f),
-                accent: Rgb::new(0x50, 0x29, 0x83),
+                accent: VIOLET_ON_LIGHT,
                 warning: Rgb::new(0x94, 0x54, 0x05),
                 error: Rgb::new(0xb6, 0x00, 0x18),
                 success: Rgb::new(0x08, 0x6a, 0x4a),
@@ -68,7 +71,7 @@ impl Palette {
                 text: Rgb::WHITE,
                 secondary: Rgb::WHITE,
                 border: Rgb::WHITE,
-                accent: Rgb::new(0xd7, 0xbf, 0xff),
+                accent: Rgb::new(0xc3, 0x83, 0xff),
                 warning: Rgb::new(0xff, 0xba, 0x00),
                 error: Rgb::new(0xff, 0x7a, 0x6b),
                 success: Rgb::new(0x00, 0xff, 0x81),
@@ -84,7 +87,7 @@ impl Palette {
                 text: Rgb::BLACK,
                 secondary: Rgb::BLACK,
                 border: Rgb::BLACK,
-                accent: Rgb::new(0x48, 0x00, 0x88),
+                accent: VIOLET_ON_LIGHT,
                 warning: Rgb::new(0x70, 0x34, 0x00),
                 error: Rgb::new(0x90, 0x00, 0x14),
                 success: Rgb::new(0x00, 0x4f, 0x30),

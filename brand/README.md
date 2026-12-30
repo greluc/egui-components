@@ -11,6 +11,10 @@ chapter links, placement diagrams and colour specimens. Their page colours
 are fixed. Interactive surfaces follow the system when it gives a preference
 and use dark otherwise. Forced system colours take priority.
 
+The [spacing and tables example](handbook.md#spacing-and-tables) on page 24
+shows the [portable print rules](../documents/README.md#spacing-and-tables).
+Use the [shared values](../tokens/document-layout.json) in a host renderer.
+
 | Start here | Use it to |
 | --- | --- |
 | [Identity and language](handbook.md#identity-and-language) | Choose the sender, place the mark and write in German or British English. |

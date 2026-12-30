@@ -10,7 +10,7 @@ function colour(hex) {
     return { $type: 'color', $value: { colorSpace: 'srgb', components, hex } };
 }
 
-function tokens() {
+export function readTokens() {
     const args = ['run', '--quiet', '--locked', '-p', 'flieder-design', '--example', 'tokens'];
     const values = execFileSync('cargo', args, { cwd: root, encoding: 'utf8' });
     const data = {
@@ -34,7 +34,8 @@ function tokens() {
         if (/^#[0-9A-F]{6}$/.test(value)) group[role] = colour(value);
         else if (/^\d+ms$/.test(value)) {
             group[role] = { $type: 'duration', $value: { value: Number.parseInt(value, 10), unit: 'ms' } };
-        } else if (/^\d+$/.test(value)) group[role] = dimension(Number(value));
+        } else if (/^\d+(?:\.\d+)?pt$/.test(value)) group[role] = Number.parseFloat(value);
+        else if (/^\d+$/.test(value)) group[role] = dimension(Number(value));
         else throw new Error('Unknown token value in ' + row);
     }
     data.space = Object.fromEntries([4, 8, 12, 16, 24, 32, 48, 64].map(px => [px, dimension(px)]));
@@ -46,10 +47,26 @@ function dimension(value) {
     return { $type: 'dimension', $value: { value, unit: 'px' } };
 }
 
-export function build() {
-    const resolved = tokens();
+function documentLayout({ headings, table }) {
+    return {
+        unit: 'pt',
+        headings,
+        contentsTitle: 'h1',
+        table: {
+            ...table,
+            heading: 'highlight',
+            header: 'field',
+            divider: 'divider',
+            dark: { paper: 'canvas', stripe: 'panel' },
+            light: { paper: 'panel', stripe: 'canvas' }
+        }
+    };
+}
+
+export function build({ document, ...resolved } = readTokens()) {
     return new Map([
         [new URL('tokens/flieder.tokens.json', root), JSON.stringify(resolved, null, 2) + '\n'],
+        [new URL('tokens/document-layout.json', root), JSON.stringify(documentLayout(document), null, 2) + '\n'],
         [new URL('web/tokens.css', root), paletteCss(resolved)],
         [new URL('web/tokens-radio.css', root), paletteCss(resolved, 'radio')],
         [new URL('email/signature.html', root), signature(resolved, 'dark')],

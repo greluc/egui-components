@@ -3,6 +3,7 @@
 use std::error::Error;
 use std::io::{self, Write};
 
+use flieder_design::document::{Heading, TABLE};
 use flieder_design::{ControlRole, Density, Mode, Palette, Rgb, Viewport, metrics};
 
 fn colour(output: &mut impl Write, name: &str, value: Rgb) -> io::Result<()> {
@@ -30,8 +31,47 @@ fn controls(output: &mut impl Write, name: &str, density: Density) -> io::Result
     Ok(())
 }
 
+fn document_layout(output: &mut impl Write) -> io::Result<()> {
+    for (role, heading) in [
+        ("headings.title", Heading::Title),
+        ("headings.h1", Heading::H1),
+        ("headings.h2", Heading::H2),
+        ("headings.h3", Heading::H3),
+        ("headings.h4", Heading::H4),
+        ("headings.h5", Heading::H5),
+        ("headings.h6", Heading::H6),
+        ("contents", Heading::Contents),
+    ] {
+        let spacing = heading.spacing();
+        writeln!(output, "document.{role}.before {}pt", spacing.before)?;
+        writeln!(output, "document.{role}.after {}pt", spacing.after)?;
+    }
+    writeln!(output, "document.table.paddingX {}pt", TABLE.padding_x)?;
+    writeln!(output, "document.table.paddingY {}pt", TABLE.padding_y)?;
+    writeln!(output, "document.table.rule {}pt", TABLE.rule)
+}
+
+fn document_colours(output: &mut impl Write, mode: Mode) -> io::Result<()> {
+    let name = mode.token_name();
+    let table = mode.document_table();
+    for (role, value) in [
+        ("heading", table.heading),
+        ("header", table.header),
+        ("text", table.text),
+        ("paper", table.paper),
+        ("stripe", table.stripe),
+        ("divider", table.divider),
+        ("firstRow", table.row(0)),
+        ("secondRow", table.row(1)),
+    ] {
+        colour(output, &format!("document.modes.{name}.{role}"), value)?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut output = io::stdout().lock();
+    document_layout(&mut output)?;
     colour(&mut output, "brand.field", Rgb::AUBERGINE)?;
     colour(&mut output, "brand.on-field", Rgb::WHITE)?;
     colour(&mut output, "brand.highlight", Rgb::LIME)?;
@@ -76,6 +116,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         writeln!(output, "viewport.{name} {width}")?;
     }
     for mode in Mode::ALL {
+        document_colours(&mut output, mode)?;
         let name = mode.token_name();
         let p = Palette::brand(mode);
         p.validate()?;

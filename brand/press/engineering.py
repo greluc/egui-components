@@ -2,7 +2,7 @@
 
 from xml.etree import ElementTree
 
-from .page import FIELD, HEIGHT, HIGHLIGHT, MARGIN, MEASURE, MODES, ROOT, STRONG, width
+from .page import FIELD, HEIGHT, HIGHLIGHT, MARGIN, MEASURE, MODES, ROOT, RULE, STRONG, width
 
 EDITABLE = "{http://www.freecad.org/wiki/index.php?title=Svg_Namespace}editable"
 BLACK = MODES["light-contrast"]["text"]
@@ -55,5 +55,5 @@ def connections(page, y):
             else:
                 page.label(x, baseline, cell, 12, page.colours.heading, STRONG, measure - 6)
             x += measure
-        page.rule(start, baseline + 7, MARGIN + MEASURE - 12, baseline + 7, line, 0.6)
+        page.rule(start, baseline + 7, MARGIN + MEASURE - 12, baseline + 7, line, RULE)
     return 150

@@ -76,7 +76,14 @@ The article build uses Python 3.11+ and lxml. The browser test uses the
 same Playwright engines and axe-core as the [web gallery](../../web/README.md).
 The first command replaces the generated HTML and XML files. In Chromium,
 the test switches orientation by keyboard and checks A4 dimensions and page
-count for all six articles in both layouts.
+count for all six articles in both layouts. Portrait uses one page.
+Landscape starts the last main section on the second sheet. The
+[spacing and table contract](../README.md#spacing-and-tables) uses
+[generated lengths](layout.css) in both orientations. The document title
+occupies HTML h1. Chapter levels one to five use h2 to h6 and the sixth
+uses the accessible heading role at level seven. Mark numeric columns
+with `---:` in Markdown. The XML carries the right alignment and HTML
+uses the `numeric` class, including on the column heading.
 
 ```text
 python -B -m documents.site.build

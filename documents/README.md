@@ -99,6 +99,52 @@ figure a caption and a text alternative explaining what readers need
 to know. For a scaled drawing, include the [drawing sheet](../drawings/README.md)
 with its own units, scale and revision.
 
+## Spacing and tables
+
+Use [document-layout.json](../tokens/document-layout.json) in print points
+(1/72 inch). Apply the same hierarchy in both orientations. Rust hosts can read
+the [same values](../crates/flieder-design/src/document.rs) from
+`flieder_design::document::{Heading, TABLE}` and `Mode::document_table()`.
+
+| Role | Before | After |
+| --- | ---: | ---: |
+| Document title | 0 | 14 |
+| Contents title and H1 | 24 | 14 |
+| H2 | 20 | 12 |
+| H3 | 16 | 10 |
+| H4 to H6 | 14 | 10 |
+
+Measure between block boxes. At the top of a page omit the space above.
+Preserve the space below, including after an explicit page break. Where
+margins collapse, take the larger adjacent gap. Avoid blank paragraphs.
+Keep each heading with the first lines of prose, list item, code block or
+table header and first row. Allow the rest to break. Check the actual PDF
+at reduced size, including a heading immediately above a table.
+
+Use a repeating semibold header in `brand.highlight` on `brand.field`.
+Align each heading with its column. Align numbers to the end and prose and
+identifiers to the start. Give each cell 8 pt on either side and 6 pt above
+and below. Alternate the paper and stripe roles below, starting with paper.
+Place a decorative 0.75 pt `divider` between data rows. This equals
+0.26458 mm at actual size. Keep at least 0.25 mm after conversion to
+device units. Round up if needed. Leave the sides and
+outside edges open. Keep short rows together. Keep the header with at least
+one data row on every page.
+
+| Paper | First row | Second row | Divider |
+| --- | --- | --- | --- |
+| Dark | `canvas` #10181E | `panel` #202E39 | #384955 |
+| Light | `panel` #FFFFFF | `canvas` #F4F6F7 | #CED5DE |
+
+Resolve the same roles from the selected contrast mode. Rows can share
+one background there. The heading, rules and column structure remain.
+
+For a register with several short identifiers and a long description,
+put the identifiers and short fields together above a full-width paragraph.
+Keep that line with the start of the description. Let the paragraph flow
+over page breaks. Test a long entry near the foot of a page. Avoid forcing
+hundreds of characters into a narrow cell or reserving a fixed row height.
+
 ## Edit and distribute
 
 1. Make [Noto Sans Regular and SemiBold](../crates/flieder-egui/assets/noto-sans/)
@@ -140,9 +186,11 @@ own requirements and conformity review.
 ## Regenerate and verify
 
 To change the distributed templates, edit the six Markdown sources and the
-[document model](model.py). Each source is a one-page specimen. Use one title,
+[document model](model.py). Each specimen takes one portrait page. In
+landscape its final chapter starts on a second sheet. Use one title,
 a lead, second- and third-level headings, ordinary paragraphs, one three-column
-table and optionally one numbered procedure. Put a blank line between blocks.
+table and optionally one numbered procedure. In the table separator use
+`---:` for numeric columns and `---` for text. Put a blank line between blocks.
 The parser accepts plain text in each block. Keep Markdown inline formatting
 out of these files. Regenerate the [web and XML editions](site/README.md) after
 a shared source change.
@@ -157,6 +205,7 @@ temporary directory first. Run from the repository root. Set
 python -m pip install -r documents/requirements.txt
 python -B documents/build.py --office $env:FLIEDER_SOFFICE --output documents
 python -B documents/check.py
+python -B documents/test_flow.py --office $env:FLIEDER_SOFFICE
 ```
 
 The build replaces the distributed outputs. Use a separate output directory
@@ -171,7 +220,10 @@ crop and trim boxes at actual size, embedded Unicode fonts, type sizes,
 body leading and [DTCG colours](../tokens/flieder.tokens.json) behind
 and within the text. It compares extracted text
 with the source in reading order and checks language, heading bookmarks,
-table headers and numbered list tags.
+table headers and numbered list tags. The [flow test](test_flow.py)
+renders the contents heading and all six levels with following text and
+a 90-row table in both paper modes. It checks the spacing in the rendered
+output and looks for the header on every continuation.
 
 The distributed files were rendered with LibreOffice 26.2.4.2 on Windows.
 Both Office families were inspected as pages. Word packages were checked

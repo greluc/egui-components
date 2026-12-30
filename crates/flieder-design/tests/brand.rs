@@ -8,7 +8,6 @@ fn publications_share_one_heading_ink_across_all_levels() {
         let palette = Palette::brand(mode);
         let heading = mode.document_heading();
         assert_ne!(heading, palette.text);
-        assert_ne!(heading, palette.accent);
         let expected_heading = if mode.is_dark() {
             Rgb::new(0xbd, 0x75, 0xff)
         } else {
@@ -25,6 +24,24 @@ fn publications_share_one_heading_ink_across_all_levels() {
         }
     }
     assert!(Rgb::LIME.contrast(Rgb::AUBERGINE) >= 7.0);
+}
+
+#[test]
+fn default_accent_survives_selection_while_documents_ignore_personal_inks() {
+    for mode in Mode::ALL {
+        let palette = Palette::brand(mode);
+        let accent = match mode {
+            Mode::Dark => Rgb::new(0xbd, 0x75, 0xff),
+            Mode::DarkContrast => Rgb::new(0xc3, 0x83, 0xff),
+            Mode::Light | Mode::LightContrast => Rgb::new(0x67, 0x20, 0xb0),
+        };
+        assert_eq!(palette.accent, accent, "{mode:?}");
+        assert_eq!(palette.workspace().marker, accent);
+        assert!(accent.contrast(palette.selection) >= mode.text_minimum());
+        let custom = Palette::new(mode, Rgb::LIME);
+        assert_eq!(custom.workspace().marker, custom.accent);
+        assert_ne!(custom.accent, mode.document_heading());
+    }
 }
 
 #[test]

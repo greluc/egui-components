@@ -199,7 +199,10 @@ impl<'label> Action<'label> {
                             .fill(appearance::colour(pack.selection.fill));
                         (button, ink)
                     }
-                    (true, None) => (Button::new(self.label), visuals.selection.stroke.color),
+                    (true, None) => {
+                        let ink = visuals.selection.stroke.color;
+                        (Button::new(RichText::new(self.label).color(ink)), ink)
+                    }
                     (false, _) => (Button::new(self.label), normal),
                 };
                 let button = button

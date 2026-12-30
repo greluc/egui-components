@@ -20,6 +20,8 @@ REGULAR = "NotoRegular"
 STRONG = "NotoSemiBold"
 
 
+LAYOUT = json.loads((ROOT / "tokens/document-layout.json").read_text(encoding="utf-8"))
+RULE = LAYOUT["table"]["rule"]
 TOKENS = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 
 
@@ -169,7 +171,7 @@ class Page:
     def finish(self):
         """Set the running matter apart from the article text."""
         with marked(self, "Artifact"):
-            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, self.colours.border, 0.6)
+            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, self.colours.border, RULE)
             self.label(MARGIN, 793, "greluc", 13, self.colours.heading, STRONG)
             self.label(MARGIN + 61, 793, "Brand handbook", 12, self.colours.muted)
             self.label(WIDTH - MARGIN - 18, 793, f"{self.number:02d}", 12, self.colours.heading, STRONG)

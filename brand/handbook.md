@@ -137,7 +137,7 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #502983 on #F4F6F7, dark #CEB7FF on #10181E. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
+> Links on each canvas. Light #6720B0 on #F4F6F7, dark #BD75FF on #10181E. High contrast light #6720B0 on #FFFFFF, dark #C383FF on #000000.
 
 #### Test the rendered pair
 
@@ -408,6 +408,24 @@ Use H1 to H6 in order. Set all headings, including Contents, in #BD75FF on dark 
 Link the contents to each section. Keep headings with their first paragraph and repeat table headers. Caption charts and cite sources. Include the short title, revision and page number. Offer a reflowable alternative to the PDF.
 
 [Accessible documents](https://www.gov.uk/guidance/publishing-accessible-documents)
+
+### Spacing and tables
+
+Keep a heading with the first lines that follow it. Leave the same clear gap before prose, a list, code or a table.
+
+#### Set the spacing
+
+Allow 24 pt before and 14 pt after H1 and Contents, 20 and 12 pt for H2, 16 and 10 pt for H3, and 14 and 10 pt for H4 to H6. At the top of a page omit the space above. Leave 14 pt below a document title.
+
+#### Compare short values
+
+> Review status. Eight pages are approved, three need changes and one awaits review. Numbers share a right edge.
+
+Repeat the header with at least one row. Allow 8 pt at each side and 6 pt above and below the text. Alternate quiet fills. Separate rows with a 0.75 pt rule. Keep at least 0.25 mm after conversion. Leave the outside edges open.
+
+#### Give long entries the full width
+
+Group the identifier and short fields on one line. Keep them with the first line of the description below. Let the description use the full measure and continue across pages.
 
 ### Correspondence
 
