@@ -18,6 +18,8 @@ class Publications(unittest.TestCase):
     """Cover both the example and blank article for every document family."""
 
     def test_portable(self):
+        adapter = (HERE.parents[1] / "web/input.js").read_text(encoding="utf-8")
+        self.assertTrue("WebAssembly" in adapter, "The browser adapter must include the Wasm loader")
         for source in HERE.glob("*.html"):
             with self.subTest(article=source.name):
                 embedded = export(source)
@@ -25,6 +27,7 @@ class Publications(unittest.TestCase):
                 self.assertNotIn("<link ", embedded)
                 self.assertNotIn("publication.js", embedded)
                 self.assertNotIn('src="../../web/input.js"', embedded)
+                self.assertEqual(embedded.count(adapter), 1, "Embed the input adapter once")
                 self.assertLess(embedded.index("function fliederInput("), embedded.index("fliederInput(document.body)"))
                 self.assertIn("SIL OPEN FONT LICENSE", embedded)
 

@@ -108,9 +108,18 @@ for both. Update or remove the attribute as devices change. Leave it out
 when the host has no device report. Neither the window width nor a saved
 size is a capability report.
 
-For a browser application, load [input.js](input.js) with `defer` before
-the application script and call `fliederInput(document.body)` once. The
-adapter owns `data-input`. It accepts a positive
+For a Rust/WebAssembly application, use the [host binding](../crates/flieder-web/README.md)
+from your existing entry point. Keep the returned binding alive while the
+root is mounted. Omit the standalone script in this case.
+
+For standalone pages, load the generated [input.js](input.js) with `defer`
+before the application script. It embeds the same Rust module and its
+browser bindings. It needs no separate Wasm request and works offline.
+Call `const disconnect = fliederInput(document.body)` and use `disconnect()`
+when unmounting. Rebinding the same root releases the previous binding.
+
+The [Rust adapter](../crates/flieder-web/src/input/binding.rs) owns
+`data-input`. It accepts a positive
 [maximum touch point count](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/maxTouchPoints)
 together with a coarse pointer report, or a
 [trusted](https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted)
@@ -124,7 +133,34 @@ choice and disable unavailable sizes. Use the four preference values as
 option values, in the local language for the visible text. Restore the
 saved `data-density` before calling the adapter. Persist only changes made
 by the user. The adapter leaves an unavailable preference on the container
-and restores it in the picker when the device returns.
+and restores it in the picker when the device returns. Mark the Touch option
+`disabled` in the initial HTML. Keep `data-input` unset until the adapter
+runs. If WebAssembly is missing, blocked or unable to bind the root, the
+[loader](input-loader.js) keeps the manual desktop choices working without
+making device queries. Keep the host's content security policy in force.
+
+## Rebuild the offline adapter
+
+Edit the Rust source or [loader](input-loader.js). Generate `input.js`
+from the [standalone entry point](../crates/flieder-web/examples/flieder_input.rs)
+on Windows with the pinned Rust toolchain, Node, the locked
+[browser tools](#reproduce-the-checks) and `wasm-bindgen` CLI 0.2.131 on
+`PATH`. The [workflow](../.github/workflows/ci.yml) verifies the Windows
+archive. To build the CLI locally, use
+`cargo install --locked --version 0.2.131 wasm-bindgen-cli --root $tools`
+and add `$tools/bin` to the process path.
+
+```powershell
+rustup target add wasm32-unknown-unknown
+node web/build-input.mjs
+node web/build-input.mjs --check
+python -B web/offline.py presentations/index.html "$env:TEMP/standalone.html"
+Copy-Item -LiteralPath "$env:TEMP/standalone.html" -Destination presentations/standalone.html
+```
+
+Use a fresh destination for the standalone export. Check in both generated
+files together. Repeat the browser checks below and the
+[presentation checks](../presentations/README.md).
 
 ## Build a workspace
 
@@ -338,7 +374,8 @@ sizes. Their print geometry remains with the host.
 
 The gallery runs offline without runtime packages. The [private test
 manifest](tests/package.json) and [lockfile](tests/package-lock.json)
-pin Playwright and axe-core for the gallery, articles and slides.
+pin Playwright and axe-core for the gallery, articles and slides, and
+esbuild-wasm for the offline adapter.
 
 On Windows, set `$env:TEMP` to an empty task directory. Run these commands
 from the repository root in PowerShell 7. The initial download needs
@@ -367,7 +404,8 @@ of both tab levels, the inspector, table header and primary action,
 personal overrides, focus rings, hit areas, the three collection views,
 filtering, comparison, keyboard navigation, touch and print.
 The [input tests](tests/input.cjs) cover missing and contradictory reports,
-hybrid and touch-only devices, disabled sizes, disconnection and restoration.
+hybrid and touch-only devices, disabled sizes, disconnection, restoration,
+independent roots and desktop fallback under a restrictive browser policy.
 The [radio tests](tests/radio.cjs) disable JavaScript and exercise
 keyboard selection, print and host-provided input capabilities at
 320 CSS pixels and enlarged text. Chromium
