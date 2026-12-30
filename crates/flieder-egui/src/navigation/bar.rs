@@ -238,41 +238,49 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             .scope_id(self.id)
             .accessibility_role(role)
             .accessibility_label(self.name);
-        let result = ui
-            .scope_builder(group, |ui| {
-                if !ui.is_enabled() || !ui.memory(|m| m.allows_interaction(ui.layer_id())) {
-                    menu = Menu::default();
-                } else if role == Role::MenuBar {
-                    menu.keys(ui, &self, matches!(presentation, Presentation::Titles(_)));
-                } else if role == Role::Toolbar
-                    && let Some(stop) = self.stop(ui, None)
-                    && keyboard::take(ui, Key::F6)
-                {
-                    keyboard::focus(ui, stop);
-                }
-                let mut strip =
-                    Strip::measure(ui, self.items, role, selected.as_ref(), presentation);
-                let space = match presentation {
-                    Presentation::Overflow => {
-                        strip.arrange(f32::INFINITY);
-                        if strip.size.x <= ui.available_width() {
-                            return self.row(ui, strip, selected, &mut menu, presentation);
-                        }
-                        if !strip.can_scroll_tabs(ui.available_width()) {
-                            return self.overflow(ui, selected, &strip.layout, &mut menu);
-                        }
-                        None
+        let result = ui.scope_builder(group, |ui| {
+            if !ui.is_enabled() || !ui.memory(|m| m.allows_interaction(ui.layer_id())) {
+                menu = Menu::default();
+            } else if role == Role::MenuBar {
+                menu.keys(ui, &self, matches!(presentation, Presentation::Titles(_)));
+            } else if role == Role::Toolbar
+                && let Some(stop) = self.stop(ui, None)
+                && keyboard::take(ui, Key::F6)
+            {
+                keyboard::focus(ui, stop);
+            }
+            let mut strip = Strip::measure(ui, self.items, role, selected.as_ref(), presentation);
+            let space = match presentation {
+                Presentation::Overflow => {
+                    strip.arrange(f32::INFINITY);
+                    if strip.size.x <= ui.available_width() {
+                        return self.row(ui, strip, selected, &mut menu, presentation);
                     }
-                    Presentation::Titles(space) => Some(space),
-                    Presentation::Panels => None,
-                };
-                strip.responsive(ui, self.id, space, |ui, strip| {
-                    self.row(ui, strip, selected, &mut menu, presentation)
-                })
+                    if !strip.can_scroll_tabs(ui.available_width()) {
+                        return self.overflow(ui, selected, &strip.layout, &mut menu);
+                    }
+                    None
+                }
+                Presentation::Titles(space) => Some(space),
+                Presentation::Panels => None,
+            };
+            strip.responsive(ui, self.id, space, |ui, strip| {
+                self.row(ui, strip, selected, &mut menu, presentation)
             })
-            .inner;
+        });
+        if role == Role::TabList {
+            let visible = result.response.rect.intersect(ui.clip_rect());
+            ui.ctx().accesskit_node_builder(result.response.id, |node| {
+                if visible.is_positive() {
+                    node.set_bounds(crate::accesskit_bounds(visible));
+                }
+                if !result.response.enabled() {
+                    node.set_disabled();
+                }
+            });
+        }
         menu.store(ui, self.id);
-        result
+        result.inner
     }
 
     fn overflow(

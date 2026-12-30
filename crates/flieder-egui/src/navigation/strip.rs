@@ -1,5 +1,5 @@
-use egui::accesskit::Role;
-use egui::{ScrollArea, Ui, Vec2};
+use egui::accesskit::{Action, ActionData, Role, ScrollUnit};
+use egui::{Id, ScrollArea, Ui, Vec2};
 use flieder_design::ControlRole;
 
 use super::Item;
@@ -147,7 +147,7 @@ impl Strip {
     pub(super) fn responsive<R>(
         mut self,
         ui: &mut Ui,
-        id: egui::Id,
+        id: Id,
         space: Option<MenuSpace>,
         draw: impl FnOnce(&mut Ui, Self) -> R,
     ) -> R {
@@ -167,12 +167,64 @@ impl Strip {
         if self.size.x <= width {
             return draw(ui, self);
         }
-        ScrollArea::horizontal()
+        let tabs = self.role == Role::TabList;
+        let enabled = tabs && ui.is_enabled() && ui.memory(|m| m.allows_interaction(ui.layer_id()));
+        let area = ScrollArea::horizontal()
             .id_salt(id.with("titles"))
             .min_scrolled_width(0.0)
             .max_width(width)
             .animated(false)
-            .show(ui, |ui| draw(ui, self))
-            .inner
+            .show_viewport(ui, |ui, viewport| {
+                if enabled {
+                    assistive_scroll(ui, id, viewport.width(), self.layout.minimum.x);
+                }
+                (draw(ui, self), viewport.left())
+            });
+        let (result, rendered) = area.inner;
+        if tabs {
+            let limit = (area.content_size.x - area.inner_rect.width()).max(0.0);
+            // The final scroll state can already refer to the next frame.
+            let offset = rendered.clamp(0.0, limit);
+            ui.ctx().accesskit_node_builder(id, |node| {
+                node.set_clips_children();
+                node.set_scroll_x_min(0.0);
+                node.set_scroll_x_max(limit.into());
+                node.set_scroll_x(offset.into());
+                if enabled && limit > 0.0 {
+                    node.add_child_action(Action::ScrollIntoView);
+                    if offset > 0.0 {
+                        node.add_action(Action::ScrollLeft);
+                    }
+                    if offset < limit {
+                        node.add_action(Action::ScrollRight);
+                    }
+                }
+            });
+        }
+        result
+    }
+}
+
+fn assistive_scroll(ui: &Ui, id: Id, page: f32, item: f32) {
+    let mut delta = 0.0;
+    ui.input_mut(|input| {
+        input.consume_accesskit_action_requests(id, |request| {
+            let step = if matches!(request.data, Some(ActionData::ScrollUnit(ScrollUnit::Item))) {
+                item.min(page)
+            } else {
+                page
+            };
+            if request.action == Action::ScrollLeft {
+                delta += step;
+            } else if request.action == Action::ScrollRight {
+                delta -= step;
+            } else {
+                return false;
+            }
+            true
+        });
+    });
+    if delta != 0.0 {
+        ui.scroll_with_delta(egui::vec2(delta, 0.0));
     }
 }

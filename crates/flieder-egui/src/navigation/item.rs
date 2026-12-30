@@ -104,7 +104,7 @@ impl<'a, K: Copy> Item<'a, K> {
         self
     }
 
-    /// Creates a panel tab.
+    /// Creates a labelled workspace or panel tab without an icon.
     pub const fn tab(key: K, label: &'a str) -> Self {
         Self {
             kind: Kind::Tab,

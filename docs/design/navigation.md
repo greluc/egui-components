@@ -10,11 +10,23 @@ documents, permissions, command bindings, dock arrangement and persistence.
 ## Workspace and local tabs
 
 Use `Bar::tabs` for the workspace. Its active title uses the heading family
-at the control size and a three-point underline in `nav-marker`. The
-default workspace symbol is a split pane. With the optional `icons` feature,
-supply a distinct outline for each task with `Item::tab(key, title).icon(icon)`.
-The complete localised title stays visible next to it. Inactive titles use
-secondary text. Install the two text weights before measuring the bar.
+at the control size and a three-point underline in `nav-marker`. Inactive
+titles use secondary text. Install both text weights before measuring
+with `Bar::tabs_width`.
+
+`Item::tab(key, title)` centres the localised text across the full target.
+With the optional `icons` feature, use `Item::tab(key, title).icon(icon)`
+to add a [distinct outline for the task](../../icons/README.md#workspace-navigation).
+The text remains visible. Without artwork the title keeps the whole width,
+including when a texture cannot be rendered. Measure again after changing
+the labels, artwork, font or density.
+
+For a scrolling row, AccessKit exposes the clipped viewport on the
+`TabList` and the complete target on each `Tab`. Use the intersection of
+those rectangles to check visible pixels. Check the horizontal position
+and its limits on the group. Scrolling the group or revealing a tab
+preserves the selection. Arrow keys, Home and End move the selection
+and bring the focused title into view. See the [geometry tests](../../crates/flieder-egui/tests/tab_geometry.rs).
 
 Use `panel_tabs_with` for the row above a panel. A tinted selection
 and a three-point underline in `marker` identify the active view. Dock,
