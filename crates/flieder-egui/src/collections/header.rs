@@ -51,8 +51,16 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
             geometry::chevron(ui, symbol, direction);
         }
         response.widget_info(|| WidgetInfo::labeled(Role::ColumnHeader, ui.is_enabled(), label));
-        ui.ctx()
-            .accesskit_node_builder(id, |node| node.set_column_index(index));
+        ui.ctx().accesskit_node_builder(id, |node| {
+            node.set_column_index(index);
+            // An outer vertical scroller still needs the heading's full row position.
+            let clip = ui.clip_rect().x_range();
+            if clip.min <= clip.max {
+                let x = clip.clamp(rect.left())..=clip.clamp(rect.right());
+                let bounds = egui::Rect::from_x_y_ranges(x, rect.y_range());
+                node.set_bounds(crate::accesskit_bounds(bounds));
+            }
+        });
         layout.text(
             ui,
             &response,
@@ -70,9 +78,6 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
         }
         if state.header == Some(index) {
             view.active(ui, changes, &response);
-            if !ui.clip_rect().contains_rect(rect) {
-                response.scroll_to_me(None);
-            }
         }
     }
     layout.rule(ui, band);

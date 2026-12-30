@@ -107,9 +107,21 @@ projection, plus the total number of rows, on both the row and its cells.
 
 Left and Right stop at the column edges and preserve the range anchor.
 Vertical movement, Home, End and paging keep the column. Type-ahead
-searches that column. Up on the first row reaches its header. Only sortable
-headers request a sort. Reordering and filtering keep the preferred object
+searches that column. Reordering and filtering keep the preferred object
 by key. The column follows its index and clamps if columns disappear.
+
+Check [narrow panes](collections.md#tables-in-narrow-panes) with a table
+whose columns have no sort action. From the first cell press Up, then
+Right. The next heading gains focus and scrolls into view. Enter on that
+heading leaves the order unchanged and opens nothing. Press Down to
+return to the same column in the first row. Enter on the cell returns
+the row key in `outcome.opened`.
+
+The [viewport tests](../../crates/flieder-egui/tests/table_viewport.rs)
+check that the same cell keeps focus and Enter opens the same object
+when the pane narrows to 96 points and expands again. Call `host.run()`
+after each key press and resize in the test harness. Repaints must stop
+even when the focused heading reaches the scroll limit.
 
 For a [menu without pointer preselection](navigation.md#open-without-selecting-a-command),
 keep the placement supplied by the table. Use the same target handling as

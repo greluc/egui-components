@@ -67,6 +67,7 @@ pub(super) struct Changes<'frame, K> {
 
 impl<'a> Collection<'a> {
     /// Creates a virtual table with a fixed heading row.
+    /// Keep the same ID, state and columns across resizes to retain cell focus.
     pub const fn table(id: Id, label: &'a str, columns: &'a [Column<'a>]) -> Self {
         Self {
             kind: Kind::Table,
@@ -207,6 +208,13 @@ impl<'a> Collection<'a> {
             .accessibility_role(self.role(frame.state.selection))
             .sense(Sense::focusable_noninteractive())
             .layout(Layout::top_down(egui::Align::Min));
+        let available = ui.available_rect_before_wrap();
+        let visible = available.intersect(ui.clip_rect()).x_range();
+        let group = if self.kind == Kind::Table && visible.span() > 0.0 {
+            group.max_rect(Rect::from_x_y_ranges(visible, available.y_range()))
+        } else {
+            group
+        };
         let mut changes = Changes {
             external,
             requests: Vec::new(),
@@ -219,52 +227,33 @@ impl<'a> Collection<'a> {
         };
         let response = ui.scope_builder(group, |ui| {
             let layout = Geometry::new(ui, &self, frame.state.rows.depth);
-            frame.state.column = if self.cells {
-                frame.state.column.min(self.columns.len().saturating_sub(1))
-            } else {
-                0
-            };
-            if self.cells && frame.rows().len() == 0 && !self.columns.is_empty() {
-                frame.state.resume_cell |=
-                    frame.state.header.is_none() && frame.state.preferred.is_some();
-                frame.state.header = Some(frame.state.column);
-            } else if std::mem::take(&mut frame.state.resume_cell)
-                || frame
-                    .state
-                    .header
-                    .is_some_and(|index| !self.headings().any(|i| i == index))
-            {
-                frame.state.header = None;
-            }
-            if self.cells && ui.response().has_focus() {
-                frame.state.viewport.follow_resize(
-                    ui.available_width(),
-                    layout.height,
-                    layout.stride,
-                );
-            }
-            if ui.response().gained_focus() {
-                frame.state.viewport.reveal = true;
-            }
+            self.prepare_focus(ui, frame, &layout);
+            let previous_heading = frame.state.header;
             keyboard::handle(ui, &self, frame, &mut changes, &mut text);
-            let reveal = frame.state.viewport.reveal;
+            let reveal = frame.state.viewport.reveal || previous_heading != frame.state.header;
             ui.spacing_mut().item_spacing.y = 0.0;
-            ScrollArea::horizontal()
-                .auto_shrink([false, true])
-                .show(ui, |ui| {
-                    ui.set_min_width(layout.width + layout.bar);
-                    if self.kind == Kind::Table {
-                        header::draw(ui, &self, frame.state, &mut changes, &layout);
-                    }
-                    self.body(ui, frame, &mut changes, &layout, &mut text);
-                    if self.cells
-                        && reveal
-                        && let Some(rect) = changes.active
-                        && !ui.clip_rect().contains_rect(rect)
-                    {
-                        ui.scroll_to_rect(rect, None);
-                    }
-                });
+            let mut scroll = ScrollArea::horizontal();
+            if self.kind == Kind::Table {
+                ui.shrink_clip_rect(Rect::from_x_y_ranges(visible, ui.clip_rect().y_range()));
+                scroll = scroll.min_scrolled_width(0.0);
+            }
+            let area = scroll.auto_shrink([false, true]).show(ui, |ui| {
+                ui.set_min_width(layout.width + layout.bar);
+                if self.kind == Kind::Table {
+                    header::draw(ui, &self, frame.state, &mut changes, &layout);
+                }
+                self.body(ui, frame, &mut changes, &layout, &mut text);
+                if (self.cells || frame.state.header.is_some())
+                    && reveal
+                    && let Some(rect) = changes.active
+                    && !ui.clip_rect().contains_rect(rect)
+                {
+                    ui.scroll_to_rect(rect, None);
+                }
+            });
+            if self.kind == Kind::Table {
+                crate::group_bounds(ui, self.id, area.inner_rect);
+            }
             ui.ctx().accesskit_node_builder(self.id, |node| {
                 node.set_size_of_set(frame.rows().len());
                 if self.kind == Kind::Table {
@@ -294,6 +283,40 @@ impl<'a> Collection<'a> {
             sort: changes.sort,
             requests: changes.requests,
             menu: changes.menu,
+        }
+    }
+
+    fn prepare_focus<K: Copy + Eq + AsIdSalt>(
+        &self,
+        ui: &Ui,
+        frame: &mut IndexedFrame<'_, K>,
+        layout: &Geometry,
+    ) {
+        frame.state.column = if self.cells {
+            frame.state.column.min(self.columns.len().saturating_sub(1))
+        } else {
+            0
+        };
+        if self.cells && frame.rows().len() == 0 && !self.columns.is_empty() {
+            frame.state.resume_cell |=
+                frame.state.header.is_none() && frame.state.preferred.is_some();
+            frame.state.header = Some(frame.state.column);
+        } else if std::mem::take(&mut frame.state.resume_cell)
+            || frame
+                .state
+                .header
+                .is_some_and(|index| !self.headings().any(|i| i == index))
+        {
+            frame.state.header = None;
+        }
+        if (self.cells || frame.state.header.is_some()) && ui.response().has_focus() {
+            frame
+                .state
+                .viewport
+                .follow_resize(ui.available_width(), layout.height, layout.stride);
+        }
+        if ui.response().gained_focus() {
+            frame.state.viewport.reveal = true;
         }
     }
 

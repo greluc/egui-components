@@ -52,6 +52,22 @@ heading family at the row's normal size. A rule separates adjacent rows.
 A selected row has a subtle fill and its own four-point marker. Cell
 focus has its own outline. The same row treatment applies to lists and trees.
 
+### Tables in narrow panes
+
+Keep one `Collection::table(id, label, &columns).cell_navigation()` at
+every width, even when none of the columns support sorting. Reuse the
+same `egui::Id`, column order and persistent `State`. The table follows
+the row by object key and the column by index as the pane changes size.
+This also applies to `show_external` and to
+[indexed views](#borrow-a-projection-for-one-frame).
+
+The table measures the horizontal space visible inside its parent.
+AccessKit reports only the visible width of each column heading. A
+heading entirely outside the viewport has zero width at the nearer
+edge and keeps its ID, name and column index. Its vertical position and
+height stay intact so an outer scroll area can bring it into view.
+Moving focus or resizing the pane reveals the active heading or cell.
+
 ### Divide the width and describe selection
 
 Columns have equal width by default. Give a column a positive finite
@@ -180,13 +196,15 @@ expands or collapses a branch independently of selection.
 | --- | --- |
 | Tab | Enter or leave the composite control |
 | Up, Down, Home, End, Page Up, Page Down | Move by a row, to an end or by a page |
-| Type a prefix | Find a matching first-column label |
+| Type a prefix | Search the active column in cell navigation or the first column in row navigation |
 | Space or click | Select the active row |
 | Shift with movement or click | Extend a multiple selection |
 | Platform command modifier with Space or click | Toggle a member of a multiple selection |
-| Enter or double click | Return the object key in `opened` |
-| Up from the first row | Focus a sortable header if present |
-| Left and Right on headers, Enter or Space, Down | Choose a heading, request sorting, return to rows |
+| Enter or double click on a data row | Return the object key in `opened` |
+| Up from the first row | Focus the current column heading in cell navigation or the first sortable heading in row navigation, if present |
+| Left and Right on headings | Move between columns in cell navigation or between sortable headings in row navigation |
+| Enter or Space on a heading | Request sorting only if the column supports it |
+| Down from a heading | Return to the data row if present |
 | Right and Left in a tree | Expand or enter a branch, collapse it or return to its parent |
 
 Selectable tables expose an AccessKit grid with selected rows and cells.
