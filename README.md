@@ -9,8 +9,10 @@ Dark pairs lime actions with slate surfaces. Light uses violet on white.
 Controls start at [desktop size](docs/design/density.md). Only confirmed
 touch input enables the larger targets in the
 [desktop and web examples](docs/design/verification.md#shared-workspaces).
-See the [0.9.0 migration checks](docs/design/verification.md#flieder-ui-090)
-before replacing the 0.8.0 defaults.
+Flieder UI 0.10.0 adds Rust browser input, full-window docks,
+measured headers and [print geometry](tokens/document-layout.json).
+Check the [migration guide](docs/design/verification.md#flieder-ui-0100)
+before replacing the supplied palette or offline assets.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the
@@ -86,16 +88,21 @@ and the host's accessibility checks separate from adoption of these examples.
 | [flieder-i18n](crates/flieder-i18n/) | 1.99.0 | Thread-safe Fluent bundles, fallbacks, attributes and validated labels |
 | [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes, optional icons and Noto Sans |
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
+| [flieder-web](crates/flieder-web/) | 1.100.0 | Browser input in an existing Rust/WebAssembly module |
 
-Pin direct dependencies on the three Flieder crates to the same version.
-The adapter brings in the design core and, with `fluent`, the localisation
+For web applications, see [Rust host integration](crates/flieder-web/README.md)
+and [standalone pages](web/README.md#resolve-control-size). A Rust host
+uses its own entry point. The offline pages embed the browser binding.
+
+Pin the Flieder crates you use to the same version.
+The egui adapter brings in the design core and, with `fluent`, the localisation
 runtime. This example uses the host's Noto Sans faces. Add `noto-sans`
 if Flieder supplies them.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.9.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.10.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

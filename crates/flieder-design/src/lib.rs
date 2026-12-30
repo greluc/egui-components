@@ -6,6 +6,7 @@ mod contrast;
 mod control_colours;
 mod control_size;
 mod density_preference;
+pub mod document;
 mod extension_id;
 mod input;
 mod message;

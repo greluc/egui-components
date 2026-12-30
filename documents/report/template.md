@@ -7,7 +7,7 @@ State the decision you need, who can make it and when you need a reply. Include 
 Describe the scope and date of the evidence. Give the units and identify the source of the figures.
 
 | Finding | Amount | Implication |
-| --- | --- | --- |
+| --- | ---: | --- |
 | First finding | Value | Explain what this affects. |
 | Second finding | Value | State the remaining uncertainty. |
 | Third finding | Value | Name the next check. |

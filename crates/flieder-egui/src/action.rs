@@ -199,7 +199,10 @@ impl<'label> Action<'label> {
                             .fill(appearance::colour(pack.selection.fill));
                         (button, ink)
                     }
-                    (true, None) => (Button::new(self.label), visuals.selection.stroke.color),
+                    (true, None) => {
+                        let ink = visuals.selection.stroke.color;
+                        (Button::new(RichText::new(self.label).color(ink)), ink)
+                    }
                     (false, _) => (Button::new(self.label), normal),
                 };
                 let button = button
@@ -485,7 +488,18 @@ fn stroked_button(ui: &mut Ui, button: Button<'_>, stroke: Stroke) -> Response {
 }
 
 impl Widget for Action<'_> {
-    fn ui(self, ui: &mut Ui) -> Response {
+    fn ui(mut self, ui: &mut Ui) -> Response {
+        if let Some(view) = ViewTheme::current(ui.stack())
+            && view.forced_colours.is_some()
+        {
+            if matches!(self.kind, Kind::Primary(_)) {
+                self.kind = Kind::Primary(view.palette);
+            } else if matches!(self.kind, Kind::Destructive) {
+                self.kind = Kind::Standard;
+            } else if matches!(self.kind, Kind::QuietDestructive) {
+                self.kind = Kind::Flat;
+            }
+        }
         let layout = self.layout(ui);
         let width = layout.label_size(ui, self.label, f32::INFINITY).x;
         if ui.layout().is_horizontal() && ui.layout().main_wrap() {

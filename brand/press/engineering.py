@@ -3,6 +3,7 @@
 from xml.etree import ElementTree
 
 from .page import FIELD, HEIGHT, HIGHLIGHT, MARGIN, MEASURE, MODES, ROOT, STRONG, width
+from .tables import table
 
 EDITABLE = "{http://www.freecad.org/wiki/index.php?title=Svg_Namespace}editable"
 BLACK = MODES["light-contrast"]["text"]
@@ -45,15 +46,8 @@ def connections(page, y):
     page.field(MARGIN, y, MEASURE, 32, FIELD)
     page.label(MARGIN + 12, y + 21, title, 12, HIGHLIGHT, STRONG)
     mating_face(page, MARGIN + 12, y + 43, line)
-    start = MARGIN + 166
-    for row, values in enumerate((COLUMNS, *paths)):
-        baseline = y + 58 + 26 * row
-        x = start
-        for cell, measure in zip(values, (62, 70, 70, 110), strict=True):
-            if row:
-                page.label(x, baseline, cell, 12, line, limit=measure - 6)
-            else:
-                page.label(x, baseline, cell, 12, page.colours.heading, STRONG, measure - 6)
-            x += measure
-        page.rule(start, baseline + 7, MARGIN + MEASURE - 12, baseline + 7, line, 0.6)
-    return 150
+    offset = 166
+    top = 40
+    columns = (56, 68, 68)
+    last = MEASURE - offset - sum(columns)
+    return top + table(page, MARGIN + offset, y + top, (COLUMNS, *paths), (*columns, last))

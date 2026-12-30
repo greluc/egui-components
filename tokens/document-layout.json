@@ -1,0 +1,57 @@
+{
+  "unit": "pt",
+  "headings": {
+    "title": {
+      "before": 0,
+      "after": 14
+    },
+    "h1": {
+      "before": 24,
+      "after": 14
+    },
+    "h2": {
+      "before": 20,
+      "after": 12
+    },
+    "h3": {
+      "before": 16,
+      "after": 10
+    },
+    "h4": {
+      "before": 14,
+      "after": 10
+    },
+    "h5": {
+      "before": 14,
+      "after": 10
+    },
+    "h6": {
+      "before": 14,
+      "after": 10
+    }
+  },
+  "contentsTitle": "h1",
+  "sheetTitle": {
+    "sizePt": 20,
+    "lineHeightPt": 30,
+    "gapMm": 3,
+    "reservedMm": 14,
+    "weight": "semibold"
+  },
+  "table": {
+    "paddingX": 8,
+    "paddingY": 6,
+    "rule": 0.75,
+    "heading": "highlight",
+    "header": "field",
+    "divider": "divider",
+    "dark": {
+      "paper": "canvas",
+      "stripe": "panel"
+    },
+    "light": {
+      "paper": "panel",
+      "stripe": "canvas"
+    }
+  }
+}

@@ -24,7 +24,7 @@ Never expose a private-use glyph as the control name. Mirror back and
 forward in RTL. Keep literal directions on maps and equipment unchanged.
 
 With `flieder-egui/icons` use the [typed register](../crates/flieder-egui/src/icons.rs).
-Its 47 shared outlines match the originals in both 3.56.0 and 3.63.0.
+Its 54 roles use unmodified outlines from the same Tabler 3.63.0 package.
 `Icon::MoreActions.button(ui, id, label, IconSize::Medium)?` gives the
 ellipsis a localised name. Use `Icon::Submenu.paint` for decoration and
 `icons::LICENCE` for the notice. Keep emergency stop, power, railway
@@ -34,6 +34,25 @@ For additional artwork, load trusted bytes through [the icons feature](../docs/d
 For the web see the [two status glyphs](../web/index.html). Technical circuit
 symbols carry a defined engineering meaning. Keep those, registered safety
 signs and existing logos separate from the interface icon library.
+
+## Workspace navigation
+
+Pair each outline with a visible, localised label. The host chooses the
+label and keeps the tab identity independent of the icon and the wording.
+Keep these outlines upright in both reading directions.
+
+| Meaning | Rust role | Tabler outline |
+| --- | --- | --- |
+| Browse folders | `Icon::Browse` | `folder` |
+| Compare revisions | `Icon::Compare` | `file-diff` |
+| Query a database | `Icon::Query` | `database-search` |
+| Language and localisation | `Icon::Language` | `language` |
+| Tags | `Icon::Tags` | `tags` |
+| Search | `Icon::Search` | `search` |
+| Objects | `Icon::Object` | `cube` |
+| Audio | `Icon::Sound` | `volume` |
+| People | `Icon::Person` | `user` |
+| Application windows | `Icon::NewWindow` | `app-window` |
 
 ## Missing artwork
 

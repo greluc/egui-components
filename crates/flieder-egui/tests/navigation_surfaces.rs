@@ -54,6 +54,36 @@ fn the_menu_has_no_idle_button_frames_and_opens_with_its_own_cue() {
 }
 
 #[test]
+fn unillustrated_tabs_centre_the_title_without_reserving_an_icon_slot() {
+    for mode in Mode::ALL {
+        let host = Harness::builder()
+            .with_pixels_per_point(1.5)
+            .with_size([960.0, 160.0])
+            .build_ui(|ui| {
+                let _palette =
+                    appearance::brand(ui.style_mut(), mode, Density::Comfortable, Motion::Reduced);
+                let items = [
+                    Item::tab(1, "Inventar"),
+                    Item::tab(2, "Übersetzungen vergleichen").disabled(),
+                ];
+                let _event = Bar::new(Id::unique("titles"), "Bereiche", &items).tabs(ui, 1);
+            });
+        for label in ["Inventar", "Übersetzungen vergleichen"] {
+            let tab = host.get_by_role_and_label(egui::accesskit::Role::Tab, label);
+            let centre = tab.rect().center().x;
+            assert!(
+                host.output().shapes.iter().any(|clip| {
+                    matches!(&clip.shape, Shape::Text(text)
+                        if text.galley.text() == label
+                            && (text.pos.x + text.galley.rect.center().x - centre).abs() <= 1.0)
+                }),
+                "centre {label} on the entire target in {mode:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn the_complete_workspace_width_includes_symbols_and_gaps() {
     for density in [Density::Compact, Density::Comfortable, Density::Touch] {
         let host = Harness::builder()
@@ -62,11 +92,10 @@ fn the_complete_workspace_width_includes_symbols_and_gaps() {
                 |ui, width: &mut f32| {
                     let _palette =
                         appearance::brand(ui.style_mut(), Mode::Dark, density, Motion::Reduced);
-                    let items = [
-                        Item::tab(1, "Planning"),
-                        Item::tab(2, "Inventory"),
-                        Item::tab(3, "Operations"),
-                    ];
+                    let first = Item::tab(1, "Planning");
+                    #[cfg(feature = "icons")]
+                    let first = first.icon(flieder_egui::icons::Icon::Search);
+                    let items = [first, Item::tab(2, "Inventory"), Item::tab(3, "Operations")];
                     let bar = Bar::new(Id::unique("measured"), "Workspaces", &items);
                     *width = bar.tabs_width(ui, 2);
                     let _event = bar.tabs(ui, 2);

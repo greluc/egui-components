@@ -1,13 +1,13 @@
 # flieder-design
 
 Use the dependency-free default profile, colour and language contracts without an egui renderer.
-Flieder UI 0.9.0 uses the shared workspace palette and desktop control sizes
+Flieder UI 0.10.0 uses the shared workspace palette and desktop control sizes
 until touch is confirmed. Keep the saved theme and size preference separate
 from the current device report. Theme files retain support for schemas 1 and 2.
 
 ```toml
 [dependencies]
-flieder-design = { version = "=0.9.0", features = ["theme-file"] }
+flieder-design = { version = "=0.10.0", features = ["theme-file"] }
 ```
 
 Enable `theme-file` for [local TOML themes](examples/harbour.theme.toml).
@@ -40,6 +40,24 @@ assert_eq!(reopened.theme().accent(), Rgb::SKY);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-The [design system](https://github.com/greluc/flieder/blob/v0.9.0/docs/design/README.md) defines role semantics and host responsibilities.
-All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.9.0/docs/development.md).
+## Publication layout
+
+Use [`document::Heading` and `document::TABLE`](https://github.com/greluc/flieder/blob/v0.10.0/crates/flieder-design/src/document.rs) for print
+measurements in points, in portrait or landscape. Apply
+`Heading::Contents.spacing().at_page_start()` at the top of a contents page.
+Convert `TABLE.rule` (0.75 pt) once at output and keep at least 0.25 mm.
+
+For a calibrated drawing or a full-size template, use
+[`document::SHEET_TITLE`](https://github.com/greluc/flieder/blob/v0.10.0/crates/flieder-design/src/document/sheet_title.rs). The single semibold
+line and its gap occupy `SHEET_TITLE.height_mm()` within the fixed
+`reserved_mm`. Keep the drawing at its original scale. Use
+`Heading::Title.spacing()` for prose and lists.
+
+Use `Mode::document_heading()` on paper and `Rgb::LIME` on violet covers.
+Resolve the header, text, row backgrounds and divider with
+`Mode::document_table()`. Start `row(index)` at zero and continue counting
+data rows across page breaks. Skip repeated header rows.
+
+The [design system](https://github.com/greluc/flieder/blob/v0.10.0/docs/design/README.md) defines role semantics and host responsibilities.
+All Flieder UI crates follow the [same development checks](https://github.com/greluc/flieder/blob/v0.10.0/docs/development.md).
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.

@@ -1,9 +1,9 @@
 [workspace]
-members = ["crates/flieder-design", "crates/flieder-egui", "crates/flieder-egui-integrations", "crates/flieder-i18n"]
+members = ["crates/flieder-design", "crates/flieder-egui", "crates/flieder-egui-integrations", "crates/flieder-i18n", "crates/flieder-web"]
 resolver = "3"
 
 [workspace.package]
-version = "0.9.0"
+version = "0.10.0"
 edition = "2024"
 publish = ["crates-io"]
 repository = "https://github.com/greluc/flieder"
@@ -11,8 +11,15 @@ repository = "https://github.com/greluc/flieder"
 [workspace.dependencies]
 egui_dock = { version = "=0.23.0", default-features = false }
 egui_tiles = { version = "=0.19.0", default-features = false }
-flieder-design = { version = "=0.9.0", path = "crates/flieder-design" }
-flieder-i18n = { version = "=0.9.0", path = "crates/flieder-i18n" }
+flieder-design = { version = "=0.10.0", path = "crates/flieder-design" }
+flieder-i18n = { version = "=0.10.0", path = "crates/flieder-i18n" }
+
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
 
 [workspace.lints.rust]
 missing_docs = "deny"

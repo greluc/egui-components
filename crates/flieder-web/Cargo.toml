@@ -1,0 +1,32 @@
+[package]
+name = "flieder-web"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.100"
+publish.workspace = true
+license = "MIT OR Apache-2.0"
+repository.workspace = true
+description = "Flieder browser input binding for Rust and WebAssembly hosts"
+
+[package.metadata.docs.rs]
+default-target = "wasm32-unknown-unknown"
+targets = []
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+flieder-design.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+flieder-design.workspace = true
+wasm-bindgen = "=0.2.131"
+web-sys = { version = "=0.3.108", default-features = false, features = [
+    "Document", "Element", "Event", "EventTarget", "HtmlOptionElement",
+    "HtmlSelectElement", "MediaQueryList", "Navigator", "PointerEvent",
+    "Window", "console",
+] }
+
+[[example]]
+name = "flieder_input"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

@@ -1,10 +1,11 @@
 use std::fmt;
 
 use egui::accesskit::Role;
-use egui::{Id, Layout, Order, Painter, Rect, Response, Sense, Ui, UiBuilder, Vec2, WidgetInfo};
+use egui::{Id, Layout, Painter, Rect, Response, Sense, Ui, UiBuilder, Vec2, WidgetInfo};
 use flieder_design::{ControlRole, metrics};
 
-use crate::{ControlLayout, ViewTheme, responsive};
+use crate::responsive::Workspace;
+use crate::{ControlLayout, Density, ViewTheme, responsive};
 
 /// A protected surface cannot provide a complete, visible target.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -135,10 +136,45 @@ pub fn show<R>(
     controls: impl FnOnce(&mut Strip<'_>) -> Result<R, Error>,
     work: impl FnOnce(&mut Ui),
 ) -> Result<R, Error> {
+    reserve(ui, id, height, layout, Workspace::Protected, controls, work)
+}
+
+/// Reserves protected targets of at least 48 points above a host-managed dock.
+///
+/// # Errors
+/// Rejects unavailable, invalid or clipped targets and forwards errors from the strip.
+pub fn show_docked<R>(
+    ui: &mut Ui,
+    id: Id,
+    height: f32,
+    layout: Layout,
+    controls: impl FnOnce(&mut Strip<'_>) -> Result<R, Error>,
+    work: impl FnOnce(&mut Ui),
+) -> Result<R, Error> {
+    reserve(ui, id, height, layout, Workspace::Docked, controls, work)
+}
+
+pub(super) fn action_layout(ui: &Ui, workspace: Workspace) -> ControlLayout {
+    let mut layout = ControlLayout::new(ui, ControlRole::Action);
+    if workspace == Workspace::Docked {
+        layout.minimum = layout.minimum.max(Vec2::splat(Density::Touch.target()));
+    }
+    layout
+}
+
+pub(super) fn reserve<R>(
+    ui: &mut Ui,
+    id: Id,
+    height: f32,
+    layout: Layout,
+    workspace: Workspace,
+    controls: impl FnOnce(&mut Strip<'_>) -> Result<R, Error>,
+    work: impl FnOnce(&mut Ui),
+) -> Result<R, Error> {
     if !ui.is_enabled() || !ui.is_visible() {
         return Err(Error::Unavailable);
     }
-    let minimum = ControlLayout::new(ui, ControlRole::Action).minimum;
+    let minimum = action_layout(ui, workspace).minimum;
     if !height.is_finite() || height < minimum.y {
         return Err(Error::InvalidSize);
     }
@@ -159,7 +195,7 @@ pub fn show<R>(
         id,
         strip.height(),
         &[],
-        Order::TOP,
+        workspace,
         |ui| {
             if !ui.is_enabled() || !ui.is_visible() {
                 return Err(Error::Unavailable);

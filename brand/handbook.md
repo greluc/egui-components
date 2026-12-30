@@ -137,7 +137,7 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #502983 on #F4F6F7, dark #CEB7FF on #10181E. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
+> Links on each canvas. Light #6720B0 on #F4F6F7, dark #BD75FF on #10181E. High contrast light #6720B0 on #FFFFFF, dark #C383FF on #000000.
 
 #### Test the rendered pair
 
@@ -403,9 +403,29 @@ Use A4 portrait for letters and most reports. Choose A4 landscape for wide table
 
 #### Keep long documents usable
 
-Use heading styles in order, repeat table headers and link a contents page to the sections. Give each chart a caption and source. Keep a heading with its first paragraph. Include a short title, revision and page number in running matter. Offer an adaptable alternative to the fixed PDF.
+Use H1 to H6 in order. Set all headings, including Contents, in #BD75FF on dark paper or #6720B0 on light paper. Use lime #B2EC5E for titles on violet covers. Underline links in blue.
+
+Link the contents to each section. Keep headings with their first paragraph and repeat table headers. Caption charts and cite sources. Include the short title, revision and page number. Offer a reflowable alternative to the PDF.
 
 [Accessible documents](https://www.gov.uk/guidance/publishing-accessible-documents)
+
+### Spacing and tables
+
+Keep a heading with the first lines that follow it. Leave the same clear gap before prose, a list, code or a table.
+
+#### Set the spacing
+
+Allow 24 pt before and 14 pt after H1 and Contents, 20 and 12 pt for H2, 16 and 10 pt for H3, and 14 and 10 pt for H4 to H6. At the top of a page omit the space above. Leave 14 pt below a document title.
+
+#### Compare short values
+
+> Review status. Eight pages are approved, three need changes and one awaits review. Numbers share a right edge.
+
+Repeat the header with at least one row. Allow 8 pt at each side and 6 pt above and below the text. Alternate quiet fills. Separate rows with a 0.75 pt rule. Keep at least 0.25 mm after conversion. Leave the outside edges open.
+
+#### Give long entries the full width
+
+Group the identifier and short fields on one line. Keep them with the first line of the description below. Let the description use the full measure and continue across pages.
 
 ### Correspondence
 
@@ -543,21 +563,21 @@ Choose portrait or landscape in documents/technical or documents/guide. Use land
 
 ### Drawings and connections
 
-Choose A4 portrait, A4 landscape or A3 landscape in drawings/. These training sheets give no manufacturing or wiring instructions.
+Use A4 or A3. The examples in drawings/ are for training only.
 
 > DEMO-E02, revision A, training only. View J1 from the mating side with the key up. Pins 1 to 3 run left to right. A runs from J1.1 to J2.1 via open contact S1. B links J1.2 to J2.2 directly. C links J1.3 to J2.3 directly.
 
 #### Mechanical drawings
 
-State view, units and scale. Use light lines in dark PDF previews. Keep CAD geometry and paper proofs black on white. Preserve coordinates when translating into a right-to-left language.
+State view, units and scale. Keep CAD lines black on white and coordinates fixed. Above a calibrated drawing or 1:1 template, reserve 14 mm for one 20 pt SemiBold title on a 30 pt line and a 3 mm gap. Keep the legend with the figure.
 
 #### Circuit diagrams and connection schedules
 
-Mark diagrams NTS for ‘not to scale’. Use approved engineering symbols. Match terminal identifiers and paths across diagram, schedule and text. Check the viewing side and key position against the manufacturer’s drawing.
+Mark unscaled diagrams NTS. Use approved symbols. Match terminal IDs and paths throughout. Check the view and key against the manufacturer’s drawing.
 
 #### Record each revision
 
-Link each sheet and revision to its reference. Record changes, reviews, approvals and dates. Proof at actual size. Include a text equivalent.
+Link sheets and revisions. Date changes, reviews and approvals. Proof at actual size. Supply equivalent text.
 
 [ISO 5457](https://www.iso.org/standard/29017.html)
 [ISO 7200](https://www.iso.org/standard/35446.html)

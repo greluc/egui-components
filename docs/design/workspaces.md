@@ -30,7 +30,7 @@ header when the measured content fits. Keep the product's own mark in
 the host. A compact header can move navigation to its own row. Never
 take space from protected targets to fit another workspace.
 
-Centre `workspace::body` within 1,800 points. Pass localised category and
+For a fixed page, centre `workspace::body` within 1,800 points. Pass localised category and
 title strings to `workspace::headline`. Give the right group its measured
 width so commands move below the title in narrow windows. The title and
 detail heading start at 36 and 30 points and respect the user's text scale.
@@ -45,6 +45,154 @@ Keep secondary actions, including a favourite toggle, separately named
 and independently operable. When a selection opens narrow details, call
 `Details::select(Pane::Inspector)` after drawing the list. Return to the
 same item. Show the empty state when filtering removes every match.
+
+## Budget space for a list
+
+Before `body`, call `workspace::measure_headline(ui, category, title, &actions)`
+using the current style and the actual translated `Action` values. Subtract
+`height` once from the remaining height. It includes the body inset, title,
+wrapped actions and the gap to the first content row. Reserve any warning
+or preview separately. Pass `reserved` to `headline` and add the same actions
+in the same order. Recompute on font, language, width or density changes.
+Arbitrary host widgets still need their own measurement.
+
+Keep one `Details` instance per list. Pass the translations for
+`Message::ShowDetails` and `Message::BackToList` to `Details::show`.
+Use `set_inspector_enabled(false)` when the selection is empty. This
+disables the narrow route. A wide inspector can still explain the empty
+state. Use stable IDs for the row, the inner list and any enclosing scroll
+area. Opening narrow details reveals the return command. Enter returns
+focus to the opening row when present and restores the list position.
+If the opener has gone, retain a reachable route back to the list.
+
+## Give a dock the full window
+
+In each main or detached viewport, reserve protected controls and any
+ordinary header first. Use `workspace::dock_area` directly in the remaining
+space. It clips its contents, exposes a named AccessKit group and uses all
+available width and height, including space beyond 1,800 points. Keep
+scrolling inside individual panes. Treat the inspector as another movable
+pane. The page gutter, fixed inspector column and outer scroll view do not
+apply to a dock.
+
+With the `tiles` feature, keep one `egui_tiles` 0.19 tree per window.
+This example delegates divider dragging to the tree. Use `tiles::hosted`
+when the host supplies separators, for example `responsive::Split` with
+keyboard control. Do not install two draggable separators in one gap.
+
+```rust
+use egui::{Id, Ui, WidgetText};
+use egui_tiles::{TileId, Tree, UiResponse};
+use flieder_egui::tiles::{self, PanelLayout};
+use flieder_egui::workspace;
+
+fn dock<P>(
+    ui: &mut Ui,
+    tree: &mut Tree<P>,
+    name: &str,
+    layout: PanelLayout,
+    title: impl FnMut(&P) -> WidgetText,
+    render: impl FnMut(&mut Ui, TileId, &mut P) -> UiResponse,
+) {
+    let area: Id = tree.id().with("dock");
+    let mut behaviour = tiles::resizable(layout, title, render);
+    workspace::dock_area(ui, area, name, |ui| tree.ui(&mut behaviour, ui));
+}
+```
+
+Give each tree a window-specific ID. In the render callback, draw one
+`Bar::panel_tabs_with` and a named `navigation::tab_panel`. Measure the
+menu with the current font and density. Lay out the content after the
+[whole panel header](navigation.md#space-for-the-panel-menu) so a second
+row in Touch leaves the first control reachable. For a
+[table in a narrow pane](collections.md#tables-in-narrow-panes), retain
+the same table ID, columns and state as the divider moves.
+
+Answer `Event::Drag` with `UiResponse::DragStarted` for the dragged pane.
+Keep drop previews local. Use `Stroke::NONE` on an external drag.
+Offer keyboard and menu commands for resizing, moving, detaching and
+reattaching. The host owns window creation, target choice, F6 routing,
+object keys, selection, drafts and layout persistence. Move the same
+pane model, activate it in the destination and request focus after
+creating its controls. Tree-local tile IDs can change during transfer.
+See the [two-window exercise](../../crates/flieder-egui/tests/dock_windows.rs)
+and [separator exercise](../../crates/flieder-egui/tests/tiles.rs).
+
+## Fit a short pane
+
+Use `workspace::panel_viewport` inside the render callback for one tile
+when its controls can exceed the available height. Keep the whole tree
+in `workspace::dock_area` and protected controls outside that area.
+Give each pane a stable ID within its window and a localised name.
+Put the [panel tabs and menu](navigation.md#space-for-the-panel-menu)
+and the selected tab panel in the same closure. Let content flow from
+the measured header. Keep the same IDs when a divider moves.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{self, Bar, Event, Item};
+use flieder_egui::{Action, workspace};
+
+fn pane(ui: &mut Ui, id: Id, titles: &[Item<'_, u8>], active: u8,
+        content: impl FnOnce(&mut Ui)) -> (Option<Event<u8>>, bool) {
+    workspace::panel_viewport(ui, id, "Inspector", |ui| {
+        let menu = Action::flat(id.with("menu"), "…").accessible_name("Panel actions");
+        let (event, opened) = Bar::new(id.with("tabs"), "Views", titles)
+            .panel_tabs_with(ui, active, menu.width(ui), |ui| ui.add(menu).clicked());
+        navigation::tab_panel(ui, id.with(("panel", active)), "Properties", content);
+        (event, opened)
+    })
+}
+```
+
+With a 48-point touch menu, a pane 96 points wide needs 108 points of
+height for both header rows and 168 to include the first 48-point field.
+In a 96-point square, Tab and Shift+Tab bring the active tab, menu and
+first control fully into view in either direction. A change of focus or
+layout can reveal the target again. Manual scrolling keeps its position
+while focus and layout stay unchanged. Sibling panes scroll independently.
+The named group reports the intersection of the tile with its parent clip.
+Keep an independently virtualised view such as a table at a bounded height.
+
+The [short pane tests](../../crates/flieder-egui/tests/panel_viewport.rs)
+use widths of 95, 96, 107 and 108 points at 150% and 200% in all four modes.
+
+## Combine a mark, navigation and commands
+
+Use `workspace::NavigationHeader` for ordinary workspace navigation.
+Supply the product name as text. The optional host texture is decorative.
+Give its displayed size in logical points and keep the texture alive in
+the host. Omit `mark` for a text identity. Use an empty status when there
+is no current message.
+
+```rust
+use egui::load::SizedTexture;
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item};
+use flieder_egui::workspace::NavigationHeader;
+use flieder_egui::Action;
+
+fn header(ui: &mut Ui, current: &mut u8, mark: SizedTexture) -> bool {
+    let items = [Item::tab(1, "Files"), Item::tab(2, "Revisions")];
+    let tabs = Bar::new(Id::unique("views"), "Views", &items);
+    let save = Action::new(Id::unique("save"), "Save");
+    let (event, button) = NavigationHeader::new("Studio", "Local")
+        .mark(mark)
+        .show(ui, tabs, *current, save.width(ui), |ui| ui.add(save));
+    if let Some(Event::Select(next)) = event {
+        *current = next;
+    }
+    button.clicked()
+}
+```
+
+Pass the complete command width including internal gaps. The header measures
+the [tab row](navigation.md#workspace-and-local-tabs) and moves it below the
+other content if the combined row would overflow. An oversized mark yields
+to the name. The host retains all labels, textures and command handling.
+Use `workspace::header` for the project and context without a navigation
+row. Reserve [protected actions](protected-surface.md) first. Leave them
+outside this header and its command callback.
 
 ## Start with a preset
 

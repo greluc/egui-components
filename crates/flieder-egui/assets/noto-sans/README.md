@@ -2,7 +2,6 @@
 
 The optional `noto-sans` feature embeds the unmodified Regular and SemiBold
 TrueType faces from [Noto Sans 2.015](https://github.com/notofonts/latin-greek-cyrillic/releases/tag/NotoSans-v2.015).
-These are the files used by [Spurwerk's theme implementation](https://github.com/Spurwerk-HQ/Spurwerk/tree/76d7ee0c846f3b031c46842e170895b43bdc1b98017865153421b5810939a0fa/crates/theme/fonts).
 The owner of the font software is credited in [OFL.txt](OFL.txt).
 Distribute the copyright and licence with the faces.
 

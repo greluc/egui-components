@@ -10,12 +10,13 @@ from pypdf import PdfReader
 
 from model import FAMILIES, LANDSCAPE, MODES, PORTRAIT, ROOT, Paragraph, colours, read
 from pack import write
-from proof import page_size, painted_type, reading_order
+from proof import page_size, painted_type, reading_order, table_rules
+import table_checks
 import word
 import writer
 
 
-def check_word(package, template, title, page):
+def check_word(package, template, source, page, palette):
     """Check template type, native document structure and the running field."""
     kind = b"template" if template else b"document"
     types = package.read("[Content_Types].xml")
@@ -23,10 +24,23 @@ def check_word(package, template, title, page):
     part = xml.fromstring(package.read("word/document.xml"))
     ns = word.SPACES
     body = part.find("w:body", ns)
-    assert body.find("w:p[2]/w:r/w:t", ns).text == title
+    assert body.find("w:p[2]/w:r/w:t", ns).text == source.title
     assert body.find("w:tbl/w:tr/w:trPr/w:tblHeader", ns) is not None
     styles = xml.fromstring(package.read("word/styles.xml"))
-    assert len(styles.findall(".//w:outlineLvl", ns)) == 2
+    table_checks.check_word(part, styles, source, palette)
+    assert styles.xpath("//w:outlineLvl/@w:val", namespaces=ns) == [str(i) for i in range(6)]
+    for name in ("Title", "TOCHeading", *(f"Heading{i}" for i in range(1, 7))):
+        entry = styles.find(f"w:style[@w:styleId='{name}']", ns)
+        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["document-heading"][1:]], name
+        spec = page.styles[name]
+        assert entry.find("w:pPr/w:keepNext", ns) is not None, name
+        spacing = entry.find("w:pPr/w:spacing", ns)
+        for edge, points in (("before", spec.before), ("after", spec.after)):
+            assert int(spacing.get(f"{{{word.WORD}}}{edge}")) == 20 * points, name
+    for name in ("Hyperlink", "FollowedHyperlink"):
+        entry = styles.find(f"w:style[@w:styleId='{name}']", ns)
+        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["document-link"][1:]], name
+        assert entry.xpath("w:rPr/w:u/@w:val", namespaces=ns) == ["single"], name
     measure = word.twips(page.text_mm)
     width = f"{{{word.WORD}}}w"
     section = body.find("w:sectPr", ns)
@@ -47,7 +61,7 @@ def check_word(package, template, title, page):
     assert footer.find(".//w:fldSimple", ns).get(f"{{{word.WORD}}}instr") == "PAGE"
 
 
-def check_writer(package, template, title, page):
+def check_writer(package, template, source, page, palette):
     """Check ODF MIME ordering, headings, table header group and page number."""
     first = package.infolist()[0]
     assert first.filename == "mimetype" and first.compress_type == ZIP_STORED
@@ -55,11 +69,28 @@ def check_writer(package, template, title, page):
     assert package.read(first) == (mime + b"-template" if template else mime)
     part = xml.fromstring(package.read("content.xml"))
     ns = writer.SPACES
-    assert part.find(".//office:text/text:p[2]", ns).text == title
+    assert part.find(".//office:text/text:p[2]", ns).text == source.title
     assert part.find(".//text:h", ns) is not None
     assert part.find(".//table:table-header-rows", ns) is not None
     styles = xml.fromstring(package.read("styles.xml"))
+    table_checks.check_writer(part, styles, source, palette)
     assert styles.find(".//style:footer/text:p/text:page-number", ns) is not None
+    assert styles.xpath("//style:style/@style:default-outline-level", namespaces=ns) == [
+        str(i) for i in range(1, 7)]
+    for name in ("Title", "Contents Heading", *(f"Heading {i}" for i in range(1, 7))):
+        entry = styles.find(f".//style:style[@style:display-name='{name}']", ns)
+        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [
+            palette["document-heading"]], name
+        spec = page.styles[entry.get(f"{{{ns['style']}}}name")]
+        props = entry.find("style:paragraph-properties", ns)
+        assert props.get(f"{{{ns['fo']}}}keep-with-next") == "always", name
+        for edge, points in (("top", spec.before), ("bottom", spec.after)):
+            assert props.get(f"{{{ns['fo']}}}margin-{edge}") == f"{points}pt", name
+    for name in ("Internet link", "Visited Internet Link"):
+        entry = styles.find(f".//style:style[@style:display-name='{name}']", ns)
+        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [palette["document-link"]], name
+        assert entry.xpath("style:text-properties/@style:text-underline-style", namespaces=ns) == [
+            "solid"], name
     layout = styles.find(".//style:page-layout-properties", ns)
     assert layout.get(f"{{{ns['style']}}}print-orientation") == page.orientation
     assert layout.get(f"{{{ns['fo']}}}page-width") == f"{page.width_mm}mm"
@@ -91,11 +122,12 @@ def check_office(path, source, palette, template, page):
                 xml.fromstring(package.read(part))
         if is_word:
             scheme = xml.fromstring(package.read("word/theme/theme1.xml"))
-            for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent")):
+            for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent"),
+                              ("hlink", "document-link"), ("folHlink", "document-link")):
                 colour = scheme.find(f".//{{*}}{key}/{{*}}srgbClr")
                 assert colour.get("val") == palette[role][1:], (path, key)
         verify = check_word if is_word else check_writer
-        verify(package, template, source.title, page)
+        verify(package, template, source, page, palette)
 
 
 def semantic_roles(item):
@@ -115,17 +147,24 @@ def check_pdf(path, source, palette, landscape):
     pdf = PdfReader(path, strict=True)
     root = pdf.root_object
     assert root["/Lang"] == "en-GB" and root["/MarkInfo"]["/Marked"], path
-    assert pdf.metadata.title == source.title and len(pdf.pages) == 1, path
+    sheets = source.sheets(landscape)
+    assert pdf.metadata.title == source.title and len(pdf.pages) == len(sheets), path
     roles = list(semantic_roles(root["/StructTreeRoot"]))
     assert roles.count("/TH") == 3 and "/H2" in roles, path
     steps = sum(isinstance(b, Paragraph) and b.role == "Step" for b in source.blocks)
     assert roles.count("/LI") == steps, path
     headings = [p.text for p in source.blocks if isinstance(p, Paragraph) and p.role == "Heading1"]
     assert headings == [e.title for e in pdf.outline if not isinstance(e, list)], path
-    page = pdf.pages[0]
-    page_size(page, landscape, path)
-    reading_order(page, source, path)
-    painted_type(page, palette, path)
+    for number, (page, blocks) in enumerate(zip(pdf.pages, sheets, strict=True), start=1):
+        page_size(page, landscape, path)
+        reading_order(page, source, blocks, number, path)
+        painted_type(page, palette, path)
+        table_rules(page, blocks, palette, path)
+        check_fonts(page, path)
+
+
+def check_fonts(page, path):
+    """Check that the two embedded faces provide Unicode text on each sheet."""
     faces = [f.get_object() for f in page["/Resources"]["/Font"].values()]
     assert {str(f["/BaseFont"]).split("+")[-1] for f in faces} == {
         "NotoSans-Regular", "NotoSans-SemiBold"
@@ -138,10 +177,12 @@ def check(folder):
     """Check all families, modes, templates and worked examples."""
     if not __debug__:
         raise RuntimeError("Run verification with Python assertions enabled")
+    table_checks.check_mixed_columns()
     count = 0
     for family in FAMILIES:
         for mode in MODES:
             palette = colours(mode)
+            assert len({palette["document-heading"], palette["text"], palette["document-link"]}) == 3, mode
             for template in (True, False):
                 source = read(family, template)
                 kind = "flieder" if template else "example"

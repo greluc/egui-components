@@ -1,7 +1,10 @@
 //! Host-reported preferences that apply independently of the chosen palette.
 
+mod colours;
+
+pub use colours::{ColourPair, ForcedColours};
 use egui::{Context, Style, ViewportId};
-use flieder_design::SystemMode;
+use flieder_design::{Mode, SystemMode};
 
 use crate::{Motion, ViewTheme};
 
@@ -16,6 +19,7 @@ pub struct Settings {
     /// Minimum caret width in logical points, if reported.
     pub cursor_width: Option<u16>,
     text_scale: f32,
+    forced: Option<(Mode, ForcedColours)>,
 }
 
 impl Default for Settings {
@@ -25,6 +29,7 @@ impl Default for Settings {
             motion: Motion::Standard,
             cursor_width: None,
             text_scale: 1.0,
+            forced: None,
         }
     }
 }
@@ -54,6 +59,22 @@ impl Settings {
         self
     }
 
+    /// Supplies complete platform pairs while the system forces its own colours.
+    #[must_use]
+    pub fn with_forced_colours(mut self, colours: ForcedColours) -> Self {
+        self.forced = Some((colours.mode(), colours));
+        self
+    }
+
+    /// Returns the active system pairs, if supplied.
+    #[must_use]
+    pub const fn forced_colours(self) -> Option<ForcedColours> {
+        match self.forced {
+            Some((_, colours)) => Some(colours),
+            None => None,
+        }
+    }
+
     /// Supplies the current platform motion preference.
     #[must_use]
     pub const fn with_motion(mut self, motion: Motion) -> Self {
@@ -71,13 +92,16 @@ impl Settings {
         }
     }
 
-    /// Honours a reduction requested by either the view or the platform.
+    /// Applies forced colours and motion to a copy of the saved view.
     #[must_use]
     pub const fn resolve(self, mut theme: ViewTheme) -> ViewTheme {
         if matches!(self.motion, Motion::Reduced) {
             theme.motion = Motion::Reduced;
         }
-        theme
+        match self.forced {
+            Some((mode, colours)) => colours.resolve(theme, mode),
+            None => theme,
+        }
     }
 
     /// Builds a style on a settings change from the original, unscaled host baseline.

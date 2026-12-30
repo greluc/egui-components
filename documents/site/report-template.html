@@ -6,7 +6,9 @@
     <title>Report title · greluc</title>
     <link rel="stylesheet" href="../../web/tokens.css"/>
     <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="layout.css"/>
     <link rel="stylesheet" href="publication.css"/>
+    <link rel="stylesheet" href="article.css"/>
     <script defer="defer" src="../../web/input.js"> </script>
     <script defer="defer" src="publication.js"> </script>
   </head>
@@ -30,7 +32,7 @@
     </header>
     <div class="wrap page">
       <nav aria-label="On this page">
-        <strong>On this page</strong>
+        <strong class="contents-title">On this page</strong>
         <ul>
           <li>
             <a href="#report-template-1">Findings</a>
@@ -53,28 +55,28 @@
         <section>
           <h2 id="report-template-1" tabindex="-1">Findings</h2>
           <p>Describe the scope and date of the evidence. Give the units and identify the source of the figures.</p>
-          <table aria-labelledby="report-template-1">
+          <table class="article-table" aria-labelledby="report-template-1">
             <thead>
               <tr>
                 <th scope="col">Finding</th>
-                <th scope="col">Amount</th>
+                <th scope="col" class="numeric">Amount</th>
                 <th scope="col">Implication</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">First finding</th>
-                <td>Value</td>
+                <td class="numeric">Value</td>
                 <td>Explain what this affects.</td>
               </tr>
               <tr>
                 <th scope="row">Second finding</th>
-                <td>Value</td>
+                <td class="numeric">Value</td>
                 <td>State the remaining uncertainty.</td>
               </tr>
               <tr>
                 <th scope="row">Third finding</th>
-                <td>Value</td>
+                <td class="numeric">Value</td>
                 <td>Name the next check.</td>
               </tr>
             </tbody>

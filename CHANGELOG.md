@@ -4,6 +4,92 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.10.0
+
+### Added
+
+- Add [flieder-web](crates/flieder-web/README.md) for existing Rust web
+  applications. Pin direct Flieder dependencies to `=0.10.0`. Keep one
+  input binding per mounted root and follow the [migration checks](docs/design/verification.md#flieder-ui-0100).
+- Present solid or multi-colour samples as named, passive images with
+  `status::swatch`. Disabled rows retain the original data colours.
+- Use `workspace::dock_area` for full-window panel trees. With `tiles`,
+  `tiles::resizable` lets the tree handle divider dragging.
+- Reserve a protected dock strip with `protected_surface::show_docked`
+  or `docked_pair`. Targets keep at least 48 points in both directions.
+- Use `Mode::document_heading` or the portable `document-heading` token
+  for document titles, contents headings and levels one to six. Office,
+  PDF and web editions share violet headings on paper and lime titles
+  on violet covers. Use `Mode::document_link` or `document-link` for
+  underlined blue links.
+- Measure a page heading and its actions with `workspace::measure_headline`.
+- Disable the narrow inspector with `Details::set_inspector_enabled(false)`.
+  Use `Message::ShowDetails` and `Message::BackToList` for the route.
+- Use `workspace::panel_viewport` around a single pane's tabs, menu and
+  content. The pane scrolls to the focused control when the pane is too
+  short for all three controls. Other panes keep their scroll positions.
+- Read print spacing and table metrics from `flieder_design::document`
+  and resolve table colours with `Mode::document_table()`. The 0.75 pt
+  row divider meets the 0.25 mm minimum in both orientations.
+- Use `flieder_design::document::SHEET_TITLE` for one-line titles above
+  calibrated drawings. Check scale with the [A4 proofs](drawings/README.md#calibrated-sheets)
+  in both orientations and all four modes.
+- Pass system window, button and selection pairs and a separate link
+  colour to `system::Settings::with_forced_colours`. Keep the original
+  profile for returning to personal colours.
+- Pair labelled tabs with the new Tabler roles `Browse`, `Compare`, `Query`,
+  `Language`, `Tags`, `Object` and `Person` through the `icons` feature.
+- Use `workspace::NavigationHeader` for an optional host mark, name,
+  status and ordinary commands. The measured tabs move to their own
+  row when space runs out.
+- Scrolling tab lists expose their viewport, horizontal range and
+  available scroll actions to assistive technology.
+
+### Changed
+
+- Touch panel tabs keep 12 points clear of the menu, including when a
+  parent clips the panel. Pass the measured menu width to
+  `Bar::panel_tabs_with` and allow a second row below 108 points for a
+  48-point menu. Desktop spacing stays the same.
+- Panel tabs, the command gap and the menu share one surface and divider.
+- Use the shared [print measurements](tokens/document-layout.json) for
+  headings and tables. Landscape examples continue on a second page.
+  Mark numeric fields with `---:` in the Markdown table separator.
+- Refresh the built-in violet accent across modes. Update bundled copies
+  of the standard palette together with the dark selection surface.
+  Preserve personal themes and system colour pairs.
+- Web pages detect touch through Rust and WebAssembly. Replace the standalone
+  `web/input.js` and refresh offline exports. Existing Rust web applications
+  can attach the `flieder-web` adapter to their own module.
+  When detection is unavailable, controls keep desktop sizes.
+- Workspace tabs without artwork centre their titles and reserve no
+  symbol space. Recheck narrow layouts with `Bar::tabs_width` and the
+  actual translated titles.
+
+### Fixed
+
+- Keep alternating rows on white paper when print and screen colours
+  differ. The publication stylesheet respects the A4 orientation selected
+  with native radio buttons.
+- Use `publication.css` for document headings and tables in existing pages.
+  It keeps the title gap without a cover and leaves column sizes to the
+  host. Include `article.css` for the [full template](documents/site/README.md#reuse-headings-and-tables).
+- Panel tabs keep a reachable menu at narrow widths. Tab panels expose
+  their visible bounds and disabled state to assistive technology.
+- Returning from narrow details restores the opening row and scroll
+  position when the item remains available.
+- Active toggles keep their paired text colour when a host supplies a
+  general text override.
+- A focused segment flush with a fractional scroll boundary no longer
+  requests a new frame when its physical pixels are already visible.
+- A focused tab no longer pulls a vertically scrolling workspace away
+  from its results. Keyboard navigation and layout changes reveal the
+  focused tab even when the titles also scroll horizontally.
+- Narrow tables keep headings within the visible width and reveal the
+  focused column on keyboard navigation and resize. Keep the same table
+  ID, column order and state with `cell_navigation()` at every width to
+  preserve the active cell and the row that Enter opens.
+
 ## 0.9.0
 
 ### Added

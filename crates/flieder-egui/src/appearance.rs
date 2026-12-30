@@ -22,6 +22,10 @@ struct TextField;
 impl StyleProvider<TextEditStyle> for TextField {
     fn style(&mut self, args: &StyleArgs<'_>) -> TextEditStyle {
         let mut field: TextEditStyle = DefaultStyle.style(args);
+        if let Some(colours) = crate::ViewTheme::current(args.stack).and_then(|v| v.forced_colours)
+        {
+            field.atom_layout.text_style.color = colour(colours.window.ink);
+        }
         // egui otherwise reuses the selected glyph colour for the focused frame.
         if args.state == WidgetState::Active {
             let visuals = &args.style.visuals;

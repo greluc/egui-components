@@ -1,4 +1,5 @@
 use egui::accesskit::{Action, Role};
+use egui::emath::GuiRounding;
 use egui::{AsIdSalt, EventFilter, Id, Key, Modifiers, Response, Sense, Ui, UiBuilder, WidgetInfo};
 
 use super::segment_layout::SegmentLayout;
@@ -160,23 +161,34 @@ fn draw<K: Copy + Eq + AsIdSalt>(
         }
         layout.borders(ui);
         if let Some(response) = ring {
-            ViewTheme::paint_focus(
-                ui,
-                &response,
-                ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
-            );
-            let clip = ui.clip_rect();
-            if sample.is_none()
-                && (response.gained_focus()
-                    || (response.rect.height() <= clip.height()
-                        && !clip.contains_rect(response.rect)))
-            {
-                response.scroll_to_me(None);
-            }
+            show_focus(ui, &response, sample.is_some());
         }
         change
     })
     .inner
+}
+
+fn show_focus(ui: &Ui, response: &Response, preview: bool) {
+    let clip = ui.clip_rect();
+    if preview || clip.contains_rect(ViewTheme::focus_rect(response)) {
+        ViewTheme::paint_focus(
+            ui,
+            response,
+            ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
+        );
+        return;
+    }
+
+    ViewTheme::focus_inside(ui, response);
+    // ScrollArea snaps content to physical pixels but keeps a fractional clip.
+    let scale = ui.pixels_per_point();
+    let visible = clip.round_to_pixels(scale);
+    let target = response.rect.round_to_pixels(scale);
+    if !visible.contains_rect(target)
+        && (response.gained_focus() || target.height() <= visible.height())
+    {
+        response.scroll_to_me(None);
+    }
 }
 
 fn describe(

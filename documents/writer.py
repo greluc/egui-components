@@ -1,12 +1,13 @@
 """OpenDocument 1.3 text and template packages with a reusable A4 master page."""
 
-from model import PORTRAIT, SIDE_MM, STYLES, Table
+from model import PORTRAIT, SIDE_MM, TABLE, Table
 from pack import add, root
 
 PREFIX = "urn:oasis:names:tc:opendocument:xmlns:"
 SPACES = {name: PREFIX + name + ":1.0" for name in ("office", "style", "text", "table")}
 SPACES.update(meta=PREFIX + "meta:1.0", fo=PREFIX + "xsl-fo-compatible:1.0", dc="http://purl.org/dc/elements/1.1/")
-NAMES = {"Heading1": "Heading 1", "Heading2": "Heading 2", "Normal": "Default Paragraph Style"}
+NAMES = {f"Heading{i}": f"Heading {i}" for i in range(1, 7)}
+NAMES.update(TOCHeading="Contents Heading", Normal="Default Paragraph Style")
 
 
 def office(part):
@@ -36,12 +37,20 @@ def paragraph_styles(sheet, palette, page):
             "style:line-height-at-least": f"{spec.leading}pt",
             "fo:orphans": 2, "fo:widows": 2,
         })
+        if name in ("HeaderCell", "BodyCell"):
+            props.set(f"{{{SPACES['fo']}}}text-align", "start")
         if name in ("Sender", "Footer"):
             add(add(props, "style:tab-stops"), "style:tab-stop",
                 **{"style:position": f"{page.text_mm}mm", "style:type": "right"})
         add(item, "style:text-properties", **{
             "fo:font-family": spec.face, "fo:font-size": f"{spec.size}pt",
             "fo:color": palette[spec.ink], "fo:language": "en", "fo:country": "GB",
+        })
+    for name, title in (("Hyperlink", "Internet link"), ("FollowedHyperlink", "Visited Internet Link")):
+        item = style(sheet, name, "text", **{"style:display-name": title})
+        add(item, "style:text-properties", **{
+            "fo:color": palette["document-link"], "style:text-underline-style": "solid",
+            "style:text-underline-width": "auto", "style:text-underline-color": "font-color",
         })
     steps = add(sheet, "text:list-style", **{"style:name": "Procedure"})
     first = add(steps, "text:list-level-style-number", **{
@@ -83,42 +92,62 @@ def table_styles(sheet, palette, page):
     for index, mm in enumerate(page.columns_mm):
         add(style(sheet, f"Column{index}", "table-column"), "style:table-column-properties",
             **{"style:column-width": f"{mm}mm"})
-    vertical = f"{page.cell_padding_pt}pt"
-    for name, fill in (("Header", "field"), ("Value", "paper")):
+    add(style(sheet, "Row", "table-row"), "style:table-row-properties",
+        **{"fo:keep-together": "always"})
+    for role in ("HeaderCell", "BodyCell"):
+        numeric = style(sheet, f"Numeric{role}", "paragraph", **{"style:parent-style-name": role})
+        add(numeric, "style:paragraph-properties", **{"fo:text-align": "end"})
+    vertical = f"{TABLE['paddingY']}pt"
+    horizontal = f"{TABLE['paddingX']}pt"
+    for name, fill in (("Header", TABLE["header"]), ("First", "paper"),
+                       ("Value", "paper"), ("Stripe", "stripe")):
         attrs = {"fo:background-color": palette[fill], "style:vertical-align": "middle",
                  "fo:padding-top": vertical, "fo:padding-bottom": vertical,
-                 "fo:padding-left": "7pt", "fo:padding-right": "7pt"}
-        if name == "Value":
-            attrs["fo:border-bottom"] = "0.625pt solid " + palette["border"]
+                 "fo:padding-left": horizontal, "fo:padding-right": horizontal}
+        if name in ("Value", "Stripe"):
+            attrs["fo:border-top"] = f"{TABLE['rule']}pt solid {palette[TABLE['divider']]}"
         add(style(sheet, name, "table-cell"), "style:table-cell-properties", **attrs)
 
 
-def table(parent, rows):
+def table(parent, block):
     """Use a header group so Writer can repeat it across pages."""
     grid = add(parent, "table:table", **{"table:name": "Data", "table:style-name": "Data"})
-    for index in range(len(rows[0])):
+    for index in range(len(block.numeric)):
         add(grid, "table:table-column", **{"table:style-name": f"Column{index}"})
     head = add(grid, "table:table-header-rows")
-    for index, row in enumerate(rows):
-        line = add(grid if index else head, "table:table-row")
-        for text in row:
+    for index, row in enumerate(block.rows):
+        line = add(grid if index else head, "table:table-row", **{"table:style-name": "Row"})
+        fill = "Value" if index % 2 else "Stripe"
+        if index < 2:
+            fill = "First" if index else "Header"
+        role = "BodyCell" if index else "HeaderCell"
+        for text, numeric in zip(row, block.numeric, strict=True):
             cell = add(line, "table:table-cell", **{
-                "table:style-name": "Value" if index else "Header", "office:value-type": "string",
+                "table:style-name": fill, "office:value-type": "string",
             })
-            add(cell, "text:p", text, **{"text:style-name": "BodyCell" if index else "HeaderCell"})
+            add(cell, "text:p", text, **{"text:style-name": f"Numeric{role}" if numeric else role})
 
 
 def body(document, palette, page):
     """Map the ordered source blocks to native headings, paragraphs, lists and tables."""
     part = office("content")
-    table_styles(add(part, "office:automatic-styles"), palette, page)
+    automatic = add(part, "office:automatic-styles")
+    table_styles(automatic, palette, page)
+    sheets = document.sheets(page.landscape)
+    if len(sheets) > 1:
+        chapter = style(automatic, "NewChapter", "paragraph", **{"style:parent-style-name": "Heading1"})
+        add(chapter, "style:paragraph-properties", **{
+            "fo:break-before": "page", "fo:margin-top": "0pt",
+            "fo:margin-bottom": f"{page.styles['Heading1'].after}pt",
+        })
     main = add(add(part, "office:body"), "office:text")
     sender = add(main, "text:p", "greluc", **{"text:style-name": "Sender"})
     add(sender, "text:tab").tail = document.date
     steps = None
+    roles = page.styles
     for block in document.blocks:
         if isinstance(block, Table):
-            table(main, block.rows)
+            table(main, block)
             continue
         if block.role == "Step":
             if steps is None:
@@ -127,8 +156,9 @@ def body(document, palette, page):
         else:
             steps = None
             parent = main
-        attrs = {"text:style-name": block.role}
-        level = STYLES[block.role].level
+        new_page = len(sheets) > 1 and block is sheets[1][0]
+        attrs = {"text:style-name": "NewChapter" if new_page else block.role}
+        level = roles[block.role].level
         if level:
             attrs["text:outline-level"] = level
         add(parent, "text:h" if level else "text:p", block.text, **attrs)

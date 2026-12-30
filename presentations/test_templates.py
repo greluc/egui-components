@@ -58,6 +58,10 @@ class Templates(unittest.TestCase):
         self.assertEqual(html.count("data:image/png;base64,"), 4)
         self.assertNotIn("<link ", html)
         self.assertNotIn("slides.js", html)
+        adapter = (ROOT.parent / "web/input.js").read_text(encoding="utf-8")
+        self.assertTrue("WebAssembly" in adapter, "The browser adapter must include the Wasm loader")
+        self.assertEqual(html.count(adapter), 1, "Embed the input adapter once")
+        self.assertLess(html.index("function fliederInput("), html.index("fliederInput(navigation)"))
         self.assertNotIn("../", html)
 
     def test_native_frames_do_not_overlap(self):

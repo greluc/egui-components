@@ -6,7 +6,9 @@
     <title>Review of the station guide · greluc</title>
     <link rel="stylesheet" href="../../web/tokens.css"/>
     <link rel="stylesheet" href="../../web/flieder.css"/>
+    <link rel="stylesheet" href="layout.css"/>
     <link rel="stylesheet" href="publication.css"/>
+    <link rel="stylesheet" href="article.css"/>
     <script defer="defer" src="../../web/input.js"> </script>
     <script defer="defer" src="publication.js"> </script>
   </head>
@@ -30,7 +32,7 @@
     </header>
     <div class="wrap page">
       <nav aria-label="On this page">
-        <strong>On this page</strong>
+        <strong class="contents-title">On this page</strong>
         <ul>
           <li>
             <a href="#report-example-1">Review progress</a>
@@ -53,28 +55,28 @@
         <section>
           <h2 id="report-example-1" tabindex="-1">Review progress</h2>
           <p>Each page appears once. Both language editions use the same maps.</p>
-          <table aria-labelledby="report-example-1">
+          <table class="article-table" aria-labelledby="report-example-1">
             <thead>
               <tr>
                 <th scope="col">Status</th>
-                <th scope="col">Pages</th>
+                <th scope="col" class="numeric">Pages</th>
                 <th scope="col">Next step</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <th scope="row">Approved</th>
-                <td>8</td>
+                <td class="numeric">8</td>
                 <td>Keep the current copy.</td>
               </tr>
               <tr>
                 <th scope="row">Changes needed</th>
-                <td>3</td>
+                <td class="numeric">3</td>
                 <td>Check the directions on pages 3 to 5.</td>
               </tr>
               <tr>
                 <th scope="row">Awaiting review</th>
-                <td>1</td>
+                <td class="numeric">1</td>
                 <td>Check the map on page 6.</td>
               </tr>
             </tbody>

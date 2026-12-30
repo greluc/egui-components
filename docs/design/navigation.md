@@ -10,11 +10,33 @@ documents, permissions, command bindings, dock arrangement and persistence.
 ## Workspace and local tabs
 
 Use `Bar::tabs` for the workspace. Its active title uses the heading family
-at the control size and a three-point underline in `nav-marker`. The
-default workspace symbol is a split pane. With the optional `icons` feature,
-supply a distinct outline for each task with `Item::tab(key, title).icon(icon)`.
-The complete localised title stays visible next to it. Inactive titles use
-secondary text. Install the two text weights before measuring the bar.
+at the control size and a three-point underline in `nav-marker`. Inactive
+titles use secondary text. Install both text weights before measuring
+with `Bar::tabs_width`.
+
+`Item::tab(key, title)` centres the localised text across the full target.
+With the optional `icons` feature, use `Item::tab(key, title).icon(icon)`
+to add a [distinct outline for the task](../../icons/README.md#workspace-navigation).
+The text remains visible. Without artwork the title keeps the whole width,
+including when a texture cannot be rendered. Measure again after changing
+the labels, artwork, font or density.
+
+For a scrolling row, AccessKit exposes the clipped viewport on the
+`TabList` and the complete target on each `Tab`. Use the intersection of
+those rectangles to check visible pixels. Check the horizontal position
+and its limits on the group. Scrolling the group or revealing a tab
+preserves the selection. Arrow keys, Home and End move the selection
+and bring the focused title into view. See the [geometry tests](../../crates/flieder-egui/tests/tab_geometry.rs).
+
+A focused tab may scroll out of view when the user turns the wheel to
+read a result. Preserve the active tab and the manual scroll position.
+Move the strip back into view when keyboard focus changes, the available
+space changes or layout moves the strip within its content. This also
+works when the titles themselves scroll horizontally. Keep the same bar
+ID and item keys and let the bar reveal the target. An unconditional
+`scroll_to_me` on every frame would pull the user away from the results.
+The [wheel and keyboard tests](../../crates/flieder-egui/tests/panel_tab_scroll.rs)
+exercise both scroll directions and English and German titles.
 
 Use `panel_tabs_with` for the row above a panel. A tinted selection
 and a three-point underline in `marker` identify the active view. Dock,
@@ -26,6 +48,36 @@ Use the [tab dimensions](density.md#measure-once-per-layout) for both levels. At
 standard desktop density the workspace and panel faces measure 32 and 28
 points respectively. Each reserves a 36-point target. Keep the whole
 target available to the pointer, keyboard focus and assistive technology.
+
+### Space for the panel menu
+
+The bar paints one panel surface across the titles, gap and command slot.
+A single divider runs below the last row, including a wrapped menu.
+Leave the host background and rule out of this area. Use a named
+`Action::flat` for the menu. Its resting state lets the panel show through.
+Keep the focus ring and interaction feedback visible. The
+[header tests](../../crates/flieder-egui/tests/panel_header.rs) cover
+the shared surface and the menu states.
+
+Pass the [measured menu width](#host-rendered-panel-tabs) to
+`Bar::panel_tabs_with`. Only the titles scroll. On Compact and Comfortable
+the gap can shrink to zero before the menu moves below the titles.
+In Touch, one row needs at least 48 points for a tab, 12 points of clear
+space and the measured menu width. If the parent clips the panel, the
+bar uses the visible width. Allow enough space for each target on its own.
+
+With a 48-point menu, widths of 95, 96 and 107 points put the menu on
+the right of a second row, at least 12 points below the tabs. At 108
+points both targets fit side by side. Wider menus move this threshold.
+The [narrow panel tests](../../crates/flieder-egui/tests/narrow_panel_tabs.rs)
+check taps in the gap, keyboard focus and dragging across sizes.
+In [short panes](workspaces.md#fit-a-short-pane), let the whole header
+scroll vertically with the first control inside the tile.
+
+Shortened labels keep their full accessible name. `navigation::tab_panel`
+reports its visible bounds and disabled state without adding a focus stop.
+Fill the pane inside the callback when its whole surface belongs to the panel.
+
 Align the end menu symbol with the panel captions. For a custom action,
 use `ControlLayout::new(ui, ControlRole::PanelTab).surface(button.rect)`
 to position the artwork inside the button.

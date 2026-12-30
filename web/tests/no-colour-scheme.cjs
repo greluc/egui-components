@@ -8,11 +8,14 @@ module.exports = async function noColourScheme(page) {
         window.matchMedia = query => match(query.replaceAll('prefers-color-scheme:', 'unsupported-scheme:'));
     });
     await page.reload();
-    const tokens = fs.readFileSync(path.resolve(__dirname, '../tokens.css'), 'utf8');
-    const css = tokens.replaceAll('prefers-color-scheme:', 'unsupported-scheme:');
-    await page.locator('link[href$="tokens.css"]').evaluate((link, content) => {
-        const style = document.createElement('style');
-        style.textContent = content;
-        link.replaceWith(style);
-    }, css);
+    for (const file of ['../tokens.css', '../../documents/site/article.css']) {
+        const sheet = page.locator('link[href$="' + path.basename(file) + '"]');
+        if (await sheet.count() === 0) continue;
+        const css = fs.readFileSync(path.resolve(__dirname, file), 'utf8');
+        await sheet.evaluate((link, content) => {
+            const style = document.createElement('style');
+            style.textContent = content.replaceAll('prefers-color-scheme:', 'unsupported-scheme:');
+            link.replaceWith(style);
+        }, css);
+    }
 };

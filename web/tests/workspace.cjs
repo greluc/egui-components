@@ -192,7 +192,7 @@ async function views(page) {
 
 async function states(page) {
     await page.selectOption('#mode', 'dark');
-    for (const [selector, marker] of [['#records-tab', 'rgb(178, 236, 94)'], ['#drafts-tab', 'rgb(206, 183, 255)']]) {
+    for (const [selector, marker] of [['#records-tab', 'rgb(178, 236, 94)'], ['#drafts-tab', 'rgb(189, 117, 255)']]) {
         const tab = page.locator(selector);
         await tab.hover();
         await tab.focus();
@@ -316,7 +316,14 @@ module.exports = async function workspace(browser) {
     await touch.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { value: 0 }));
     await touch.goto(demo);
     assert.equal(await touch.locator('#records-tab').evaluate(button => button.offsetHeight), 36);
+    await touch.evaluate(() => {
+        window.addEventListener('pointerup', event => {
+            window.firstRelease = [event.pointerType, event.target.id, document.querySelector('#records-tab').offsetHeight];
+        }, { once: true });
+    });
     await touch.tap('#details');
+    assert.deepEqual(await touch.evaluate(() => window.firstRelease), ['touch', 'details', 36]);
+    assert.ok(await touch.isVisible('#back'), 'the first tap opens the intended inspector');
     await touch.waitForFunction(() => document.body.dataset.input === 'touch', null, { timeout: 4000 });
     assert.equal(await touch.locator('#records-tab').evaluate(button => button.offsetHeight), 48);
     await touch.tap('#table-tab');

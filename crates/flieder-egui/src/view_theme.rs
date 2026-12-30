@@ -28,6 +28,7 @@ pub struct ViewTheme {
     pub action_metrics: Option<ActionMetrics>,
     /// Optional per-view dimensions for toolbars.
     pub toolbar_metrics: Option<ActionMetrics>,
+    pub(crate) forced_colours: Option<crate::system::ForcedColours>,
 }
 
 impl ViewTheme {
@@ -48,6 +49,7 @@ impl ViewTheme {
             controls: None,
             action_metrics: None,
             toolbar_metrics: None,
+            forced_colours: None,
         }
     }
 
@@ -103,6 +105,9 @@ impl ViewTheme {
                 }
                 visuals.table.hovered_row_fill = Some(widgets.hovered.bg_fill);
             }
+        }
+        if let Some(colours) = self.forced_colours {
+            colours.apply(&mut style.visuals);
         }
     }
 

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
+use crate::responsive::Workspace;
 use egui::{Align, Color32, Galley, Id, Layout, Painter, Response, Ui, Vec2};
-use flieder_design::ControlRole;
 
 use super::strip::{self, Error};
 use crate::ControlLayout;
@@ -134,6 +134,31 @@ pub fn pair(
     ui: &mut Ui,
     id: Id,
     buttons: [Button<'_>; 2],
+    paint: impl FnMut(&Painter, &Response, Arc<Galley>),
+    work: impl FnOnce(&mut Ui),
+) -> Result<[Response; 2], Error> {
+    render_pair(ui, id, buttons, Workspace::Protected, paint, work)
+}
+
+/// Fits two protected targets of at least 48 points and leaves the dock unscrolled.
+///
+/// # Errors
+/// Rejects colliding IDs, blank captions, invalid sizes and layouts that cannot show both targets.
+pub fn docked_pair(
+    ui: &mut Ui,
+    id: Id,
+    buttons: [Button<'_>; 2],
+    paint: impl FnMut(&Painter, &Response, Arc<Galley>),
+    work: impl FnOnce(&mut Ui),
+) -> Result<[Response; 2], Error> {
+    render_pair(ui, id, buttons, Workspace::Docked, paint, work)
+}
+
+fn render_pair(
+    ui: &mut Ui,
+    id: Id,
+    buttons: [Button<'_>; 2],
+    workspace: Workspace,
     mut paint: impl FnMut(&Painter, &Response, Arc<Galley>),
     work: impl FnOnce(&mut Ui),
 ) -> Result<[Response; 2], Error> {
@@ -141,7 +166,7 @@ pub fn pair(
     if first.id == second.id || first.id == id || second.id == id {
         return Err(Error::DuplicateId);
     }
-    let layout = ControlLayout::new(ui, ControlRole::Action);
+    let layout = strip::action_layout(ui, workspace);
     let left = first.measure(ui, &layout)?;
     let right = second.measure(ui, &layout)?;
     let mut room = ui
@@ -151,11 +176,12 @@ pub fn pair(
     room.y -= layout.minimum.y;
     let plan =
         fit(&left, &right, room, ui.spacing().item_spacing).ok_or(Error::InsufficientSpace)?;
-    strip::show(
+    strip::reserve(
         ui,
         id,
         plan.height,
         plan.layout,
+        workspace,
         |strip| {
             let mut draw = |button: Button<'_>, caption: &Caption| {
                 strip.button(

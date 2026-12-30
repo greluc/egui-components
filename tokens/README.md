@@ -12,12 +12,12 @@ a new contract version and an explicit migration.
 | Group | Consumer contract |
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
-| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 application roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Use `document-heading` for titles on paper, the contents heading and H1 to H6. Titles on violet covers use `brand.highlight`. Underline links in `document-link`. Publication roles are independent of application palettes. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |
 | `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
-| `workspace` | Gap 20, caption inset 12, inspector inset 24, sidebar 340–456 and content limit 1800. Use the details route when space runs out. |
+| `workspace` | Gap 20, caption inset 12, inspector inset 24, sidebar 340–456 and fixed page limit 1800. Docks fill the remaining viewport. Use the details route when space runs out. |
 | `motion` | Short standard duration and zero reduced duration in ms. |
 
 ### Resolve the standard workspace
@@ -85,6 +85,27 @@ actual root type size. A Kotlin host can map the selected hex value through
 `android.graphics.Color.parseColor` and size the target in dp. A native
 editor must preserve system colours, host fonts and live accessibility
 preferences when applying these values.
+
+### Print layout
+
+Run `node tokens/export.mjs` to export the [Rust print measurements](../crates/flieder-design/src/document.rs).
+Rust hosts can use `flieder_design::document::{Heading, TABLE}` and
+`Mode::document_table()` directly. Convert `TABLE.rule` (0.75 pt) at the
+point of output and keep a minimum width of 0.25 mm.
+
+Use [document-layout.json](document-layout.json) alongside the colour
+tokens. Unsuffixed lengths are points. Keep the print measurements
+separate from CSS pixel dimensions. Look up `contentsTitle` in
+`headings` and use the table's role names in the chosen mode and
+brand group. Read `table.dark` for either dark mode and `table.light`
+for either light mode. Apply the [flow rules](../documents/README.md#spacing-and-tables)
+and regenerate the [publication CSS](../documents/site/layout.css) with
+`python -B -m documents.site.build`.
+
+For a [calibrated sheet](../drawings/README.md#calibrated-sheets),
+`sheetTitle.sizePt` and `lineHeightPt` are points, `gapMm` and
+`reservedMm` are millimetres. Resolve `sheetTitle.weight` in `type`.
+Rust hosts use `flieder_design::document::SHEET_TITLE`.
 
 ### Maintain the exports
 

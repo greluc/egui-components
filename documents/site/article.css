@@ -1,0 +1,141 @@
+body.flieder {
+    --wrap: min(100% - 2rem, 72rem);
+    --link: var(--flieder-document-link);
+    --banner: var(--flieder-field);
+    --cover-title: var(--flieder-highlight);
+    --on-banner: var(--flieder-on-field);
+    margin: 0;
+}
+
+:root:is([data-mode="light"], [data-mode$="-contrast"]) .flieder {
+    --banner: var(--flieder-canvas);
+    --on-banner: var(--flieder-text);
+    --cover-title: var(--flieder-document-heading);
+}
+
+@media (prefers-color-scheme: light), (prefers-contrast: more) {
+    :root:is(:not([data-mode]), [data-mode="system"]) .flieder {
+        --banner: var(--flieder-canvas);
+        --on-banner: var(--flieder-text);
+        --cover-title: var(--flieder-document-heading);
+    }
+}
+
+.wrap { inline-size: var(--wrap); margin-inline: auto; }
+.flieder :where(main, h2, h3, h4, h5, h6) { scroll-margin-block: 1.5rem; }
+
+.skip {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: 1rem;
+    background: var(--flieder-canvas);
+    padding: .875rem;
+}
+
+.skip:not(:focus) {
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+}
+
+.bar, .bar label:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap);
+}
+
+@media screen {
+    .flieder .cover h1 { color: var(--cover-title); }
+    header { background-color: var(--flieder-header); }
+    .flieder nav {
+        background-color: var(--flieder-panel);
+        border: var(--frame);
+        border-radius: var(--flieder-shape-radius);
+        padding: 1rem;
+    }
+}
+.bar { padding-block: 1rem; }
+.bar strong { color: var(--flieder-accent); font-size: 1.375rem; }
+.cover {
+    padding-block: clamp(2rem, 5vw, 4rem);
+    color: var(--on-banner);
+    background-color: var(--banner);
+    border-block-end: var(--frame);
+}
+
+.cover h1 { font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
+.flieder .cover p { margin: 0; }
+.flieder .cover p:first-child { margin-block-end: 1rem; font-size: 1.125rem; }
+
+.page {
+    display: grid;
+    gap: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+}
+
+@media (min-width: 62rem) {
+    .page { grid-template-columns: minmax(12rem, 1fr) minmax(0, 46rem); }
+}
+
+nav { max-inline-size: 22rem; }
+nav ul { list-style: none; padding: 0; margin: var(--gap) 0 0; }
+nav ul ul { padding-inline-start: 1.25rem; }
+nav li + li { margin-block-start: var(--gap); }
+nav a { inline-size: 100%; }
+nav strong { display: block; font-size: 1.125rem; }
+main { font-size: 1.125rem; max-inline-size: 66ch; }
+.flieder .lead { font-size: clamp(1.25rem, 1.125rem + .55vw, 1.5rem); margin-block-start: 0; }
+ol { padding-inline-start: 1.75rem; }
+ol li::marker { color: var(--flieder-accent); font-weight: 600; }
+.article-table th:first-child { inline-size: 28%; }
+.article-table th:last-child { inline-size: 45%; }
+footer {
+    border-block-start: var(--frame);
+    justify-content: space-between;
+    padding-block: 1.25rem 3rem;
+}
+
+@media (max-width: 35rem) {
+    main { font-size: 1rem; }
+    .article-table th:first-child { inline-size: 31%; }
+    .article-table th:last-child { inline-size: 38%; }
+}
+
+@page { background-color: var(--flieder-canvas); }
+@media print {
+    :root:not([data-flieder-page]) { page: flieder-portrait; }
+    html { background-color: var(--flieder-canvas); }
+    body.flieder {
+        --wrap: 100%;
+        font: 12pt/1.5 var(--flieder-type-family);
+    }
+    .skip, .bar label:not([hidden]), nav, .flieder footer.actions { display: none; }
+    .bar, .page { display: block; padding: 0; }
+    .bar strong { font-size: 16pt; }
+    .cover { padding-block: 6pt; background: transparent; color: var(--flieder-text); }
+    .cover h1 { font-size: 29pt; }
+    .flieder .cover p:first-child, .flieder .cover p:last-child {
+        font-size: 12pt;
+        margin-block: 3pt;
+    }
+    main { max-inline-size: none; font-size: 12pt; }
+    .flieder .lead { font-size: 14pt; margin-block: 8pt; }
+    .flieder h2 { font-size: 18pt; }
+    .flieder h3 { font-size: 14pt; }
+    .flieder p { max-inline-size: none; margin-block: 6pt; widows: 3; orphans: 3; }
+    .article-table th:first-child { inline-size: 46mm; }
+    .article-table th:last-child { inline-size: 84mm; }
+    .flieder:has(#paper option[value="landscape"]:checked) {
+        page: flieder-landscape;
+
+        .article-table th:first-child { inline-size: 62mm; }
+        .article-table th:last-child { inline-size: 143mm; }
+        main > section ~ section:last-of-type { break-before: page; }
+    }
+    ol { margin-block: 4pt; }
+    li { break-inside: avoid; }
+}

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium, firefox, webkit } = require('playwright');
@@ -6,6 +7,7 @@ const { chromium, firefox, webkit } = require('playwright');
 const audit = require('../web/tests/audit.cjs');
 const printAppearance = require('../web/tests/print.cjs');
 const entry = pathToFileURL(path.resolve(__dirname, 'index.html')).href;
+const standaloneFile = path.resolve(__dirname, 'standalone.html');
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 
 async function checkActionSize(page, expected) {
@@ -103,7 +105,7 @@ async function checkImage(page, mode) {
 async function standalone(browser) {
     const page = await browser.newPage({ offline: true });
     const unexpected = [];
-    const file = pathToFileURL(path.resolve(__dirname, 'standalone.html')).href;
+    const file = pathToFileURL(standaloneFile).href;
     page.on('request', request => {
         if (!request.url().startsWith(file) && !request.url().startsWith('data:')) unexpected.push(request.url());
     });
@@ -133,11 +135,32 @@ async function standalone(browser) {
     await page.close();
 }
 
+async function standaloneTouch(browser, blockWasm) {
+    const page = await browser.newPage({ offline: true, hasTouch: true });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const html = await readFile(standaloneFile, 'utf8');
+    const policy = `<meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'">`;
+    await page.setContent(blockWasm ? html.replace('<head>', '<head>' + policy) : html);
+    assert.deepEqual(errors, [], 'embedded slide startup without a base URL');
+    await page.locator('#forward').tap();
+    await page.locator('#chapter').waitFor();
+    await page.keyboard.press('ArrowRight');
+    await page.locator('#text').waitFor();
+    if (!blockWasm) await page.locator('nav[data-input="touch"], nav[data-input="hybrid"]').waitFor();
+    await checkActionSize(page, blockWasm ? '36px' : '48px');
+    assert.deepEqual(errors, [], 'standalone slide navigation');
+    await page.close();
+}
+
 async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
     try {
         await standalone(browser);
+        await standaloneTouch(browser, false);
+        await standaloneTouch(browser, true);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         page.setDefaultTimeout(5000);
         const errors = [];

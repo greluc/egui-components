@@ -25,7 +25,7 @@ for that platform. The tests use egui's headless harness.
 ## Adoption
 
 The [design contract](README.md) applies to every Flieder host.
-Use the [0.9.0 checks](verification.md#flieder-ui-090) before adopting
+Use the [0.10.0 checks](verification.md#flieder-ui-0100) before adopting
 Design D. To test [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 in an adjacent checkout, use the following dependencies.
 
@@ -80,7 +80,7 @@ of the Studio package.
 | [plot · egui_plot 0.39.0](https://github.com/emilk/egui_plot/tree/ac7a50f7126736166adfb5d857fb63a18d6d733e/egui_plot) | `plot::line` uses a single accent line and exposes the visible finding as its accessible name. Pass the metric, period and units. Keep all values available without hover, zoom or panning. |
 | [table · egui_table 0.12.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_table) | `table::builder` sets a density-aware header. Give the delegate a finite visible area, column widths and row heights. Give each editable cell a stable record and field identity across sorting and virtualisation. |
 | [dock · egui_dock 0.23.0](https://github.com/anhosh/egui_dock/tree/6b5fb2e52d0f4708d35395321c0a6d1609bb2325) | Use `dock::show_fixed` with stable keys, a localised group name, measured widths and translated titles. Narrow windows show one task while preserving the original arrangement. Use `dock::style` for other dock areas. |
-| [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` keeps keyboard cycling and fixes pane positions and sizes. With `tiles::hosted`, the host draws headers and splitters, handles keyboard navigation and returns each pane's `UiResponse`. Supply the minimum size, gap and drop preview stroke in `tiles::PanelLayout`. Use `egui::Stroke::NONE` when dragging outside the window. |
+| [tiles · egui_tiles 0.19.0](https://github.com/rerun-io/egui_crates/tree/5e68f409fbfecca16dc3f298918a08d6c9cb9a71/crates/egui_tiles) | `tiles::behaviour` keeps keyboard cycling and fixes pane positions and sizes. With `tiles::hosted`, the host draws headers and splitters, handles keyboard navigation and returns each pane's `UiResponse`. Use [`tiles::resizable`](workspaces.md#give-a-dock-the-full-window) to delegate pointer resizing to the tree. Supply the minimum size, gap and drop preview stroke in `tiles::PanelLayout`. Use `egui::Stroke::NONE` when dragging outside the window. |
 | [webview · egui_webview 0.3.0](https://github.com/rerun-io/egui_crates/tree/78fe6cb3cde483c42e67908b235ed88a7670844d/crates/egui_webview) | Send `webview::apply_palette` on load and on palette changes. Use `webview::apply_mode` to restore the stylesheet defaults. Both preserve the document, input, expanded sections and scroll position. |
 | [studio · eframe 0.38.1](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/eframe) | Runs all adapters with wgpu, AccessKit, Noto Sans, the host clipboard and Fluent. Initialises the browser runtime before eframe, places embedded views from `output_hook` and keeps page errors visible. |
 
@@ -155,10 +155,10 @@ The empty name field in **Controls** keeps **Apply** disabled.
 
 | Mode and seed | Canvas | Text | Summary accent | Evidence |
 | --- | --- | --- | --- | --- |
-| Dark | `#10181E` | `#F7F9FC` | `#CEB7FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark.txt) |
-| Light | `#F4F6F7` | `#19222D` | `#502983` | [Overview](../../crates/flieder-egui-integrations/evidence/light.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light.txt) |
-| Dark high contrast | `#000000` | `#FFFFFF` | `#D7BFFF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark-contrast.txt) |
-| Light high contrast | `#FFFFFF` | `#000000` | `#480088` | [Overview](../../crates/flieder-egui-integrations/evidence/light-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light-contrast.txt) |
+| Dark | `#10181E` | `#F7F9FC` | `#BD75FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark.txt) |
+| Light | `#F4F6F7` | `#19222D` | `#6720B0` | [Overview](../../crates/flieder-egui-integrations/evidence/light.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light.txt) |
+| Dark high contrast | `#000000` | `#FFFFFF` | `#C383FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark-contrast.txt) |
+| Light high contrast | `#FFFFFF` | `#000000` | `#6720B0` | [Overview](../../crates/flieder-egui-integrations/evidence/light-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light-contrast.txt) |
 | Dark · custom `#008478` | `#14121B` | `#F8F6FF` | `#55AEA5` | [Overview](../../crates/flieder-egui-integrations/evidence/custom-teal.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/custom-teal.txt) |
 | Dark · custom `#E77E23` | `#14121B` | `#F8F6FF` | `#EA8F3F` | [Overview](../../crates/flieder-egui-integrations/evidence/custom-orange.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-custom-orange.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/custom-orange.txt) |
 

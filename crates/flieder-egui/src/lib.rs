@@ -50,11 +50,55 @@ pub use notice::{Notice, NoticeStyle, Severity};
 pub use search::SearchEvent;
 pub use view_theme::ViewTheme;
 
+fn group_bounds(ui: &egui::Ui, id: egui::Id, visible: egui::Rect) {
+    ui.ctx().accesskit_node_builder(id, |node| {
+        if visible.is_positive() {
+            node.set_bounds(accesskit_bounds(visible));
+        }
+        node.set_clips_children();
+        if !ui.is_enabled() {
+            node.set_disabled();
+        }
+    });
+}
+
 fn accesskit_bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect {
         x0: rect.min.x.into(),
         y0: rect.min.y.into(),
         x1: rect.max.x.into(),
         y1: rect.max.y.into(),
+    }
+}
+
+/// Reveals the focused control when focus or its position in the content changes.
+fn reveal_vertical_focus(ui: &egui::Ui, focus: egui::Id, rect: egui::Rect) {
+    let Some(area) = ui
+        .stack()
+        .iter()
+        .find(|entry| entry.kind() == Some(egui::UiKind::ScrollArea))
+    else {
+        return;
+    };
+    let clip = ui.clip_rect();
+    // Wheel scrolling translates the target and the content origin together.
+    let geometry = (
+        focus,
+        clip.size(),
+        rect.height(),
+        rect.top() - area.max_rect.top(),
+    );
+    let changed = ui.data_mut(|data| {
+        let id = area.unique_id.with("focused_control");
+        if data.get_temp(id) == Some(geometry) {
+            false
+        } else {
+            data.insert_temp(id, geometry);
+            true
+        }
+    });
+    let outside = rect.top() < clip.top() || rect.bottom() > clip.bottom();
+    if outside && (changed || !ui.memory(|m| m.had_focus_last_frame(focus))) {
+        ui.scroll_to_rect(rect, Some(egui::Align::Center));
     }
 }

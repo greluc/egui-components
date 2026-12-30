@@ -101,6 +101,65 @@ fn the_host_owns_the_tab_order_and_selection() {
 }
 
 #[test]
+fn the_host_can_delegate_resizing_to_the_tree_in_an_ultrawide_dock() {
+    let mut tree = Tree::new_horizontal(Id::unique("split"), vec![Pane::Preview, Pane::List]);
+    let mut host = Harness::builder()
+        .with_size([3440.0, 960.0])
+        .build_ui_state(
+            |ui, panes: &mut [egui::Rect; 2]| {
+                flieder_egui::workspace::dock_area(ui, Id::unique("place"), "Tools", |ui| {
+                    let mut behaviour = tiles::resizable(
+                        layout(ui),
+                        |pane: &Pane| pane.title().into(),
+                        |ui, _, pane| {
+                            let [preview, list] = panes;
+                            let slot = match pane {
+                                Pane::Preview => preview,
+                                Pane::List => list,
+                            };
+                            *slot = ui.available_rect_before_wrap();
+                            ui.label(pane.title());
+                            UiResponse::None
+                        },
+                    );
+                    tree.ui(&mut behaviour, ui);
+                });
+            },
+            [egui::Rect::NOTHING; 2],
+        );
+    host.run();
+    let dock = host.get_by_role_and_label(Role::Group, "Tools").rect();
+    let [left, right] = *host.state();
+    assert_eq!(left.min, dock.min, "inspector may be on the left");
+    assert_eq!(right.max, dock.max, "full available extent");
+    let start = dock.center();
+    host.event(egui::Event::PointerMoved(start));
+    host.event(egui::Event::PointerButton {
+        pos: start,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: egui::Modifiers::NONE,
+    });
+    host.run();
+    let end = start - egui::vec2(160.0, 0.0);
+    host.event(egui::Event::PointerMoved(end));
+    host.run();
+    host.event(egui::Event::PointerButton {
+        pos: end,
+        button: egui::PointerButton::Primary,
+        pressed: false,
+        modifiers: egui::Modifiers::NONE,
+    });
+    host.run();
+    let [smaller, larger] = *host.state();
+    assert!(
+        smaller.width() < left.width() && larger.width() > right.width(),
+        "split moved"
+    );
+    assert_eq!(larger.max, dock.max, "split preserves available extent");
+}
+
+#[test]
 fn a_split_keeps_both_single_tab_groups_and_one_separator() {
     let mut tree = Tree::new_horizontal(Id::unique("split"), vec![Pane::List, Pane::Preview]);
     let _frame = Harness::new_ui(|ui| {

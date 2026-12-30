@@ -15,16 +15,19 @@ for publishing systems.
 ## Use an edition
 
 The screen header uses the shared neutral header colour. The document
-cover keeps the brand colours. The contents panel, table headers, links
-and print controls follow the selected appearance. The contents link
+cover in Dark uses a lime title on violet. Light and high contrast covers
+use the canvas. On paper, H1 to H6 and the contents title share
+`--flieder-document-heading` on screen and in print. The violet shade follows
+the current mode. Underlined contents links use `--flieder-document-link` and point
 to the headings on the same page. Tab to **Skip to text**
 for the main reading order. **System** follows the screen colour scheme and
 increased contrast. Dark is the fallback without a colour scheme. Forced
 colours take precedence. Without scripts the full text, section links
 and browser print command still work. Controls start at the desktop
 size of 36 CSS pixels, including in narrow windows. The shared
-[input adapter](../../web/input.js) uses 48 CSS pixels only with confirmed
-touch input. With scripts disabled the document retains desktop sizing.
+[Rust input adapter](../../web/README.md#resolve-control-size) confirms
+touch before enabling 48 CSS pixels. If WebAssembly is unavailable or
+blocked, links, appearance and print controls keep working at desktop size.
 
 Choose **A4 portrait** (210 × 297 mm) or **A4 landscape** (297 × 210 mm)
 in **Print layout**. This works from the keyboard, even without scripts.
@@ -45,11 +48,45 @@ and [fragmentation](https://www.w3.org/TR/css-break-3/) specifications.
 
 To distribute a single HTML file, use Python 3.11+ from the repository root.
 Choose a new destination. The export includes both typefaces, their licence,
-the CSS and the controls. Keep the Markdown source for subsequent changes.
+the CSS and the controls. The [browser bundle](../../web/input.js)
+embeds the WebAssembly module, so readers need no separate download.
+Keep the Markdown source for subsequent changes.
 
 ```text
 python -B web/offline.py documents/site/guide-example.html path/to/guide.html
 ```
+
+## Reuse headings and tables
+
+For an existing page, load one token sheet and the three shared styles
+in this order. The paths below start at the repository root.
+
+1. [tokens-radio.css](../../web/tokens-radio.css) for [native print controls](../../web/print.html)
+   or [tokens.css](../../web/tokens.css) for attribute selection
+2. [flieder.css](../../web/flieder.css) for the base styles
+3. [layout.css](layout.css) for the generated measurements
+4. [publication.css](publication.css) for headings and tables
+
+Apply `flieder` to the document container. Use one `h1` for the title,
+including a title inside `main` without a cover. It leaves 14 pt before
+the following paragraph. Use `h2` to `h6` for the first five chapter
+levels and `role="heading" aria-level="7"` for the sixth. Mark a contents
+heading with `class="contents-title"`.
+
+The host chooses outer margins and column widths. For a full-width A4
+document, use `body.flieder { margin: 0; }` to leave the side margins
+to the named page. A 20 mm margin on each side leaves 170 mm in
+portrait and 257 mm in landscape. Check two, three and six columns
+in both orientations. With fixed layout and no column hints, the columns
+share the available space equally. Even rows use
+`--flieder-document-stripe`. On white paper the Light stripe is
+`#F4F6F7`. Keep screen and print colours independent.
+
+Only the supplied article template adds [article.css](article.css)
+after the shared styles. It controls the cover, navigation, page layout
+and print selector. Its three-column proportions apply to
+`class="article-table"`. When copying a complete article, include this
+file and regenerate any offline bundle.
 
 ## Edit once
 
@@ -74,7 +111,14 @@ The article build uses Python 3.11+ and lxml. The browser test uses the
 same Playwright engines and axe-core as the [web gallery](../../web/README.md).
 The first command replaces the generated HTML and XML files. In Chromium,
 the test switches orientation by keyboard and checks A4 dimensions and page
-count for all six articles in both layouts.
+count for all six articles in both layouts. Portrait uses one page.
+Landscape starts the last main section on the second sheet. The
+[spacing and table contract](../README.md#spacing-and-tables) uses
+[generated lengths](layout.css) in both orientations. The document title
+occupies HTML h1. Chapter levels one to five use h2 to h6 and the sixth
+uses the accessible heading role at level seven. Mark numeric columns
+with `---:` in Markdown. The XML carries the right alignment and HTML
+uses the `numeric` class, including on the column heading.
 
 ```text
 python -B -m documents.site.build

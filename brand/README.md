@@ -11,6 +11,11 @@ chapter links, placement diagrams and colour specimens. Their page colours
 are fixed. Interactive surfaces follow the system when it gives a preference
 and use dark otherwise. Forced system colours take priority.
 
+The [spacing and tables example](handbook.md#spacing-and-tables) on page 24
+shows the [portable print rules](../documents/README.md#spacing-and-tables).
+Page 32 shows the [calibrated title rule](../drawings/README.md#calibrated-sheets).
+Use the [shared values](../tokens/document-layout.json) in a host renderer.
+
 | Start here | Use it to |
 | --- | --- |
 | [Identity and language](handbook.md#identity-and-language) | Choose the sender, place the mark and write in German or British English. |
@@ -36,7 +41,10 @@ connector overviews. Keep each diagram and its instructions on the same revision
 Maintain [handbook.md](handbook.md). Use one line per paragraph and a blank line
 between blocks. Its first three blocks set the cover. Each second-level heading
 starts a chapter. Each third-level heading opens one page with a lead paragraph.
-Fourth-level headings divide the page. Put one descriptive HTTPS link per line in
+Use levels four to six in order for subsections. All headings, including the
+contents title, use the `document-heading` token on paper. Set the title
+on both violet covers in the lime `brand.highlight`. Use `document-link`
+for underlined contents entries and source links. Put one descriptive HTTPS link per line in
 the final block of an article. Links identify the guidance consulted. The specific
 palette, measures, examples and release decisions belong to greluc.
 

@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parent
+LAYOUT = json.loads((ROOT.parent / "tokens/document-layout.json").read_text(encoding="utf-8"))
+TABLE = LAYOUT["table"]
 MODES = ("dark", "light", "dark-contrast", "light-contrast")
 FAMILIES = {
     "report": ("Review report", 3),
@@ -31,15 +33,23 @@ class Style:
     level: int | None = None
 
 
+def heading(size: int, leading: int, role: str, level: int | None = None) -> Style:
+    """Keep the heading and start of its content together in both orientations."""
+    return Style(size, leading, "document-heading", STRONG, **LAYOUT["headings"][role],
+                 keep_next=True, level=level)
+
+
 STYLES = {
     "Normal": Style(12, 18, after=6),
-    "Sender": Style(16, 23, "heading", STRONG, after=16, keep_next=True),
-    "Title": Style(29, 38, "text", STRONG, after=10, keep_next=True),
+    "Sender": Style(16, 23, "sender", STRONG, after=16, keep_next=True),
+    "Title": heading(29, 38, "title"),
     "Lead": Style(14, 21, "text", after=6),
-    "Heading1": Style(18, 24, "heading", STRONG, 12, 5, True, 1),
-    "Heading2": Style(14, 20, "heading", STRONG, 8, 4, True, 2),
+    "TOCHeading": heading(18, 24, LAYOUT["contentsTitle"]),
+    **{f"Heading{i}": heading(size, leading, f"h{i}", i)
+       for i, (size, leading) in enumerate(((18, 24), (14, 20), (13, 19), (12, 18),
+                                             (12, 18), (12, 18)), start=1)},
     "Step": Style(12, 18, after=3),
-    "HeaderCell": Style(12, 18, "highlight", STRONG),
+    "HeaderCell": Style(12, 18, TABLE["heading"], STRONG, keep_next=True),
     "BodyCell": Style(12, 18),
     "Footer": Style(12, 18, "secondary"),
 }
@@ -52,7 +62,6 @@ class Page:
     width_mm: int
     height_mm: int
     top_mm: int
-    cell_padding_pt: int
     columns_mm: tuple[int, int, int]
 
     @property
@@ -77,16 +86,13 @@ class Page:
             return STYLES
         return STYLES | {
             "Sender": replace(STYLES["Sender"], after=4),
-            "Title": replace(STYLES["Title"], after=4),
             "Lead": replace(STYLES["Lead"], after=4),
             "Normal": replace(STYLES["Normal"], after=3),
-            "Heading1": replace(STYLES["Heading1"], before=6, after=2),
-            "Heading2": replace(STYLES["Heading2"], before=5, after=2),
         }
 
 
-PORTRAIT = Page(210, 297, 20, 5, (46, 40, 84))
-LANDSCAPE = Page(297, 210, 15, 3, (62, 52, 143))
+PORTRAIT = Page(210, 297, 20, (46, 40, 84))
+LANDSCAPE = Page(297, 210, 15, (62, 52, 143))
 
 
 @dataclass(frozen=True)
@@ -102,6 +108,7 @@ class Table:
     """Data rows including the repeating first row."""
 
     rows: list[list[str]]
+    numeric: tuple[bool, ...]
 
 
 @dataclass(frozen=True)
@@ -113,6 +120,14 @@ class Document:
     family: str
     revision: str
     blocks: list[Paragraph | Table]
+
+    def sheets(self, landscape: bool) -> list[list[Paragraph | Table]]:
+        """Open the last chapter of a wide specimen on a fresh page."""
+        chapters = [i for i, block in enumerate(self.blocks)
+                    if isinstance(block, Paragraph) and block.role == "Heading1"]
+        if landscape and len(chapters) > 1:
+            return [self.blocks[:chapters[-1]], self.blocks[chapters[-1]:]]
+        return [self.blocks]
 
     @property
     def footer(self) -> str:
@@ -134,9 +149,10 @@ def read(family: str, template: bool) -> Document:
                     for row in block.splitlines()]
             if len(rows) < 3 or any(len(row) != len(PORTRAIT.columns_mm) for row in rows):
                 raise ValueError(f"{family} needs a three-column table with a header and data")
-            if set(rows.pop(1)) != {"---"}:
+            alignment = rows.pop(1)
+            if not set(alignment) <= {"---", "---:"}:
                 raise ValueError(block)
-            blocks.append(Table(rows))
+            blocks.append(Table(rows, tuple(mark == "---:" for mark in alignment)))
         elif block.startswith("1. "):
             for number, line in enumerate(block.splitlines(), start=1):
                 prefix = f"{number}. "
@@ -164,6 +180,7 @@ def colours(mode: str) -> dict[str, str]:
     roles = tokens["modes"][mode] | tokens["brand"]
     result = {k: v["$value"]["hex"] for k, v in roles.items() if not k.startswith("$")}
     dark = mode.startswith("dark")
-    result["paper"] = result["canvas"] if dark else result["panel"]
-    result["heading"] = result["accent"] if dark else result["field"]
+    surfaces = TABLE["dark" if dark else "light"]
+    result.update({name: result[role] for name, role in surfaces.items()})
+    result["sender"] = result["accent"] if dark else result["field"]
     return result

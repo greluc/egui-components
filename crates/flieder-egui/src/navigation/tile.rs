@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use egui::accesskit::Role;
+use egui::epaint::text::Glyph;
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Color32, Galley, Id, Rect, Response, Shape, Stroke, StrokeKind, Ui, Vec2};
 use flieder_design::metrics;
@@ -14,8 +15,6 @@ use crate::icons::IconSize;
 use crate::{ControlLayout, ViewTheme, appearance};
 #[cfg(feature = "icons")]
 use egui::{Image, TextureHandle};
-
-const ICON: f32 = 20.0;
 
 pub(super) fn separator(ui: &Ui, rect: Rect, gap: f32, vertical: bool) {
     let points = if vertical {
@@ -33,6 +32,7 @@ pub(super) struct Tile {
     pub(super) size: Vec2,
     text: Arc<Galley>,
     pub(super) face: Option<Face>,
+    #[cfg(feature = "icons")]
     leading: f32,
     padding: Vec2,
     chevron: f32,
@@ -59,6 +59,7 @@ impl Tile {
             text,
             chevron: 0.0,
             face: None,
+            #[cfg(feature = "icons")]
             leading: 0.0,
             padding: layout.padding,
             shortcut: None,
@@ -79,7 +80,6 @@ impl Tile {
     ) -> Self {
         let mut tile = Self::new(ui, layout, item.label, f32::INFINITY);
         tile.face = face;
-        let workspace = face == Some(Face::Workspace);
         if matches!(face, Some(Face::Panel | Face::Primary | Face::Workspace)) {
             let mut font = crate::typography::semibold(ui.style());
             font.size = layout.font.size;
@@ -92,48 +92,78 @@ impl Tile {
             }
         }
         #[cfg(feature = "icons")]
-        if let Some(icon) = item.icon {
-            tile.icon = icon.texture(ui, IconSize::Medium).ok();
-        }
-        #[cfg(feature = "icons")]
-        let with_icon = workspace || tile.icon.is_some();
-        #[cfg(not(feature = "icons"))]
-        let with_icon = workspace;
-        if with_icon {
-            tile.leading = ICON + layout.size.gap;
+        if let Some(icon) = item.icon
+            && let Ok(texture) = icon.texture(ui, IconSize::Medium)
+        {
+            tile.icon = Some(texture);
+            tile.leading = IconSize::Medium.points() + layout.size.gap;
             tile.size.x += tile.leading;
-            tile.size.y = tile.size.y.max(ICON);
+            tile.size.y = tile.size.y.max(IconSize::Medium.points());
+        }
+        if face == Some(Face::Panel) {
+            tile.fit_panel(ui, layout);
         }
         tile
     }
 
-    fn content(&self, ui: &Ui, mut rect: Rect, ink: Color32) {
-        if self.leading > 0.0 {
-            let origin =
-                rect.center() - egui::vec2((self.leading + self.text.size().x - ICON) * 0.5, 0.0);
-            let area = Rect::from_center_size(origin, Vec2::splat(ICON));
-            rect.min.x += self.leading;
-            #[cfg(feature = "icons")]
-            if let Some(texture) = &self.icon {
-                Image::from_texture((texture.id(), area.size()))
-                    .tint(ink)
-                    .paint_at(ui, area);
-                self.caption(ui, rect, ink);
-                return;
-            }
-            let pane = area.shrink(2.0);
-            let stroke = Stroke::new(1.5, ink);
-            ui.painter()
-                .rect_stroke(pane, 2.0, stroke, StrokeKind::Inside);
-            ui.painter()
-                .vline(pane.left() + 6.0, pane.y_range(), stroke);
+    fn fit_panel(&mut self, ui: &Ui, layout: &ControlLayout) {
+        let width = ui.available_width().floor().max(layout.minimum.x);
+        if self.size.x <= width {
+            return;
         }
+        self.size.x = width;
+        // Keep the title distinguishable from an adjacent ellipsis menu.
+        let initial = self
+            .text
+            .rows
+            .first()
+            .and_then(|row| row.glyphs.first())
+            .map_or(0.0, Glyph::max_x);
+        let font = self
+            .text
+            .job
+            .sections
+            .first()
+            .map_or(&layout.font, |section| &section.format.font_id);
+        let ellipsis = ui.fonts_mut(|fonts| fonts.glyph_width(font, '…'));
+        let prefix = (initial + ellipsis).ceil().min(self.text.size().x);
+        let content = self.padding.x.mul_add(-2.0, width).max(prefix.min(width));
+        #[cfg(feature = "icons")]
+        let content = if self.leading + prefix > content {
+            self.icon = None;
+            self.leading = 0.0;
+            content
+        } else {
+            content - self.leading
+        };
+        if self.text.size().x > content {
+            let mut job = (*self.text.job).clone();
+            job.wrap = TextWrapping::truncate_at_width(content);
+            if content < prefix {
+                job.wrap.overflow_character = None;
+            }
+            self.text = ui.painter().layout_job(job);
+        }
+    }
+
+    fn content(&self, ui: &Ui, rect: Rect, ink: Color32) {
         #[cfg(feature = "icons")]
         if let Some(texture) = &self.icon {
-            let size = Vec2::splat(IconSize::Large.points());
-            Image::from_texture((texture.id(), size))
+            let mut caption = rect;
+            let (centre, size) = if self.leading > 0.0 {
+                let side = IconSize::Medium.points();
+                let offset = (self.leading + self.text.size().x - side) * 0.5;
+                caption.min.x += self.leading;
+                (rect.center() - egui::vec2(offset, 0.0), side)
+            } else {
+                (rect.center(), IconSize::Large.points())
+            };
+            let area = Rect::from_center_size(centre, Vec2::splat(size));
+            Image::from_texture((texture.id(), area.size()))
                 .tint(ink)
-                .paint_at(ui, Rect::from_center_size(rect.center(), size));
+                .paint_at(ui, area);
+            self.caption(ui, caption, ink);
+            return;
         }
         self.caption(ui, rect, ink);
     }
@@ -247,7 +277,10 @@ impl Tile {
         let icon_only = self.icon.is_some() && self.leading == 0.0;
         #[cfg(not(feature = "icons"))]
         let icon_only = false;
-        let response = if icon_only || (target.role == Role::Button && item.shortcut.is_some()) {
+        let response = if icon_only
+            || (self.face == Some(Face::Panel) && self.text.elided)
+            || (target.role == Role::Button && item.shortcut.is_some())
+        {
             response.on_hover_ui(|ui| {
                 ui.label(item.label);
                 if let Some(shortcut) = item.shortcut {
@@ -257,7 +290,7 @@ impl Tile {
         } else {
             response
         };
-        target::paint_focus(ui, &response, surface);
+        target::paint_focus(ui, &response, surface, target.role);
         response
     }
 

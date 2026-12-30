@@ -1,6 +1,6 @@
 """WordprocessingML templates and examples with native styles, tables and fields."""
 
-from model import PORTRAIT, SIDE_MM, Table
+from model import PORTRAIT, SIDE_MM, STYLES, TABLE, Table
 from pack import add, root
 from theme import theme
 
@@ -9,7 +9,8 @@ PACKAGE = "http://schemas.openxmlformats.org/package/2006"
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 SPACES = {"w": WORD, "r": OFFICE}
 CONTENT = "application/vnd.openxmlformats-officedocument."
-NAMES = {"Heading1": "heading 1", "Heading2": "heading 2", "Footer": "footer"}
+NAMES = {f"Heading{i}": f"heading {i}" for i in range(1, 7)}
+NAMES.update(TOCHeading="TOC Heading", Footer="footer")
 
 
 def w(parent, tag, **attrs):
@@ -49,6 +50,12 @@ def styles(palette, page):
         w(run, "sz", val=style.size * 2)
         w(run, "szCs", val=style.size * 2)
         w(run, "lang", val="en-GB")
+    for name in ("Hyperlink", "FollowedHyperlink"):
+        entry = w(sheet, "style", type="character", styleId=name)
+        w(entry, "name", val=name)
+        run = w(entry, "rPr")
+        w(run, "color", val=palette["document-link"][1:])
+        w(run, "u", val="single")
     return sheet
 
 
@@ -69,49 +76,58 @@ def numbering():
     return numbers
 
 
-def paragraph(parent, style, text):
+def paragraph(parent, style, text, alignment=None, *, new_page=False):
     """Write an editable paragraph and optional list reference."""
     node = w(parent, "p")
     props = w(node, "pPr")
     w(props, "pStyle", val=style)
+    if new_page:
+        w(props, "pageBreakBefore")
+        w(props, "spacing", before=0, after=STYLES[style].after * 20)
     if style == "Step":
         numbering_ref = w(props, "numPr")
         w(numbering_ref, "ilvl", val=0)
         w(numbering_ref, "numId", val=1)
+    if alignment:
+        w(props, "jc", val=alignment)
     w(w(node, "r"), "t").text = text
     return node
 
 
-def table(parent, rows, palette, page):
+def table(parent, block, palette, page):
     """Build a native table whose first row repeats after a page break."""
     grid = w(parent, "tbl")
     props = w(grid, "tblPr")
     w(props, "tblW", type="dxa", w=twips(page.text_mm))
     w(props, "tblLayout", type="fixed")
     padding = w(props, "tblCellMar")
-    vertical = page.cell_padding_pt * 20
-    for side, value in (("top", vertical), ("left", 140), ("bottom", vertical), ("right", 140)):
-        w(padding, side, type="dxa", w=value)
+    for side in ("top", "left", "bottom", "right"):
+        points = TABLE["paddingX" if side in ("left", "right") else "paddingY"]
+        w(padding, side, type="dxa", w=round(points * 20))
     columns = w(grid, "tblGrid")
     for mm in page.columns_mm:
         w(columns, "gridCol", w=twips(mm))
-    for index, values in enumerate(rows):
+    for index, values in enumerate(block.rows):
         row = w(grid, "tr")
         row_properties = w(row, "trPr")
         w(row_properties, "cantSplit")
+        fill = "paper" if index % 2 else "stripe"
         if not index:
             w(row_properties, "tblHeader")
-        for mm, text in zip(page.columns_mm, values, strict=True):
+            fill = TABLE["header"]
+        for mm, text, numeric in zip(page.columns_mm, values, block.numeric, strict=True):
             cell = w(row, "tc")
             properties = w(cell, "tcPr")
             w(properties, "tcW", type="dxa", w=twips(mm))
-            if index:
+            if index > 1:
                 borders = w(properties, "tcBorders")
-                w(borders, "bottom", val="single", sz=5, color=palette["border"][1:])
-            fill = palette["paper" if index else "field"]
-            w(properties, "shd", val="clear", fill=fill[1:])
+                # Word measures line widths in eighths of a point.
+                w(borders, "top", val="single", sz=round(TABLE["rule"] * 8),
+                  color=palette[TABLE["divider"]][1:])
+            w(properties, "shd", val="clear", fill=palette[fill][1:])
             w(properties, "vAlign", val="center")
-            paragraph(cell, "BodyCell" if index else "HeaderCell", text)
+            paragraph(cell, "BodyCell" if index else "HeaderCell", text,
+                      "right" if numeric else "left")
 
 
 def body(document, palette, page):
@@ -122,11 +138,12 @@ def body(document, palette, page):
     first = paragraph(main, "Sender", "greluc")
     w(w(first, "r"), "tab")
     w(w(first, "r"), "t").text = document.date
-    for block in document.blocks:
-        if isinstance(block, Table):
-            table(main, block.rows, palette, page)
-        else:
-            paragraph(main, block.role, block.text)
+    for sheet, blocks in enumerate(document.sheets(page.landscape)):
+        for index, block in enumerate(blocks):
+            if isinstance(block, Table):
+                table(main, block, palette, page)
+            else:
+                paragraph(main, block.role, block.text, new_page=sheet > 0 and index == 0)
     section = w(main, "sectPr")
     add(section, "w:footerReference", **{"w:type": "default", "r:id": "footer1"})
     direction = {"orient": page.orientation} if page.landscape else {}

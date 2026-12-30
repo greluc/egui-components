@@ -20,6 +20,8 @@ REGULAR = "NotoRegular"
 STRONG = "NotoSemiBold"
 
 
+LAYOUT = json.loads((ROOT / "tokens/document-layout.json").read_text(encoding="utf-8"))
+RULE = LAYOUT["table"]["rule"]
 TOKENS = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 
 
@@ -60,6 +62,7 @@ class Edition:
         self.text = palette["text"]
         self.muted = palette["secondary"]
         self.accent = palette["accent"]
+        self.link = palette["document-link"]
         self.action = palette["accent-fill"]
         self.on_action = palette["on-accent"]
         self.navigation = palette["nav-marker"]
@@ -68,8 +71,6 @@ class Edition:
         self.header = palette["header"]
         self.canvas = palette["canvas"]
         self.heading = self.accent if dark else FIELD
-        self.title = self.text if dark else FIELD
-        self.lead = self.muted if dark else FIELD
         self.panel = palette["panel"]
         self.control = palette["control"]
         self.primary_edge = palette["primary-edge"]
@@ -119,6 +120,7 @@ class Page:
 
     def __init__(self, canvas, edition, key, title, level=0):
         self.colours = edition
+        self.document_heading = HIGHLIGHT if key == "cover" else MODES[edition.mode]["document-heading"]
         self.canvas = canvas
         self.marks = []
         self.number = canvas.getPageNumber()
@@ -139,6 +141,8 @@ class Page:
     def paragraph(self, y, text, *, size=12, leading=18, ink=None, face=REGULAR,
                   indent=0, role="P", language=None, measure=MEASURE):
         """Set a marked paragraph and return the next available top edge."""
+        if role in ("H1", "H2", "H3", "H4", "H5", "H6"):
+            ink = self.document_heading
         with marked(self, role, language):
             for line in lines(text, size, face, measure - indent):
                 self.label(MARGIN + indent, y + size, line, size, ink, face, measure - indent)
@@ -167,7 +171,7 @@ class Page:
     def finish(self):
         """Set the running matter apart from the article text."""
         with marked(self, "Artifact"):
-            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, self.colours.border, 0.6)
+            self.rule(MARGIN, 764, WIDTH - MARGIN, 764, self.colours.border, RULE)
             self.label(MARGIN, 793, "greluc", 13, self.colours.heading, STRONG)
             self.label(MARGIN + 61, 793, "Brand handbook", 12, self.colours.muted)
             self.label(WIDTH - MARGIN - 18, 793, f"{self.number:02d}", 12, self.colours.heading, STRONG)

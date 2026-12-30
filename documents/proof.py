@@ -1,13 +1,14 @@
 """Print checks for tagged A4 pages exported from the native Writer masters."""
 
-from model import Table
+from model import STYLES, TABLE, Table
 
 TEXT = {
-    "/Sender": ("heading", 16),
-    "/Title": ("text", 29),
+    "/Sender": ("sender", 16),
+    "/Title": ("document-heading", 29),
+    "/Contents Heading": ("document-heading", 18),
     "/Lead": ("text", 14),
-    "/H1": ("heading", 18),
-    "/H2": ("heading", 14),
+    **{f"/H{level}": ("document-heading", size)
+       for level, size in enumerate((18, 14, 13, 12, 12, 12), start=1)},
     "/Default Paragraph Style": ("text", 12),
     "/Lbl": ("text", 12),
     "/Step": ("text", 12),
@@ -27,11 +28,11 @@ def page_size(page, landscape, path):
             assert abs(float(size) - mm * 72 / 25.4) < 0.1, path
 
 
-def reading_order(page, source, path):
+def reading_order(page, source, blocks, number, path):
     """Compare every paragraph and table cell in sequence, including page furniture."""
-    expected = ["greluc", source.date]
+    expected = ["greluc", source.date] if number == 1 else []
     step = 0
-    for block in source.blocks:
+    for block in blocks:
         if isinstance(block, Table):
             expected.extend(" ".join(row) for row in block.rows)
         else:
@@ -39,7 +40,7 @@ def reading_order(page, source, path):
                 step += 1
                 expected.append(f"{step}.")
             expected.append(block.text)
-    expected.extend((source.footer, "Page 1"))
+    expected.extend((source.footer, f"Page {number}"))
     actual = " ".join(page.extract_text().split())
     assert actual == " ".join(" ".join(expected).split()), (path, actual)
 
@@ -77,12 +78,53 @@ def painted_runs(page, path):
     assert indices == list(range(len(indices))) and indices, path
 
 
+def table_rules(page, blocks, palette, path):
+    """Measure the exported horizontal strokes in physical units at actual size."""
+    expected = sum((len(block.rows) - 2) * len(block.numeric)
+                   for block in blocks if isinstance(block, Table))
+    strokes = 0
+    colour = width = None
+    for args, op in page.get_contents().operations:
+        if op == b"RG":
+            colour = "#" + bytes(round(float(v) * 255) for v in args).hex().upper()
+        elif op == b"w":
+            width = float(args[0])
+        elif op == b"m":
+            start = args
+        elif op == b"l":
+            end = args
+        elif op == b"S":
+            assert start[1] == end[1] and start[0] != end[0], (path, start, end)
+            assert colour == palette["divider"], (path, colour)
+            assert width == TABLE["rule"] and width * 25.4 / 72 >= 0.25, (path, width)
+            strokes += 1
+    assert strokes == expected, (path, strokes, expected)
+
+
 def painted_type(page, palette, path):
     """Check the printed size, body leading, margins and colour pair for each run."""
     previous = None
+    heading = None
+    first_column = None
+    row = 0
     for tag, x, y, ink, paper, size in painted_runs(page, path):
+        if heading and tag != heading[0]:
+            role, baseline = heading
+            gap = float(baseline - y)
+            style = STYLES[{"/Title": "Title", "/H1": "Heading1", "/H2": "Heading2"}[role]]
+            inset = TABLE["paddingY"] if tag == "/HeaderCell" else 0
+            assert tag != "/Artifact" and gap >= style.after + size + inset, (path, role, tag, gap)
+        heading = (tag, y) if tag in ("/Title", "/H1", "/H2") else None
         colour, points = TEXT[tag]
-        background = "field" if tag == "/HeaderCell" else "paper"
+        background = "paper"
+        if tag == "/HeaderCell":
+            background = "field"
+            if first_column is None:
+                first_column = x
+        elif tag == "/BodyCell":
+            if x == first_column:
+                row += 1
+            background = "paper" if row % 2 else "stripe"
         assert (ink, paper, size) == (palette[colour], palette[background], points), (path, tag)
         # Allow 0.1 mm for rounding at the 20 mm binding edge and 10 mm footer.
         assert x * 25.4 / 72 >= 19.9 and y * 25.4 / 72 >= 9.9, (path, tag, x, y)

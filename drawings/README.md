@@ -26,6 +26,37 @@ specify a buildable product or an electrical installation.
 | A3 PDF | [Template](a3/mechanical.pdf) · [Example](a3/mechanical-example.pdf) | [Template](a3/circuit.pdf) · [Example](a3/circuit-example.pdf) | [Template](a3/connectors.pdf) · [Example](a3/connectors-example.pdf) |
 | A3 PDF · paper | [Template](a3/mechanical-light.pdf) · [Example](a3/mechanical-example-light.pdf) | [Template](a3/circuit-light.pdf) · [Example](a3/circuit-example-light.pdf) | [Template](a3/connectors-light.pdf) · [Example](a3/connectors-example-light.pdf) |
 
+## Calibrated sheets
+
+For a single title above a calibrated drawing or full-size template,
+use [`SHEET_TITLE`](../crates/flieder-design/src/document/sheet_title.rs)
+or `sheetTitle` in the [print tokens](../tokens/document-layout.json).
+The 14 mm strip includes a 30 pt line of 20 pt Noto Sans SemiBold and
+a 3 mm gap. These occupy 13.5833 mm. Leave the remaining 0.4167 mm
+as tolerance. Measure the translated title alongside the scale before
+placing either. If it wraps, ask for a short sheet title and keep the
+full name in the document metadata. Use the ordinary document title for
+reports and lists.
+
+Keep the drawing origin, reference marks and scale fixed. Reserve the
+legend and page number once. A legend already included in the figure
+budget follows the drawing directly. Keep the existing CAD title block
+in the lower right of the engineering masters.
+
+The calibration proofs use 15 mm margins, a 12 mm footer and a 5 mm
+legend row. The field is 180 × 236 mm in portrait and 267 × 149 mm in
+landscape. Print at actual size. Measure the square from line centre to
+line centre on both axes. Both lengths must be 100 mm. The small ticks
+are 10 mm apart, with the axes crossing at the centre of the square.
+The reference outline is 0.5 mm wide and the fine lines are 0.25 mm.
+
+| A4 proof | Portrait | Landscape |
+| --- | --- | --- |
+| Light | [Light portrait](calibrated/portrait-light.pdf) | [Light landscape](calibrated/landscape-light.pdf) |
+| Dark | [Dark portrait](calibrated/portrait-dark.pdf) | [Dark landscape](calibrated/landscape-dark.pdf) |
+| Light high contrast | [Light contrast portrait](calibrated/portrait-light-contrast.pdf) | [Light contrast landscape](calibrated/landscape-light-contrast.pdf) |
+| Dark high contrast | [Dark contrast portrait](calibrated/portrait-dark-contrast.pdf) | [Dark contrast landscape](calibrated/landscape-dark-contrast.pdf) |
+
 ## Sheet and issue control
 
 A4 is available in portrait at 210 × 297 mm and landscape at
@@ -53,7 +84,7 @@ change and retain the prior issued copy.
 
 Keep fine lines at 0.25 mm and principal outlines at 0.5 mm in these
 masters. Screen PDFs use the [design D tokens](../tokens/flieder.tokens.json)
-for text, accent and canvas. Use #F7F9FC lines and #CEB7FF labels on #10181E.
+for text, accent and canvas. Use #F7F9FC lines and #BD75FF labels on #10181E.
 The light proofs and editable paper masters use black lines and #3C1F66
 labels on white. Keep the sender white and the drawing title lime
 (#B2EC5E) on the #3C1F66 field. Preserve technical line colours.
@@ -103,6 +134,7 @@ and rebuild from the repository root. The generator replaces all masters.
 ```powershell
 python -m pip install -r drawings/requirements.txt
 python -B drawings/build.py drawings
+python -B drawings/calibrated.py drawings/calibrated
 python -B drawings/test_layouts.py
 python -B drawings/check.py
 python -B drawings/test_dxf.py
@@ -115,7 +147,7 @@ schema and manifest RNG files. To check a Draw render, export each sheet
 to PDF preserving `a4/`, `a4-landscape/` and `a3/` under a new folder.
 Pass `--rendered FOLDER` to compare text and page dimensions. The last
 test command needs Poppler's `pdftoppm` on the executable search path.
-It reads the PDF colour operators and measures the A4 landscape
+It reads the PDF colour operators and measures the calibration and A4 landscape
 renders at 254 dpi, ten pixels per millimetre.
 
 ## Verification and limits

@@ -3,5 +3,5 @@
 mod button;
 mod strip;
 
-pub use button::{Button, pair};
-pub use strip::{Error, Strip, show};
+pub use button::{Button, docked_pair, pair};
+pub use strip::{Error, Strip, show, show_docked};

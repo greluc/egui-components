@@ -19,24 +19,24 @@
       <thead>
         <tr>
           <th scope="col">Status</th>
-          <th scope="col">Pages</th>
+          <th scope="col" align="right">Pages</th>
           <th scope="col">Next step</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <th scope="row">Approved</th>
-          <td>8</td>
+          <td align="right">8</td>
           <td>Keep the current copy.</td>
         </tr>
         <tr>
           <th scope="row">Changes needed</th>
-          <td>3</td>
+          <td align="right">3</td>
           <td>Check the directions on pages 3 to 5.</td>
         </tr>
         <tr>
           <th scope="row">Awaiting review</th>
-          <td>1</td>
+          <td align="right">1</td>
           <td>Check the map on page 6.</td>
         </tr>
       </tbody>

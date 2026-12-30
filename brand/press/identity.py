@@ -7,7 +7,7 @@ from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 
 from .page import FIELD, HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, MODES
-from .page import REGULAR, STRONG, WHITE, width
+from .page import REGULAR, RULE, STRONG, WHITE, width
 
 
 def names(page, y):
@@ -74,9 +74,9 @@ def modes(page, y):
         page.label(x + 158, top + 57, palette["canvas"], 12, palette["text"])
     frame = MODES["light"]["border"]
     for edge in (MARGIN, MARGIN + MEASURE):
-        page.rule(edge, y, edge, y + 162, frame, 0.6)
+        page.rule(edge, y, edge, y + 162, frame, RULE)
     for edge in (y, y + 162):
-        page.rule(MARGIN, edge, MARGIN + MEASURE, edge, frame, 0.6)
+        page.rule(MARGIN, edge, MARGIN + MEASURE, edge, frame, RULE)
     return 162
 
 

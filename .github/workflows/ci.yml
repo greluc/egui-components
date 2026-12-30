@@ -36,3 +36,41 @@ jobs:
       - run: cargo +1.99.0 test --locked -p flieder-design -p flieder-i18n --all-features
       - run: rustup toolchain install 1.100.0 --profile minimal
       - run: cargo +1.100.0 check --locked --workspace --all-targets --all-features
+
+  web-input:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 15
+    env:
+      RUSTDOCFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo clippy --locked -p flieder-web --target wasm32-unknown-unknown --all-targets -- -D warnings
+      - run: cargo clippy --locked -p flieder-web --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
+      - run: cargo doc --locked -p flieder-web --target wasm32-unknown-unknown --no-deps
+      - run: rustup toolchain install 1.100.0 --profile minimal --target wasm32-unknown-unknown
+      - run: cargo +1.100.0 check --locked -p flieder-web --target wasm32-unknown-unknown --lib --example flieder_input
+      - name: Verify the wasm-bindgen CLI
+        shell: pwsh
+        run: |
+          $package = 'wasm-bindgen-0.2.131-x86_64-pc-windows-msvc'
+          $archive = Join-Path $env:RUNNER_TEMP "$package.tar.gz"
+          $hash = '35616827d8492f35aaca103a83ef0fe8a8f6b09b0f3996b892a79b80e5aebae2'
+          Invoke-WebRequest "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.131/$package.tar.gz" -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $hash) { throw 'Unexpected wasm-bindgen archive' }
+          tar -xzf $archive -C $env:RUNNER_TEMP "$package/wasm-bindgen.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Join-Path $env:RUNNER_TEMP $package | Add-Content -LiteralPath $env:GITHUB_PATH
+      - run: npm ci --prefix web/tests --include=dev --ignore-scripts --no-audit --no-fund
+      - run: node web/build-input.mjs --check
+      - run: web/tests/node_modules/.bin/playwright.cmd install chromium firefox webkit
+      - name: Test the gallery, articles and offline slides
+        shell: pwsh
+        run: |
+          $env:NODE_PATH = Join-Path $env:GITHUB_WORKSPACE 'web/tests/node_modules'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node web/tests/gallery.cjs
+          node documents/site/test_publications.cjs
+          node presentations/test_slides.cjs

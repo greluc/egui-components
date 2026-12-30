@@ -9,8 +9,29 @@ use egui_kittest::kittest::Queryable;
 use flieder_egui::icons::{Icon, IconSize, Turn};
 
 #[test]
+fn workspace_roles_select_their_tabler_outlines() {
+    for (icon, name) in [
+        (Icon::Browse, "folder"),
+        (Icon::Compare, "file-diff"),
+        (Icon::Query, "database-search"),
+        (Icon::Language, "language"),
+        (Icon::Tags, "tags"),
+        (Icon::Search, "search"),
+        (Icon::Object, "cube"),
+        (Icon::Sound, "volume"),
+        (Icon::Person, "user"),
+        (Icon::NewWindow, "app-window"),
+    ] {
+        assert!(Icon::ALL.contains(&icon), "unregistered role {icon:?}");
+        let class = format!("icon-tabler-{name}\"");
+        let svg = str::from_utf8(icon.svg()).unwrap_or_default();
+        assert!(svg.contains(&class), "{icon:?} should use {name}");
+    }
+}
+
+#[test]
 fn the_complete_register_uses_scalable_outline_artwork() {
-    assert_eq!(Icon::ALL.len(), 47, "common interface register");
+    assert_eq!(Icon::ALL.len(), 54, "common interface register");
     for &icon in Icon::ALL {
         let data = str::from_utf8(icon.svg()).unwrap_or_default();
         for token in [

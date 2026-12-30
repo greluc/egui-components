@@ -3,11 +3,19 @@
 ## Shared application layout
 
 Follow [Design D](design/workspaces.md) in all application shells.
+Use [`workspace::NavigationHeader`](design/workspaces.md#combine-a-mark-navigation-and-commands)
+for a host mark, name, measured tabs, status and ordinary commands.
 Use `workspace::body` and `headline` for bounded content and a responsive
 command group. Give each `workspace::card` a stable host ID, accessible name
 and readable painted label. Use `Details::select` to open an inspector in
 a narrow pane. Give secondary actions their own hit targets and stable IDs.
 Reserve protected commands before fitting any ordinary navigation.
+Give a movable panel tree the remaining window with
+[`workspace::dock_area`](design/workspaces.md#give-a-dock-the-full-window).
+Keep the titles, end menu and content of a short pane together inside
+[`workspace::panel_viewport`](design/workspaces.md#fit-a-short-pane).
+Use [`measure_headline`](design/workspaces.md#budget-space-for-a-list)
+before allocating a fixed page's list and preview.
 Resolve [control size](design/density.md) from the saved choice and
 confirmed input before measuring any controls. Use the desktop default
 for missing or unreliable input reports, including a stored Touch choice.
@@ -26,6 +34,7 @@ independent of translation, order and label changes.
 
 ## Integration examples
 
+- [System colour pairs](design/system.md#forced-colour-pairs) and [passive colour samples](design/colour-swatch.md)
 - [Workspace hierarchy, protected header, commands and inspector](design/workspaces.md)
 - [Action rows, passive samples, low dialogs and drawing surfaces](action-layout.md)
 - [Field alignment, focus, input limits and unbounded numbers](fields.md)
