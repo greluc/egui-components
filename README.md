@@ -86,8 +86,13 @@ and the host's accessibility checks separate from adoption of these examples.
 | [flieder-i18n](crates/flieder-i18n/) | 1.99.0 | Thread-safe Fluent bundles, fallbacks, attributes and validated labels |
 | [flieder-egui](crates/flieder-egui/) | 1.100.0 | egui 0.38.1 styling, controls, announcements, responsive panes, optional icons and Noto Sans |
 | [flieder-egui-integrations](crates/flieder-egui-integrations/) | 1.100.0 | Opt-in adapters and local [native studio](docs/design/integrations.md), outside registry publication |
+| [flieder-web](crates/flieder-web/) | 1.100.0 | Browser input in an existing Wasm module, workspace only |
 
-Pin direct dependencies on the three Flieder crates to the same version.
+For web applications, see [Rust host integration](crates/flieder-web/README.md)
+and [standalone pages](web/README.md#resolve-control-size). The web binding
+is separate from the three registry packages in 0.9.0.
+
+Pin direct dependencies on the three published Flieder crates to the same version.
 The adapter brings in the design core and, with `fluent`, the localisation
 runtime. This example uses the host's Noto Sans faces. Add `noto-sans`
 if Flieder supplies them.

@@ -12,7 +12,7 @@ run the same Rust checks locally documented in CONTRIBUTING on Windows and Linux
 | `README.md`, `CONTRIBUTING.md` | Link development, design, decisions, security, testing and release procedures. | Keep project terminology, language and issue requirements. |
 | `docs/development.md` | List reproducible local commands, the CI equivalents and evidence gaps. | Use the existing task runner, supported targets, vendor policy and coverage gates. |
 | `docs/adr/` | Record the agreed target, affected contracts, implementation status and rollback. | Map requirements and preserve earlier decisions. |
-| Rust | Edition 2024, stable pin, declared minimum, locked dependencies, formatting, Clippy and tested public contracts. | Verify the actual toolchain on each project. Keep the core and Fluent usable on 1.99.0 and the adapter on 1.100.0. |
+| Rust | Edition 2024, stable pin, declared minimum, locked dependencies, formatting, Clippy and tested public contracts. | Verify the actual toolchain on each project. Keep the core and Fluent usable on 1.99.0 and the adapters on 1.100.0. |
 | Workflows | Pin actions by full revision, minimise permissions, avoid retained checkout credentials, use timeouts and show failures on each platform. | Keep packaging, platform, supply-chain, CLA and signature checks where required. |
 | Review | Signed commits, Git-generated DCO, model attribution, file-based messages and explicit remote approval. | Record exact tested revisions. An unfinished platform check stays open. |
 
@@ -46,6 +46,27 @@ with a reason. Any departure from the guide requires prior owner approval
 for that specific case and an ADR. Never reduce checks to admit a dependency.
 
 Use the [integration guide](hosting.md) for the application boundary.
+
+## WebAssembly checks
+
+Native builds exercise the device matrix. Compile the DOM bindings and
+the standalone entry point for the browser as well. Use the repository
+toolchain and the [pinned browser tools](../web/README.md#rebuild-the-offline-adapter).
+
+```powershell
+rustup target add wasm32-unknown-unknown
+cargo clippy --locked -p flieder-web --target wasm32-unknown-unknown --all-targets -- -D warnings
+cargo clippy --locked -p flieder-web --target wasm32-unknown-unknown --all-targets --all-features -- -D warnings
+cargo doc --locked -p flieder-web --target wasm32-unknown-unknown --no-deps
+rustup target add wasm32-unknown-unknown --toolchain 1.100.0
+cargo +1.100.0 check --locked -p flieder-web --target wasm32-unknown-unknown --lib --example flieder_input
+node web/build-input.mjs --check
+```
+
+Check the generated bundle on Windows and run the three browser suites
+below. When testing a Rust host, use its existing entry point and
+[retain the binding](../crates/flieder-web/README.md#integrate-a-host).
+Verify desktop sizing on pages where the host forbids WebAssembly.
 
 ## Cross-media checks
 
