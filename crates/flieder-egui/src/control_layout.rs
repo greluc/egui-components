@@ -15,6 +15,7 @@ pub struct ControlLayout {
     pub minimum: Vec2,
     /// Per-side label padding for this control role.
     pub padding: Vec2,
+    attached: bool,
 }
 
 impl ControlLayout {
@@ -42,8 +43,21 @@ impl ControlLayout {
             font.size = font.size.max(size.label * (font.size / base));
         }
         let line = ui.fonts_mut(|fonts| fonts.row_height(&font));
+        let marker = if role == ControlRole::WorkspaceTab {
+            Some(metrics::WORKSPACE_TAB)
+        } else if role == ControlRole::PanelTab {
+            Some(metrics::PANEL_TAB)
+        } else {
+            None
+        };
         let padding = ViewTheme::metrics(ui.stack(), role).map_or_else(
-            || ui.spacing().button_padding,
+            || {
+                let mut padding = ui.spacing().button_padding;
+                if let Some(width) = marker {
+                    padding.y = f32::from(width);
+                }
+                padding
+            },
             |overrides| {
                 size.visual = size.visual.max(f32::from(overrides.height));
                 egui::vec2(
@@ -62,6 +76,7 @@ impl ControlLayout {
             font,
             minimum,
             padding,
+            attached: marker.is_some(),
         }
     }
 
@@ -76,9 +91,14 @@ impl ControlLayout {
         self.minimum.max(inset + galley.size())
     }
 
-    /// Centres the visible surface inside a target with extra room for interaction.
+    /// Keeps tabs flush with the lower edge and centres other controls inside the target.
     #[must_use]
     pub fn surface(&self, allocation: Rect) -> Rect {
+        if self.attached {
+            let mut face = allocation;
+            face.min.y = allocation.bottom() - self.size.visual.min(allocation.height());
+            return face;
+        }
         let inset = (self.size.target - self.size.visual) * 0.5;
         allocation.shrink2(egui::vec2(0.0, inset))
     }

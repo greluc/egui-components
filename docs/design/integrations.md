@@ -58,7 +58,11 @@ Match the versions below in application code. Keep one egui version in the
 dependency tree. Follow [the hosting guide](../hosting.md) for fonts,
 language and identity. Call `appearance::install` at context setup. Studio
 uses [`ViewTheme::apply`](../../crates/flieder-egui/src/view_theme.rs)
-on both egui styles before creating panels. Compare the resolved theme
+on both egui styles before creating panels. In particular, `egui_tiles`
+creates a fresh UI from the context for each tile. Set the density on
+both context styles so a fixed tile tree receives the full hit height.
+The native `egui_dock` strip shares its painted height with its target.
+Keep that height at the input minimum. Compare the resolved theme
 when updating styles. The same pack and mode can supply a new palette,
 density or motion setting. Pass the same palette to custom painting,
 actions and [embedded pages](#native-runtimes). Use `ViewTheme::scope`

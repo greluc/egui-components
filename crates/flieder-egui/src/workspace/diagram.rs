@@ -1,7 +1,16 @@
 use egui::accesskit::Role;
-use egui::{Id, Painter, Rect, Response, Sense, Stroke, Ui, WidgetInfo};
+use egui::{Frame, Id, Label, Margin, Painter, Rect, Response, Sense, Stroke, Ui, WidgetInfo};
+use flieder_design::metrics;
 
 use crate::workspace;
+
+/// Aligns a wrapping text alternative with the commands above a full-width diagram.
+pub fn diagram_caption(ui: &mut Ui, caption: &str) -> Response {
+    Frame::new()
+        .inner_margin(Margin::symmetric(metrics::PANEL_INSET, 0))
+        .show(ui, |ui| ui.add(Label::new(caption).wrap()))
+        .inner
+}
 
 /// Draws a neutral plan with a decorative grid and a localised image description.
 /// Supply labelled axes and a legend in the drawing and exact values as text or a table.

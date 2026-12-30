@@ -56,45 +56,139 @@ fn the_menu_has_no_idle_button_frames_and_opens_with_its_own_cue() {
 #[test]
 fn workspace_and_panel_marks_survive_focus() {
     let mut host = Harness::new_ui(draw);
-    for (name, width) in [("Planen", 3.0_f32), ("Gleisplan", 2.0)] {
+    for (name, width, height) in [("Planen", 3.0_f32, 36.0), ("Gleisplan", 2.0, 32.0)] {
         host.get_by_label(name).focus();
         host.run();
         let tab = host.get_by_label(name);
         assert!(tab.is_focused(), "focus on {name}");
         let rect = tab.rect();
+        assert!(rect.height() >= 48.0, "full touch target on {name}");
+        let mut face = rect;
+        face.min.y = rect.bottom() - height;
+        assert!(
+            host.output().shapes.iter().any(|clip| {
+                matches!(&clip.shape, Shape::Rect(frame) if frame.rect == face && frame.fill.a() > 0)
+            }),
+            "bottom-aligned {height} point face on {name}"
+        );
         let top = host.output().shapes.iter().any(|clip| {
             matches!(&clip.shape, Shape::LineSegment {points: [start, end], stroke}
                 if (stroke.width - width).abs() < 0.1
-                && width.mul_add(-0.5, start.y - rect.top()).abs() < 0.5
+                && width.mul_add(-0.5, start.y - face.top()).abs() < 0.5
                 && end.x - start.x > rect.width() * 0.5)
         });
         assert!(top, "visible top mark on {name}");
         #[cfg(feature = "icons")]
         if name == "Planen" {
             assert!(host.output().shapes.iter().any(|clip| {
-                matches!(&clip.shape, Shape::Rect(frame) if frame.brush.is_some() && rect.contains_rect(frame.rect))
+                matches!(&clip.shape, Shape::Rect(frame) if frame.brush.is_some() && face.contains_rect(frame.rect))
             }), "tab icon alongside the title");
         }
     }
 }
+
+#[test]
+fn the_space_above_each_caption_selects_the_tab() {
+    use egui::{Modifiers, PointerButton};
+    use egui_kittest::kittest::NodeT;
+    use flieder_egui::navigation::Event;
+
+    for density in [Density::Compact, Density::Comfortable, Density::Touch] {
+        let mut host = Harness::builder()
+            .with_pixels_per_point(1.25)
+            .build_ui_state(
+                |ui, selected: &mut (u8, u8)| {
+                    let _palette =
+                        appearance::brand(ui.style_mut(), Mode::Dark, density, Motion::Reduced);
+                    let tasks = [Item::tab(1, "Planen"), Item::tab(2, "Bauen")];
+                    let panels = [Item::tab(1, "Liste"), Item::tab(2, "Material")];
+                    let workspace = Bar::new(Id::unique("tasks"), "Bereich", &tasks);
+                    let panel = Bar::new(Id::unique("panel"), "Details", &panels);
+                    if let Some(Event::Select(key)) = workspace.tabs(ui, selected.0) {
+                        selected.0 = key;
+                    }
+                    if let Some(Event::Select(key)) = panel.panel_tabs(ui, selected.1) {
+                        selected.1 = key;
+                    }
+                },
+                (1, 1),
+            );
+        for name in ["Bauen", "Material"] {
+            let rect = host.get_by_label(name).rect();
+            assert!(rect.height() >= density.target(), "full hit area on {name}");
+            let pos = rect.center_top() + egui::vec2(0.0, 1.0);
+            host.event(egui::Event::PointerMoved(pos));
+            for pressed in [true, false] {
+                host.event(egui::Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                });
+                host.run();
+            }
+            assert_eq!(
+                host.get_by_label(name).accesskit_node().is_selected(),
+                Some(true),
+                "upper margin selects {name} at {density:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn tab_surfaces_grow_for_large_labels_and_personal_minima() {
+    use flieder_egui::design::{ActionMetrics, ControlRole, Profile};
+    use flieder_egui::{ControlLayout, ViewTheme};
+
+    let profile = Profile::default().with_toolbar_metrics(ActionMetrics::new(42, 8, 4));
+    for mode in Mode::ALL {
+        let view = ViewTheme::from_profile(profile, mode, Motion::Reduced);
+        for size in [14.0, 21.0, 28.0, 42.0] {
+            let _host = Harness::new_ui(|ui| {
+                view.scope(ui, Id::unique("profile"), |ui| {
+                    ui.style_mut().override_font_id = Some(egui::FontId::proportional(size));
+                    for role in [ControlRole::WorkspaceTab, ControlRole::PanelTab] {
+                        let layout = ControlLayout::new(ui, role);
+                        let target = egui::Rect::from_min_size(ui.cursor().min, layout.minimum);
+                        let face = layout.surface(target);
+                        let line = ui.fonts_mut(|fonts| fonts.row_height(&layout.font));
+                        assert!(
+                            face.height() >= 42.0
+                                && face.height() + 0.1 >= line + 8.0
+                                && target.contains_rect(face),
+                            "personal height and padding at {size} for {role:?}"
+                        );
+                    }
+                });
+            });
+        }
+    }
+}
+
 #[cfg(feature = "tiles")]
 #[test]
 fn the_fixed_tile_tree_uses_the_local_tab_marker() {
     use egui_kittest::kittest::NodeT;
     use egui_tiles::Tree;
     use flieder_egui::tiles;
-    let host = Harness::new_ui(|ui| {
-        let _palette =
-            appearance::brand(ui.style_mut(), Mode::Dark, Density::Touch, Motion::Reduced);
-        let mut tree = Tree::new_tabs(Id::unique("areas"), vec!["Liste", "Details"]);
-        let mut adapter = tiles::behaviour(
-            |title: &&str| (*title).into(),
-            |ui, _, title| {
-                ui.label(*title);
-            },
-        );
-        tree.ui(&mut adapter, ui);
-    });
+    let host = Harness::builder()
+        .with_context_setup(|ctx| {
+            ctx.all_styles_mut(|style| {
+                let _palette =
+                    appearance::brand(style, Mode::Dark, Density::Touch, Motion::Reduced);
+            });
+        })
+        .build_ui(|ui| {
+            let mut tree = Tree::new_tabs(Id::unique("areas"), vec!["Liste", "Details"]);
+            let mut adapter = tiles::behaviour(
+                |title: &&str| (*title).into(),
+                |ui, _, title| {
+                    ui.label(*title);
+                },
+            );
+            tree.ui(&mut adapter, ui);
+        });
     let tab = host.get_by_role_and_label(egui::accesskit::Role::Tab, "Liste");
     assert_eq!(
         tab.accesskit_node().is_selected(),
@@ -103,11 +197,25 @@ fn the_fixed_tile_tree_uses_the_local_tab_marker() {
     );
     let rect = tab.rect();
     assert!(
-        host.output().shapes.iter().any(|clip| {
-            matches!(&clip.shape, Shape::LineSegment {points: [start, end], stroke}
-            if (stroke.width - 2.0).abs() < 0.1 && rect.contains(*start) && rect.contains(*end))
-        }),
-        "neutral edge belongs to active local tab"
+        rect.height() >= 48.0,
+        "tree respects the context touch target"
+    );
+    let edge = host.output().shapes.iter().find_map(|clip| {
+        if let Shape::LineSegment {
+            points: [start, end],
+            stroke,
+        } = &clip.shape
+            && (stroke.width - 2.0).abs() < 0.1
+            && rect.contains(*start)
+            && rect.contains(*end)
+        {
+            return Some(stroke.width.mul_add(0.5, rect.bottom() - start.y));
+        }
+        None
+    });
+    assert!(
+        edge.is_some_and(|height| (height - 32.0).abs() < 0.5),
+        "panel face {edge:?} within {rect:?}"
     );
 }
 

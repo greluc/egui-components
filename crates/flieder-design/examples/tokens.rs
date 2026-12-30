@@ -16,6 +16,8 @@ fn controls(output: &mut impl Write, name: &str, density: Density) -> io::Result
     for (role, control) in [
         ("action", ControlRole::Action),
         ("toolbar", ControlRole::Toolbar),
+        ("workspace-tab", ControlRole::WorkspaceTab),
+        ("panel-tab", ControlRole::PanelTab),
         ("text-segment", ControlRole::TextSegment),
         ("numeric-segment", ControlRole::NumericSegment),
         ("search", ControlRole::Search),

@@ -46,8 +46,8 @@ where
         state: &TabState,
     ) -> Response {
         let title = self.tab_title_for_tile(tiles, tile_id);
-        let layout = ControlLayout::new(ui, flieder_design::ControlRole::Toolbar);
-        let mut font = layout.font;
+        let layout = ControlLayout::new(ui, flieder_design::ControlRole::PanelTab);
+        let mut font = layout.font.clone();
         if state.active {
             font.family = typography::semibold(ui.style()).family;
         }
@@ -66,9 +66,13 @@ where
         ui.ctx()
             .accesskit_node_builder(id, |node| node.set_selected(state.active));
         if ui.is_rect_visible(rect) && !state.is_being_dragged {
-            let ink = navigation::panel_face(ui, &response, state.active);
-            ui.painter()
-                .galley(rect.center() - galley.rect.center().to_vec2(), galley, ink);
+            let surface = layout.surface(rect);
+            let ink = navigation::panel_face(ui, &response, surface, state.active);
+            ui.painter().galley(
+                surface.center() - galley.rect.center().to_vec2(),
+                galley,
+                ink,
+            );
             ViewTheme::focus_inside(ui, &response);
         }
         if response.gained_focus() {

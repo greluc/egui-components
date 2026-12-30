@@ -225,19 +225,24 @@ impl Tile {
         item: &Item<'_, K>,
         selected: Option<K>,
     ) -> Response {
+        self.show_on(ui, target, target.rect, item, selected)
+    }
+
+    pub(super) fn show_on<K: Copy + Eq>(
+        &self,
+        ui: &Ui,
+        target: Target,
+        surface: Rect,
+        item: &Item<'_, K>,
+        selected: Option<K>,
+    ) -> Response {
         let active = match item.kind {
             Kind::Tab => selected.as_ref() == Some(&item.key),
             Kind::Check(checked) | Kind::Radio(checked) => checked,
             Kind::Command | Kind::Submenu(_) => false,
         };
         let response = target.interact(ui, item, active);
-        self.paint(
-            ui,
-            &response,
-            active,
-            item.enabled && ui.is_enabled(),
-            item.priority,
-        );
+        self.paint(ui, &response, surface, active, item);
         #[cfg(feature = "icons")]
         let icon_only = self.icon.is_some() && self.leading == 0.0;
         #[cfg(not(feature = "icons"))]
@@ -252,7 +257,7 @@ impl Tile {
         } else {
             response
         };
-        target::paint_focus(ui, &response);
+        target::paint_focus(ui, &response, surface);
         response
     }
 
@@ -322,10 +327,10 @@ impl Tile {
         }
     }
 
-    fn paint(&self, ui: &Ui, response: &Response, active: bool, enabled: bool, priority: Priority) {
+    fn paint<K>(&self, ui: &Ui, response: &Response, rect: Rect, active: bool, item: &Item<'_, K>) {
         let visuals = ui.style().interact(response);
         let painter = ui.painter();
-        let rect = response.rect;
+        let enabled = item.enabled && ui.is_enabled();
         let ink = self.face.map_or_else(
             || {
                 let (fill, ink) = if active {
@@ -364,9 +369,9 @@ impl Tile {
                 }
                 ink
             },
-            |face| face.paint(ui, response, active, enabled),
+            |face| face.paint(ui, response, rect, active, enabled),
         );
-        let ink = if enabled && priority == Priority::Destructive {
+        let ink = if enabled && item.priority == Priority::Destructive {
             ui.visuals().error_fg_color
         } else {
             ink
@@ -437,8 +442,9 @@ pub(super) fn close(
         role: Role::Button,
         draggable: false,
     };
-    let response = tile.show(ui, target, &button, None);
-    let mark = Rect::from_center_size(rect.center(), Vec2::splat(layout.font.size * 0.75));
+    let surface = layout.surface(rect);
+    let response = tile.show_on(ui, target, surface, &button, None);
+    let mark = Rect::from_center_size(surface.center(), Vec2::splat(layout.font.size * 0.75));
     let stroke = Stroke::new(2.0, ui.style().interact(&response).text_color());
     ui.painter()
         .line_segment([mark.left_top(), mark.right_bottom()], stroke);

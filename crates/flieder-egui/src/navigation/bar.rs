@@ -369,7 +369,12 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 draggable: matches!(presentation, Presentation::Panels)
                     && matches!(item.kind, Kind::Tab),
             };
-            let response = tile.show(ui, target, item, selected);
+            let surface = if target.role == Role::Tab {
+                layout.surface(rect)
+            } else {
+                rect
+            };
+            let response = tile.show_on(ui, target, surface, item, selected);
             if let Some(label) = item.close {
                 let close = Rect::from_min_size(
                     rect.right_top() + egui::vec2(layout.size.gap, 0.0),

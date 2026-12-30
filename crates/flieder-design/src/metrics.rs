@@ -3,7 +3,9 @@
 pub(crate) const BORDER_MINIMUM: f64 = 3.0;
 
 /// Radius of a control corner.
-pub const CONTROL_RADIUS: u8 = 6;
+pub const CONTROL_RADIUS: u8 = 2;
+/// Horizontal inset for panel commands and diagram captions.
+pub const PANEL_INSET: i8 = 12;
 /// Clear space separating keyboard focus from selection.
 pub const FOCUS_GAP: u8 = 1;
 /// Width of a keyboard focus indicator.

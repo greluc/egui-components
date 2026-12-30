@@ -35,18 +35,20 @@ for (const [mode, palette] of Object.entries(data.modes)) {
 }
 
 assert.equal(data.motion.standard.$value.value, 120);
-for (const [key, width] of Object.entries({ radius: 6, 'tab-workspace': 3, 'tab-panel': 2, 'row-marker': 4 })) {
+for (const [key, width] of Object.entries({ radius: 2, 'tab-workspace': 3, 'tab-panel': 2, 'row-marker': 4 })) {
     assert.equal(data.shape[key].$value.value, width, key);
 }
 
-for (const [density, action, tool, label] of [
-    ['compact', 32, 28, 13], ['comfortable', 36, 32, 14], ['touch', 48, 48, 16]
+for (const [density, action, tool, workspace, panel, label] of [
+    ['compact', 32, 28, 26, 24, 13], ['comfortable', 36, 32, 32, 28, 14], ['touch', 48, 48, 36, 32, 16]
 ]) {
     const sizes = data.controls?.[density];
     assert.ok(sizes, density + ' control metrics');
     assert.equal(sizes.label.$value.value, label);
-    for (const role of ['action', 'toolbar', 'text-segment', 'numeric-segment', 'search', 'table-row']) {
-        const height = ['action', 'search'].includes(role) ? action : tool;
+    for (const [role, height] of Object.entries({
+        action, toolbar: tool, 'workspace-tab': workspace, 'panel-tab': panel,
+        'text-segment': tool, 'numeric-segment': tool, search: action, 'table-row': tool
+    })) {
         assert.equal(sizes[role].visual.$value.value, height);
         assert.equal(sizes[role].target.$value.value, Math.max(height, data.target[density].$value.value));
     }

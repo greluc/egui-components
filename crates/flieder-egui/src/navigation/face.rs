@@ -16,12 +16,12 @@ impl Face {
         self,
         ui: &Ui,
         response: &Response,
+        rect: Rect,
         selected: bool,
         enabled: bool,
     ) -> Color32 {
         let painter = ui.painter();
         let visual = ui.visuals();
-        let rect = response.rect;
         let radius = visual.widgets.inactive.corner_radius;
         let text = visual.text_color();
         let muted = visual.weak_text_color();

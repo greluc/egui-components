@@ -7,7 +7,7 @@ mod surfaces;
 
 use crate::typography;
 pub use details::{Details, Pane};
-pub use diagram::diagram;
+pub use diagram::{diagram, diagram_caption};
 use egui::{Align, Layout, RichText, Ui};
 pub use surfaces::{header, panel, section, title};
 

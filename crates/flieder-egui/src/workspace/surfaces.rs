@@ -66,10 +66,7 @@ pub fn panel<R>(
                 let gap = ui.spacing().item_spacing;
                 ui.spacing_mut().item_spacing.y = 0.0;
                 Frame::new()
-                    .inner_margin(Margin {
-                        bottom: 0,
-                        ..Margin::symmetric(8, 4)
-                    })
+                    .inner_margin(Margin::symmetric(8, 0))
                     .fill(layers.header)
                     .show(ui, |ui| {
                         ui.set_min_width(ui.available_width());

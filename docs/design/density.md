@@ -127,6 +127,8 @@ segments use the corresponding height for both axes at each size.
 | --- | ---: | ---: | ---: |
 | Standard command or toggle | 32 / 32 | 36 / 36 | 48 / 48 |
 | Toolbar or row command | 28 / 28 | 32 / 36 | 48 / 48 |
+| Workspace tab | 26 / 28 | 32 / 36 | 36 / 48 |
+| Panel tab | 24 / 28 | 28 / 36 | 32 / 48 |
 | Text segment | 28 / 28 | 32 / 36 | 48 / 48 |
 | Numeric segment | 28 / 28 | 32 / 36 | 48 / 48 |
 | Search input | 32 / 32 | 36 / 36 | 48 / 48 |
@@ -136,8 +138,10 @@ segments use the corresponding height for both axes at each size.
 
 Use `Density::size(role)` for starting values, then measure the active
 font and line height with `ControlLayout::new(ui, role)`. Use its
-`minimum` for allocation and `surface` for the vertical inset. Give a
-clickable row room for its tallest command and keep their targets
+`minimum` for allocation and `surface` for the vertical inset. A tab sits
+against the bottom edge of the strip. Its upper margin belongs to its
+target. Larger text and personal toolbar minima can increase the height.
+Give a clickable row room for its tallest command and keep their targets
 disjoint. Include the gap between consecutive row actions when computing
 the virtual row stride. Recompute sizes, cached text and scroll offsets
 when text, scale, width, font or density changes. egui applies DPI once.

@@ -118,7 +118,7 @@ table and keep surrounding tasks reflowable.
 
 **Spacing.** Start with 4, 8, 12, 16, 24, 32, 48 and 64 units. Use 12 for
 notice insets, 16–24 around a group and 32–64 between major regions. Use
-flat surfaces, 6-unit control corners and 1-unit functional edges, increased
+flat surfaces, 2-unit control corners and 1-unit functional edges, increased
 to 2 in high contrast. Align text to logical start. Keep one strong primary
 action per task and give destructive actions their own explicit verb.
 

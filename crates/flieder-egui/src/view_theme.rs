@@ -160,7 +160,10 @@ impl ViewTheme {
         let theme = Self::current(stack)?;
         if role == ControlRole::Action {
             theme.action_metrics
-        } else if role == ControlRole::Toolbar {
+        } else if matches!(
+            role,
+            ControlRole::Toolbar | ControlRole::WorkspaceTab | ControlRole::PanelTab
+        ) {
             theme.toolbar_metrics
         } else {
             None
@@ -191,7 +194,7 @@ impl ViewTheme {
         Self::ring(ui, response.rect, tones);
     }
 
-    fn ring(ui: &Ui, rect: egui::Rect, tones: Option<Focus>) {
+    pub(crate) fn ring(ui: &Ui, rect: egui::Rect, tones: Option<Focus>) {
         let (inner, highlight) = tones.map_or_else(
             || {
                 (

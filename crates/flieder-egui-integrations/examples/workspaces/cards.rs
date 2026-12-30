@@ -1,5 +1,6 @@
 use egui::{Frame, Id, Margin, RichText, Ui};
 use flieder_egui::collections::{Collection, Column};
+use flieder_egui::design::metrics;
 use flieder_egui::icons::Icon;
 use flieder_egui::inputs::Slider;
 use flieder_egui::navigation::{Bar, Event, Item, Priority};
@@ -59,7 +60,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, pane: Pane, selected_tab: usi
         });
     } else {
         Frame::new()
-            .inner_margin(Margin::symmetric(12, 6))
+            .inner_margin(Margin::symmetric(metrics::PANEL_INSET, 6))
             .show(ui, |ui| commands(ui, app));
         if matches!(app.task, 2 | 3) {
             table(ui, app);

@@ -10,8 +10,11 @@ uses local sample data. Run it from the workspace root.
 cargo run --locked -p flieder-egui-integrations --features studio --example workspaces
 ```
 
-Open View to change language or cycle through the four modes. The example
-starts in German. It has no connection to equipment. Commands that would
+The desktop gallery opens in German with Comfortable controls. Choose
+**Ansicht → Touch-Bedienung** (**View → Touch controls**) to simulate touch
+input. Clear the check mark to return to the desktop size. The same menu
+switches languages and cycles through the four colour modes.
+The example has no connection to equipment. Commands that would
 write or send data only display a message. The [web workspace](../../web/workspace.html)
 uses the same roles with native HTML controls and a separate application
 script. A normal primary button uses `<button class="primary">` inside
@@ -84,6 +87,8 @@ See [personal themes](personal-themes.md) for role overrides and forced colours.
 7. Label status and progress separately. Use the same tabular digits for
    values within each column. Draw diagrams on `workspace::diagram` with
    a name, clear labels, a legend and a standard text or table alternative.
+   Place `workspace::diagram_caption` below the full-width plot. It wraps
+   within the same 12-point horizontal inset as the panel commands.
    Resolve domain signals separately. A short colour transition takes
    120 ms. Reduced motion, urgent messages and protected actions are immediate.
 
@@ -99,8 +104,13 @@ See [personal themes](personal-themes.md) for role overrides and forced colours.
 
 For a reproducible snapshot set append `-- --evidence NEW_DIRECTORY`
 to the command above. Include a fresh directory under the agent's task
-folder. Compare each mode at 1280 × 900, 800 × 600 and 400 × 300, plus
-the five action states. Open Details at medium width, then return to the
+folder. Compare the Comfortable desktop at 1920 × 1080 with 100% and
+125% display scaling. The file names end in `-1920-100` and `-1920-125`.
+Check Touch separately at 1280 × 900, 800 × 600 and 400 × 300. Both
+sets cover all four modes. The protected controls follow the action
+minimum of 36 points on the desktop, 32 in Compact and 48 in Touch.
+Larger text can increase these targets. Check the five action states in Touch.
+Open Details at medium width, then return to the
 list and resize. Compare the same selected key and input after the change.
 Repeat the [migration checks](verification.md#shared-workspaces) with real
 host resources before replacing any existing references.

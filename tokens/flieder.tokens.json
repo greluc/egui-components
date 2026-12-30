@@ -103,7 +103,7 @@
     "radius": {
       "$type": "dimension",
       "$value": {
-        "value": 6,
+        "value": 2,
         "unit": "px"
       }
     },
@@ -230,6 +230,38 @@
           }
         }
       },
+      "workspace-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 26,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        }
+      },
+      "panel-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        }
+      },
       "text-segment": {
         "visual": {
           "$type": "dimension",
@@ -335,6 +367,38 @@
           }
         }
       },
+      "workspace-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 36,
+            "unit": "px"
+          }
+        }
+      },
+      "panel-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 28,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 36,
+            "unit": "px"
+          }
+        }
+      },
       "text-segment": {
         "visual": {
           "$type": "dimension",
@@ -429,6 +493,38 @@
           "$type": "dimension",
           "$value": {
             "value": 48,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        }
+      },
+      "workspace-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 36,
+            "unit": "px"
+          }
+        },
+        "target": {
+          "$type": "dimension",
+          "$value": {
+            "value": 48,
+            "unit": "px"
+          }
+        }
+      },
+      "panel-tab": {
+        "visual": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
             "unit": "px"
           }
         },

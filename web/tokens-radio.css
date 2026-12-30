@@ -11,7 +11,7 @@
     --flieder-type-ui-body: 0.875rem;
     --flieder-type-ui-heading: 1.25rem;
     --flieder-type-body: 1rem;
-    --flieder-shape-radius: max(6px, 0.375rem);
+    --flieder-shape-radius: max(2px, 0.125rem);
     --flieder-shape-tab-workspace: max(3px, 0.1875rem);
     --flieder-shape-tab-panel: max(2px, 0.125rem);
     --flieder-shape-focus: max(2px, 0.125rem);
@@ -30,6 +30,10 @@
     --flieder-controls-compact-action-target: max(32px, 2rem);
     --flieder-controls-compact-toolbar-visual: max(28px, 1.75rem);
     --flieder-controls-compact-toolbar-target: max(28px, 1.75rem);
+    --flieder-controls-compact-workspace-tab-visual: max(26px, 1.625rem);
+    --flieder-controls-compact-workspace-tab-target: max(28px, 1.75rem);
+    --flieder-controls-compact-panel-tab-visual: max(24px, 1.5rem);
+    --flieder-controls-compact-panel-tab-target: max(28px, 1.75rem);
     --flieder-controls-compact-text-segment-visual: max(28px, 1.75rem);
     --flieder-controls-compact-text-segment-target: max(28px, 1.75rem);
     --flieder-controls-compact-numeric-segment-visual: max(28px, 1.75rem);
@@ -43,6 +47,10 @@
     --flieder-controls-comfortable-action-target: max(36px, 2.25rem);
     --flieder-controls-comfortable-toolbar-visual: max(32px, 2rem);
     --flieder-controls-comfortable-toolbar-target: max(36px, 2.25rem);
+    --flieder-controls-comfortable-workspace-tab-visual: max(32px, 2rem);
+    --flieder-controls-comfortable-workspace-tab-target: max(36px, 2.25rem);
+    --flieder-controls-comfortable-panel-tab-visual: max(28px, 1.75rem);
+    --flieder-controls-comfortable-panel-tab-target: max(36px, 2.25rem);
     --flieder-controls-comfortable-text-segment-visual: max(32px, 2rem);
     --flieder-controls-comfortable-text-segment-target: max(36px, 2.25rem);
     --flieder-controls-comfortable-numeric-segment-visual: max(32px, 2rem);
@@ -56,6 +64,10 @@
     --flieder-controls-touch-action-target: max(48px, 3rem);
     --flieder-controls-touch-toolbar-visual: max(48px, 3rem);
     --flieder-controls-touch-toolbar-target: max(48px, 3rem);
+    --flieder-controls-touch-workspace-tab-visual: max(36px, 2.25rem);
+    --flieder-controls-touch-workspace-tab-target: max(48px, 3rem);
+    --flieder-controls-touch-panel-tab-visual: max(32px, 2rem);
+    --flieder-controls-touch-panel-tab-target: max(48px, 3rem);
     --flieder-controls-touch-text-segment-visual: max(48px, 3rem);
     --flieder-controls-touch-text-segment-target: max(48px, 3rem);
     --flieder-controls-touch-numeric-segment-visual: max(48px, 3rem);

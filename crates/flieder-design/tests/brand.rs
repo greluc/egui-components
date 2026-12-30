@@ -12,7 +12,7 @@ fn export_uses_stable_mode_names_and_shared_units() {
         "token keys stay independent of locale"
     );
     assert_eq!(metrics::TRANSITION_MS, 120, "motion duration");
-    assert_eq!(metrics::CONTROL_RADIUS, 6, "control corner radius");
+    assert_eq!(metrics::CONTROL_RADIUS, 2, "control corner radius");
     assert_eq!(
         metrics::FOCUS_GAP + metrics::FOCUS_WIDTH,
         3,

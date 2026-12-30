@@ -1,5 +1,6 @@
 use egui::accesskit::Role;
 use egui::{ScrollArea, Ui, Vec2};
+use flieder_design::ControlRole;
 
 use super::Item;
 use super::face::Face;
@@ -56,7 +57,12 @@ impl Strip {
         selected: Option<&K>,
         presentation: Presentation,
     ) -> Self {
-        let layout = ControlLayout::new(ui, flieder_design::ControlRole::Toolbar);
+        let control = match (role, presentation) {
+            (Role::TabList, Presentation::Panels) => ControlRole::PanelTab,
+            (Role::TabList, _) => ControlRole::WorkspaceTab,
+            _ => ControlRole::Toolbar,
+        };
+        let layout = ControlLayout::new(ui, control);
         let buttons = items
             .iter()
             .map(|item| {

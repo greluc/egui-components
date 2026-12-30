@@ -2,12 +2,12 @@ use std::error::Error;
 
 use egui::{Align, Frame, Id, Layout, Margin, Ui};
 use flieder_egui::collections::{Selection, State};
-use flieder_egui::design::{Mode, Palette};
-use flieder_egui::icons::{Icon, IconSize};
+use flieder_egui::design::{ControlRole, Mode, Palette};
+use flieder_egui::icons::{Icon, IconSize, Turn};
 use flieder_egui::inputs::Scale;
 use flieder_egui::navigation::{Bar, Event, Item, MenuSpace};
 use flieder_egui::workspace::{self, Details, Pane};
-use flieder_egui::{Action, Density, Motion, ViewTheme, appearance};
+use flieder_egui::{Action, ControlLayout, Density, Motion, ViewTheme, appearance};
 
 use crate::cards;
 
@@ -25,6 +25,7 @@ pub(super) struct Gallery {
     details: Details,
     tabs: [usize; 2],
     mode: Mode,
+    density: Density,
 }
 
 impl Gallery {
@@ -49,6 +50,7 @@ impl Gallery {
             details: Details::default(),
             tabs: [0, 0],
             mode,
+            density: Density::Comfortable,
         })
     }
 
@@ -60,8 +62,13 @@ impl Gallery {
         Palette::brand(self.mode)
     }
 
+    pub(super) const fn with_density(mut self, density: Density) -> Self {
+        self.density = density;
+        self
+    }
+
     pub(super) fn show(&mut self, ui: &mut Ui) {
-        let view = ViewTheme::new(self.palette(), Density::Touch, Motion::Reduced);
+        let view = ViewTheme::new(self.palette(), self.density, Motion::Reduced);
         view.apply(ui.style_mut());
         ui.painter().rect_filled(
             ui.content_rect(),
@@ -128,6 +135,11 @@ impl Gallery {
             vec![
                 Item::command(10, self.text("Sprache wechseln", "Switch language")),
                 Item::command(11, self.text("Farbmodus wechseln", "Change colour mode")),
+                Item::check(
+                    17,
+                    self.text("Touch-Bedienung", "Touch controls"),
+                    self.density == Density::Touch,
+                ),
             ],
             vec![Item::command(
                 16,
@@ -150,6 +162,7 @@ impl Gallery {
             Some(Event::Activate(12)) => match Self::new(self.mode) {
                 Ok(mut initial) => {
                     initial.english = self.english;
+                    initial.density = self.density;
                     *self = initial;
                 }
                 Err(error) => self.note = error.to_string(),
@@ -168,6 +181,13 @@ impl Gallery {
             Some(Event::Activate(10)) => {
                 self.english = !self.english;
                 self.note.clear();
+            }
+            Some(Event::Activate(17)) => {
+                self.density = if self.density == Density::Touch {
+                    Density::Comfortable
+                } else {
+                    Density::Touch
+                };
             }
             Some(Event::Activate(11)) => {
                 self.mode = Mode::ALL
@@ -207,7 +227,6 @@ impl Gallery {
             .enumerate()
             .map(|(key, (label, icon))| Item::tab(key, label).icon(icon))
             .collect();
-        ui.add_space(6.0);
         let bar = Bar::new(
             Id::unique("tasks"),
             self.text("Arbeitsbereiche", "Workspaces"),
@@ -255,12 +274,9 @@ impl Gallery {
                 ui.allocate_ui_with_layout(line, Layout::left_to_right(Align::Center), |ui| {
                     let size = egui::Vec2::splat(16.0);
                     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-                    if let Err(error) = Icon::Information.paint(
-                        ui,
-                        rect.center(),
-                        IconSize::Small,
-                        flieder_egui::icons::Turn::Upright,
-                    ) {
+                    if let Err(error) =
+                        Icon::Information.paint(ui, rect.center(), IconSize::Small, Turn::Upright)
+                    {
                         ui.label(error);
                     }
                     flieder_egui::status::show(ui, Id::unique("status"), caption);
@@ -284,27 +300,27 @@ impl Gallery {
             |ui| {
                 let tabs = [Item::tab(0, titles.0), Item::tab(1, titles.1)];
                 let bar = Bar::new(id.with("tabs"), titles.0, &tabs);
-                let (event, ()) = bar.panel_tabs_with(ui, selected_tab, 48.0, |ui| {
-                    match Icon::MoreActions.button(ui, id.with("more"), more, IconSize::Medium) {
-                        Ok(button) => {
-                            egui::Popup::menu(&button).show(|ui| {
-                                for (key, label) in
-                                    <[&str; 2]>::from(titles).into_iter().enumerate()
-                                {
-                                    if ui
-                                        .add(Action::flat(id.with(("entry", key)), label))
-                                        .clicked()
-                                    {
-                                        choice = Some(key);
-                                        ui.close();
-                                    }
-                                }
-                            });
-                        }
-                        Err(error) => {
-                            ui.label(error);
-                        }
+                let layout = ControlLayout::new(ui, ControlRole::PanelTab);
+                let action = Action::flat(id.with("more"), "").accessible_name(more);
+                let (event, ()) = bar.panel_tabs_with(ui, selected_tab, action.width(ui), |ui| {
+                    let button = ui.add(action).on_hover_text(more);
+                    let centre = layout.surface(button.rect).center();
+                    if let Err(error) =
+                        Icon::MoreActions.paint(ui, centre, IconSize::Medium, Turn::Upright)
+                    {
+                        ui.label(error);
                     }
+                    egui::Popup::menu(&button).show(|ui| {
+                        for (key, label) in <[&str; 2]>::from(titles).into_iter().enumerate() {
+                            if ui
+                                .add(Action::flat(id.with(("entry", key)), label))
+                                .clicked()
+                            {
+                                choice = Some(key);
+                                ui.close();
+                            }
+                        }
+                    });
                 });
                 if let Some(Event::Select(key)) = event {
                     selected_tab = key;

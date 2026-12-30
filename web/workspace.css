@@ -1,4 +1,6 @@
 .workbench {
+    --workspace-tab: var(--flieder-controls-touch-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-touch-panel-tab-visual);
     margin: 0;
     container-type: inline-size;
     display: grid;
@@ -7,6 +9,22 @@
     font-size: var(--label);
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
+}
+@media (any-pointer: fine) {
+    .workbench[data-density="compact"] {
+        --workspace-tab: var(--flieder-controls-compact-workspace-tab-visual);
+        --panel-tab: var(--flieder-controls-compact-panel-tab-visual);
+    }
+    .workbench[data-density="comfortable"] {
+        --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
+        --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
+    }
+}
+@media (any-pointer: fine) and (not (any-pointer: coarse)) {
+    .workbench:where(:not([data-density]), [data-density="automatic"]) {
+        --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
+        --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
+    }
 }
 .workbench [hidden] { display: none !important; }
 .workbench .skip:not(:focus) { position: absolute; inset-block-end: 100%; }
@@ -76,12 +94,12 @@
     overflow-wrap: anywhere;
 }
 .workbench [role="menu"] [aria-disabled="true"] { color: var(--flieder-secondary); border: var(--edge); border-style: dashed; }
-.workbench :is(.plain, [role="menuitem"], [role="tab"], .collection button) {
+.workbench :is(.plain, [role="menuitem"], .collection button) {
     background: transparent;
     border-color: transparent;
     padding-inline: 0.65em;
 }
-.workbench :is(.plain, [role="menuitem"], [role="tab"], .collection button):where(:hover) {
+.workbench :is(.plain, [role="menuitem"], .collection button):where(:hover) {
     background-color: var(--flieder-control);
     border-color: var(--flieder-frame);
 }
@@ -90,31 +108,72 @@
     border: var(--edge);
 }
 .workbench [role="tablist"] {
+    --tab-height: var(--workspace-tab);
     --tab-edge: var(--flieder-shape-tab-workspace);
     --tab-fill: var(--flieder-control);
     --tab-mark: var(--flieder-marker);
-    padding: var(--gap) 1rem 0;
+    padding: 0 1rem;
     background: var(--flieder-canvas);
     font-size: 1rem;
 }
-.workbench [role="tab"] {
+.workbench button[role="tab"] {
+    /* The space above the visible face stays inside the hit area. */
+    --tab-inset: max(0px, var(--target) - var(--tab-height));
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    padding-block: calc(var(--tab-inset) + var(--tab-edge) + var(--ring)) var(--ring);
     padding-inline: 1em;
     font-size: inherit;
-    border-radius: var(--flieder-shape-radius) var(--flieder-shape-radius) 0 0;
-    border-block-start-width: var(--tab-edge);
+    line-height: 1.05;
     color: var(--flieder-secondary);
 }
+.workbench [role="tab"] .icon { inline-size: 1em; block-size: 1em; }
+.workbench [role="tab"]::before {
+    content: "";
+    position: absolute;
+    inset: var(--tab-inset) 0 0;
+    z-index: -1;
+    border-inline: var(--flieder-edge-width) solid transparent;
+    border-block-start: var(--tab-edge) solid transparent;
+    border-radius: var(--flieder-shape-radius) var(--flieder-shape-radius) 0 0;
+    transition: border-color var(--duration) ease-out, background-color var(--duration) ease-out;
+}
+.workbench [role="tab"]:hover::before {
+    background-color: var(--flieder-control);
+    border-color: var(--flieder-frame);
+}
 .workbench [role="tab"][aria-selected="true"] {
-    background-color: var(--tab-fill);
     font-weight: var(--flieder-type-semibold);
     color: var(--flieder-text);
-    border-inline: var(--frame);
-    border-block-start: var(--tab-edge) solid var(--tab-mark);
 }
-.workbench :is(.collection, .inspector, .collection button):focus-visible {
+.workbench [role="tab"][aria-selected="true"]::before {
+    background-color: var(--tab-fill);
+    border-inline-color: var(--flieder-frame);
+    border-block-start-color: var(--tab-mark);
+}
+.workbench [role="tab"]:disabled::before {
+    background-color: var(--flieder-control);
+    border: var(--edge);
+    border-style: dashed;
+    transition: none;
+}
+.workbench :is(.collection, .inspector, .collection button, .panel-head .plain):focus-visible {
     outline-offset: calc(-1 * var(--ring));
 }
-.workbench [role="tab"]:focus-visible { outline-offset: calc(-1 * (var(--ring) + var(--tab-edge))); }
+.workbench [role="tab"]:focus-visible { outline: none; }
+.workbench [role="tab"]:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--tab-inset) + var(--tab-edge) + var(--flieder-shape-clearance))
+        var(--flieder-shape-clearance) var(--flieder-shape-clearance);
+    border: var(--flieder-shape-focus) solid var(--focus);
+    border-radius: max(0px, var(--flieder-shape-radius) - var(--ring));
+}
 .workbench main { padding: 0.75rem; min-block-size: 0; }
 .workbench .split {
     display: grid;
@@ -129,8 +188,10 @@
     min-block-size: 0;
 }
 .workbench .panel-head { padding: 0 var(--gap); border-radius: inherit; border-end-end-radius: 0; border-end-start-radius: 0; }
+.workbench .panel-head .plain { min-block-size: var(--target); min-inline-size: var(--target); padding-block: 0; }
 .workbench .panel-head h2 { padding: var(--gap); font-size: 1rem; }
 .workbench .panel-head [role="tablist"] {
+    --tab-height: var(--panel-tab);
     --tab-edge: var(--flieder-shape-tab-panel);
     --tab-fill: var(--flieder-panel);
     --tab-mark: var(--flieder-secondary);
@@ -186,7 +247,7 @@
 .workbench figure { margin-inline: 0; max-inline-size: 42rem; }
 .workbench .plot { background-color: var(--flieder-plot); overflow: auto; }
 .workbench .plot svg { display: block; min-inline-size: 32rem; inline-size: 100%; }
-.workbench .plot text { font-size: 1rem; fill: var(--flieder-text); }
+.workbench .plot text { fill: var(--flieder-text); }
 .workbench .grid { stroke: var(--flieder-grid); }
 .workbench .series { fill: none; stroke: var(--flieder-marker); stroke-width: 3; }
 @media screen and (min-height: 36rem) and (min-width: 52.5rem) {
@@ -209,7 +270,7 @@
 @container (width < 24rem) {
     .workbench .menu-bar { padding-inline: var(--ring); }
     .workbench [role="tablist"] { padding-inline: var(--ring); }
-    .workbench [role="tab"] { padding-inline: 0.375em; }
+    .workbench button[role="tab"] { padding-inline: 0.375em; }
     .workbench :is([role="tab"], .commands) .icon + span { margin-inline-start: 0; }
     .workbench [role="tab"] .icon, .workbench .commands .icon:has(+ span) { display: none; }
     .workbench .commands button { padding-inline: 0.25em; }

@@ -38,10 +38,9 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
     let rest = ui.visuals().widgets.inactive;
     let font = typography::semibold(ui.style());
     let spacing = ui.spacing();
-    let height = ControlLayout::new(ui, ControlRole::Action).minimum.y;
+    let target = ControlLayout::new(ui, ControlRole::Action).minimum;
     let margin = spacing.button_padding.x;
     let gap = spacing.item_spacing.x;
-    let minimum = spacing.interact_size.x;
     let local = app.task == 4 && (compact || ui.available_width() < 900.0 || app.functions());
     let commands = captions(app);
     let count = if local { 3 } else { 2 };
@@ -49,7 +48,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
         let label =
             ui.painter()
                 .layout_no_wrap(caption.to_owned(), font.clone(), Color32::PLACEHOLDER);
-        let width = 2.0f32.mul_add(margin, label.size().x).max(minimum);
+        let width = 2.0f32.mul_add(margin, label.size().x).max(target.x);
         (label, width)
     };
     let available = ui.available_width() - 8.0;
@@ -68,17 +67,23 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
         })
         .collect();
     let context = app.text("Spur H0 · 1:87", "H0 · 1:87");
+    let summary = !compact && available - required >= 290.0;
+    let mut height = target.y + 6.0;
+    if summary {
+        let title = ui.fonts_mut(|fonts| fonts.row_height(&font));
+        height = height.max(title.ceil() + ui.text_style_height(&egui::TextStyle::Body).ceil());
+    }
     let result = protected_surface::show(
         ui,
         id,
-        height + 6.0,
+        height,
         Layout::right_to_left(Align::Center),
         |strip| {
             let mut clicked = None;
             for (command, name, label, width) in targets {
                 let response = strip.button(
                     id.with(command),
-                    egui::vec2(width, height),
+                    egui::vec2(width, target.y),
                     name,
                     None,
                     |painter, target| {
@@ -101,7 +106,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
                     clicked.get_or_insert(command);
                 }
             }
-            if !compact && available - required >= 290.0 {
+            if summary {
                 strip.summary("Lindenau", context, "Simulation");
             }
             Ok(clicked)

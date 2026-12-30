@@ -175,7 +175,7 @@ Begin at the reading edge. Align the heading, first line of text and primary act
 
 #### Keep the page calm
 
-Use a four-unit grid for layout. Start with 16-unit outer margins in a narrow pane and 32 where space permits. Use 12 units of notice padding and a six-unit radius on controls. Keep large identity fields and page edges square.
+Use a four-unit grid for layout. Start with 16-unit outer margins in a narrow pane and 32 where space permits. Give notices 12 units of padding. Use a two-unit corner radius for controls, menus and windows. Keep large identity fields and page edges square.
 
 #### Preserve relationships
 
@@ -243,9 +243,11 @@ Follow design F on desktop and web. Keep document colours, diagrams, alarms and 
 
 #### Find the task
 
-Start with a quiet text menu. Show the open menu, pointer and keyboard focus separately. Place project, context and status on their own row. Keep protected commands on their reserved surface, including during a dialog.
+Use a quiet text menu with distinct open, hover and focus states. Group project, context and status in one row. Reserve space for protected commands even during a dialog.
 
 Give the active workspace a raised tab, icon, SemiBold name and three-point upper accent. Join the local tab to its panel with a neutral two-point top edge. Keep the panel menu reachable.
+
+At normal text size, workspace and panel tabs measure 26 and 24 units high in Compact, 32 and 28 in Comfortable, 36 and 32 in Touch. Align tabs to the bottom. Keep the space above each tab inside its target.
 
 #### Act on a selection
 
@@ -255,7 +257,7 @@ Pin sortable headings. Mark each selected row with a four-point bar, a quiet fil
 
 #### Read changing values
 
-Use aligned digits and visible units. Pair a slider with one value and an accessible name. Keep the focused field and its correction together. Give plots a neutral ground, a fine grid, direct labels, a legend and a text equivalent.
+Align digits and show units. Give each slider one value and an accessible name. Keep corrections beside their fields. Use a neutral plot, fine grid, direct labels, a legend and a text equivalent. Inset captions by 12 units on each side to align with the toolbar.
 
 [Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 

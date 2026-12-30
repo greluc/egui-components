@@ -25,9 +25,10 @@ pub use strip::MenuSpace;
 pub(crate) fn panel_face(
     ui: &egui::Ui,
     response: &egui::Response,
+    surface: egui::Rect,
     selected: bool,
 ) -> egui::Color32 {
-    face::Face::Panel.paint(ui, response, selected, response.enabled())
+    face::Face::Panel.paint(ui, response, surface, selected, response.enabled())
 }
 
 #[cfg(feature = "dock")]

@@ -170,5 +170,5 @@ pub(super) fn show(ui: &mut Ui, app: &Gallery) {
             }
         },
     );
-    ui.label(label);
+    workspace::diagram_caption(ui, label);
 }

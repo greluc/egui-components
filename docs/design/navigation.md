@@ -21,6 +21,14 @@ and an open lower edge connect its active tab to the panel. Hover outlines
 survive system themes with identical fills. The focus ring remains separate
 from both the neutral and the accent mark.
 
+Use the [tab dimensions](density.md#measure-once-per-layout) for both levels. At the
+standard desktop density the workspace and panel faces measure 32 and 28
+points respectively. Each reserves a 36-point target. Keep the whole
+target available to the pointer, keyboard focus and assistive technology.
+Align the end menu symbol with the panel captions. For a custom action,
+use `ControlLayout::new(ui, ControlRole::PanelTab).surface(button.rect)`
+to position the artwork inside the button.
+
 ## A group with a single task area
 
 ```rust

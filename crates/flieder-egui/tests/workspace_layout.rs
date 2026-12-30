@@ -115,9 +115,15 @@ fn plan_exposes_a_named_image_and_a_visible_alternative() {
                 ViewTheme::new(Palette::brand(mode), Density::Touch, Motion::Reduced)
                     .apply(ui.style_mut());
                 workspace::diagram(ui, Id::unique("diagram"), 120.0, "Plan", |_, _| {});
-                ui.label("2 tracks");
+                workspace::diagram_caption(ui, "2 tracks");
             });
-        host.get_by_role_and_label(Role::Image, "Plan");
-        host.get_by_label("2 tracks");
+        let plot = host.get_by_role_and_label(Role::Image, "Plan").rect();
+        let caption = host.get_by_label("2 tracks").rect();
+        assert!(
+            (caption.left() - plot.left() - 12.0).abs() < 0.5
+                && caption.right() <= plot.right() - 12.0
+                && caption.top() >= plot.bottom(),
+            "text alternative {caption:?} inset below {plot:?} in {mode:?}"
+        );
     }
 }

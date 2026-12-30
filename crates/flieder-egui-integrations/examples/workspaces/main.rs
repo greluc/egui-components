@@ -15,6 +15,7 @@ use std::error::Error;
 
 use eframe::{App, Frame, NativeOptions};
 use egui::{Ui, ViewportBuilder};
+use flieder_egui::Density;
 use flieder_egui::design::Mode;
 
 use crate::gallery::Gallery;
@@ -50,11 +51,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 fn capture(directory: &std::path::Path) -> Result<(), Box<dyn Error>> {
     use egui_kittest::Harness;
     for mode in Mode::ALL {
+        desktop(directory, mode)?;
         actions(directory, mode)?;
         let mut host = Harness::builder()
             .with_size([1280.0, 900.0])
             .with_context_setup(native::install)
-            .build_ui_state(|ui, app: &mut Gallery| app.show(ui), Gallery::new(mode)?);
+            .build_ui_state(
+                |ui, app: &mut Gallery| app.show(ui),
+                Gallery::new(mode)?.with_density(Density::Touch),
+            );
         for size in [
             egui::vec2(1280.0, 900.0),
             egui::vec2(800.0, 600.0),
@@ -75,11 +80,31 @@ fn capture(directory: &std::path::Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn desktop(directory: &std::path::Path, mode: Mode) -> Result<(), Box<dyn Error>> {
+    use egui_kittest::Harness;
+
+    let pixels = egui::vec2(1920.0, 1080.0);
+    for (percent, scale) in [(125, 1.25), (100, 1.0)] {
+        let mut host = Harness::builder()
+            .with_size(pixels / scale)
+            .with_pixels_per_point(scale)
+            .with_context_setup(native::install)
+            .build_ui_state(|ui, app: &mut Gallery| app.show(ui), Gallery::new(mode)?);
+        for task in 0..5 {
+            host.state_mut().task = task;
+            host.run();
+            host.render()?
+                .save(directory.join(format!("{}-{task}-1920-{percent}.png", mode.token_name())))?;
+        }
+    }
+    Ok(())
+}
+
 fn actions(directory: &std::path::Path, mode: Mode) -> Result<(), Box<dyn Error>> {
     use egui_kittest::Harness;
     use flieder_egui::design::Palette;
     use flieder_egui::segmented::PreviewState;
-    use flieder_egui::{Action, Density, Motion, ViewTheme, inputs};
+    use flieder_egui::{Action, Motion, ViewTheme, inputs};
     for (name, state) in [
         ("rest", PreviewState::Rest),
         ("hover", PreviewState::Hovered),
@@ -122,10 +147,125 @@ mod tests {
 
     use egui::accesskit::Role;
     use egui_kittest::Harness;
-    use egui_kittest::kittest::Queryable;
+    use egui_kittest::kittest::{NodeT, Queryable};
+    use flieder_egui::Density;
     use flieder_egui::design::Mode;
 
     use super::{Gallery, native};
+
+    #[test]
+    fn protected_buttons_match_the_active_action_height() -> Result<(), Box<dyn Error>> {
+        for (density, height) in [
+            (Density::Comfortable, 36.0),
+            (Density::Compact, 32.0),
+            (Density::Touch, 48.0),
+        ] {
+            let mut host = Harness::builder()
+                .with_size([1536.0, 864.0])
+                .with_pixels_per_point(1.25)
+                .with_context_setup(native::install)
+                .build_ui_state(
+                    |ui, app: &mut Gallery| app.show(ui),
+                    Gallery::new(Mode::Dark)?.with_density(density),
+                );
+            host.state_mut().task = 1;
+            host.run();
+            for label in ["Strom aus", "Not-Halt"] {
+                let rect = host.get_by_role_and_label(Role::Button, label).rect();
+                assert!(
+                    (rect.height() - height).abs() < 0.5,
+                    "{label} at {density:?} should be {height} points high, got {rect:?}"
+                );
+            }
+            if density != Density::Compact {
+                let pause = host.get_by_role_and_label(Role::Button, "Pause").rect();
+                assert!(
+                    (pause.height() - height).abs() < 0.5,
+                    "Pause at {density:?}"
+                );
+            }
+            for line in ["Lindenau", "Spur H0 · 1:87", "Simulation"] {
+                assert!(host.output().shapes.iter().any(|clip| {
+                    matches!(&clip.shape, egui::Shape::Text(text)
+                        if text.galley.text() == line && clip.clip_rect.contains_rect(text.visual_bounding_rect()))
+                }), "visible header line {line} at {density:?}");
+            }
+            host.get_by_role_and_label(Role::Button, "Not-Halt").click();
+            host.run();
+            assert!(host.state().paused, "simulated stop at {density:?}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn view_menu_switches_between_desktop_and_touch() -> Result<(), Box<dyn Error>> {
+        let mut host = Harness::builder()
+            .with_size([1280.0, 900.0])
+            .with_context_setup(native::install)
+            .build_ui_state(
+                |ui, app: &mut Gallery| app.show(ui),
+                Gallery::new(Mode::Dark)?,
+            );
+        host.state_mut().task = 1;
+        host.run();
+        for (touch, height) in [(false, 36.0), (true, 48.0), (false, 36.0)] {
+            for label in ["Strom aus", "Not-Halt", "Pause"] {
+                let rect = host.get_by_role_and_label(Role::Button, label).rect();
+                assert!(
+                    (rect.height() - height).abs() < 0.5,
+                    "{label} at {height} points"
+                );
+            }
+            host.get_by_role_and_label(Role::MenuItem, "Ansicht")
+                .click();
+            host.run();
+            let toggle = host.get_by_role_and_label(Role::MenuItemCheckBox, "Touch-Bedienung");
+            assert_eq!(
+                toggle.accesskit_node().toggled(),
+                Some(touch.into()),
+                "input mode"
+            );
+            toggle.click_accesskit();
+            host.run();
+            assert_eq!(host.state().task, 1, "preserve the workspace");
+            assert!(
+                host.state().powered && !host.state().paused,
+                "independent guard commands"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn diagram_captions_align_with_the_toolbar() -> Result<(), Box<dyn Error>> {
+        let mut host = Harness::builder()
+            .with_size([1536.0, 864.0])
+            .with_pixels_per_point(1.25)
+            .with_context_setup(native::install)
+            .build_ui_state(
+                |ui, app: &mut Gallery| app.show(ui),
+                Gallery::new(Mode::Dark)?,
+            );
+        for task in [0, 1, 4] {
+            host.state_mut().task = task;
+            host.run();
+            let plot = host.get_by_role(Role::Image).rect();
+            let caption = host.output().shapes.iter().find_map(|clip| {
+                if let egui::Shape::Text(text) = &clip.shape
+                    && text.pos.y >= plot.bottom()
+                    && text.pos.x < plot.right()
+                {
+                    return Some(text.pos.x - plot.left());
+                }
+                None
+            });
+            assert!(
+                caption.is_some_and(|gap| (gap - 12.0).abs() < 1.0),
+                "caption inset {caption:?} for task {task}"
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn pause_resume_and_emergency_stop_are_independent() -> Result<(), Box<dyn Error>> {
@@ -134,7 +274,7 @@ mod tests {
             .with_context_setup(native::install)
             .build_ui_state(
                 |ui, app: &mut Gallery| app.show(ui),
-                Gallery::new(Mode::Dark)?,
+                Gallery::new(Mode::Dark)?.with_density(Density::Touch),
             );
         host.state_mut().task = 1;
         host.run();
@@ -157,7 +297,7 @@ mod tests {
             .with_context_setup(native::install)
             .build_ui_state(
                 |ui, app: &mut Gallery| app.show(ui),
-                Gallery::new(Mode::Dark)?,
+                Gallery::new(Mode::Dark)?.with_density(Density::Touch),
             );
         host.state_mut().task = 4;
         host.state_mut().speed = 38.0;
@@ -201,7 +341,10 @@ mod tests {
                                 }
                             });
                         })
-                        .build_ui_state(|ui, app: &mut Gallery| app.show(ui), Gallery::new(mode)?);
+                        .build_ui_state(
+                            |ui, app: &mut Gallery| app.show(ui),
+                            Gallery::new(mode)?.with_density(Density::Touch),
+                        );
                     for task in 0..5 {
                         host.state_mut().task = task;
                         for english in [false, true] {
