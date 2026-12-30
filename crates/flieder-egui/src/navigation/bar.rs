@@ -2,6 +2,7 @@ use egui::accesskit::{HasPopup, Role};
 use egui::{
     AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Ui, UiBuilder,
 };
+use flieder_design::ControlRole;
 
 use super::face::Face;
 use super::item::{self, Kind};
@@ -10,8 +11,8 @@ use super::strip::{MenuSpace, Presentation, Strip};
 use super::target::Target;
 use super::tile::{self, Tile};
 use super::{ContextMenuOutcome, Event, Item, keyboard};
-use crate::ControlLayout;
 use crate::collections::MenuPlace;
+use crate::{ControlLayout, Density};
 
 /// One labelled group with a single keyboard tab stop.
 #[derive(Clone, Copy, Debug)]
@@ -89,7 +90,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     /// Reserves the measured command width outside the scrollable panel titles.
-    /// The gap shrinks before the commands move to their own row.
+    /// Touch preserves the full gap when the commands move to their own row.
     pub fn panel_tabs_with<R>(
         self,
         ui: &mut Ui,
@@ -97,11 +98,40 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         width: f32,
         actions: impl FnOnce(&mut Ui) -> R,
     ) -> (Option<Event<K>>, R) {
-        let minimum = ControlLayout::new(ui, flieder_design::ControlRole::PanelTab).minimum;
+        if ui.spacing().interact_size.y < Density::Touch.target() {
+            return self.panel_header(ui, selected, width, 0.0, actions);
+        }
+        let area = ui.available_rect_before_wrap();
+        let visible = area.intersect(ui.clip_rect());
+        let gap = Density::Touch.gap();
+        if visible.width() < area.width()
+            && visible.width() >= width.max(ui.spacing().interact_size.x)
+        {
+            let bounds = Rect::from_x_y_ranges(visible.x_range(), area.y_range());
+            return ui
+                .scope_builder(UiBuilder::new().max_rect(bounds), |ui| {
+                    self.panel_header(ui, selected, width, gap, actions)
+                })
+                .inner;
+        }
+        self.panel_header(ui, selected, width, gap, actions)
+    }
+
+    fn panel_header<R>(
+        self,
+        ui: &mut Ui,
+        selected: K,
+        width: f32,
+        minimum_gap: f32,
+        actions: impl FnOnce(&mut Ui) -> R,
+    ) -> (Option<Event<K>>, R) {
+        let minimum = ControlLayout::new(ui, ControlRole::PanelTab).minimum;
         let remaining = ui.available_width() - width;
-        if remaining < minimum.x {
+        if remaining < minimum.x + minimum_gap {
             return ui
                 .vertical(|ui| {
+                    let gap = ui.spacing().item_spacing.y;
+                    ui.spacing_mut().item_spacing.y = gap.max(minimum_gap);
                     let tabs = self.panel_tabs(ui, selected);
                     let commands = ui.horizontal(|ui| {
                         ui.add_space(remaining.max(0.0));
@@ -113,7 +143,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         }
         ui.horizontal(|ui| {
             let gap = ui.spacing().item_spacing.x;
-            let space = (remaining - gap).max(minimum.x);
+            let space = (remaining - gap.max(minimum_gap)).max(minimum.x);
             ui.spacing_mut().item_spacing.x = remaining - space;
             let tabs = ui
                 .allocate_ui(egui::vec2(space, minimum.y), |ui| {

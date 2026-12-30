@@ -101,8 +101,14 @@ fn dock<P>(
 ```
 
 Give each tree a window-specific ID. In the render callback, draw one
-`Bar::panel_tabs_with` and a named `navigation::tab_panel`. Answer
-`Event::Drag` with `UiResponse::DragStarted` for the dragged pane.
+`Bar::panel_tabs_with` and a named `navigation::tab_panel`. Measure the
+menu with the current font and density. Lay out the content after the
+[whole panel header](navigation.md#space-for-the-panel-menu) so a second
+row in Touch leaves the first control reachable. For a
+[table in a narrow pane](collections.md#tables-in-narrow-panes), retain
+the same table ID, columns and state as the divider moves.
+
+Answer `Event::Drag` with `UiResponse::DragStarted` for the dragged pane.
 Keep drop previews local. Use `Stroke::NONE` on an external drag.
 Offer keyboard and menu commands for resizing, moving, detaching and
 reattaching. The host owns window creation, target choice, F6 routing,
@@ -111,6 +117,45 @@ pane model, activate it in the destination and request focus after
 creating its controls. Tree-local tile IDs can change during transfer.
 See the [two-window exercise](../../crates/flieder-egui/tests/dock_windows.rs)
 and [separator exercise](../../crates/flieder-egui/tests/tiles.rs).
+
+## Fit a short pane
+
+Use `workspace::panel_viewport` inside the render callback for one tile
+when its controls can exceed the available height. Keep the whole tree
+in `workspace::dock_area` and protected controls outside that area.
+Give each pane a stable ID within its window and a localised name.
+Put the [panel tabs and menu](navigation.md#space-for-the-panel-menu)
+and the selected tab panel in the same closure. Let content flow from
+the measured header. Keep the same IDs when a divider moves.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{self, Bar, Event, Item};
+use flieder_egui::{Action, workspace};
+
+fn pane(ui: &mut Ui, id: Id, titles: &[Item<'_, u8>], active: u8,
+        content: impl FnOnce(&mut Ui)) -> (Option<Event<u8>>, bool) {
+    workspace::panel_viewport(ui, id, "Inspector", |ui| {
+        let menu = Action::flat(id.with("menu"), "…").accessible_name("Panel actions");
+        let (event, opened) = Bar::new(id.with("tabs"), "Views", titles)
+            .panel_tabs_with(ui, active, menu.width(ui), |ui| ui.add(menu).clicked());
+        navigation::tab_panel(ui, id.with(("panel", active)), "Properties", content);
+        (event, opened)
+    })
+}
+```
+
+With a 48-point touch menu, a pane 96 points wide needs 108 points of
+height for both header rows and 168 to include the first 48-point field.
+In a 96-point square, Tab and Shift+Tab bring the active tab, menu and
+first control fully into view in either direction. A change of focus or
+layout can reveal the target again. Manual scrolling keeps its position
+while focus and layout stay unchanged. Sibling panes scroll independently.
+The named group reports the intersection of the tile with its parent clip.
+Keep an independently virtualised view such as a table at a bounded height.
+
+The [short pane tests](../../crates/flieder-egui/tests/panel_viewport.rs)
+use widths of 95, 96, 107 and 108 points at 150% and 200% in all four modes.
 
 ## Combine a mark, navigation and commands
 
