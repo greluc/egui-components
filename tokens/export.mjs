@@ -65,11 +65,14 @@ function documentLayout({ headings, sheetTitle, table }) {
 }
 
 export function build({ document, ...resolved } = readTokens()) {
+    const modes = Object.fromEntries(Object.entries(resolved.modes).map(([name, palette]) =>
+        [name, { ...palette, 'document-stripe': document.modes[name].stripe }]));
+    const web = { ...resolved, modes };
     return new Map([
         [new URL('tokens/flieder.tokens.json', root), JSON.stringify(resolved, null, 2) + '\n'],
         [new URL('tokens/document-layout.json', root), JSON.stringify(documentLayout(document), null, 2) + '\n'],
-        [new URL('web/tokens.css', root), paletteCss(resolved)],
-        [new URL('web/tokens-radio.css', root), paletteCss(resolved, 'radio')],
+        [new URL('web/tokens.css', root), paletteCss(web)],
+        [new URL('web/tokens-radio.css', root), paletteCss(web, 'radio')],
         [new URL('email/signature.html', root), signature(resolved, 'dark')],
         [new URL('email/signature-light.html', root), signature(resolved, 'light')]
     ]);

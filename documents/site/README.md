@@ -88,6 +88,13 @@ uses the accessible heading role at level seven. Mark numeric columns
 with `---:` in Markdown. The XML carries the right alignment and HTML
 uses the `numeric` class, including on the column heading.
 
+When using the [native print controls](../../web/print.html), load
+`web/tokens-radio.css`, `web/flieder.css`, `layout.css` and `publication.css`
+in that order. The shared named pages set the A4 size and margins.
+Keep screen and print choices independent. Even rows use
+`--flieder-document-stripe` from the selected palette. On white paper
+the Light stripe is `#F4F6F7`. Check the exported PDF in both orientations.
+
 ```text
 python -B -m documents.site.build
 python -B -m documents.site.build --check

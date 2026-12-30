@@ -103,6 +103,7 @@ for (const [file, contents] of build(source)) {
     if (file.pathname.endsWith('.css')) {
         assert.match(contents, /--flieder-document-heading: CanvasText;/);
         assert.match(contents, /--flieder-document-link: LinkText;/);
+        assert.match(contents, /--flieder-document-stripe: Canvas;/);
     }
     assert.equal(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), contents,
         'Regenerate ' + file.pathname + ' with node tokens/export.mjs');

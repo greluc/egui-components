@@ -68,6 +68,9 @@ See the [pending fragments](changelog.d/).
 
 ### Fixed
 
+- Keep alternating rows on white paper when print and screen colours
+  differ. The publication stylesheet respects the A4 orientation selected
+  with native radio buttons.
 - Panel tabs keep a reachable menu at narrow widths. Tab panels expose
   their visible bounds and disabled state to assistive technology.
 - Returning from narrow details restores the opening row and scroll

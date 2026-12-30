@@ -30,10 +30,14 @@ async function paperSize(page, landscape) {
     const expected = starts.map((_, index) => landscape && index === starts.length - 1 ? 'page' : 'auto');
     assert.deepEqual(starts, expected, 'only the final landscape chapter starts a new page');
     await publicationStyle(page, 'dark');
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    await checkPages(page, landscape, landscape ? 2 : 1);
     await page.emulateMedia({ media: 'screen' });
+}
+
+async function checkPages(page, landscape, count) {
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
     const boxes = Array.from(pdf.toString('latin1').matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g));
-    assert.equal(boxes.length, landscape ? 2 : 1, 'A4 page count ' + page.url());
+    assert.equal(boxes.length, count, 'A4 page count ' + page.url());
     const dimensions = landscape ? [297, 210] : [210, 297];
     for (const [, width, height] of boxes) {
         for (const [index, points] of [width, height].entries()) {
@@ -235,6 +239,40 @@ async function withoutWasm(browser, entry) {
     await page.close();
 }
 
+async function radioTables(page, table, engine) {
+    await page.goto(pathToFileURL(path.resolve(__dirname, '../../web/print.html')).href);
+    for (const sheet of ['layout.css', 'publication.css']) {
+        await page.addStyleTag({ url: pathToFileURL(path.resolve(__dirname, sheet)).href });
+    }
+    await page.locator('article').evaluate((node, html) => { node.innerHTML = html; }, table);
+    await page.emulateMedia({ media: 'print' });
+    for (const format of ['portrait', 'landscape', 'system-screen']) {
+        await page.evaluate(value => {
+            if (value === 'system-screen') {
+                document.documentElement.removeAttribute('data-flieder-page');
+                document.documentElement.dataset.fliederForcedColors = value;
+            } else {
+                document.querySelector('[name=orientation][value=' + value + ']').checked = true;
+            }
+        }, format);
+        if (engine === chromium && format !== 'system-screen') {
+            await checkPages(page, format === 'landscape', 1);
+        }
+        for (const mode of Object.keys(modes)) {
+            await page.evaluate(print => {
+                const screen = print.startsWith('dark') ? 'light' : 'dark';
+                document.querySelector('[name=scheme][value=' + screen + ']').checked = true;
+                document.querySelector('[name=print][value=' + print + ']').checked = true;
+            }, mode);
+            const paper = rgb(mode, mode === 'light' ? 'panel' : 'canvas');
+            const backgrounds = await page.locator('html, body').evaluateAll(nodes =>
+                nodes.map(node => getComputedStyle(node).backgroundColor));
+            assert.deepEqual(backgrounds, [paper, paper], format + ' paper for ' + mode);
+            await tableRules(page, mode);
+        }
+    }
+}
+
 async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
@@ -252,12 +290,15 @@ async function verify(engine) {
         const reading = await browser.newPage({ javaScriptEnabled: false });
         const entry = pathToFileURL(path.resolve(__dirname, 'guide-example.html')).href;
         const desktop = await browser.newPage({ hasTouch: false });
+        desktop.setDefaultTimeout(5000);
         for (const name of articles) {
             await desktop.goto(pathToFileURL(path.resolve(__dirname, name + '.html')).href);
             assert.ok(['unknown', 'precise'].includes(await desktop.getAttribute('body', 'data-input')));
             assert.equal(await desktop.locator('#print').evaluate(el => getComputedStyle(el).minHeight), '36px');
             for (const width of [320, 1920]) await layout(desktop, width, 36);
         }
+        const table = await desktop.locator('table').evaluate(node => node.outerHTML);
+        await radioTables(desktop, table, engine);
         await desktop.close();
         await withoutWasm(browser, entry);
         await printAppearance(browser, entry, 'body', publicationStyle);

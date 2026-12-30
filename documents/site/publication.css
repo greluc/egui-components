@@ -125,7 +125,7 @@ ol li::marker { color: var(--flieder-accent); font-weight: 600; }
 .flieder tr { break-inside: avoid; }
 .flieder tbody tr { background-color: var(--paper); }
 .flieder tbody tr:nth-child(even) {
-    background-color: light-dark(var(--flieder-canvas), var(--flieder-panel));
+    background-color: var(--flieder-document-stripe);
 }
 .flieder :is(th, td) {
     padding: var(--document-table-y) var(--document-table-x);
@@ -148,9 +148,9 @@ footer {
     th:last-child { inline-size: 38%; }
 }
 
-@page { size: A4; margin: 20mm; background-color: var(--flieder-canvas); }
-@page wide { size: A4 landscape; margin: 15mm 20mm; }
+@page { background-color: var(--flieder-canvas); }
 @media print {
+    :root:not([data-flieder-page]) { page: flieder-portrait; }
     html { background-color: var(--flieder-canvas); }
     body.flieder {
         --wrap: 100%;
@@ -174,7 +174,7 @@ footer {
     th:first-child { inline-size: 46mm; }
     th:last-child { inline-size: 84mm; }
     .flieder:has(#paper option[value="landscape"]:checked) {
-        page: wide;
+        page: flieder-landscape;
 
         th:first-child { inline-size: 62mm; }
         th:last-child { inline-size: 143mm; }
