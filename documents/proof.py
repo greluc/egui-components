@@ -3,11 +3,12 @@
 from model import Table
 
 TEXT = {
-    "/Sender": ("heading", 16),
-    "/Title": ("text", 29),
+    "/Sender": ("sender", 16),
+    "/Title": ("document-heading", 29),
+    "/Contents Heading": ("document-heading", 18),
     "/Lead": ("text", 14),
-    "/H1": ("heading", 18),
-    "/H2": ("heading", 14),
+    **{f"/H{level}": ("document-heading", size)
+       for level, size in enumerate((18, 14, 13, 12, 12, 12), start=1)},
     "/Default Paragraph Style": ("text", 12),
     "/Lbl": ("text", 12),
     "/Step": ("text", 12),

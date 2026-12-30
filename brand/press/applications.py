@@ -107,7 +107,7 @@ def letter(page, y):
     page.rule(MARGIN, y, MARGIN + MEASURE, y, page.colours.heading, 2)
     page.label(MARGIN, y + 34, "greluc", 16, page.colours.heading, STRONG)
     page.label(MARGIN + MEASURE - width("4 March 2027"), y + 34, "4 March 2027", 12, page.colours.muted)
-    page.label(MARGIN, y + 77, "Review of the draft report", 18, page.colours.text, STRONG)
+    page.label(MARGIN, y + 77, "Review of the draft report", 18, page.document_heading, STRONG)
     page.label(MARGIN, y + 103, "Please check the two figures on page 3 by 8 March.", 12)
     page.rule(MARGIN, y + 130, MARGIN + MEASURE, y + 130, page.colours.border, 0.6)
     page.label(MARGIN, y + 151, "Draft report     /     Revision 3     /     Page 1", 12, page.colours.muted)

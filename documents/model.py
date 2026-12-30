@@ -33,11 +33,16 @@ class Style:
 
 STYLES = {
     "Normal": Style(12, 18, after=6),
-    "Sender": Style(16, 23, "heading", STRONG, after=16, keep_next=True),
-    "Title": Style(29, 38, "text", STRONG, after=10, keep_next=True),
+    "Sender": Style(16, 23, "sender", STRONG, after=16, keep_next=True),
+    "Title": Style(29, 38, "document-heading", STRONG, after=10, keep_next=True),
     "Lead": Style(14, 21, "text", after=6),
-    "Heading1": Style(18, 24, "heading", STRONG, 12, 5, True, 1),
-    "Heading2": Style(14, 20, "heading", STRONG, 8, 4, True, 2),
+    "TOCHeading": Style(18, 24, "document-heading", STRONG, 12, 5, True),
+    "Heading1": Style(18, 24, "document-heading", STRONG, 12, 5, True, 1),
+    "Heading2": Style(14, 20, "document-heading", STRONG, 8, 4, True, 2),
+    "Heading3": Style(13, 19, "document-heading", STRONG, 8, 3, True, 3),
+    "Heading4": Style(12, 18, "document-heading", STRONG, 6, 3, True, 4),
+    "Heading5": Style(12, 18, "document-heading", STRONG, 5, 2, True, 5),
+    "Heading6": Style(12, 18, "document-heading", STRONG, 4, 2, True, 6),
     "Step": Style(12, 18, after=3),
     "HeaderCell": Style(12, 18, "highlight", STRONG),
     "BodyCell": Style(12, 18),
@@ -80,6 +85,7 @@ class Page:
             "Title": replace(STYLES["Title"], after=4),
             "Lead": replace(STYLES["Lead"], after=4),
             "Normal": replace(STYLES["Normal"], after=3),
+            "TOCHeading": replace(STYLES["TOCHeading"], before=6, after=2),
             "Heading1": replace(STYLES["Heading1"], before=6, after=2),
             "Heading2": replace(STYLES["Heading2"], before=5, after=2),
         }
@@ -165,5 +171,5 @@ def colours(mode: str) -> dict[str, str]:
     result = {k: v["$value"]["hex"] for k, v in roles.items() if not k.startswith("$")}
     dark = mode.startswith("dark")
     result["paper"] = result["canvas"] if dark else result["panel"]
-    result["heading"] = result["accent"] if dark else result["field"]
+    result["sender"] = result["accent"] if dark else result["field"]
     return result

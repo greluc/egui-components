@@ -3,6 +3,18 @@
 use flieder_design::{Density, Input, Mode, Palette, Profile, Rgb, Theme, Viewport};
 
 #[test]
+fn publications_share_one_heading_ink_across_all_levels() {
+    for mode in Mode::ALL {
+        let palette = Palette::brand(mode);
+        let heading = mode.document_heading();
+        assert_ne!(heading, palette.text);
+        assert_ne!(heading, palette.accent);
+        assert!(heading.contrast(palette.canvas) >= 7.0, "canvas {mode:?}");
+        assert!(heading.contrast(palette.panel) >= 7.0, "panel {mode:?}");
+    }
+}
+
+#[test]
 fn export_uses_stable_mode_names_and_shared_units() {
     use flieder_design::metrics;
 

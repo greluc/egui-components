@@ -6,7 +6,8 @@ from pack import add, root
 PREFIX = "urn:oasis:names:tc:opendocument:xmlns:"
 SPACES = {name: PREFIX + name + ":1.0" for name in ("office", "style", "text", "table")}
 SPACES.update(meta=PREFIX + "meta:1.0", fo=PREFIX + "xsl-fo-compatible:1.0", dc="http://purl.org/dc/elements/1.1/")
-NAMES = {"Heading1": "Heading 1", "Heading2": "Heading 2", "Normal": "Default Paragraph Style"}
+NAMES = {f"Heading{i}": f"Heading {i}" for i in range(1, 7)}
+NAMES.update(TOCHeading="Contents Heading", Normal="Default Paragraph Style")
 
 
 def office(part):
@@ -42,6 +43,12 @@ def paragraph_styles(sheet, palette, page):
         add(item, "style:text-properties", **{
             "fo:font-family": spec.face, "fo:font-size": f"{spec.size}pt",
             "fo:color": palette[spec.ink], "fo:language": "en", "fo:country": "GB",
+        })
+    for name, title in (("Hyperlink", "Internet link"), ("FollowedHyperlink", "Visited Internet Link")):
+        item = style(sheet, name, "text", **{"style:display-name": title})
+        add(item, "style:text-properties", **{
+            "fo:color": palette["accent"], "style:text-underline-style": "solid",
+            "style:text-underline-width": "auto", "style:text-underline-color": "font-color",
         })
     steps = add(sheet, "text:list-style", **{"style:name": "Procedure"})
     first = add(steps, "text:list-level-style-number", **{

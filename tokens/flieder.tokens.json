@@ -699,6 +699,18 @@
   },
   "modes": {
     "dark": {
+      "document-heading": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6980392156862745,
+            0.9254901960784314,
+            0.3686274509803922
+          ],
+          "hex": "#B2EC5E"
+        }
+      },
       "canvas": {
         "$type": "color",
         "$value": {
@@ -989,6 +1001,18 @@
       }
     },
     "light": {
+      "document-heading": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.21176470588235294,
+            0.3607843137254902,
+            0
+          ],
+          "hex": "#365C00"
+        }
+      },
       "canvas": {
         "$type": "color",
         "$value": {
@@ -1279,6 +1303,18 @@
       }
     },
     "dark-contrast": {
+      "document-heading": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6980392156862745,
+            0.9254901960784314,
+            0.3686274509803922
+          ],
+          "hex": "#B2EC5E"
+        }
+      },
       "canvas": {
         "$type": "color",
         "$value": {
@@ -1569,6 +1605,18 @@
       }
     },
     "light-contrast": {
+      "document-heading": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.21176470588235294,
+            0.3607843137254902,
+            0
+          ],
+          "hex": "#365C00"
+        }
+      },
       "canvas": {
         "$type": "color",
         "$value": {

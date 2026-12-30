@@ -12,12 +12,12 @@ a new contract version and an explicit migration.
 | Group | Consumer contract |
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
-| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 application roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. The separate `document-heading` role supplies publication titles, the contents heading and H1 to H6. It is independent of application palettes. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |
 | `type` | Shared family, weights, desktop sizes and web body. Respect user scaling. Use medium-specific point sizes in print. |
-| `workspace` | Gap 20, caption inset 12, inspector inset 24, sidebar 340–456 and content limit 1800. Use the details route when space runs out. |
+| `workspace` | Gap 20, caption inset 12, inspector inset 24, sidebar 340–456 and fixed page limit 1800. Docks fill the remaining viewport. Use the details route when space runs out. |
 | `motion` | Short standard duration and zero reduced duration in ms. |
 
 ### Resolve the standard workspace

@@ -98,6 +98,7 @@
 :root:not([data-mode]), [data-mode="system"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #10181E;
     --flieder-panel: #202E39;
     --flieder-control: #202E39;
@@ -128,6 +129,7 @@
     :root:not([data-mode]), [data-mode="system"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #F4F6F7;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -159,6 +161,7 @@
     :root:not([data-mode]), [data-mode="system"] {
         color-scheme: dark;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #000000;
@@ -190,6 +193,7 @@
     :root:not([data-mode]), [data-mode="system"] {
         color-scheme: light;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #FFFFFF;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -222,6 +226,7 @@
     :root:is(:not([data-mode]), [data-mode="system"]) {
         color-scheme: dark;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #10181E;
         --flieder-panel: #202E39;
         --flieder-control: #202E39;
@@ -253,6 +258,7 @@
     :root:is(:not([data-mode]), [data-mode="system"]) {
         color-scheme: dark;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #000000;
@@ -283,6 +289,7 @@
 [data-mode="dark"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #10181E;
     --flieder-panel: #202E39;
     --flieder-control: #202E39;
@@ -312,6 +319,7 @@
 [data-mode="light"] {
     color-scheme: light;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #365C00;
     --flieder-canvas: #F4F6F7;
     --flieder-panel: #FFFFFF;
     --flieder-control: #FFFFFF;
@@ -341,6 +349,7 @@
 [data-mode="dark-contrast"] {
     color-scheme: dark;
     --flieder-edge-width: 2px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #000000;
     --flieder-panel: #000000;
     --flieder-control: #000000;
@@ -370,6 +379,7 @@
 [data-mode="light-contrast"] {
     color-scheme: light;
     --flieder-edge-width: 2px;
+    --flieder-document-heading: #365C00;
     --flieder-canvas: #FFFFFF;
     --flieder-panel: #FFFFFF;
     --flieder-control: #FFFFFF;
@@ -400,6 +410,7 @@
     :root[data-print="light"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #F4F6F7;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -446,6 +457,7 @@
         --flieder-control: ButtonFace;
         --flieder-selection: ButtonFace;
         --flieder-text: CanvasText;
+        --flieder-document-heading: CanvasText;
         --flieder-secondary: CanvasText;
         --flieder-border: ButtonText;
         --flieder-accent: LinkText;

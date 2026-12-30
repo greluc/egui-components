@@ -23,6 +23,11 @@ for (const [mode, palette] of Object.entries(data.modes)) {
         const ratio = (Math.max(...colours) + 0.05) / (Math.min(...colours) + 0.05);
         assert.ok(ratio >= minimum, [mode, foreground, background, ratio].join(' '));
     };
+    const heading = palette['document-heading'];
+    assert.equal(heading?.$value.hex, mode.startsWith('dark') ? '#B2EC5E' : '#365C00', mode);
+    assert.notDeepEqual(heading, palette.text);
+    assert.notDeepEqual(heading, palette.accent);
+    for (const paper of ['canvas', 'panel']) check('document-heading', paper, 7);
     for (const fill of ['accent-fill', 'primary-hover', 'primary-pressed']) {
         check('on-accent', fill, contrast ? 7 : 4.5);
     }
@@ -63,6 +68,9 @@ for (const [density, action, tool, workspace, panel, label] of [
 }
 
 for (const [file, contents] of build()) {
+    if (file.pathname.endsWith('.css')) {
+        assert.match(contents, /--flieder-document-heading: CanvasText;/);
+    }
     assert.equal(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), contents,
         'Regenerate ' + file.pathname + ' with node tokens/export.mjs');
 }

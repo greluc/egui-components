@@ -61,6 +61,9 @@ The high contrast modes retain the violet identity field with white.
 Ordinary controls, menus and idle tabs have neutral surfaces. Keep the
 violet brand field, white body copy and short lime highlights (#B2EC5E)
 for identity and publication. Preserve logo clear space and user content.
+For [documents](../../documents/README.md) use the paper mode's
+`document-heading` token for the title, contents heading and all six
+heading levels. Keep links underlined and separate from the headings.
 
 | Layer | Dark | Light |
 | --- | --- | --- |

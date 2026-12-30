@@ -5,7 +5,7 @@ const { chromium, firefox, webkit } = require('playwright');
 const audit = require('../../web/tests/audit.cjs');
 
 const printAppearance = require('../../web/tests/print.cjs');
-const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
+const { modes } = require('../../tokens/flieder.tokens.json');
 const articles = ['report', 'guide', 'technical'].flatMap(family =>
     ['example', 'template'].map(edition => family + '-' + edition));
 
@@ -33,6 +33,29 @@ async function paperSize(page, landscape) {
         assert.ok(Math.abs(Number(points) * 25.4 / 72 - dimensions[index]) < 0.5,
             'A4 ' + dimensions.join(' × ') + ' mm at 100%');
     }
+}
+
+async function headings(page, mode) {
+    const colours = await page.evaluate(() => {
+        const sample = document.createElement('section');
+        for (const tag of ['h4', 'h5', 'h6']) sample.append(document.createElement(tag));
+        document.querySelector('main').append(sample);
+        const titles = document.querySelectorAll('h1, h2, h3, h4, h5, h6, nav strong');
+        const result = Array.from(titles, node => getComputedStyle(node).color);
+        sample.remove();
+        const link = getComputedStyle(document.querySelector('nav a'));
+        return {
+            titles: [...new Set(result)],
+            body: getComputedStyle(document.querySelector('main p')).color,
+            link: link.color,
+            decoration: link.textDecorationLine,
+        };
+    });
+    const rgb = role => 'rgb(' + modes[mode][role].$value.components.map(x => Math.round(x * 255)).join(', ') + ')';
+    assert.deepEqual(colours.titles, [rgb('document-heading')], mode + ' headings and contents title');
+    assert.equal(colours.body, rgb('text'), mode + ' paragraph');
+    assert.equal(colours.link, rgb('accent'), mode + ' contents link');
+    assert.match(colours.decoration, /underline/, mode + ' contents link');
 }
 
 async function linksAndPrint(page) {
@@ -65,10 +88,11 @@ async function publication(page, name, engine) {
     page.off('requestfailed', record);
     assert.deepEqual(failures, [], 'publication loading');
     assert.equal(await page.evaluate(() => document.styleSheets.length), 3);
-    for (const mode of modes) {
+    for (const mode of Object.keys(modes)) {
         await page.selectOption('#mode', mode);
         assert.equal(await page.locator('html').getAttribute('data-mode'), mode);
-        const palette = require('../../tokens/flieder.tokens.json').modes[mode];
+        await headings(page, mode);
+        const palette = modes[mode];
         for (const [selector, role] of [['header', 'header'], ['#print', 'control'], ['thead', 'plot']]) {
             const actual = await page.locator(selector).first().evaluate(node => getComputedStyle(node).backgroundColor);
             const rgb = palette[role].$value.components.map(x => Math.round(x * 255));
@@ -109,7 +133,7 @@ async function verify(engine) {
             for (const width of [320, 1920]) await layout(desktop, width, 36);
         }
         await desktop.close();
-        await printAppearance(browser, entry, 'body');
+        await printAppearance(browser, entry, 'body', headings);
         await reading.goto(entry);
         assert.equal(await reading.locator('#mode:visible, #print:visible').count(), 0);
         assert.equal(await reading.locator('nav a:visible').count(), 4);

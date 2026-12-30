@@ -2,14 +2,30 @@
 
 import re
 import sys
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
 from pypdf import PdfReader
+from reportlab.pdfgen.canvas import Canvas
 
+from build import Article, article_page
 from press.contrast import verify_colours
 from press.engineering import schedule
-from press.page import FIELD, HIGHLIGHT, ICONS, MODES, ROOT, dimension, editions
+from press.page import FIELD, HIGHLIGHT, ICONS, MODES, ROOT, Edition, dimension, editions, load_faces
+
+
+def check_subsections(mode):
+    """Exercise all supported manuscript levels even in editions with shallow sections."""
+    load_faces()
+    stream = BytesIO()
+    canvas = Canvas(stream)
+    canvas.showPage()
+    sample = Article("Chapter", "Article", ["Lead", "#### Group", "##### Part", "###### Detail"], 2)
+    marks = article_page(canvas, Edition(mode), sample, first=True)
+    canvas.save()
+    assert [mark.role for mark in marks] == ["H2", "H3", "P", "H4", "H5", "H6"]
+    verify_colours(PdfReader(stream).pages[1], mode, sample.title)
 
 
 def check_page(page, expected, parent_tree):
@@ -61,7 +77,7 @@ def check_text(reader, source):
         for line in article.splitlines():
             if line.startswith(("## ", "[")) or line == ">":
                 continue
-            copy = line.removeprefix("#### ").removeprefix("> ")
+            copy = re.sub(r"^#{4,6} ", "", line).removeprefix("> ")
             copy = copy.removeprefix('<span lang="de-DE">').removesuffix("</span>")
             assert copy in visible, copy
 
@@ -118,6 +134,7 @@ def check_examples(reader, elements):
 
 def check(path, mode):
     """Validate chapters, language changes and all manuscript links."""
+    check_subsections(mode)
     source = Path(__file__).with_name("handbook.md").read_text(encoding="utf-8")
     headings = re.findall(r"^### (.+)$", source, re.MULTILINE)
     reader = PdfReader(path, strict=True)
@@ -135,6 +152,10 @@ def check(path, mode):
         lines += verify_colours(page, mode, title)
     elements = [ref.get_object() for page in reader.pages
                 for ref in parent_tree[page["/StructParents"]]]
+    for level in range(4, 7):
+        labels = re.findall(r"^" + "#" * level + r" (.+)$", source, re.MULTILINE)
+        assert sum(node["/S"] == f"/H{level}" for node in elements) == len(labels), level
+    assert parent_tree[reader.pages[1]["/StructParents"]][0].get_object()["/S"] == "/H2"
     check_artwork(reader, pages)
     check_examples(reader, elements)
     translations = sum(node.get("/Lang") == "de-DE" for node in elements)

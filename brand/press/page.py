@@ -68,8 +68,6 @@ class Edition:
         self.header = palette["header"]
         self.canvas = palette["canvas"]
         self.heading = self.accent if dark else FIELD
-        self.title = self.text if dark else FIELD
-        self.lead = self.muted if dark else FIELD
         self.panel = palette["panel"]
         self.control = palette["control"]
         self.primary_edge = palette["primary-edge"]
@@ -119,6 +117,7 @@ class Page:
 
     def __init__(self, canvas, edition, key, title, level=0):
         self.colours = edition
+        self.document_heading = MODES["dark" if key == "cover" else edition.mode]["document-heading"]
         self.canvas = canvas
         self.marks = []
         self.number = canvas.getPageNumber()
@@ -139,6 +138,8 @@ class Page:
     def paragraph(self, y, text, *, size=12, leading=18, ink=None, face=REGULAR,
                   indent=0, role="P", language=None, measure=MEASURE):
         """Set a marked paragraph and return the next available top edge."""
+        if role in ("H1", "H2", "H3", "H4", "H5", "H6"):
+            ink = self.document_heading
         with marked(self, role, language):
             for line in lines(text, size, face, measure - indent):
                 self.label(MARGIN + indent, y + size, line, size, ink, face, measure - indent)

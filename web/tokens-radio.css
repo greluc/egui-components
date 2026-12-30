@@ -98,6 +98,7 @@
 :root {
     color-scheme: dark;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #10181E;
     --flieder-panel: #202E39;
     --flieder-control: #202E39;
@@ -128,6 +129,7 @@
     :root {
         color-scheme: light;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #F4F6F7;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -159,6 +161,7 @@
     :root {
         color-scheme: dark;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #000000;
@@ -190,6 +193,7 @@
     :root {
         color-scheme: light;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #FFFFFF;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -222,6 +226,7 @@
     :root {
         color-scheme: dark;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #10181E;
         --flieder-panel: #202E39;
         --flieder-control: #202E39;
@@ -253,6 +258,7 @@
     :root {
         color-scheme: dark;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #000000;
@@ -283,6 +289,7 @@
 :root:where(:has(input[type="radio"][name="scheme"][value="dark"]:checked)) {
     color-scheme: dark;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #10181E;
     --flieder-panel: #202E39;
     --flieder-control: #202E39;
@@ -312,6 +319,7 @@
 :root:where(:has(input[type="radio"][name="scheme"][value="light"]:checked)) {
     color-scheme: light;
     --flieder-edge-width: 1px;
+    --flieder-document-heading: #365C00;
     --flieder-canvas: #F4F6F7;
     --flieder-panel: #FFFFFF;
     --flieder-control: #FFFFFF;
@@ -341,6 +349,7 @@
 :root:where(:has(input[type="radio"][name="scheme"]:is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
     color-scheme: dark;
     --flieder-edge-width: 2px;
+    --flieder-document-heading: #B2EC5E;
     --flieder-canvas: #000000;
     --flieder-panel: #000000;
     --flieder-control: #000000;
@@ -370,6 +379,7 @@
 :root:where(:has(input[type="radio"][name="scheme"]:is([value="light-contrast"], [value="contrast-light"]):checked)) {
     color-scheme: light;
     --flieder-edge-width: 2px;
+    --flieder-document-heading: #365C00;
     --flieder-canvas: #FFFFFF;
     --flieder-panel: #FFFFFF;
     --flieder-control: #FFFFFF;
@@ -402,6 +412,7 @@
     :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"])[value="dark"]:checked)) {
         color-scheme: dark;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #10181E;
         --flieder-panel: #202E39;
         --flieder-control: #202E39;
@@ -430,6 +441,7 @@
     :root[data-print="light"], :root:where(:has(input[type="radio"][name="print"][value="light"]:checked)), :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"][name="paper"][value="light"]:checked)) {
         color-scheme: light;
         --flieder-edge-width: 1px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #F4F6F7;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -458,6 +470,7 @@
     :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
         color-scheme: dark;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #B2EC5E;
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #000000;
@@ -486,6 +499,7 @@
     :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="light-contrast"], [value="contrast-light"]):checked)) {
         color-scheme: light;
         --flieder-edge-width: 2px;
+        --flieder-document-heading: #365C00;
         --flieder-canvas: #FFFFFF;
         --flieder-panel: #FFFFFF;
         --flieder-control: #FFFFFF;
@@ -533,6 +547,7 @@
         --flieder-control: ButtonFace;
         --flieder-selection: ButtonFace;
         --flieder-text: CanvasText;
+        --flieder-document-heading: CanvasText;
         --flieder-secondary: CanvasText;
         --flieder-border: ButtonText;
         --flieder-accent: LinkText;
@@ -566,6 +581,7 @@
         --flieder-control: ButtonFace;
         --flieder-selection: ButtonFace;
         --flieder-text: CanvasText;
+        --flieder-document-heading: CanvasText;
         --flieder-secondary: CanvasText;
         --flieder-border: ButtonText;
         --flieder-accent: LinkText;

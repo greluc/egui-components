@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .page import FIELD, MODES, ROOT
+from .page import FIELD, MODES, ROOT, WHITE
 
 
 def luminance(colour):
@@ -45,7 +45,7 @@ def paints(page):
     """Trace unrotated type, rules and opaque fields in ReportLab drawing order."""
     origin = (0, 0)
     transforms = []
-    figure = False
+    role = None
     for args, op in page.get_contents().operations:
         if op == b"rg":
             ink = rgb(args)
@@ -68,15 +68,15 @@ def paints(page):
             else:
                 # The only translated paths are icons on a uniform specimen panel.
                 midpoint = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
-                yield (stroke, origin if any(origin) else midpoint, figure, False)
+                yield (stroke, origin if any(origin) else midpoint, role, False)
         elif op == b"Tm":
             anchor = args[-2:]
-        elif op == b"BDC":
-            figure = args[0] == "/Figure"
+        elif op in (b"BDC", b"BMC"):
+            role = args[0]
         elif op == b"EMC":
-            figure = False
+            role = None
         elif op == b"Tj":
-            yield (ink, anchor, figure, True)
+            yield (ink, anchor, role, True)
 
 
 def signature(mode, sample):
@@ -96,25 +96,36 @@ def verify_colours(page, mode, title):
     palette = MODES[mode]
     paper = palette["canvas"] if mode == "dark" else palette["panel"]
     expected = FIELD if page.page_number == 0 else paper
+    heading = MODES["dark" if expected == FIELD else mode]["document-heading"]
+    neutral = (WHITE,) if expected == FIELD else (palette["text"], palette["secondary"])
     surfaces = []
     sample = []
     rules = set()
     runs = 0
+    underlines = 0
     for mark in paints(page):
         if isinstance(mark, Surface):
             surfaces.append(mark)
             continue
-        ink, (x, y), figure, text = mark
+        ink, (x, y), role, text = mark
         background = next(s.colour for s in reversed(surfaces) if s.contains(x, y))
         threshold = 4.5 if text else 3.0
-        if figure and not text:
+        if text and role in ("/H1", "/H2", "/H3", "/H4", "/H5", "/H6"):
+            assert ink == heading, (mode, title, role, ink, heading)
+        if role == "/Link":
+            assert ink == palette["accent"] and ink != heading, (mode, title, role, ink)
+            underlines += int(not text)
+        if text and role == "/P":
+            assert ink in neutral, (mode, title, role, ink)
+        if role == "/Figure" and not text:
             rules.add((ink, background))
-        if figure and text:
+        if role == "/Figure" and text:
             sample.append((ink, background))
             if title == "Four modes" and background in ("#FFFFFF", "#000000"):
                 threshold = 7.0
         assert ratio(ink, background) >= threshold, (mode, title, x, y, ink, background)
         runs += int(text)
+    assert underlines == len(page.get("/Annots", [])), (mode, title, underlines)
     sheet = surfaces[0]
     assert sheet.colour == expected and sheet.contains(0, 0), (mode, title, sheet)
     assert sheet.contains(page.mediabox.width - 1, page.mediabox.height - 1), title

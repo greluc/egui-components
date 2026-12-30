@@ -6,7 +6,12 @@ of four colour editions. Dark is the default for desktop templates and tagged
 PDFs. Each PDF shows a template or completed example in print. The
 [web and XML editions](site/README.md) use the same Markdown sources.
 On screen, HTML follows system preferences. [Design D](../docs/design/README.md)
-supplies the paper, body ink, secondary ink and links. The publication
+supplies the paper, body ink, secondary ink and links.
+Use the mode's `document-heading` for the title, the contents heading
+and Heading 1 through Heading 6. Size and space distinguish the levels.
+Keep links underlined in the link colour even after a visit. The
+[portable role](../tokens/README.md) applies to both Office families,
+their PDF proofs and the web edition. The publication
 table headings keep lime on the violet brand field. In the Word theme,
 Accent 1 and Accent 2 are the two fixed identity colours, while Accent 3
 follows the mode. Rebuild the Office, PDF and web editions together.

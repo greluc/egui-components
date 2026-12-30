@@ -9,7 +9,8 @@ PACKAGE = "http://schemas.openxmlformats.org/package/2006"
 WORD = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 SPACES = {"w": WORD, "r": OFFICE}
 CONTENT = "application/vnd.openxmlformats-officedocument."
-NAMES = {"Heading1": "heading 1", "Heading2": "heading 2", "Footer": "footer"}
+NAMES = {f"Heading{i}": f"heading {i}" for i in range(1, 7)}
+NAMES.update(TOCHeading="TOC Heading", Footer="footer")
 
 
 def w(parent, tag, **attrs):
@@ -49,6 +50,12 @@ def styles(palette, page):
         w(run, "sz", val=style.size * 2)
         w(run, "szCs", val=style.size * 2)
         w(run, "lang", val="en-GB")
+    for name in ("Hyperlink", "FollowedHyperlink"):
+        entry = w(sheet, "style", type="character", styleId=name)
+        w(entry, "name", val=name)
+        run = w(entry, "rPr")
+        w(run, "color", val=palette["accent"][1:])
+        w(run, "u", val="single")
     return sheet
 
 

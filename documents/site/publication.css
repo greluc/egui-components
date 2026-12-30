@@ -2,26 +2,24 @@ body.flieder {
     --wrap: min(100% - 2rem, 72rem);
     --banner: var(--flieder-field);
     --on-banner: var(--flieder-on-field);
-    --cover-title: var(--flieder-highlight);
     margin: 0;
 }
 
-:root[data-mode$="-contrast"] .flieder {
+:root:is([data-mode="light"], [data-mode$="-contrast"]) .flieder {
     --banner: var(--flieder-canvas);
     --on-banner: var(--flieder-text);
-    --cover-title: var(--flieder-text);
 }
 
-@media (prefers-contrast: more) {
+@media (prefers-color-scheme: light), (prefers-contrast: more) {
     :root:is(:not([data-mode]), [data-mode="system"]) .flieder {
         --banner: var(--flieder-canvas);
         --on-banner: var(--flieder-text);
-        --cover-title: var(--flieder-text);
     }
 }
 
 .wrap { inline-size: var(--wrap); margin-inline: auto; }
-.flieder :where(main, h2, h3) { scroll-margin-block: 1.5rem; }
+.flieder :where(main, h2, h3, h4, h5, h6) { scroll-margin-block: 1.5rem; }
+.flieder :is(h1, h2, h3, h4, h5, h6, nav strong) { color: var(--flieder-document-heading); }
 
 .skip {
     position: absolute;
@@ -65,7 +63,7 @@ body.flieder {
     border-block-end: var(--frame);
 }
 
-.cover h1 { color: var(--cover-title); font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
+.cover h1 { font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
 .flieder .cover p { margin: 0; }
 .flieder .cover p:first-child { margin-block-end: 1rem; font-size: 1.125rem; }
 .flieder .cover p:last-child { margin-block-start: 1.5rem; }
@@ -121,14 +119,13 @@ footer {
     .bar, .page { display: block; padding: 0; }
     .bar strong { font-size: 16pt; }
     .cover { padding-block: 6pt; background: transparent; color: var(--flieder-text); }
-    .cover h1 { color: inherit; font-size: 29pt; }
+    .cover h1 { font-size: 29pt; }
     .flieder .cover p:first-child, .flieder .cover p:last-child {
         font-size: 12pt;
         margin-block: 3pt;
     }
     main { max-inline-size: none; font-size: 12pt; }
     .flieder .lead { font-size: 14pt; margin-block: 8pt; }
-    .flieder :is(h2, h3), .bar strong { color: var(--flieder-accent); }
     .flieder h2 { font-size: 18pt; }
     .flieder h3 { font-size: 14pt; }
     .flieder p { max-inline-size: none; margin-block: 6pt; widows: 3; orphans: 3; }
@@ -146,6 +143,6 @@ footer {
         p { margin-block: 3pt; }
     }
     ol { margin-block: 4pt; }
-    h1, h2, h3, thead { break-after: avoid; }
+    h1, h2, h3, h4, h5, h6, thead { break-after: avoid; }
     li, tr { break-inside: avoid; }
 }

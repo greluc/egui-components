@@ -403,7 +403,9 @@ Use A4 portrait for letters and most reports. Choose A4 landscape for wide table
 
 #### Keep long documents usable
 
-Use heading styles in order, repeat table headers and link a contents page to the sections. Give each chart a caption and source. Keep a heading with its first paragraph. Include a short title, revision and page number in running matter. Offer an adaptable alternative to the fixed PDF.
+Use heading styles H1 to H6 in order. Apply the document-heading colour to all headings, including the contents title. Use lime #B2EC5E on dark surfaces and deep lime #365C00 on light ones. Keep body text neutral and underline links in violet.
+
+Link the contents to each section. Keep headings with their first paragraph and repeat table headers. Caption charts and cite sources. Include the short title, revision and page number. Offer a reflowable alternative to the PDF.
 
 [Accessible documents](https://www.gov.uk/guidance/publishing-accessible-documents)
 

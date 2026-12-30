@@ -15,7 +15,7 @@ import word
 import writer
 
 
-def check_word(package, template, title, page):
+def check_word(package, template, title, page, palette):
     """Check template type, native document structure and the running field."""
     kind = b"template" if template else b"document"
     types = package.read("[Content_Types].xml")
@@ -26,7 +26,14 @@ def check_word(package, template, title, page):
     assert body.find("w:p[2]/w:r/w:t", ns).text == title
     assert body.find("w:tbl/w:tr/w:trPr/w:tblHeader", ns) is not None
     styles = xml.fromstring(package.read("word/styles.xml"))
-    assert len(styles.findall(".//w:outlineLvl", ns)) == 2
+    assert styles.xpath("//w:outlineLvl/@w:val", namespaces=ns) == [str(i) for i in range(6)]
+    for name in ("Title", "TOCHeading", *(f"Heading{i}" for i in range(1, 7))):
+        entry = styles.find(f"w:style[@w:styleId='{name}']", ns)
+        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["document-heading"][1:]], name
+    for name in ("Hyperlink", "FollowedHyperlink"):
+        entry = styles.find(f"w:style[@w:styleId='{name}']", ns)
+        assert entry.xpath("w:rPr/w:color/@w:val", namespaces=ns) == [palette["accent"][1:]], name
+        assert entry.xpath("w:rPr/w:u/@w:val", namespaces=ns) == ["single"], name
     measure = word.twips(page.text_mm)
     width = f"{{{word.WORD}}}w"
     section = body.find("w:sectPr", ns)
@@ -47,7 +54,7 @@ def check_word(package, template, title, page):
     assert footer.find(".//w:fldSimple", ns).get(f"{{{word.WORD}}}instr") == "PAGE"
 
 
-def check_writer(package, template, title, page):
+def check_writer(package, template, title, page, palette):
     """Check ODF MIME ordering, headings, table header group and page number."""
     first = package.infolist()[0]
     assert first.filename == "mimetype" and first.compress_type == ZIP_STORED
@@ -60,6 +67,17 @@ def check_writer(package, template, title, page):
     assert part.find(".//table:table-header-rows", ns) is not None
     styles = xml.fromstring(package.read("styles.xml"))
     assert styles.find(".//style:footer/text:p/text:page-number", ns) is not None
+    assert styles.xpath("//style:style/@style:default-outline-level", namespaces=ns) == [
+        str(i) for i in range(1, 7)]
+    for name in ("Title", "Contents Heading", *(f"Heading {i}" for i in range(1, 7))):
+        entry = styles.find(f".//style:style[@style:display-name='{name}']", ns)
+        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [
+            palette["document-heading"]], name
+    for name in ("Internet link", "Visited Internet Link"):
+        entry = styles.find(f".//style:style[@style:display-name='{name}']", ns)
+        assert entry.xpath("style:text-properties/@fo:color", namespaces=ns) == [palette["accent"]], name
+        assert entry.xpath("style:text-properties/@style:text-underline-style", namespaces=ns) == [
+            "solid"], name
     layout = styles.find(".//style:page-layout-properties", ns)
     assert layout.get(f"{{{ns['style']}}}print-orientation") == page.orientation
     assert layout.get(f"{{{ns['fo']}}}page-width") == f"{page.width_mm}mm"
@@ -91,11 +109,12 @@ def check_office(path, source, palette, template, page):
                 xml.fromstring(package.read(part))
         if is_word:
             scheme = xml.fromstring(package.read("word/theme/theme1.xml"))
-            for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent")):
+            for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent"),
+                              ("hlink", "accent"), ("folHlink", "accent")):
                 colour = scheme.find(f".//{{*}}{key}/{{*}}srgbClr")
                 assert colour.get("val") == palette[role][1:], (path, key)
         verify = check_word if is_word else check_writer
-        verify(package, template, source.title, page)
+        verify(package, template, source.title, page, palette)
 
 
 def semantic_roles(item):
@@ -142,6 +161,7 @@ def check(folder):
     for family in FAMILIES:
         for mode in MODES:
             palette = colours(mode)
+            assert len({palette["document-heading"], palette["text"], palette["accent"]}) == 3, mode
             for template in (True, False):
                 source = read(family, template)
                 kind = "flieder" if template else "example"

@@ -1,5 +1,17 @@
 use crate::{Mode, Palette, Rgb, Surfaces};
 
+impl Mode {
+    /// Returns the shared ink for publication headings on the mode's paper.
+    #[must_use]
+    pub const fn document_heading(self) -> Rgb {
+        if self.is_dark() {
+            Rgb::LIME
+        } else {
+            Rgb::new(0x36, 0x5c, 0x00)
+        }
+    }
+}
+
 impl Palette {
     /// Resolves the greluc default for a mode. Use [`Self::new`] for a personal accent.
     #[must_use]

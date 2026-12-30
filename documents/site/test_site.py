@@ -28,6 +28,20 @@ class Publications(unittest.TestCase):
                 self.assertLess(embedded.index("function fliederInput("), embedded.index("fliederInput(document.body)"))
                 self.assertIn("SIL OPEN FONT LICENSE", embedded)
 
+    def test_nested_headings(self):
+        article = etree.parse(str(HERE / "guide-example.xml"))
+        parent = article.xpath("//d:section", namespaces=DB)[0]
+        for level in range(3, 7):
+            parent = etree.SubElement(parent, etree.QName(DB["d"], "section"))
+            parent.set("{http://www.w3.org/XML/1998/namespace}id", f"nested-{level}")
+            etree.SubElement(parent, etree.QName(DB["d"], "title")).text = f"Heading {level}"
+        render = etree.XSLT(etree.parse(str(HERE / "article.xsl")), access_control=etree.XSLTAccessControl.DENY_ALL)
+        html = render(article)
+        for level in range(3, 7):
+            name = f"Heading {level}"
+            self.assertEqual(html.xpath(f"//h{level}[@id='nested-{level}']/text()"), [name])
+            self.assertEqual(html.xpath(f"//nav//a[@href='#nested-{level}']/text()"), [name])
+
     def test_structure(self):
         for family, template in product(FAMILIES, (False, True)):
             stem = family + ("-template" if template else "-example")
@@ -41,7 +55,8 @@ class Publications(unittest.TestCase):
                 self.assertEqual(html.xpath("//select[@id='mode']/option[1]/@value"), ["system"])
                 self.assertEqual(html.xpath("//label/select[@id='paper']/option/@value"),
                                  ["portrait", "landscape"])
-                self.assertEqual(len(html.xpath("//h1")), 1)
+                self.assertEqual(html.xpath("//h1/text()"), doc.xpath("/d:article/d:info/d:title/text()", namespaces=DB))
+                self.assertEqual(html.xpath("//nav/strong/text()"), ["On this page"])
                 self.assertEqual(len(html.xpath("//th[@scope='col']")), 3)
                 self.assertEqual(len(doc.xpath("//d:step", namespaces=DB)), 4 if family == "guide" else 0)
                 self.assertEqual(len(html.xpath("//main//ol/li")), 4 if family == "guide" else 0)
