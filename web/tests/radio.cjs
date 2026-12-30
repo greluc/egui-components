@@ -25,6 +25,7 @@ async function targets(page, target, gap) {
         return {
             overflow: root.scrollWidth - root.clientWidth,
             requested: parseFloat(getComputedStyle(labels[0]).minBlockSize),
+            rowGap: parseFloat(getComputedStyle(labels[0].parentNode).rowGap),
             minimum: Math.min(...boxes.map(box => Math.min(box.width, box.height))),
             clearance: Math.min(...boxes.slice(1).map((box, i) => box.top - boxes[i].bottom))
         };
@@ -32,7 +33,9 @@ async function targets(page, target, gap) {
     assert.equal(metrics.overflow, 0, 'long captions fit the available width');
     assert.equal(metrics.requested, target, 'resolved target height');
     assert.ok(metrics.minimum >= target, JSON.stringify(metrics));
-    assert.ok(metrics.clearance >= gap, JSON.stringify(metrics));
+    assert.equal(metrics.rowGap, gap);
+    // DOMRect coordinates can differ by a fraction of a browser layout unit.
+    assert.ok(Number(metrics.clearance.toFixed(3)) >= gap, JSON.stringify(metrics));
 }
 
 async function simulatePointers(page, capabilities) {

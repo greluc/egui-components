@@ -1,174 +1,318 @@
-use egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Shape, Stroke, TextStyle, Ui};
-use flieder_egui::{appearance, typography, workspace};
+use egui::{Align2, Color32, FontId, Id, Painter, Pos2, Rect, Shape, Stroke, StrokeKind, Ui};
+use flieder_egui::{appearance::colour, typography, workspace};
 
-use crate::gallery::Gallery;
+use crate::{Gallery, tasks};
 
-struct Chart<'a> {
+struct Scene<'a> {
     painter: &'a Painter,
-    rect: Rect,
-    text: Color32,
-    line: Color32,
+    area: Rect,
+    scale: f32,
+    font: FontId,
+    paper: Color32,
+    plot: Color32,
     accent: Color32,
-    body: FontId,
-    bold: FontId,
+    line: Color32,
+    muted: Color32,
+    ink: Color32,
+    signal: Color32,
 }
 
-impl Chart<'_> {
-    fn at(&self, x: f32, y: f32) -> Pos2 {
-        self.rect.lerp_inside(egui::vec2(x, y))
-    }
-
-    fn label(&self, x: f32, y: f32, label: &str) {
-        self.painter.text(
-            self.at(x, y),
-            Align2::CENTER_CENTER,
-            label,
-            self.body.clone(),
-            self.text,
-        );
-    }
-
-    fn route(&self, points: &[(f32, f32)], ink: Color32) {
-        let vertices = points.iter().map(|&(x, y)| self.at(x, y)).collect();
-        self.painter
-            .add(Shape::line(vertices, Stroke::new(4.0, ink)));
-    }
-
-    fn timetable(&self) {
-        let grid = Stroke::new(1.0, self.line);
-        for (x, time) in [
-            (0.23, "08:00"),
-            (0.47, "08:10"),
-            (0.71, "08:20"),
-            (0.95, "08:30"),
-        ] {
-            self.label(x, 0.08, time);
-            self.painter
-                .line_segment([self.at(x, 0.15), self.at(x, 0.9)], grid);
-        }
-        for (y, station) in [
-            (0.22, "Nordheim"),
-            (0.42, "Lindenau"),
-            (0.62, "Westfeld"),
-            (0.82, "Südbach"),
-        ] {
-            self.label(0.11, y, station);
-            self.painter
-                .line_segment([self.at(0.23, y), self.at(0.95, y)], grid);
-        }
-        self.route(
-            &[
-                (0.23, 0.22),
-                (0.41, 0.42),
-                (0.5, 0.42),
-                (0.66, 0.62),
-                (0.72, 0.62),
-                (0.89, 0.82),
-            ],
-            self.accent,
-        );
-        self.route(
-            &[
-                (0.23, 0.82),
-                (0.43, 0.62),
-                (0.52, 0.62),
-                (0.74, 0.42),
-                (0.92, 0.22),
-            ],
-            self.text,
-        );
-        self.label(0.37, 0.27, "N 421");
-        self.label(0.28, 0.66, "G 82");
-        let current = [self.at(0.42, 0.14), self.at(0.42, 0.89)];
-        self.painter.extend(Shape::dashed_line(
-            &current,
-            Stroke::new(2.0, self.text),
-            5.0,
-            4.0,
-        ));
-        self.painter.circle(
-            self.at(0.42, 0.42),
-            7.0,
-            self.accent,
-            Stroke::new(2.0, self.text),
-        );
-        self.label(0.42, 0.94, "08:08");
-    }
-
-    fn plan(&self, app: &Gallery) {
-        self.painter.text(
-            self.at(0.04, 0.09),
-            Align2::LEFT_CENTER,
-            "Lindenau",
-            self.bold.clone(),
-            self.text,
-        );
-        self.route(&[(0.02, 0.48), (0.98, 0.48)], self.line);
-        self.route(
-            &[(0.2, 0.48), (0.32, 0.68), (0.7, 0.68), (0.82, 0.48)],
-            self.line,
-        );
-        self.route(&[(0.36, 0.68), (0.46, 0.85), (0.85, 0.85)], self.line);
-        self.route(
-            &[(0.15, 0.48), (0.27, 0.28), (0.73, 0.28), (0.85, 0.48)],
-            self.accent,
-        );
-        self.label(0.50, 0.21, if app.task == 4 { "N 421" } else { "1 420 mm" });
-        for (y, name) in [
-            (0.36, app.text("Gleis 1", "Track 1")),
-            (0.56, app.text("Gleis 2", "Track 2")),
-            (0.75, app.text("Gleis 3", "Track 3")),
-        ] {
-            self.label(0.36, y, name);
-        }
-        self.label(0.65, 0.90, app.text("Ladestraße", "Loading road"));
-    }
-}
-
-pub(super) fn show(ui: &mut Ui, app: &Gallery) {
-    let label = if app.task == 1 {
-        app.text(
-            "N 421 in Lindenau um 08:08 · G 82 in Gegenrichtung",
-            "N 421 at Lindenau at 08:08 · G 82 in the opposite direction",
-        )
-    } else {
-        app.text(
-            "Gleis 1 · 1 420 mm · Ebene 0",
-            "Track 1 · 1 420 mm · Layer 0",
-        )
-    };
-    let height = (ui.clip_rect().bottom() - ui.cursor().top() - 48.0).clamp(210.0, 620.0);
-    let visual = ui.visuals();
-    let text = visual.text_color();
-    let line = visual.weak_text_color();
-    let accent = if app.task == 4 {
-        appearance::colour(app.palette().success)
-    } else {
-        workspace::colours(ui).marker
-    };
-    let body = TextStyle::Body.resolve(ui.style());
-    let bold = typography::semibold(ui.style());
+pub(super) fn show(ui: &mut Ui, app: &Gallery, height: f32, caption: &str) {
+    let palette = app.palette();
+    let layers = workspace::colours(ui);
+    let font = typography::semibold(ui.style());
     workspace::diagram(
         ui,
-        ui.scope_id().with("diagram"),
+        Id::unique(("figure", app.task)),
         height,
-        label,
-        |painter, rect| {
-            let chart = Chart {
+        caption,
+        |painter, area| {
+            let scene = Scene {
                 painter,
-                rect,
-                text,
-                line,
-                accent,
-                body,
-                bold,
+                area,
+                scale: (area.width() / 1060.0).min(area.height() / 535.0),
+                font,
+                paper: colour(palette.panel),
+                plot: layers.plot,
+                accent: layers.marker,
+                line: layers.grid,
+                muted: colour(palette.secondary),
+                ink: colour(palette.text),
+                signal: colour(palette.warning),
             };
-            if app.task == 1 {
-                chart.timetable();
-            } else {
-                chart.plan(app);
+            match app.task {
+                0 => scene.plan(app),
+                1 => scene.chart(app.train),
+                _ => scene.board(app.route),
             }
         },
     );
-    workspace::diagram_caption(ui, label);
+}
+
+impl Scene<'_> {
+    fn at(&self, x: f32, y: f32) -> Pos2 {
+        self.area.center() + egui::vec2(x - 530.0, y - 267.5) * self.scale
+    }
+
+    fn line(&self, path: &[Pos2], weight: f32, ink: Color32) {
+        self.painter.add(Shape::line(
+            path.to_vec(),
+            Stroke::new(weight * self.scale, ink),
+        ));
+    }
+
+    fn dashed(&self, path: &[Pos2], weight: f32, ink: Color32, dash: f32, gap: f32) {
+        self.painter.extend(Shape::dashed_line(
+            path,
+            Stroke::new(weight * self.scale, ink),
+            dash * self.scale,
+            gap * self.scale,
+        ));
+    }
+
+    fn text(&self, x: f32, y: f32, label: &str, ink: Color32) {
+        let mut font = self.font.clone();
+        font.size = 16.0 * self.scale;
+        self.painter
+            .text(self.at(x, y), Align2::CENTER_CENTER, label, font, ink);
+    }
+
+    fn sign(&self, centre: Pos2, w: f32, h: f32, edge: Color32) {
+        let rect = Rect::from_center_size(centre, egui::vec2(w, h) * self.scale);
+        self.painter.rect(
+            rect,
+            3,
+            self.paper,
+            Stroke::new(self.scale * 1.5, edge),
+            StrokeKind::Inside,
+        );
+    }
+
+    fn ring(&self, p: Pos2, r: f32, c: Color32) {
+        self.painter.circle(
+            p,
+            r * self.scale,
+            self.plot,
+            Stroke::new(2.5 * self.scale, c),
+        );
+    }
+
+    fn switches(&self, xs: [f32; 4]) {
+        for (x, name) in xs.into_iter().zip(["W1", "W2", "W3", "W4"]) {
+            self.ring(self.at(x, 253.0), 7.0, self.muted);
+            self.text(x, 287.0, name, self.muted);
+        }
+        self.text(72.0, 221.0, "Nordheim", self.muted);
+        self.text(987.0, 221.0, "Westfeld", self.muted);
+        self.sign(self.at(541.0, 174.0), 370.0, 32.0, self.line);
+        self.text(541.0, 174.0, "Lindenau", self.muted);
+    }
+
+    fn bend(&self, points: [(f32, f32); 4]) -> Vec<Pos2> {
+        let [start, b, c, end] = points.map(|(x, y)| self.at(x, y));
+        (0..=32u8)
+            .map(|i| {
+                let t = f32::from(i) / 32.0;
+                let mid = b.lerp(c, t);
+                start
+                    .lerp(b, t)
+                    .lerp(mid, t)
+                    .lerp(mid.lerp(c.lerp(end, t), t), t)
+            })
+            .collect()
+    }
+
+    fn plan(&self, app: &Gallery) {
+        let mut top = self.bend([(155., 253.), (221., 253.), (192., 137.), (296., 137.)]);
+        top.extend(self.bend([(772., 137.), (867., 137.), (854., 253.), (912., 253.)]));
+        let mut bottom = self.bend([(207., 253.), (278., 253.), (240., 369.), (345., 369.)]);
+        bottom.extend(self.bend([(724., 369.), (819., 369.), (792., 253.), (866., 253.)]));
+        let mut yard = self.bend([(345., 369.), (415., 369.), (387., 461.), (490., 461.)]);
+        yard.push(self.at(907., 461.));
+        let tracks = [
+            top,
+            vec![self.at(0., 253.), self.at(1060., 253.)],
+            bottom,
+            yard,
+        ];
+        for track in &tracks {
+            self.dashed(track, 24., self.line, 4., 9.);
+            self.line(track, 14., self.muted);
+            self.line(track, 8., self.paper);
+        }
+        if let Some(selected) = tracks.get(app.track) {
+            self.line(selected, 5., self.accent);
+        }
+        let (x, end, y) = match app.track {
+            0 => (296., 772., 94.),
+            1 => (207., 866., 210.),
+            _ => (345., 724., 326.),
+        };
+        self.line(&[self.at(x, y), self.at(end, y)], 1.8, self.accent);
+        for at in [x, end] {
+            self.line(&[self.at(at, y - 8.), self.at(at, y + 8.)], 2., self.accent);
+        }
+        let length = tasks::LENGTHS.get(app.track).copied().unwrap_or_default();
+        self.sign(self.at(x.midpoint(end), y), 202., 34., self.accent);
+        self.text(
+            x.midpoint(end),
+            y,
+            &format!("{} · {length}", tasks::track(app)),
+            self.accent,
+        );
+        self.switches([155., 207., 866., 912.]);
+        self.line(&[self.at(907., 449.), self.at(907., 473.)], 5., self.muted);
+        self.text(
+            839.,
+            431.,
+            app.text("Ladestraße", "Loading road"),
+            self.muted,
+        );
+        self.line(
+            &[
+                self.at(40., 470.),
+                self.at(40., 478.),
+                self.at(140., 478.),
+                self.at(140., 470.),
+            ],
+            2.,
+            self.muted,
+        );
+        self.text(90., 499., "300 mm", self.muted);
+    }
+
+    fn board(&self, route: usize) {
+        let paths = [
+            [
+                self.at(170., 253.),
+                self.at(286., 137.),
+                self.at(774., 137.),
+                self.at(890., 253.),
+            ],
+            [
+                self.at(0., 253.),
+                self.at(230., 253.),
+                self.at(830., 253.),
+                self.at(1060., 253.),
+            ],
+            [
+                self.at(230., 253.),
+                self.at(346., 369.),
+                self.at(714., 369.),
+                self.at(830., 253.),
+            ],
+        ];
+        self.line(
+            &[
+                self.at(398., 369.),
+                self.at(488., 459.),
+                self.at(891., 459.),
+            ],
+            6.,
+            self.muted,
+        );
+        for path in &paths {
+            self.line(path, 6., self.muted);
+        }
+        if let Some(active) = paths.get(route) {
+            self.line(active, 20., self.accent.gamma_multiply(0.18));
+            self.line(active, 6., self.accent);
+        }
+        self.switches([170., 230., 830., 890.]);
+        for (i, (y, name)) in [(137., "N 421"), (253., "G 82")].into_iter().enumerate() {
+            let ink = if i == route { self.accent } else { self.muted };
+            self.sign(self.at(530., y), 152., 44., ink);
+            self.text(530., y, name, ink);
+            let sign = if i == 0 { 1.0 } else { -1.0 };
+            self.painter.arrow(
+                self.at(40.0f32.mul_add(sign, 530.), y),
+                egui::vec2(sign * 18. * self.scale, 0.),
+                Stroke::new(2. * self.scale, ink),
+            );
+        }
+        for (x, y, label) in [
+            (321., 101., "P 1"),
+            (720., 101., "N 1"),
+            (321., 219., "P 2"),
+            (720., 219., "N 2"),
+        ] {
+            self.sign(self.at(x, y), 72., 28., self.line);
+            self.painter
+                .circle_filled(self.at(x - 22., y), 5. * self.scale, self.signal);
+            self.text(x + 7., y, label, self.ink);
+        }
+    }
+
+    fn chart(&self, train: usize) {
+        self.painter.rect_filled(self.area, 0, self.plot);
+        let point = |minute: f32, station: f32| {
+            self.at(minute.mul_add(28., 173.), station.mul_add(116., 90.))
+        };
+        for minute in 0..=30u8 {
+            let m = f32::from(minute);
+            let major = minute % 5 == 0;
+            self.line(
+                &[point(m, -0.1), point(m, 3.2)],
+                if major { 1.8 } else { 0.8 },
+                self.line,
+            );
+            if major {
+                self.text(
+                    m.mul_add(28., 173.),
+                    50.,
+                    &format!("08:{minute:02}"),
+                    self.muted,
+                );
+            }
+        }
+        for (s, name) in [0., 1., 2., 3.]
+            .into_iter()
+            .zip(["Nordheim", "Lindenau", "Westfeld", "Südbach"])
+        {
+            self.line(&[point(0., s), point(30., s)], 1.8, self.muted);
+            self.text(82., s.mul_add(116., 90.), name, self.ink);
+        }
+        let trains: [&[(f32, f32)]; 3] = [
+            &[
+                (0., 0.),
+                (7., 1.),
+                (11., 1.),
+                (16., 2.),
+                (18., 2.),
+                (25., 3.),
+            ],
+            &[
+                (1., 3.),
+                (7., 2.),
+                (9., 2.),
+                (14., 1.),
+                (17., 1.),
+                (26., 0.),
+            ],
+            &[(18., 0.), (24., 1.), (26., 1.), (30., 2.)],
+        ];
+        for (i, ((path, name), (x, y))) in trains
+            .into_iter()
+            .zip(tasks::TRAINS)
+            .zip([(225., 151.), (242., 348.), (702., 153.)])
+            .enumerate()
+        {
+            let points: Vec<_> = path.iter().map(|&(m, s)| point(m, s)).collect();
+            let ink = if i == train { self.accent } else { self.muted };
+            if i == train {
+                self.line(&points, 5., ink);
+            } else {
+                self.dashed(&points, 3., ink, 9., 5.);
+            }
+            for p in points {
+                self.ring(p, 6., ink);
+            }
+            self.text(x, y, name, ink);
+        }
+        self.dashed(&[point(8., -0.18), point(8., 3.2)], 2., self.ink, 6., 6.);
+        for s in [1., 2.] {
+            self.ring(point(8., s), 9., self.ink);
+        }
+        self.text(397., 491., "08:08", self.ink);
+    }
 }

@@ -1,2 +1,2 @@
 wry (WebView2) at 1.5 pixels per point
-light rgb(223, 227, 232) rgb(25, 35, 49) rgb(88, 39, 156)
+light rgb(244, 246, 247) rgb(25, 34, 45) rgb(80, 41, 131)

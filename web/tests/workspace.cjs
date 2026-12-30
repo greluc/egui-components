@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const { brand, modes } = require('../../tokens/flieder.tokens.json');
 const audit = require('./audit.cjs');
+const printAppearance = require('./print.cjs');
 
 const demo = pathToFileURL(path.resolve(__dirname, '../workspace.html')).href;
 
@@ -82,6 +83,32 @@ async function layout(page, mode, width, height, size) {
     }, [mode, width, size].join(' '));
 }
 
+async function surfaces(page) {
+    const roles = [
+        ['header', 'backgroundColor', 'header'],
+        ['#records-tab', 'borderBottomColor', 'nav-marker', '::before'],
+        ['#drafts-tab', 'borderBottomColor', 'marker', '::before'],
+        ['#drafts-tab', 'backgroundColor', 'selection', '::before'],
+        ['#inspector', 'borderTopColor', 'marker'],
+        ['#compare', 'backgroundColor', 'accent-fill'],
+        ['#table-view thead', 'backgroundColor', 'plot']
+    ];
+    for (const [mode, palette] of Object.entries(modes)) {
+        await page.selectOption('#mode', mode);
+        const actual = await page.evaluate(rules => rules.map(([selector, property, , pseudo]) =>
+            getComputedStyle(document.querySelector(selector), pseudo)[property]), roles);
+        const expected = roles.map(([, , role]) => {
+            const channels = palette[role].$value.components.map(value => Math.round(value * 255));
+            return 'rgb(' + channels.join(', ') + ')';
+        });
+        assert.deepEqual(actual, expected, mode + ' workspace roles');
+    }
+    await page.evaluate(() => document.body.style.setProperty('--flieder-nav-marker', '#04C5A3'));
+    const line = await page.locator('#records-tab').evaluate(button => getComputedStyle(button, '::before').borderBottomColor);
+    assert.equal(line, 'rgb(4, 197, 163)', 'personal navigation marker');
+    await page.evaluate(() => document.body.style.removeProperty('--flieder-nav-marker'));
+}
+
 async function tabGeometry(page) {
     await page.evaluate(() => document.fonts.ready);
     const precise = await page.evaluate(() => matchMedia('(any-pointer: fine)').matches);
@@ -94,7 +121,7 @@ async function tabGeometry(page) {
             const hovered = strip.locator('[aria-selected=false]').first();
             await hovered.hover();
             const actual = await strip.evaluate(list => {
-                const container = list.closest('.panel-head') ?? list;
+                const container = list;
                 const band = container.getBoundingClientRect();
                 return Array.from(list.querySelectorAll('[aria-selected=true], [role=tab]:hover'), button => {
                     const box = button.getBoundingClientRect();
@@ -106,7 +133,7 @@ async function tabGeometry(page) {
                         corners: [surface.borderTopLeftRadius, surface.borderTopRightRadius,
                             surface.borderBottomRightRadius, surface.borderBottomLeftRadius],
                         bottom: band.bottom - box.bottom + parseFloat(surface.bottom),
-                        painted: surface.backgroundColor !== 'rgba(0, 0, 0, 0)'
+                        painted: surface.backgroundColor !== 'rgba(0, 0, 0, 0)' || surface.borderBottomColor !== 'rgba(0, 0, 0, 0)'
                     };
                 });
             });
@@ -115,7 +142,7 @@ async function tabGeometry(page) {
             assert.equal(actual.length, 2);
             for (const tab of actual) {
                 assert.deepEqual(tab, {
-                    bar: hit, hit, face, corners: ['2px', '2px', '0px', '0px'], bottom: 0, painted: true
+                    bar: hit, hit, face, corners: Array(4).fill('2px'), bottom: 0, painted: true
                 }, density + ' tabs');
             }
         }
@@ -130,28 +157,56 @@ async function tabGeometry(page) {
     await page.mouse.move(0, 0);
 }
 
+async function views(page) {
+    const active = id => page.locator('#' + id + ' [data-record][aria-pressed=true]:visible');
+    assert.equal(await page.locator('#cards article:visible').count(), 12);
+    await page.click('#cards [data-record="D-101"]');
+    assert.equal(await page.locator('#reference').textContent(), 'D-101');
+    await page.focus('#drafts-tab');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await active('rows').getAttribute('data-record'), 'D-101');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await active('rail').getAttribute('data-record'), 'D-101');
+    await page.click('#rail [data-record="D-102"]');
+    await page.click('#drafts-tab');
+    assert.equal(await active('cards').getAttribute('data-record'), 'D-102');
+    await page.selectOption('#review-filter', 'reviewed');
+    assert.equal(await page.locator('#cards article:visible').count(), 6);
+    await page.fill('#filter', 'D-102');
+    assert.equal(await page.locator('#empty:visible').count(), 1);
+    await page.fill('#filter', '');
+    await page.selectOption('#review-filter', 'all');
+    assert.equal(await active('cards').getAttribute('data-record'), 'D-102');
+    await page.click('#cards [data-compare="D-101"]');
+    await page.click('#compare');
+    assert.equal(await page.locator('#comparison[open] tbody tr').count(), 2);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#compare:focus').count(), 1);
+    await page.click('#cards [data-compare="D-101"]');
+    await page.click('#table-tab');
+}
+
 async function states(page) {
     await page.selectOption('#mode', 'dark');
-    const before = await page.locator('#records-tab').evaluate(button => getComputedStyle(button, '::before').borderTopColor);
-    for (const [selector, edge] of [['#records-tab', '3px'], ['#drafts-tab', '2px']]) {
+    for (const [selector, marker] of [['#records-tab', 'rgb(178, 236, 94)'], ['#drafts-tab', 'rgb(206, 183, 255)']]) {
         const tab = page.locator(selector);
         await tab.hover();
         await tab.focus();
         const style = await tab.evaluate(button => {
             const face = getComputedStyle(button, '::before');
             const focus = getComputedStyle(button, '::after');
-            const clearance = parseFloat(focus.top) - parseFloat(face.top) - parseFloat(face.borderTopWidth);
-            return [face.borderTopWidth, face.borderTopColor, getComputedStyle(button).fontWeight,
+            const clearance = parseFloat(focus.bottom) - parseFloat(face.bottom) - parseFloat(face.borderBottomWidth);
+            return [face.borderBottomWidth, face.borderBottomColor, getComputedStyle(button).fontWeight,
                 focus.borderTopWidth, focus.borderTopLeftRadius, clearance];
         });
-        const marker = selector === '#records-tab' ? before : 'rgb(192, 200, 211)';
-        assert.deepEqual(style, [edge, marker, '600', '2px', '0px', 1], 'selected and focused ' + selector);
+        assert.deepEqual(style, ['3px', marker, '600', '2px', '0px', 1], 'selected and focused ' + selector);
     }
     const row = page.locator('#rows [aria-pressed=true]');
     assert.equal(await row.evaluate(node => getComputedStyle(node.closest('th')).borderInlineStartWidth), '4px');
-    await page.focus('#filter');
+        await page.focus('#compare');
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
-    const action = page.locator('#add:focus-visible');
+    const action = page.locator('#compare:focus-visible');
     assert.equal(await action.evaluate(node => getComputedStyle(node).borderRadius), '2px');
     const duration = () => action.evaluate(node => getComputedStyle(node).transitionDuration.split(',')[0]);
     assert.equal(await duration(), '0s');
@@ -237,8 +292,10 @@ module.exports = async function workspace(browser) {
     page.on('pageerror', err => errors.push(err.message));
     await page.goto(demo);
     await navigation(page);
+    await surfaces(page);
     await tabGeometry(page);
     await states(page);
+    await views(page);
     await commands(page);
     for (const language of ['en-GB', 'de-DE']) {
         await page.selectOption('#language', language);
@@ -254,12 +311,17 @@ module.exports = async function workspace(browser) {
     const touch = await browser.newPage({ offline: true, hasTouch: true, viewport: { width: 800, height: 600 } });
     await touch.goto(demo);
     await touch.tap('#details');
+    await touch.tap('#table-tab');
+    assert.equal(await touch.locator('#rows:visible').count(), 1);
+    await touch.tap('#sheet-tab');
+    await touch.tap('#rail [data-record="D-101"]');
+    assert.equal(await touch.locator('#inspector:visible #reference').textContent(), 'D-101');
     await touch.tap('#back');
     await touch.tap('#analysis-tab', { position: { x: 8, y: 1 } });
     assert.equal(await touch.locator('#analysis-tab').getAttribute('aria-selected'), 'true');
     await touch.tap('#records-tab');
-    await touch.tap('#history-tab', { position: { x: 8, y: 1 } });
-    assert.equal(await touch.locator('#history-tab').getAttribute('aria-selected'), 'true');
+    await touch.tap('#table-tab', { position: { x: 8, y: 1 } });
+    assert.equal(await touch.locator('#table-tab').getAttribute('aria-selected'), 'true');
     await touch.tap('#drafts-tab');
     const before = await touch.locator('#rows button').count();
     await touch.tap('#add');
@@ -267,4 +329,5 @@ module.exports = async function workspace(browser) {
     const target = await touch.locator('#add').boundingBox();
     assert.ok(target.height >= 48 && target.width >= 48);
     await touch.close();
+    await printAppearance(browser, demo, 'body');
 };

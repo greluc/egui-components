@@ -34,6 +34,10 @@ async function layout(page, mode, width) {
 }
 
 async function exercise(page) {
+    await page.click('nav a[href="#roles"]');
+    await page.waitForSelector('nav [aria-current=location][href="#roles"]');
+    await page.click('nav a[href="#review"]');
+    await page.waitForSelector('nav [aria-current=location][href="#review"]');
     const field = page.locator('#title');
     assert.equal(await field.getAttribute('aria-describedby'), null);
     await page.fill('#title', '  ');
@@ -165,6 +169,7 @@ async function downloads(page) {
 }
 
 async function keyboardFocus(page, mode, size) {
+    await page.mouse.move(0, 0);
     await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
     await page.focus('#acknowledge');
     await page.keyboard.press('Tab');
@@ -241,11 +246,11 @@ async function pointer(browser) {
     await page.emulateMedia({ media: 'print' });
     assert.equal(await token('canvas'), '#000000', 'print keeps increased contrast');
     await page.emulateMedia({ contrast: 'no-preference', media: 'print' });
-    assert.equal(await token('canvas'), '#14171C', 'dark default for PDF output');
+    assert.equal(await token('canvas'), palettes.dark.canvas.$value.hex, 'dark default for PDF output');
     await page.emulateMedia({ media: 'screen' });
-    assert.equal(await token('canvas'), '#DFE3E8', 'light system setting');
+    assert.equal(await token('canvas'), palettes.light.canvas.$value.hex, 'light system setting');
     await page.emulateMedia({ colorScheme: 'dark' });
-    assert.equal(await token('canvas'), '#14171C', 'live system switch');
+    assert.equal(await token('canvas'), palettes.dark.canvas.$value.hex, 'live system switch');
     await page.emulateMedia({ colorScheme: 'light', contrast: 'more' });
     const button = page.locator('#preview');
     await page.fill('#title', '');
@@ -296,22 +301,22 @@ async function fallback(browser) {
     await page.goto(gallery);
     const canvas = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert.equal(await page.inputValue('#mode'), 'system');
-    assert.equal(await canvas(), 'rgb(223, 227, 232)');
+    assert.equal(await canvas(), rgb(palettes.light.canvas));
     await page.evaluate(() => {
         document.documentElement.removeAttribute('data-mode');
         document.documentElement.removeAttribute('data-print');
     });
     await page.emulateMedia({ media: 'print' });
-    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'no attributes required for dark PDF output');
+    assert.equal(await canvas(), rgb(palettes.dark.canvas), 'no attributes required for dark PDF output');
     await page.evaluate(() => { document.documentElement.dataset.print = 'light'; });
-    assert.equal(await canvas(), 'rgb(223, 227, 232)', 'light paper opt-in');
+    assert.equal(await canvas(), rgb(palettes.light.canvas), 'light paper opt-in');
     await page.emulateMedia({ media: 'screen' });
     await noColourScheme(page);
-    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'dark without a system signal');
+    assert.equal(await canvas(), rgb(palettes.dark.canvas), 'dark without a system signal');
     await page.selectOption('#mode', 'light');
-    assert.equal(await canvas(), 'rgb(223, 227, 232)', 'personal override');
+    assert.equal(await canvas(), rgb(palettes.light.canvas), 'personal override');
     await page.selectOption('#mode', 'system');
-    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'dark fallback restored');
+    assert.equal(await canvas(), rgb(palettes.dark.canvas), 'dark fallback restored');
     await page.close();
 }
 
@@ -336,8 +341,8 @@ async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
     try {
-        await signature(browser, 'signature.html', 'rgb(36, 41, 48)');
-        await signature(browser, 'signature-light.html', 'rgb(255, 255, 255)');
+        await signature(browser, 'signature.html', rgb(palettes.dark.panel));
+        await signature(browser, 'signature-light.html', rgb(palettes.light.panel));
         await controlColours(browser);
         await fallback(browser);
         if (engine === chromium) await pointer(browser);

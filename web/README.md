@@ -93,11 +93,31 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
 
 ## Build a workspace
 
+Design D uses a horizontal application header. The active workspace
+has a 3-point line below its label. In Dark the line and primary action
+are lime. In Light both are violet. The local tabs use a tinted fill and
+a violet lower edge. The inspector takes the same violet on its top edge.
+A four-point marker at the start of a row and a frame around a selected
+picture keep selection distinct from keyboard focus. The two high-contrast
+modes use their own colour pairs.
+
+Place the workspace tabs inside `.mast`. Put `.kicker` above the title
+inside `.heading` and the compact command group beside it. The shared
+layout caps content at 1,800 CSS pixels at the default font size. The
+inspector takes 340 to 456 pixels where there is room. Sizes scale with
+the root font. A chart caption has its own inset. Allow space inside
+the chart for axis labels. Scale SVG text along with its view box.
+
 Open the [working example](workspace.html) directly from disk. Its
 [workspace stylesheet](workspace.css) extends the common controls.
+For a gallery, add [records.css](records.css) after the workspace rules.
 Use `class="flieder workbench"` on the body. Load [navigation.js](navigation.js)
 and [workspace.js](workspace.js) in order with `defer`. The [sample host](example.js)
 owns the records, sorting, access to data, confirmation and translations.
+Its local illustrations come from [previews.js](previews.js), loaded
+before the sample script. Replace those illustrations with your own
+content. Decorative previews are hidden from assistive technology.
+Give meaningful images a text equivalent in the host.
 Keep the [Tabler licence](../crates/flieder-egui/assets/tabler/LICENSE)
 with copies of the outline paths.
 
@@ -140,6 +160,25 @@ const showList = fliederInspector(document.querySelector('.split'),
   Give every chart an equivalent table. The `.plot` surface separates
   decorative grid lines from meaningful series.
 
+### Work with records
+
+Choose Pictures, Table or Data sheet. Each view shares the same object
+IDs, search, review filter and selection. A picture or an item in the
+data sheet list selects one record. The Compare buttons under pictures
+and the table rows toggle individual records in the shared selection.
+Choose Compare in the command group to inspect the selected records
+side by side in a table. Escape returns focus to the command.
+Filtering does not clear a selection. The status reports both counts.
+The deletion dialog names all affected records, including filtered ones.
+
+Use `.cards` for the picture grid, `.collection` for a horizontally
+scrollable table, and `.rail` for the data sheet list. Mark the current
+view with a real tab and its associated tab panel. Resolve each button's
+`aria-pressed` from the single selection in the host. A narrow inspector
+opens on Details. Back returns to the list. When switching views from
+inside a narrow inspector, reveal the list on tab focus. Preserve the
+current object, sort order and filters.
+
 ### Upgrade an existing site
 
 Replace both the selected token sheet and `flieder.css`. Existing
@@ -150,7 +189,9 @@ messages take effect without transitions.
 
 For personal profiles retain the complete saved palette, including
 `accent-fill` and `on-accent`. Add the [interactive roles](../tokens/README.md#resolve-the-standard-workspace)
-when supplying a custom palette. Apply screen-only overrides alongside
+when supplying a custom palette. Resolve `--flieder-nav-marker` from
+`--flieder-marker` unless the profile supplies a separate workspace
+underline. Apply screen-only overrides alongside
 the selected mode and respect forced colours. Test both independent
 paper choices and automatic system changes before distributing a copy.
 
@@ -284,7 +325,11 @@ node presentations/test_slides.cjs
 Alternatively use matching preinstalled engines via `FLIEDER_CHROMIUM`,
 `FLIEDER_FIREFOX` and `FLIEDER_WEBKIT` executable paths. Inspect the
 [verification record](../docs/design/verification.md) for what the assertions
-cover. The [radio tests](tests/radio.cjs) disable JavaScript, exercise
+cover. The [workspace tests](tests/workspace.cjs) cover the computed colours
+of both tab levels, the inspector, table header and primary action,
+personal overrides, focus rings, hit areas, the three collection views,
+filtering, comparison, keyboard navigation, touch and print.
+The [radio tests](tests/radio.cjs) disable JavaScript, exercise
 keyboard selection and print, and simulate fine, coarse, mixed and
 absent pointer signals at 320 CSS pixels and enlarged text. Chromium
 also emulates increased contrast. The [forced colour tests](tests/forced-colours.cjs)
@@ -302,7 +347,7 @@ and all four margins at 100% and check independent drawing and label sizes.
 To check an existing host, use an offline copy of its page with the same
 labels, scripts and styles. Swap only the token sheet and add the root
 attribute. Repeat each screen and print choice with scripts enabled and
-disabled. Compare all 26 colour variables and the body's computed background
+disabled. Compare all 27 colour variables and the body's computed background
 against the host. For Light print without forced colours,
 `getComputedStyle(document.documentElement).backgroundColor` and
 `getComputedStyle(document.body).backgroundColor` should both report

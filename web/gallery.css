@@ -1,10 +1,10 @@
 body { margin: 0; }
-.page { max-inline-size: 90rem; margin-inline: auto; padding-inline: clamp(1rem, 6vw, 6rem); }
+.page { max-inline-size: var(--flieder-workspace-limit); margin-inline: auto; inline-size: calc(100% - clamp(2rem, 6vw, 8rem)); }
 .skip { position: absolute; inset-block-start: -100vh; padding: 1rem; background: var(--flieder-canvas); }
 .skip:focus { inset-block-start: 0.5rem; inset-inline-start: 0.5rem; }
 .masthead {
     background: var(--flieder-header);
-    padding-block: 1rem;
+    padding-block: 0.75rem 0;
     border-block-end: var(--frame);
 }
 .toolbar, .controls, nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
@@ -32,11 +32,23 @@ body { margin: 0; }
 .controls select { font-weight: 400; font-size: 1rem; }
 #masters, #marks { padding-block: 0.75rem 1.75rem; margin-block-end: 2rem; border-block-end: var(--frame); }
 #library h3 { margin-block-end: 1rem; }
-.masthead h1 { font-size: 1.5rem; margin-block: 1rem 0.5rem; }
+.masthead h1 { font-size: clamp(1.8125rem, 2vw, var(--flieder-type-ui-title)); letter-spacing: -0.035em; margin-block: 0 0.5rem; }
+.masthead .kicker { margin-block-start: 1.5rem; }
 .masthead p { margin: 0; color: var(--flieder-secondary); }
 .masthead nav { margin-block-start: 0.75rem; gap: var(--gap) 1.5rem; }
-main { padding-block: 1rem; }
-.workspace { display: grid; gap: 0.75rem; }
+.masthead nav a {
+    padding-block: var(--gap);
+    color: var(--flieder-secondary);
+    font-weight: var(--flieder-type-semibold);
+    border-block-end: var(--flieder-shape-tab-workspace) solid transparent;
+    text-decoration: none;
+}
+.masthead nav a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--flieder-text);
+    border-color: var(--flieder-nav-marker);
+}
+main { padding-block: var(--flieder-workspace-gap); }
+.workspace { display: grid; gap: var(--flieder-workspace-gap); }
 #review, #checklist { padding: clamp(1rem, 2vw, 1.5rem); }
 #review .actions { margin-block-start: 1.5rem; }
 #checklist h2, dialog h2 { margin-block-end: 1.5rem; }
@@ -54,7 +66,7 @@ blockquote:first-of-type { font-weight: 600; }
 #draft-notes { white-space: pre-wrap; }
 
 @media (min-width: 52.5rem) {
-    .workspace { grid-template-columns: minmax(0, 1.85fr) minmax(16rem, 1fr); }
+    .workspace { grid-template-columns: minmax(0, 1fr) clamp(var(--flieder-workspace-min), 24.5vw, var(--flieder-workspace-max)); }
 }
 @media (forced-colors: active) {
     .swatches div { border: var(--edge); }

@@ -27,6 +27,7 @@ const colours = [
     ['divider', 'Divider', 'Trennlinie'],
     ['plot', 'Plot', 'Zeichenfläche'],
     ['grid', 'Grid', 'Raster'],
+    ['nav-marker', 'Workspace underline', 'Unterstreichung für Arbeitsbereiche'],
     ['marker', 'Selection marker', 'Auswahlmarkierung'],
     ['accent', 'Links and focus', 'Links und Fokus'],
     ['canvas', 'Canvas', 'Hintergrund'],
@@ -100,6 +101,17 @@ function localise() {
     samples();
     updateStatus();
 }
+
+function currentSection() {
+    const target = location.hash || '#review';
+    for (const link of document.querySelectorAll('.masthead nav a')) {
+        if (link.hash === target) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    }
+}
+
+window.addEventListener('hashchange', currentSection);
+currentSection();
 
 function applyMode() {
     root.dataset.mode = byId('mode').value;

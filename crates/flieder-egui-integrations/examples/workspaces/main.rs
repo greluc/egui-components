@@ -2,14 +2,32 @@
 
 /// Panels and data for the example.
 pub mod cards;
+/// Vehicle cards, inventory rows and the record navigator.
+pub mod catalogue;
 /// Synthetic plan and timetable.
 pub mod diagram;
+/// Filters and comparison of the local demonstration stock.
+pub mod filters;
 /// Window layout of the interactive gallery.
 pub mod gallery;
 /// Simulated commands on the protected layer.
 pub mod guard;
+/// Vector illustrations for the demonstration vehicles.
+pub mod illustration;
+/// Selection details for the plan, timetable and signal box.
+pub mod inspector;
+/// Construction stock and progress for the demonstration layout.
+pub mod materials;
 #[path = "../shared/native.rs"]
 pub mod native;
+/// Vehicle properties shared by the inspector and data sheet.
+pub mod record;
+/// Workspace titles, choices and diagram frames.
+pub mod tasks;
+/// Workspace navigation and gallery settings.
+pub mod top;
+/// Synthetic rolling stock for the offline gallery.
+pub mod vehicle;
 
 use std::error::Error;
 
@@ -95,6 +113,15 @@ fn desktop(directory: &std::path::Path, mode: Mode) -> Result<(), Box<dyn Error>
             host.run();
             host.render()?
                 .save(directory.join(format!("{}-{task}-1920-{percent}.png", mode.token_name())))?;
+            if task == 3 && percent == 100 {
+                for (view, name) in [(cards::View::Table, "table"), (cards::View::Sheet, "sheet")] {
+                    host.state_mut().fleet.view = view;
+                    host.run();
+                    host.render()?.save(
+                        directory.join(format!("{}-3-1920-100-{name}.png", mode.token_name())),
+                    )?;
+                }
+            }
         }
     }
     Ok(())
@@ -140,6 +167,9 @@ fn actions(directory: &std::path::Path, mode: Mode) -> Result<(), Box<dyn Error>
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod workbench;
 
 #[cfg(test)]
 mod tests {

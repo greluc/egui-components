@@ -41,7 +41,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
     let target = ControlLayout::new(ui, ControlRole::Action).minimum;
     let margin = spacing.button_padding.x;
     let gap = spacing.item_spacing.x;
-    let local = app.task == 4 && (compact || ui.available_width() < 900.0 || app.functions());
+    let local = app.task == 4 && (compact || ui.available_width() < 900.0);
     let commands = captions(app);
     let count = if local { 3 } else { 2 };
     let measure = |caption: &str| {
@@ -68,7 +68,11 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
         .collect();
     let context = app.text("Spur H0 · 1:87", "H0 · 1:87");
     let summary = !compact && available - required >= 290.0;
-    let mut height = target.y + 6.0;
+    let navigation = crate::top::Navigation::new(app);
+    let inline =
+        !compact && available - required >= 76.0 * egui::TextStyle::Body.resolve(ui.style()).size;
+    let mut event = None;
+    let mut height = if inline { 56.0 } else { target.y + 6.0 };
     if summary {
         let title = ui.fonts_mut(|fonts| fonts.row_height(&font));
         height = height.max(title.ceil() + ui.text_style_height(&egui::TextStyle::Body).ceil());
@@ -106,17 +110,16 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
                     clicked.get_or_insert(command);
                 }
             }
-            if summary {
+            if inline {
+                event = strip
+                    .remaining(|ui| navigation.show(ui, Some(context)))
+                    .flatten();
+            } else if summary {
                 strip.summary("Lindenau", context, "Simulation");
             }
             Ok(clicked)
         },
-        |ui| {
-            if compact {
-                app.menu(ui);
-            }
-            app.work(ui);
-        },
+        |ui| app.work(ui, !inline),
     );
     match result {
         Ok(Some(Command::Emergency)) => app.stop(),
@@ -126,7 +129,7 @@ pub(super) fn show(ui: &mut Ui, app: &mut Gallery, compact: bool) {
             app.note = app.text("Gleisstrom aus", "Track power off").to_owned();
         }
         Ok(Some(Command::LocoStop)) => app.loco_stop(),
-        Ok(None) => {}
+        Ok(None) => app.navigate(event),
         Err(error) => {
             ui.label(error.to_string());
         }
