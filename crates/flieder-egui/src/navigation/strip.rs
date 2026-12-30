@@ -1,4 +1,5 @@
 use egui::accesskit::{Action, ActionData, Role, ScrollUnit};
+use egui::emath::GuiRounding;
 use egui::{Id, ScrollArea, Ui, Vec2};
 use flieder_design::ControlRole;
 
@@ -168,6 +169,16 @@ impl Strip {
             return draw(ui, self);
         }
         let tabs = self.role == Role::TabList;
+        if tabs {
+            // Match the physical pixel grid used by the scroll area's translated origin.
+            let scale = ui.pixels_per_point();
+            for button in &mut self.buttons {
+                button.offset.x = button.offset.x.round_to_pixels(scale);
+            }
+            if let Some(last) = self.buttons.last() {
+                self.size.x = last.offset.x + last.width;
+            }
+        }
         let enabled = tabs && ui.is_enabled() && ui.memory(|m| m.allows_interaction(ui.layer_id()));
         let area = ScrollArea::horizontal()
             .id_salt(id.with("titles"))

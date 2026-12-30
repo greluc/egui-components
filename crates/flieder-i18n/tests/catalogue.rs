@@ -4,6 +4,21 @@ use flieder_design::{Message, Theme};
 use flieder_i18n::{Catalogue, Error, FluentArgs, FluentValue, IntlLangMemoizer, Options};
 
 #[test]
+fn detail_switches_use_localised_overridable_roles() -> Result<(), Error> {
+    for (tag, details, back) in [
+        ("de-DE", "Details anzeigen", "Zurück zur Liste"),
+        ("en-GB", "Show details", "Back to list"),
+    ] {
+        let labels = Catalogue::try_new(tag, [])?;
+        assert_eq!(labels.label(Message::ShowDetails), details);
+        assert_eq!(labels.label(Message::BackToList), back);
+    }
+    let labels = Catalogue::try_new("de", ["egui-back-to-list = Zur Übersicht"])?;
+    assert_eq!(labels.label(Message::BackToList), "Zur Übersicht");
+    Ok(())
+}
+
+#[test]
 fn shared_theme_labels_and_host_terms_resolve_together() -> Result<(), Error> {
     let labels = Catalogue::try_new(
         "de_AT",

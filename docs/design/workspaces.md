@@ -30,7 +30,7 @@ header when the measured content fits. Keep the product's own mark in
 the host. A compact header can move navigation to its own row. Never
 take space from protected targets to fit another workspace.
 
-Centre `workspace::body` within 1,800 points. Pass localised category and
+For a fixed page, centre `workspace::body` within 1,800 points. Pass localised category and
 title strings to `workspace::headline`. Give the right group its measured
 width so commands move below the title in narrow windows. The title and
 detail heading start at 36 and 30 points and respect the user's text scale.
@@ -45,6 +45,72 @@ Keep secondary actions, including a favourite toggle, separately named
 and independently operable. When a selection opens narrow details, call
 `Details::select(Pane::Inspector)` after drawing the list. Return to the
 same item. Show the empty state when filtering removes every match.
+
+## Budget space for a list
+
+Before `body`, call `workspace::measure_headline(ui, category, title, &actions)`
+using the current style and the actual translated `Action` values. Subtract
+`height` once from the remaining height. It includes the body inset, title,
+wrapped actions and the gap to the first content row. Reserve any warning
+or preview separately. Pass `reserved` to `headline` and add the same actions
+in the same order. Recompute on font, language, width or density changes.
+Arbitrary host widgets still need their own measurement.
+
+Keep one `Details` instance per list. Pass the translations for
+`Message::ShowDetails` and `Message::BackToList` to `Details::show`.
+Use `set_inspector_enabled(false)` when the selection is empty. This
+disables the narrow route. A wide inspector can still explain the empty
+state. Use stable IDs for the row, the inner list and any enclosing scroll
+area. Opening narrow details reveals the return command. Enter returns
+focus to the opening row when present and restores the list position.
+If the opener has gone, retain a reachable route back to the list.
+
+## Give a dock the full window
+
+In each main or detached viewport, reserve protected controls and any
+ordinary header first. Use `workspace::dock_area` directly in the remaining
+space. It clips its contents, exposes a named AccessKit group and uses all
+available width and height, including space beyond 1,800 points. Keep
+scrolling inside individual panes. Treat the inspector as another movable
+pane. The page gutter, fixed inspector column and outer scroll view do not
+apply to a dock.
+
+With the `tiles` feature, keep one `egui_tiles` 0.19 tree per window.
+This example delegates divider dragging to the tree. Use `tiles::hosted`
+when the host supplies separators, for example `responsive::Split` with
+keyboard control. Do not install two draggable separators in one gap.
+
+```rust
+use egui::{Id, Ui, WidgetText};
+use egui_tiles::{TileId, Tree, UiResponse};
+use flieder_egui::tiles::{self, PanelLayout};
+use flieder_egui::workspace;
+
+fn dock<P>(
+    ui: &mut Ui,
+    tree: &mut Tree<P>,
+    name: &str,
+    layout: PanelLayout,
+    title: impl FnMut(&P) -> WidgetText,
+    render: impl FnMut(&mut Ui, TileId, &mut P) -> UiResponse,
+) {
+    let area: Id = tree.id().with("dock");
+    let mut behaviour = tiles::resizable(layout, title, render);
+    workspace::dock_area(ui, area, name, |ui| tree.ui(&mut behaviour, ui));
+}
+```
+
+Give each tree a window-specific ID. In the render callback, draw one
+`Bar::panel_tabs_with` and a named `navigation::tab_panel`. Answer
+`Event::Drag` with `UiResponse::DragStarted` for the dragged pane.
+Keep drop previews local. Use `Stroke::NONE` on an external drag.
+Offer keyboard and menu commands for resizing, moving, detaching and
+reattaching. The host owns window creation, target choice, F6 routing,
+object keys, selection, drafts and layout persistence. Move the same
+pane model, activate it in the destination and request focus after
+creating its controls. Tree-local tile IDs can change during transfer.
+See the [two-window exercise](../../crates/flieder-egui/tests/dock_windows.rs)
+and [separator exercise](../../crates/flieder-egui/tests/tiles.rs).
 
 ## Combine a mark, navigation and commands
 

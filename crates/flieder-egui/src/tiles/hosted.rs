@@ -9,7 +9,7 @@ use egui_tiles::{Behavior, SimplificationOptions, Tabs, TileId, Tiles, UiRespons
 pub struct PanelLayout {
     /// Minimum panel dimension.
     pub minimum: f32,
-    /// Space reserved between panels for the host's separator.
+    /// Space reserved between panels for a separator.
     pub gap: f32,
     /// Outline for a local drop target, or [`Stroke::NONE`] for an external drop.
     pub preview: Stroke,
@@ -26,10 +26,27 @@ pub fn hosted<Pane>(
         layout,
         title,
         render,
+        resize: false,
+    }
+}
+
+/// Keeps host-rendered tabs and delegates pointer resizing to the tree.
+/// Provide equivalent keyboard commands in the host for resizing and moving panes.
+pub fn resizable<Pane>(
+    layout: PanelLayout,
+    title: impl FnMut(&Pane) -> WidgetText,
+    render: impl FnMut(&mut Ui, TileId, &mut Pane) -> UiResponse,
+) -> impl Behavior<Pane> {
+    Hosted {
+        layout,
+        title,
+        render,
+        resize: true,
     }
 }
 
 struct Hosted<Title, Render> {
+    resize: bool,
     layout: PanelLayout,
     title: Title,
     render: Render,
@@ -68,11 +85,15 @@ where
     }
 
     fn is_container_resizable(&self, _tiles: &Tiles<Pane>, _tile_id: TileId) -> bool {
-        false
+        self.resize
     }
 
-    fn resize_stroke(&self, _ui: &Ui, _line: Id, _state: HighlightState) -> Stroke {
-        Stroke::NONE
+    fn resize_stroke(&self, ui: &Ui, line: Id, state: HighlightState) -> Stroke {
+        if self.resize {
+            ui.resize_line_stroke(line, state, ui.visuals().window_stroke)
+        } else {
+            Stroke::NONE
+        }
     }
 
     fn gap_width(&self, _style: &Style) -> f32 {

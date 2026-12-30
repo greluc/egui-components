@@ -14,6 +14,10 @@ and import the same API through `flieder_egui::i18n`.
 flieder-i18n = "=0.9.0"
 ```
 
+For narrow list and inspector navigation, the source catalogue provides
+`Message::ShowDetails` (`egui-show-details`) and `Message::BackToList`
+(`egui-back-to-list`). Both accept host translations.
+
 ## Files and corrections
 
 Pass the locale and trusted paths explicitly. Each successful load produces a

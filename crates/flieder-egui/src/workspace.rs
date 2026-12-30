@@ -4,6 +4,7 @@ mod card;
 mod colours;
 mod details;
 mod diagram;
+mod dock_area;
 mod headings;
 mod navigation_header;
 mod surfaces;
@@ -12,8 +13,9 @@ use crate::typography;
 pub use card::card;
 pub use details::{Details, Pane};
 pub use diagram::{diagram, diagram_caption};
+pub use dock_area::dock_area;
 use egui::{Align, Layout, RichText, Ui};
-pub use headings::{body, headline, kicker};
+pub use headings::{HeadlineSize, body, headline, kicker, measure_headline};
 pub use navigation_header::NavigationHeader;
 pub use surfaces::{header, inspector, panel, section, title};
 

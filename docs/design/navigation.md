@@ -38,6 +38,14 @@ Use the [tab dimensions](density.md#measure-once-per-layout) for both levels. At
 standard desktop density the workspace and panel faces measure 32 and 28
 points respectively. Each reserves a 36-point target. Keep the whole
 target available to the pointer, keyboard focus and assistive technology.
+Use the measured width of the end menu in `Bar::panel_tabs_with`.
+At 96 points two 48-point targets share the row with no intervening gap.
+The tab strip scrolls independently of the menu. If two minimum targets
+cannot fit, the menu moves to a second row. Shortened labels keep their
+full accessible name. `navigation::tab_panel` reports its visible bounds
+and disabled state without adding a focus stop. Fill the pane inside
+the callback when its whole surface belongs to the panel.
+
 Align the end menu symbol with the panel captions. For a custom action,
 use `ControlLayout::new(ui, ControlRole::PanelTab).surface(button.rect)`
 to position the artwork inside the button.

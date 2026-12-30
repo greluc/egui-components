@@ -88,7 +88,8 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         self.show(ui, Role::TabList, Some(selected), Presentation::Panels)
     }
 
-    /// Reserves a trailing command area outside the scrollable tab strip.
+    /// Reserves the measured command width outside the scrollable panel titles.
+    /// The gap shrinks before the commands move to their own row.
     pub fn panel_tabs_with<R>(
         self,
         ui: &mut Ui,
@@ -96,22 +97,32 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         width: f32,
         actions: impl FnOnce(&mut Ui) -> R,
     ) -> (Option<Event<K>>, R) {
-        let gap = ui.spacing().item_spacing.x;
-        let space = ui.available_width() - width - gap;
-        if space
-            < ControlLayout::new(ui, flieder_design::ControlRole::Toolbar)
-                .minimum
-                .x
-        {
-            return (self.panel_tabs(ui, selected), actions(ui));
+        let minimum = ControlLayout::new(ui, flieder_design::ControlRole::PanelTab).minimum;
+        let remaining = ui.available_width() - width;
+        if remaining < minimum.x {
+            return ui
+                .vertical(|ui| {
+                    let tabs = self.panel_tabs(ui, selected);
+                    let commands = ui.horizontal(|ui| {
+                        ui.add_space(remaining.max(0.0));
+                        actions(ui)
+                    });
+                    (tabs, commands.inner)
+                })
+                .inner;
         }
         ui.horizontal(|ui| {
+            let gap = ui.spacing().item_spacing.x;
+            let space = (remaining - gap).max(minimum.x);
+            ui.spacing_mut().item_spacing.x = remaining - space;
             let tabs = ui
-                .allocate_ui(egui::vec2(space, ui.spacing().interact_size.y), |ui| {
+                .allocate_ui(egui::vec2(space, minimum.y), |ui| {
+                    ui.spacing_mut().item_spacing.x = gap;
                     ui.set_min_width(space);
                     self.panel_tabs(ui, selected)
                 })
                 .inner;
+            ui.spacing_mut().item_spacing.x = gap;
             (tabs, actions(ui))
         })
         .inner
@@ -515,11 +526,13 @@ pub fn tab_panel<R>(
     name: &str,
     draw: impl FnOnce(&mut Ui) -> R,
 ) -> InnerResponse<R> {
-    ui.scope_builder(
+    let result = ui.scope_builder(
         UiBuilder::new()
             .scope_id(id)
             .accessibility_role(Role::TabPanel)
             .accessibility_label(name),
         draw,
-    )
+    );
+    crate::group_bounds(ui, id, result.response.interact_rect);
+    result
 }

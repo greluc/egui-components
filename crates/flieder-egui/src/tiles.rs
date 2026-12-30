@@ -7,7 +7,7 @@ use egui_tiles::{Behavior, TabState, TileId, Tiles, UiResponse};
 
 mod hosted;
 
-pub use hosted::{PanelLayout, hosted};
+pub use hosted::{PanelLayout, hosted, resizable};
 
 /// Places fixed panes in a host's tree with keyboard cycling and the current target size.
 /// Keep the pane switcher available independently of native drag gestures.

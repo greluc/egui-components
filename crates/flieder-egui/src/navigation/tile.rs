@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use egui::accesskit::Role;
+use egui::epaint::text::Glyph;
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Color32, Galley, Id, Rect, Response, Shape, Stroke, StrokeKind, Ui, Vec2};
 use flieder_design::metrics;
@@ -99,7 +100,50 @@ impl Tile {
             tile.size.x += tile.leading;
             tile.size.y = tile.size.y.max(IconSize::Medium.points());
         }
+        if face == Some(Face::Panel) {
+            tile.fit_panel(ui, layout);
+        }
         tile
+    }
+
+    fn fit_panel(&mut self, ui: &Ui, layout: &ControlLayout) {
+        let width = ui.available_width().floor().max(layout.minimum.x);
+        if self.size.x <= width {
+            return;
+        }
+        self.size.x = width;
+        // Keep the title distinguishable from an adjacent ellipsis menu.
+        let initial = self
+            .text
+            .rows
+            .first()
+            .and_then(|row| row.glyphs.first())
+            .map_or(0.0, Glyph::max_x);
+        let font = self
+            .text
+            .job
+            .sections
+            .first()
+            .map_or(&layout.font, |section| &section.format.font_id);
+        let ellipsis = ui.fonts_mut(|fonts| fonts.glyph_width(font, '…'));
+        let prefix = (initial + ellipsis).ceil().min(self.text.size().x);
+        let content = self.padding.x.mul_add(-2.0, width).max(prefix.min(width));
+        #[cfg(feature = "icons")]
+        let content = if self.leading + prefix > content {
+            self.icon = None;
+            self.leading = 0.0;
+            content
+        } else {
+            content - self.leading
+        };
+        if self.text.size().x > content {
+            let mut job = (*self.text.job).clone();
+            job.wrap = TextWrapping::truncate_at_width(content);
+            if content < prefix {
+                job.wrap.overflow_character = None;
+            }
+            self.text = ui.painter().layout_job(job);
+        }
     }
 
     fn content(&self, ui: &Ui, rect: Rect, ink: Color32) {
@@ -233,7 +277,10 @@ impl Tile {
         let icon_only = self.icon.is_some() && self.leading == 0.0;
         #[cfg(not(feature = "icons"))]
         let icon_only = false;
-        let response = if icon_only || (target.role == Role::Button && item.shortcut.is_some()) {
+        let response = if icon_only
+            || (self.face == Some(Face::Panel) && self.text.elided)
+            || (target.role == Role::Button && item.shortcut.is_some())
+        {
             response.on_hover_ui(|ui| {
                 ui.label(item.label);
                 if let Some(shortcut) = item.shortcut {

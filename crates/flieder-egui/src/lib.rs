@@ -50,6 +50,18 @@ pub use notice::{Notice, NoticeStyle, Severity};
 pub use search::SearchEvent;
 pub use view_theme::ViewTheme;
 
+fn group_bounds(ui: &egui::Ui, id: egui::Id, visible: egui::Rect) {
+    ui.ctx().accesskit_node_builder(id, |node| {
+        if visible.is_positive() {
+            node.set_bounds(accesskit_bounds(visible));
+        }
+        node.set_clips_children();
+        if !ui.is_enabled() {
+            node.set_disabled();
+        }
+    });
+}
+
 fn accesskit_bounds(rect: egui::Rect) -> egui::accesskit::Rect {
     egui::accesskit::Rect {
         x0: rect.min.x.into(),

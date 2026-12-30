@@ -90,6 +90,8 @@ messages! {
     Reset, "egui-reset", "Reset", "Zurücksetzen", "Restore the default values.";
     Save, "egui-save", "Save", "Speichern", "Save the current changes.";
     Busy, "egui-busy", "Working", "In Arbeit", "Static status for a task of unknown duration.";
+    ShowDetails, "egui-show-details", "Show details", "Details anzeigen", "Open the inspector for the selected item.";
+    BackToList, "egui-back-to-list", "Back to list", "Zurück zur Liste", "Return to the list from the inspector.";
     Close, "egui-close", "Close", "Schließen", "Close the current view.";
 }
 

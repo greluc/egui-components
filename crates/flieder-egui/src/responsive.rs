@@ -77,7 +77,14 @@ pub fn workspace<R>(
     fixed: impl FnOnce(&mut Ui) -> R,
     work: impl FnOnce(&mut Ui),
 ) -> R {
-    workspace_at(ui, id, height, readouts, Order::Foreground, fixed, work)
+    workspace_at(ui, id, height, readouts, Workspace::Scrollable, fixed, work)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Workspace {
+    Scrollable,
+    Protected,
+    Docked,
 }
 
 pub(crate) fn workspace_at<R>(
@@ -85,7 +92,7 @@ pub(crate) fn workspace_at<R>(
     id: Id,
     height: f32,
     readouts: &[&str],
-    order: Order,
+    workspace: Workspace,
     fixed: impl FnOnce(&mut Ui) -> R,
     work: impl FnOnce(&mut Ui),
 ) -> R {
@@ -107,6 +114,12 @@ pub(crate) fn workspace_at<R>(
         for (index, line) in readouts.iter().enumerate() {
             status::line(ui, id.with(index), line);
         }
+        if workspace == Workspace::Docked {
+            ui.set_style(style.clone());
+            ui.shrink_clip_rect(bounds);
+            work(ui);
+            return;
+        }
         // The scroll reveal margin is independent of the gap between controls.
         ScrollArea::vertical()
             .min_scrolled_height(1.0)
@@ -119,6 +132,10 @@ pub(crate) fn workspace_at<R>(
                 });
             });
     });
+    let order = match workspace {
+        Workspace::Scrollable => Order::Foreground,
+        Workspace::Protected | Workspace::Docked => Order::TOP,
+    };
     let area = Area::new(id.with("commands"))
         .info(ViewTheme::detached_info(ui, UiKind::TopPanel))
         .order(order)

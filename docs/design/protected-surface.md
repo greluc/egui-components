@@ -8,6 +8,21 @@ respect the modal layer. The reserved strip has a separate top layer and
 its own clipping rectangle. Flieder dialogs opened from the work area
 use the space below the strip.
 
+## Protect a dock
+
+Use `protected_surface::show_docked` for custom commands or
+`protected_surface::docked_pair` for two measured captions. Both reserve
+at least 48 points per target in each direction and honour larger
+measured minima. Surrounding desktop controls retain their usual density.
+A target below the minimum returns `Error::InvalidSize`. Keep the host's
+fallback for insufficient space, missing targets and unavailable layers.
+An initial sizing pass can report `Error::Unavailable`.
+
+Place [the dock](workspaces.md#give-a-dock-the-full-window) inside the
+work callback. Its panes own their scrolling. The fixed strip stays above
+the modal layer and the dock stays below it. Use the ordinary `show`
+or `pair` for a page with one scrolling task.
+
 ## Reserve a target
 
 The host chooses the artwork, labels, shortcut and command policy. Use
