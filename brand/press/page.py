@@ -64,6 +64,7 @@ class Edition:
         self.lead = self.muted if dark else FIELD
         self.panel = palette["panel"]
         self.control = palette["control"]
+        self.primary_edge = palette["primary-edge"]
         self.border = palette["border"]
         self.background = palette["canvas"] if dark else self.panel
         self.tint = self.panel if dark else palette["canvas"]

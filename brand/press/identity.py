@@ -6,8 +6,8 @@ from reportlab.graphics.shapes import _renderPath
 from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 
-from .page import ACTION, FIELD, HEIGHT, ICONS, MARGIN, MEASURE, MODES
-from .page import ON_ACTION, REGULAR, STRONG, WHITE, width
+from .page import FIELD, HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, MODES
+from .page import REGULAR, STRONG, WHITE, width
 
 
 def names(page, y):
@@ -50,7 +50,7 @@ def brand_pair(page, y):
     split = round(MEASURE * 0.60)
     for x, w, fill, ink, usage in [
         (MARGIN, split, FIELD, WHITE, "Large fields"),
-        (MARGIN + split, MEASURE - split, ACTION, ON_ACTION, "Actions"),
+        (MARGIN + split, MEASURE - split, HIGHLIGHT, FIELD, "Identity"),
     ]:
         page.field(x, y, w, 134, fill)
         page.label(x + 18, y + 39, usage, 14, ink)
@@ -72,7 +72,7 @@ def modes(page, y):
         page.rule(x + 14, top + 60, x + 14 + width("Read"), top + 60, palette["accent"])
         page.label(x + 59, top + 57, palette["accent"], 12, palette["text"])
         page.label(x + 158, top + 57, palette["canvas"], 12, palette["text"])
-    frame = MODES["dark"]["border"]
+    frame = MODES["light"]["border"]
     for edge in (MARGIN, MARGIN + MEASURE):
         page.rule(edge, y, edge, y + 162, frame, 0.6)
     for edge in (y, y + 162):

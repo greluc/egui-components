@@ -13,10 +13,10 @@ def panes(page, y):
         for slot, label in enumerate(labels):
             x = start + slot * unit
             active = label == "Draft"
-            page.field(x, y, unit, 88, FIELD if active else page.colours.control)
+            page.field(x, y, unit, 88, page.colours.control if active else page.colours.panel)
             if active:
-                page.rule(x, y + 86, x + unit, y + 86, WHITE, 3)
-            ink = WHITE if active else page.colours.text
+                page.rule(x, y + 2, x + unit, y + 2, page.colours.accent, dimension("shape", "tab-workspace"))
+            ink = page.colours.text if active else page.colours.muted
             page.label(x + (unit - width(label)) / 2, y + 49, label, 12, ink)
         page.label(start, y + 111, ("Narrow", "Two panes", "Extra context")[index], 12, page.colours.muted)
         start += len(labels) * unit + 12
@@ -80,12 +80,12 @@ def review(page, y):
     primary = 146
     secondary = 103
     next_x = x + primary + dimension("gap", "comfortable")
-    page.field(x, y + 90, primary, height, page.colours.accent, radius)
-    page.field(x + 2, y + 92, primary - 4, height - 4, ACTION, radius - 2)
+    page.field(x, y + 90, primary, height, page.colours.primary_edge, radius)
+    page.field(x + 1, y + 91, primary - 2, height - 2, ACTION, radius - 1)
     page.label(x + 16, y + 113, "Review changes", 14, ON_ACTION, STRONG, primary - 32)
     page.field(next_x, y + 90, secondary, height, page.colours.border, radius)
     page.field(next_x + 1, y + 91, secondary - 2, height - 2, page.colours.control, radius - 1)
-    page.label(next_x + 16, y + 113, "Save draft", 14, page.colours.heading, STRONG, secondary - 32)
+    page.label(next_x + 16, y + 113, "Save draft", 14, page.colours.text, STRONG, secondary - 32)
     return 147
 
 

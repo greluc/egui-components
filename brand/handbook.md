@@ -119,13 +119,13 @@ Write ‘4 March 2027’ or ‘4. März 2027’ for the same example date. State
 
 ### Violet and lime
 
-Use deep violet for covers and headers. Keep the workspace neutral grey. Use lime for the main action or a short title on violet. Use strong violet for focus and selection. Choose saturated red, amber and green for feedback.
+Use deep violet for covers and the main command. Reserve lime for identity marks and short titles on violet. Give windows neutral layers. Keep status red, amber and green distinct.
 
 > White on deep violet (#3C1F66) gives 13.29:1. Deep violet on lime (#B2EC5E) gives 9.53:1. Both ratios are rounded.
 
 #### Set the hierarchy
 
-Use a broad, flat field for a cover, a chapter break or a site introduction. Keep working surfaces quiet. Give the main action one clear position. Two equally important alternatives can share neutral styling. Underline links even when their colour is distinct.
+Use a broad, flat field for a cover, a chapter break or a site introduction. Show one main action per task. Set its text and symbols in #F4F6FA on #3C1F66 (12.28:1). In high contrast use white on violet. Keep other actions neutral and underline links.
 
 #### Protect meaning
 
@@ -137,11 +137,11 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #6400CE on #F1F2F4, dark #A673FF on #16181C. High contrast light #5400BA on #FFFFFF, dark #C38AFF on #000000.
+> Links on each canvas. Light #58279C on #DFE3E8, dark #C1A8FF on #14171C. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
 
 #### Test the rendered pair
 
-Use the resolved accent for link text, focus and meaningful outlines. Outline lime actions on light surfaces. Keep the focus ring distinct from the outline. Check every surface after compositing, including selection, controls and pop-ups.
+Use the accent for links and focus. Give dark primary buttons a fine #A98CDB edge. Keep focus outside that edge with a clear gap. Check every surface after compositing, including selection, controls and pop-ups.
 
 #### Set a clear floor
 
@@ -237,6 +237,28 @@ State the sample size, uncertainty and any exclusions. Include the same figures 
 
 ## Interaction
 
+### Workspaces in every application
+
+Follow design F on desktop and web. Keep document colours, diagrams, alarms and personal choices independent of command styling.
+
+#### Find the task
+
+Start with a quiet text menu. Show the open menu, pointer and keyboard focus separately. Place project, context and status on their own row. Keep protected commands on their reserved surface, including during a dialog.
+
+Give the active workspace a raised tab, icon, SemiBold name and three-point upper accent. Join the local tab to its panel with a neutral two-point top edge. Keep the panel menu reachable.
+
+#### Act on a selection
+
+Keep search and frequent commands close to the data. Put occasional and destructive commands in a named actions menu. Ask for confirmation before an irreversible change. A default command and a focused command can differ.
+
+Pin sortable headings. Mark each selected row with a four-point bar, a quiet fill and an emphatic identifier. Draw cell focus separately. Group inspector values under a title and subtitle. On narrow screens offer a route back to the same selection and draft.
+
+#### Read changing values
+
+Use aligned digits and visible units. Pair a slider with one value and an accessible name. Keep the focused field and its correction together. Give plots a neutral ground, a fine grid, direct labels, a legend and a text equivalent.
+
+[Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+
 ### Space follows the task
 
 Size the experience from the space left after zoom, safe areas, sidebars and the on-screen keyboard. A large monitor can hold a narrow window.
@@ -278,7 +300,7 @@ Use the border colour and contrast rules in ‘Four modes’. At 100%, 150% and 
 
 Keep control size separate from colour and window width. A compact window may still need touch targets.
 
-> Minimum target size and gap in logical units. Compact uses 28 and 6. Comfortable uses 36 and 8. Touch uses 48 and 12.
+> Minimum target size and gap in logical units. Compact uses 28 and 6, with 32 for actions, toggles and search. Comfortable uses 36 and 8. Touch uses 48 and 12.
 
 #### Fit the hit area
 
@@ -288,7 +310,7 @@ Start control labels at 13 points for Compact, 14 for Comfortable and 16 for Tou
 
 #### Make keyboard focus visible
 
-Follow reading order. Give focus a two-unit outline with a one-unit gap. Reserve room at scroll edges. Underline selection separately. Let Escape dismiss an overlay and return focus to its opener. Provide a way out of embedded views. Offer keyboard and tap alternatives to gestures. Let people cancel ordinary presses.
+Follow reading order. Give focus a two-unit outline with a one-unit gap. Reserve room at scroll edges. Mark selection separately. Let Escape dismiss an overlay and return focus to its opener. Provide a way out of embedded views. Offer keyboard and tap alternatives to gestures. Let people cancel ordinary presses.
 
 [Keyboard interaction](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 [Input criteria](https://www.w3.org/TR/WCAG22/#input-modalities)
@@ -311,7 +333,7 @@ Show a persistent outcome, including what was saved. Use a polite status for rou
 
 #### Reduce movement
 
-Use 120 ms for short feedback. With reduced motion, switch immediately, remove animated scrolling and replace continuous movement with static text. Provide a pause or stop control where automatic movement or updates could interfere with reading.
+Use 120 ms for colour changes. Show short messages and safety changes immediately. With reduced motion, switch immediately, remove animated scrolling and replace continuous movement with static text. Provide a pause or stop control where automatic movement or updates could interfere with reading.
 
 [Motion preferences](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion)
 [Status messages](https://www.w3.org/TR/WCAG22/#status-messages)
