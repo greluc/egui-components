@@ -14,7 +14,7 @@ def names(page, y):
     """Place the two full signatures at matching optical heights."""
     page.field(MARGIN, y, MEASURE, 113, FIELD)
     for column, (name, label, size) in enumerate([
-        ("greluc", "Personal", 161), ("lucwerk", "Projects", 194)
+        ("greluc", "Personal", 161), ("lucwerk", "Projects", 205)
     ]):
         centre = MARGIN + (column + 0.5) * MEASURE / 2
         page.artwork(f"{name}/logo-on-violet.png", centre - size / 2, y + 16, size)

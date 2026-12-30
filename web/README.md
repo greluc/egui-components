@@ -12,10 +12,12 @@ links 263 downloads and six articles. Templates start in Dark independently
 of the gallery's appearance.
 
 Under [Logos and symbols](index.html#marks), download the greluc personal
-logo or the LucWerk project logo and their single-colour symbols. See the
-[artwork guide](../brand/marks/README.md) for all variants. The gallery uses
-the LucWerk logo on violet and shows its name as text in forced colours
-and in print. The shared stylesheets work independently of the gallery artwork.
+and LucWerk project logos for light surfaces, their black symbols for print
+or the [16 px LucWerk symbol](../brand/marks/lucwerk/symbol-16-on-violet.svg)
+for violet backgrounds. See the [artwork guide](../brand/marks/README.md)
+for all variants. The gallery shows the LucWerk logo on violet and its name
+as text in forced colours and in print. The shared stylesheets work
+independently of the gallery artwork.
 
 ## Use the CSS
 

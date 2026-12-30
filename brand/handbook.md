@@ -30,7 +30,7 @@ When the page feels crowded, protect the task, the evidence and the way back. Re
 
 Use greluc for the person behind the work and LucWerk for projects. Give each product its own name.
 
-> The greluc g carries a lime dot. The LucWerk monogram has a lime edge.
+> The greluc g has a lime dot. LucWerk pairs a white L with a solid lime W.
 
 #### Choose the right name
 
@@ -38,7 +38,7 @@ Sign a personal note or a photograph as greluc. Use LucWerk on a project page, a
 
 #### Keep the identity intact
 
-Keep greluc in lower case and the capital L and W in LucWerk across languages. Use the complete logo when introducing a project. On a small board, use the white LW symbol and check the gap between its strokes at print size.
+Keep greluc in lower case and the capital L and W in LucWerk across languages. Use the complete logo when introducing a project. Use the 16 px symbol for a small screen icon. On a dark board, print the LW in white. Check that the gap between the letters stays open and the W stays connected.
 
 #### Share the stage
 
@@ -56,7 +56,7 @@ One em equals the sender’s type size. At 20 CSS pixels reserve 20 CSS pixels o
 
 #### Place it
 
-Align the sender with the title or footer. Use the logo for the actual surface. Choose the violet artwork for light or lime backgrounds. The variants for dark grey and violet have different lime accents. Keep the proportions and colours intact. Give an informative logo the name as its text alternative.
+Align the sender with the title or footer. Use the logo for the actual surface. Choose the violet artwork for light or lime backgrounds. On violet and dark grey, LucWerk keeps its white L and lime W. For greluc, the white g and lime dot on violet swap colours on dark grey. Keep the proportions and colours intact. Give an informative logo the name as its text alternative.
 
 [Reference for artwork handling](https://www.gov.uk/government/publications/uk-space-agency-communications-resources/branding-guidelines)
 

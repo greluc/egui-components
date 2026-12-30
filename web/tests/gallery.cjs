@@ -43,6 +43,7 @@ async function exercise(page) {
     await page.selectOption('#language', 'de-DE');
     assert.ok(await page.getByRole('link', { name: 'greluc-Logo (SVG)' }).isVisible());
     assert.ok(await page.getByRole('link', { name: 'LucWerk-Bildzeichen (SVG)' }).isVisible());
+    assert.ok(await page.getByRole('link', { name: 'LucWerk 16 px auf Violett (SVG)' }).isVisible());
     assert.equal(await page.inputValue('#notes'), 'The lift is beside the ticket office.');
     assert.match(await page.inputValue('#title'), /資料/);
     await page.focus('#preview');
@@ -78,7 +79,15 @@ async function identities(page) {
     const masthead = page.locator('.masthead');
     const logo = masthead.getByRole('img', { name: 'LucWerk' });
     assert.equal(await logo.getAttribute('src'), '../brand/marks/lucwerk/logo-on-violet.svg');
-    assert.ok(await logo.evaluate(image => image.naturalWidth > 0));
+    const missized = await page.locator('.signature img, #marks .signatures img').evaluateAll(images =>
+        images.filter(image => {
+            const { width, height } = image.getBoundingClientRect();
+            return !width || !height || !image.naturalHeight
+                || Number(image.getAttribute('width')) !== image.naturalWidth
+                || Number(image.getAttribute('height')) !== image.naturalHeight
+                || Math.abs(width - height * image.naturalWidth / image.naturalHeight) >= 1;
+        }).map(image => image.getAttribute('src')));
+    assert.deepEqual(missized, [], 'logo dimensions and rendered proportions');
     const sender = masthead.getByText('LucWerk', { exact: true });
     assert.equal(await sender.isVisible(), false);
     for (const media of [{ media: 'print' }, { media: 'screen', forcedColors: 'active' }]) {
@@ -93,6 +102,8 @@ async function identities(page) {
         assert.ok(files.some(url => url.endsWith('/' + name + '/logo-on-light.svg')), name);
         assert.ok(files.some(url => url.endsWith('/' + name + '/symbol-black.svg')), name);
     }
+    const small = page.getByRole('link', { name: 'LucWerk 16 px on violet (SVG)' });
+    assert.equal(await small.getAttribute('href'), '../brand/marks/lucwerk/symbol-16-on-violet.svg');
     const previews = await page.locator('#marks .signatures img').evaluateAll(images =>
         images.map(image => image.naturalWidth > 0 && image.getAttribute('src')));
     assert.deepEqual(previews, ['../brand/marks/greluc/logo-on-violet.svg',

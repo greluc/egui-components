@@ -20,19 +20,23 @@ logo PNGs are 2,000 px wide.
 
 | Surface or use | greluc | LucWerk |
 | --- | --- | --- |
-| Violet | [Logo](greluc/logo-on-violet.svg) · [Symbol](greluc/symbol-on-violet.svg) · [PNG](greluc/logo-on-violet.png) | [Logo](lucwerk/logo-on-violet.svg) · [Symbol](lucwerk/symbol-on-violet.svg) · [PNG](lucwerk/logo-on-violet.png) |
-| Light or lime | [Logo](greluc/logo-on-light.svg) · [Symbol](greluc/symbol-on-light.svg) · [PNG](greluc/logo-on-light.png) | [Logo](lucwerk/logo-on-light.svg) · [Symbol](lucwerk/symbol-on-light.svg) · [PNG](lucwerk/logo-on-light.png) |
-| Dark grey | [Logo](greluc/logo-on-dark.svg) · [Symbol](greluc/symbol-on-dark.svg) · [PNG](greluc/logo-on-dark.png) | [Logo](lucwerk/logo-on-dark.svg) · [Symbol](lucwerk/symbol-on-dark.svg) · [PNG](lucwerk/logo-on-dark.png) |
-| Black ink | [Logo](greluc/logo-black.svg) · [Symbol](greluc/symbol-black.svg) | [Logo](lucwerk/logo-black.svg) · [Symbol](lucwerk/symbol-black.svg) |
-| White ink | [Logo](greluc/logo-white.svg) · [Symbol](greluc/symbol-white.svg) | [Logo](lucwerk/logo-white.svg) · [Symbol](lucwerk/symbol-white.svg) |
+| Violet | [Logo](greluc/logo-on-violet.svg) · [Symbol](greluc/symbol-on-violet.svg) · [PNG](greluc/logo-on-violet.png) | [Logo](lucwerk/logo-on-violet.svg) · [Symbol](lucwerk/symbol-on-violet.svg) · [PNG](lucwerk/logo-on-violet.png) · [16 px](lucwerk/symbol-16-on-violet.svg) |
+| Light or lime | [Logo](greluc/logo-on-light.svg) · [Symbol](greluc/symbol-on-light.svg) · [PNG](greluc/logo-on-light.png) | [Logo](lucwerk/logo-on-light.svg) · [Symbol](lucwerk/symbol-on-light.svg) · [PNG](lucwerk/logo-on-light.png) · [16 px](lucwerk/symbol-16-on-light.svg) |
+| Dark grey | [Logo](greluc/logo-on-dark.svg) · [Symbol](greluc/symbol-on-dark.svg) · [PNG](greluc/logo-on-dark.png) | [Logo](lucwerk/logo-on-dark.svg) · [Symbol](lucwerk/symbol-on-dark.svg) · [PNG](lucwerk/logo-on-dark.png) · [16 px](lucwerk/symbol-16-on-dark.svg) |
+| Black ink | [Logo](greluc/logo-black.svg) · [Symbol](greluc/symbol-black.svg) | [Logo](lucwerk/logo-black.svg) · [Symbol](lucwerk/symbol-black.svg) · [16 px](lucwerk/symbol-16-black.svg) |
+| White ink | [Logo](greluc/logo-white.svg) · [Symbol](greluc/symbol-white.svg) | [Logo](lucwerk/logo-white.svg) · [Symbol](lucwerk/symbol-white.svg) · [16 px](lucwerk/symbol-16-white.svg) |
 | Name only | [Wordmark](greluc/wordmark.svg) | [Wordmark](lucwerk/wordmark.svg) |
 | Avatar | [Profile](greluc/profile.png) | [Profile](lucwerk/profile.png) |
 
 ## Placement
 
 - Keep the original proportions, colours and letter case. Use the white g
-  with its lime dot on violet. Use a single ink for engraving and silkscreen.
-  Check the gap between the L and the centre stroke at the final print size.
+  with its lime dot on violet. On violet and dark grey, LucWerk uses a white
+  L, a fully connected lime W and a white wordmark.
+- At 16 × 16 px use the dedicated LucWerk symbol. Its wider gap keeps the
+  letters separate. For larger sizes use the regular symbol.
+- For engraving or silkscreen use the single-colour artwork. At the final
+  size check that the L and W are separate and the W stays connected.
 - Leave clear space around each logo. Keep the symbol and name together
   in their supplied positions. Use the [sender rules](../handbook.md#sender-and-clear-space)
   for live text. Keep names legible when images are unavailable.

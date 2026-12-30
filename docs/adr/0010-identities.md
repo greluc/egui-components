@@ -12,6 +12,10 @@ and profiles. Use **LucWerk** for projects, including software and hardware.
 The capital W makes the two parts of the name visible and connects it to
 the LW mark. Flieder remains the design system and Flieder UI its libraries.
 
+Keep the two letters separate and the W connected. On violet and dark grey
+use a white L and a solid lime W. Use the dedicated 16 px symbol for small
+icons and the single-colour artwork for a circuit board.
+
 Keep the [artwork](../../brand/marks/README.md) with the handbook. The gallery
 uses the LucWerk logo and identifies greluc as author. The personal signature
 stays selectable as text. Product identities, such as Spurwerk, stay with

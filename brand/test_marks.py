@@ -12,14 +12,16 @@ BRAND = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf
 FIELD = BRAND["field"]["$value"]["hex"]
 WHITE = BRAND["on-field"]["$value"]["hex"]
 LIME = BRAND["highlight"]["$value"]["hex"]
-NAMES = ("greluc", "LucWerk")
 # Main shape, detail and lettering in drawing order.
-INKS = {
+COMMON_INKS = {
     "on-light": (FIELD, FIELD, FIELD),
     "on-violet": (WHITE, LIME, WHITE),
-    "on-dark": (LIME, WHITE, WHITE),
     "black": ("#000000",) * 3,
     "white": (WHITE,) * 3,
+}
+INKS = {
+    "greluc": {**COMMON_INKS, "on-dark": (LIME, WHITE, WHITE)},
+    "LucWerk": {**COMMON_INKS, "on-dark": (WHITE, LIME, WHITE)},
 }
 
 
@@ -54,13 +56,12 @@ class IdentityTests(unittest.TestCase):
         return svg
 
     def test_components_and_variants(self):
-        for name in NAMES:
+        for name, variants in INKS.items():
             wordmark = self.artwork(name, "wordmark.svg", [FIELD])
-            shapes = 1 if name == "greluc" else 2
             originals = {}
-            for variant, (main, detail, lettering) in INKS.items():
+            for variant, (main, detail, lettering) in variants.items():
                 with self.subTest(name=name, variant=variant):
-                    inks = [main] * shapes + [detail]
+                    inks = [main, detail]
                     symbol = self.artwork(name, f"symbol-{variant}.svg", inks)
                     logo = self.artwork(name, f"logo-{variant}.svg", inks + [lettering])
                     for key, svg in (("symbol", symbol), ("logo", logo)):
@@ -71,9 +72,25 @@ class IdentityTests(unittest.TestCase):
                     self.assertEqual([outlines(p) for p in parts[:-1]],
                                      [outlines(p) for p in symbol.find("{*}g")])
 
+    def test_lucwerk_contours(self):
+        """Keep L and W separate, with one continuous outline per letter at both sizes."""
+        for prefix, size in (("symbol", 112), ("symbol-16", 16)):
+            original = None
+            for variant, (left, right, _) in INKS["LucWerk"].items():
+                with self.subTest(variant=variant, size=size):
+                    svg = self.artwork("LucWerk", f"{prefix}-{variant}.svg", [left, right])
+                    self.assertEqual(svg.get("viewBox"), f"0 0 {size} {size}")
+                    letters = svg.findall(".//{*}path")
+                    self.assertEqual(len(letters), 2)
+                    for letter in letters:
+                        self.assertRegex(letter.attrib["d"], r"^M[\d. HVL]+Z$")
+                    if original is None:
+                        original = outlines(svg)
+                    self.assertEqual(outlines(svg), original)
+
     def test_raster_exports(self):
         self.assertEqual(png_size(MARKS / "workbench.png"), (1536, 1024))
-        for name in NAMES:
+        for name in INKS:
             folder = MARKS / name.lower()
             self.assertEqual(png_size(folder / "profile.png"), (512, 512))
             for variant in ("on-light", "on-dark", "on-violet"):
