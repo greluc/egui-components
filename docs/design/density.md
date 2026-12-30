@@ -175,7 +175,8 @@ Use `Kind::Text` with `Segment::new(key, label).with_count(count)`
 for labelled filters. The count is localised text. Provide stable group
 and option identities across translation and reordering. The component
 centres each complete caption, uses one weight across states and underlines
-the selection. A dashed top edge marks `.disabled()` options. Adjacent
+the selection with a three-point accent line over a tinted face.
+A dashed top edge marks `.disabled()` options. Adjacent
 segments share a boundary. Numeric targets take the largest measured size.
 
 Tab enters the selected available option or the first available option.

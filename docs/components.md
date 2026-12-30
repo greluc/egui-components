@@ -1,5 +1,14 @@
 # Component contract
 
+## Shared application layout
+
+Follow [Design D](design/workspaces.md) in all application shells.
+Use `workspace::body` and `headline` for bounded content and a responsive
+command group. Give each `workspace::card` a stable host ID, accessible name
+and readable painted label. Use `Details::select` to open an inspector in
+a narrow pane. Give secondary actions their own hit targets and stable IDs.
+Reserve protected commands before fitting any ordinary navigation.
+
 ## API and theme
 
 A widget borrows its content for a frame. Callers own state and reconcile

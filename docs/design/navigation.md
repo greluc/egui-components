@@ -10,16 +10,17 @@ documents, permissions, command bindings, dock arrangement and persistence.
 ## Workspace and local tabs
 
 Use `Bar::tabs` for the workspace. Its active title uses the heading family
-at the control size, a raised surface and a three-point top mark. The
+at the control size and a three-point underline in `nav-marker`. The
 default workspace symbol is a split pane. With the optional `icons` feature,
 supply a distinct outline for each task with `Item::tab(key, title).icon(icon)`.
 The complete localised title stays visible next to it. Inactive titles use
 secondary text. Install the two text weights before measuring the bar.
 
-Use `panel_tabs_with` for the row above a panel. A two-point neutral mark
-and an open lower edge connect its active tab to the panel. Hover outlines
-survive system themes with identical fills. The focus ring remains separate
-from both the neutral and the accent mark.
+Use `panel_tabs_with` for the row above a panel. A tinted selection
+and a three-point underline in `marker` identify the active view. Dock,
+Tiles and segmented view choices share that cue. Hover outlines survive
+system themes with identical fills. The focus ring remains separate from
+the selected edge.
 
 Use the [tab dimensions](density.md#measure-once-per-layout) for both levels. At the
 standard desktop density the workspace and panel faces measure 32 and 28

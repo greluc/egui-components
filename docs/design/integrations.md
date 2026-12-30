@@ -25,7 +25,7 @@ for that platform. The tests use egui's headless harness.
 ## Adoption
 
 The [design contract](README.md) applies to every Flieder host. To evaluate
-design F, use a checkout with the new design. The published 0.8.0 packages
+design D, use a checkout with the new design. The published 0.8.0 packages
 contain the earlier defaults. Keep the application on its reviewed packages
 until the updated release passes the [consumer checks](../hosting.md#compatibility-checks).
 
@@ -103,7 +103,7 @@ The [page](../../crates/flieder-egui-integrations/examples/studio/report.html)
 and [CSS](../../web/tokens.css) are compiled into the example. No network
 resource or external navigation is needed. The host scopes its messages
 to that trusted page. The [palette bridge](../../crates/flieder-egui-integrations/src/webview.rs)
-uses the token stylesheet's mode key and all 23 colour variables from
+uses the token stylesheet's mode key and all 24 colour variables from
 [`Palette::roles`](../../crates/flieder-design/src/workspace_colours.rs).
 These include the 13 common colours and ten derived roles for workspace
 surfaces, selection marks and primary actions. A personal palette supplies
@@ -156,8 +156,8 @@ The empty name field in **Controls** keeps **Apply** disabled.
 
 | Mode and seed | Canvas | Text | Summary accent | Evidence |
 | --- | --- | --- | --- | --- |
-| Dark | `#14171C` | `#F4F6FA` | `#C1A8FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark.txt) |
-| Light | `#DFE3E8` | `#192331` | `#58279C` | [Overview](../../crates/flieder-egui-integrations/evidence/light.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light.txt) |
+| Dark | `#10181E` | `#F7F9FC` | `#CEB7FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark.txt) |
+| Light | `#F4F6F7` | `#19222D` | `#502983` | [Overview](../../crates/flieder-egui-integrations/evidence/light.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light.txt) |
 | Dark high contrast | `#000000` | `#FFFFFF` | `#D7BFFF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark-contrast.txt) |
 | Light high contrast | `#FFFFFF` | `#000000` | `#480088` | [Overview](../../crates/flieder-egui-integrations/evidence/light-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light-contrast.txt) |
 | Dark · custom `#008478` | `#14121B` | `#F8F6FF` | `#55AEA5` | [Overview](../../crates/flieder-egui-integrations/evidence/custom-teal.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/custom-teal.txt) |

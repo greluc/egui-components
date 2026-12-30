@@ -1,6 +1,6 @@
 # Personal themes in egui
 
-All Flieder applications start with [design F](README.md). A person can
+All Flieder applications start with [design D](README.md). A person can
 select a preset, edit an accent or install a pack. Keep theme identity
 separate from mode, language, density, text scale and motion.
 [Decision 0006](../adr/0006-personal-themes.md) sets the boundary between
@@ -20,9 +20,9 @@ a choice from a factory value. Use the host's version and provenance data
 to identify defaults. A colour match alone is insufficient. Converting
 every preset to `Palette::new(mode, theme.accent())` discards its identity.
 
-The common primary pair is `accent_fill` and `on_accent`. Design F uses
-`#3C1F66` behind `#F4F6FA` in Dark and Light and behind white in high
-contrast. Personal palettes supply their own pair. Compare two saved
+The common primary pair is `accent_fill` and `on_accent`. Design D uses
+`#B2EC5E` behind `#152305` in Dark, `#40216D` behind white in Light and
+`#3C1F66` behind white in high contrast. Personal palettes supply their own pair. Compare two saved
 accents and the four factory modes in [Studio](integrations.md#reproduce-the-evidence).
 Use the same [evaluation checkout](integrations.md#adoption) for all crates.
 
@@ -78,7 +78,7 @@ for custom renderers. In egui use [`workspace::colours(ui)`](../../crates/fliede
 inside the view's scope. An existing personal palette needs no extra file
 keys. For a palette different from the factory palette, the header uses
 `panel`, the plot uses `canvas`, and frames, dividers and grid lines use
-`border`. The selection marker uses `accent`. Hover and press preserve the
+`border`. Both selection and navigation markers use `accent`. Hover and press preserve the
 personal primary pair. A view with `ControlColours` supplies its own
 selection indicator and primary edge. Verify focus, hover and press
 separately, especially under forced colours.
@@ -185,7 +185,7 @@ resting button surface. Validate each mapping independently.
 
 ## Spurwerk acceptance
 
-For design F, check both the planning and operating workspaces. Apply
+For design D, check both the planning and operating workspaces. Apply
 `Palette::brand` to the four factory defaults. Keep the adapter above for
 independently resolved packs. Verify same-ID reload, Dimmed restoration
 after system contrast, inert stop and power targets above a dialog and

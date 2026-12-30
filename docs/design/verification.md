@@ -2,7 +2,7 @@
 
 ## Shared workspaces
 
-The development checkout implements [decision 0011](../adr/0011-workspaces.md)
+The development checkout implements [decision 0012](../adr/0012-design-d.md)
 and [these desktop and web examples](workspaces.md). The versioned sections
 below describe earlier releases. Wait for a reviewed registry release of
 the new source before changing a production pin.
@@ -27,6 +27,11 @@ the new source before changing a production pin.
    in the accessibility tree. Simulate safety commands without hardware.
    Reject any snapshot update that covers a clipped action or lost focus.
    Preserve the old dependency set and export set for rollback.
+5. Change from pictures to rows and the data sheet, select a new record,
+   filter the collection and return from the narrow inspector. Verify
+   the selection, search and keyboard focus. Open a dialog and confirm
+   that ordinary navigation in the reserved strip is disabled while
+   independent protected targets remain usable.
 
 ### Workspace contrast
 
@@ -37,14 +42,14 @@ resting and hover edges. Frame, divider and grid are decorative.
 
 | Mode | Text | Functional border | Focus and marker | Action edge |
 | --- | ---: | ---: | ---: | ---: |
-| Dark | 4.55 | 3.90 | 5.04 | 3.65 |
-| Light | 5.43 | 3.86 | 7.45 | 7.88 |
+| Dark | 5.68 | 3.33 | 7.23 | 9.19 |
+| Light | 4.90 | 3.15 | 8.70 | 8.37 |
 | Dark high contrast | 7.27 | 18.50 | 11.26 | 18.50 |
 | Light high contrast | 7.96 | 17.49 | 10.72 | 17.49 |
 
-The ordinary primary label measures 12.28∶1 at rest, 9.39∶1 on hover
-and 14.74∶1 when pressed. Pure white gives 13.29∶1, 10.16∶1 and
-15.94∶1 in contrast modes. The focus ring has its own gap. Recompute
+For the primary label, rest, hover and press measure 11.81∶1, 13.37∶1
+and 9.29∶1 in Dark. In Light the values are 12.68∶1, 10.16∶1 and
+15.94∶1. The two high contrast modes give 13.29∶1, 10.16∶1 and 15.94∶1. The focus ring has its own gap. Recompute
 contrast against the actual surrounding surface for every host override.
 
 ## Flieder UI 0.8.0

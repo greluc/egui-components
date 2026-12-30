@@ -1,6 +1,6 @@
 # Host integration
 
-All Flieder applications use [design F](design/README.md) as the common
+All Flieder applications use [design D](design/README.md) as the common
 default. Prepare a resolved theme and catalogue at start-up and on each
 change. The application owns the settings store, system signals, domain
 colours and commands. Keep [personal choices](adr/0006-personal-themes.md)
@@ -44,6 +44,11 @@ Read the [selection and focus contract](components.md#selection-and-progress)
 before providing a custom text edit frame.
 
 ## Workspaces and commands
+
+Follow [Design D](design/workspaces.md) for all application windows.
+Keep the product identity, signal meanings and protected commands in
+the host. Use a single selection key across cards, tables and data sheets.
+Share the search, filters and pending edits across those representations.
 
 1. Reserve [protected controls](design/protected-surface.md) before menus,
    toolbars and modal content. Keep approved labels, symbols, spacing,

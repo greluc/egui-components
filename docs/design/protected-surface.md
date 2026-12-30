@@ -44,6 +44,20 @@ AccessKit button, a full localised name and an optional shortcut description.
 Supply the actual shortcut text for the current locale and input mapping.
 The app decides what a press means and when to allow a release.
 
+## Share a header with ordinary navigation
+
+Measure all mandatory targets first. Reserve each with `Strip::button`.
+Use `Strip::remaining` once for navigation only when the free width
+accommodates the bar. Otherwise use a separate row in the work area.
+The slot clips painting to its own bounds and disables ordinary widgets
+during a modal. Return events from the slot and process the returned
+`Option` in the host. Global shortcuts need their own modal guard.
+Keep command dispatch and release logic outside the drawing callback.
+
+Check protected ink and outlines against the actual painted backing.
+The same colour can pass on `header` and fail on `panel`. A status
+or theme accent cannot substitute for a host-approved stop signal.
+
 ## Keep two commands available
 
 For two independent targets, call `protected_surface::pair` at the same

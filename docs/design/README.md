@@ -1,5 +1,6 @@
 # Flieder design contract
 
+[Design D](../adr/0012-design-d.md) is the common application standard.
 People should be able to see what is happening, choose their next step and
 recover from a mistake. Begin with the task and its reading order. Make the
 current object, consequences and available actions explicit. Test the task
@@ -48,36 +49,40 @@ for physical checks at actual size.
 
 | Mode key | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
 | --- | --- | --- | --- | --- | --- |
-| `dark` | `#14171C` | `#242930` | `#F4F6FA` | 4.5∶1 | 3∶1 |
-| `light` | `#DFE3E8` | `#FFFFFF` | `#192331` | 4.5∶1 | 3∶1 |
+| `dark` | `#10181E` | `#202E39` | `#F7F9FC` | 4.5∶1 | 3∶1 |
+| `light` | `#F4F6F7` | `#FFFFFF` | `#19222D` | 4.5∶1 | 3∶1 |
 | `dark-contrast` | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
 | `light-contrast` | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
 
 **Shared default.** Use the [workspace hierarchy](workspaces.md) throughout
-desktop and web applications. Pair `accent-fill` (#3C1F66) with `on-accent`
-(#F4F6FA, white in contrast modes). Use the same ink for text and icons.
+desktop and web applications. Pair `accent-fill` with `on-accent` for text and
+icons. Dark uses lime with dark ink. Light uses deep violet with white.
+The high contrast modes retain the violet identity field with white.
 Ordinary controls, menus and idle tabs have neutral surfaces. Keep the
 violet brand field, white body copy and short lime highlights (#B2EC5E)
 for identity and publication. Preserve logo clear space and user content.
 
 | Layer | Dark | Light |
 | --- | --- | --- |
-| Header / control | `#1C2026` / `#333A43` | `#F4F5F7` / `#F3F5F7` |
-| Frame / divider | `#48515D` / `#3A424C` | `#ABB4BF` / `#D7DDE3` |
-| Secondary / functional border | `#C0C8D3` / `#94A1AF` | `#485767` / `#65717F` |
-| Selection / marker | `#36424E` / `#C1A8FF` | `#E4EDF5` / `#58279C` |
-| Plot / grid | `#191E24` / `#2B323A` | `#F9FAFB` / `#E0E5EA` |
+| Header / control | `#17181A` / `#202E39` | `#FFFFFF` / `#FFFFFF` |
+| Frame / divider | `#384955` / `#384955` | `#CED5DE` / `#CED5DE` |
+| Secondary / functional border | `#C0CDD8` / `#708593` | `#4E5E6D` / `#78848F` |
+| Selection / marker | `#39295A` / `#CEB7FF` | `#EDE6F9` / `#502983` |
+| Navigation marker | `#B2EC5E` | `#502983` |
+| Plot and table header / grid | `#15212B` / `#253541` | `#E9EDF0` / `#DDE2E8` |
+| Primary fill / ink | `#B2EC5E` / `#152305` | `#40216D` / `#FFFFFF` |
+| Hover / press | `#C5F789` / `#98D448` | `#522E81` / `#2C144E` |
 
 **Meaning.** Decorative frames, dividers and grid lines can recede. Use
 `border` for any essential edge. Check status ink separately from the tab
 marker and focus. Pair a status with text and a symbol. Keep domain signals
-under the host's control. [Decision 0011](../adr/0011-workspaces.md)
+under the host's control. [Decision 0012](../adr/0012-design-d.md)
 defines the saturation and migration rules.
 
 | Mode | Accent | Error | Warning | Success |
 | --- | --- | --- | --- | --- |
-| Dark | `#C1A8FF` | `#FF8C80` | `#FFB000` | `#00E681` |
-| Light | `#58279C` | `#B60018` | `#8C4100` | `#006442` |
+| Dark | `#CEB7FF` | `#FF8C80` | `#FFC472` | `#50DCAD` |
+| Light | `#502983` | `#B60018` | `#945405` | `#086A4A` |
 | Dark high contrast | `#D7BFFF` | `#FF7A6B` | `#FFBA00` | `#00FF81` |
 | Light high contrast | `#480088` | `#900014` | `#703400` | `#004F30` |
 

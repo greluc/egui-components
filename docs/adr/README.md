@@ -12,7 +12,8 @@
 | [0008](0008-portable-extensions.md) | Proposed for review | Portable themes and isolated Fluent extensions |
 | [0009](0009-lime.md) | Partly superseded by 0011 | Violet and lime on neutral workspaces |
 | [0010](0010-identities.md) | Accepted for local implementation | greluc for personal attribution and LucWerk for projects |
-| [0011](0011-workspaces.md) | Accepted | Shared application workspaces, primary actions and status contrast |
+| [0011](0011-workspaces.md) | Partly superseded by 0012 | Shared application workspaces, primary actions and status contrast |
+| [0012](0012-design-d.md) | Accepted | Design D, horizontal navigation, shared selection and adaptive details |
 
 Keep accepted rationale intact. Record superseding scope, compatibility, release impact,
 the owner's decision and rollback in the successor. Link each new record here.

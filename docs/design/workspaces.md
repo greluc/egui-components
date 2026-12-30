@@ -1,6 +1,6 @@
 # Shared workspaces
 
-[Design F](../adr/0011-workspaces.md) applies to all products. Start with
+[Design D](../adr/0012-design-d.md) applies to all products. Start with
 the public preset and the existing [host setup](../hosting.md). Use the
 host's preferred locale, capabilities, text scale, motion and mode.
 The [interactive desktop example](../../crates/flieder-egui-integrations/examples/workspaces/main.rs)
@@ -19,6 +19,29 @@ write or send data only display a message. The [web workspace](../../web/workspa
 uses the same roles with native HTML controls and a separate application
 script. A normal primary button uses `<button class="primary">` inside
 `.flieder`. Load [one token sheet and the component styles](../../web/README.md).
+
+## Compose the desktop
+
+Place the product identity, task navigation and project status on one
+header when the measured content fits. Keep the product's own mark in
+the host. A compact header can move navigation to its own row. Never
+take space from protected targets to fit another workspace.
+
+Centre `workspace::body` within 1,800 points. Pass localised category and
+title strings to `workspace::headline`. Give the right group its measured
+width so commands move below the title in narrow windows. The title and
+detail heading start at 36 and 30 points and respect the user's text scale.
+Keep 20 points between the main pane and inspector. The inspector normally
+takes 340–456 points, with 24 points inside its top rule. Allow a larger
+minimum at large text sizes. Keep narrow details reachable and reversible.
+
+For a catalogue, share the same search, filters, stable item key and
+selection across **Pictures**, **Table** and **Data sheet**. Use
+`workspace::card` for the image and a descriptive accessible name.
+Keep secondary actions, including a favourite toggle, separately named
+and independently operable. When a selection opens narrow details, call
+`Details::select(Pane::Inspector)` after drawing the list. Return to the
+same item. Show the empty state when filtering removes every match.
 
 ## Start with a preset
 
@@ -58,11 +81,14 @@ See [personal themes](personal-themes.md) for role overrides and forced colours.
    target with `ControlLayout` and call `Strip::summary` only after all
    mandatory targets fit. Keep controls outside the work area's modal
    layer. A short caption retains the full accessible name.
-2. Use `Bar::tabs` for the workspace. Its selected symbol and semibold
-   caption have a three-point upper edge. Use `panel_tabs_with` for
-   local views, with a two-point neutral edge and space for the panel
-   menu. Focus remains independent of selection. Preserve the layout
-   and object keys through dragging, docking and detaching windows.
+2. Use `Bar::tabs_width` before choosing whether `Bar::tabs` fits beside
+   protected commands. After reserving all targets, `Strip::remaining`
+   clips ordinary navigation to the free part of the header and disables
+   it while a modal is active. The selected symbol and semibold caption
+   have a three-point lower mark. Use `panel_tabs_with` for local views,
+   with a tinted background, a three-point accent underline and space for
+   the panel menu. Preserve focus and object keys through dragging,
+   docking and detaching windows.
 3. Put a search group first in `Toolbar`. Call `commands` with one
    `Priority::Primary` per task, then `finish` to reserve the actual height.
    Move occasional and destructive commands to the named overflow menu.
@@ -71,7 +97,8 @@ See [personal themes](personal-themes.md) for role overrides and forced colours.
 4. Keep a `workspace::Details` instance per list. Its `show` callback receives
    `Pane::List` or `Pane::Inspector`. Retain the active object, drafts and
    selection in the application. Use stable IDs for `workspace::panel` so
-   the sticky heading and scrollable body survive reflow. Use `title`
+   the sticky heading and scrollable body survive reflow. Inside
+   `workspace::inspector` use `kicker`, `title`
    and `section` for aligned properties. For several records show a count,
    shared values and a localised mixed-value label.
 5. Give focus, the current object, row selection and context target
@@ -96,11 +123,11 @@ See [personal themes](personal-themes.md) for role overrides and forced colours.
 
 | Example | Check |
 | --- | --- |
-| [Plan](../../crates/flieder-egui-integrations/evidence/workspaces/dark-0-1280.png) | Track plan, layers, grouped tools, zoom, geometry and checks |
-| [Simulate](../../crates/flieder-egui-integrations/evidence/workspaces/dark-1-1280.png) | Pause and resume, neutral rate selector, time grid, trains and stops |
-| [Build](../../crates/flieder-egui-integrations/evidence/workspaces/dark-2-1280.png) | Location, print, primary export, stock and progress |
-| [Manage](../../crates/flieder-egui-integrations/evidence/workspaces/dark-3-1280.png) | Search, add, import and overflow, keyboard selection, decoder and service |
-| [Operate](../../crates/flieder-egui-integrations/evidence/workspaces/dark-4-1280.png) | Control diagram, messages, external throttle value, functions and separate stop targets |
+| [Plan](../../crates/flieder-egui-integrations/evidence/workspaces/dark-0-1920-100.png) | Track selection, measurements and geometry |
+| [Simulate](../../crates/flieder-egui-integrations/evidence/workspaces/dark-1-1920-100.png) | Train selection, pause, timetable and stops |
+| [Build](../../crates/flieder-egui-integrations/evidence/workspaces/dark-2-1920-100.png) | Parts, stock and progress |
+| [Manage](../../crates/flieder-egui-integrations/evidence/workspaces/dark-3-1920-100.png) | Search, favourites, comparison, [table](../../crates/flieder-egui-integrations/evidence/workspaces/dark-3-1920-100-table.png) and [data sheet](../../crates/flieder-egui-integrations/evidence/workspaces/dark-3-1920-100-sheet.png) |
+| [Operate](../../crates/flieder-egui-integrations/evidence/workspaces/dark-4-1920-100.png) | Control diagram, throttle, functions and separate stop targets |
 
 For a reproducible snapshot set append `-- --evidence NEW_DIRECTORY`
 to the command above. Include a fresh directory under the agent's task
