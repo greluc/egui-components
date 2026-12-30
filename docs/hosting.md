@@ -5,7 +5,7 @@ the immutable result. The application owns the brand default, settings
 store and system signals. [Personal themes](adr/0006-personal-themes.md)
 are supported in egui applications, including greluc products.
 
-The [0.6.0 dependency pins](../README.md#flieder-ui) target egui 0.38.1.
+The [0.7.0 dependency pins](../README.md#flieder-ui) target egui 0.38.1.
 Check the registry packages in an isolated consumer before changing the
 application's dependency pins.
 

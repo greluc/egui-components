@@ -2,8 +2,11 @@
 
 ## Violet and lime
 
-This local change follows [decision 0009](../adr/0009-lime.md). The published
-0.6.0 packages still use the earlier colours.
+Pin all direct Flieder dependencies to `=0.7.0` together. The greluc
+preset follows [decision 0009](../adr/0009-lime.md). Repeat the
+[0.6.0 checks](#flieder-ui-060) and verify the host colours below.
+To roll back, restore the 0.6.0 pins, lockfile, assets and bundled
+palettes together. Preserve personal packs and their saved IDs.
 
 1. Keep the preset identity or original document. Compare the default,
    a personal violet seed and a pack with explicit surfaces in all modes.
