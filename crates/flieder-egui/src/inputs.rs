@@ -1,5 +1,6 @@
 //! Localised input controls with stable identities and accessible values.
 
+mod annotation;
 mod capture;
 mod change;
 mod channels;
@@ -22,8 +23,10 @@ mod scale;
 mod setting;
 mod shortcut;
 mod slider;
+mod suggestion_popup;
 mod suggestions;
 
+pub use annotation::Annotation;
 pub use capture::{CapturedKey, EscapeKey, KeyOverlap};
 pub use change::Change;
 pub use channels::Channels;
@@ -39,4 +42,4 @@ pub use scale::{InvalidScale, Scale};
 pub use setting::{Setting, check};
 pub use shortcut::{ShortcutEvent, ShortcutField};
 pub use slider::Slider;
-pub use suggestions::{Completion, Proposition, Suggestions};
+pub use suggestions::{Completion, Proposition, SuggestionResponse, Suggestions};

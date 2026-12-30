@@ -12,6 +12,14 @@ and available space. Honour reduced motion. Give each interactive control an
 accessible name, keyboard operation, visible focus and a stable identity
 independent of translation, order and label changes.
 
+## Integration examples
+
+- [Action rows, passive samples, low dialogs and drawing surfaces](action-layout.md)
+- [Field alignment, focus, input limits and unbounded numbers](fields.md)
+- [Horizontal reading and suggestion editors](reading-editors.md)
+- [Touch targets, slider steps and playback](tracks.md)
+- [Table widths and selection descriptions](design/collections.md#divide-the-width-and-describe-selection)
+
 ## Control size
 
 Resolve the [saved preference](design/density.md) with simultaneous

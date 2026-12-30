@@ -13,6 +13,10 @@ reason. Keep a correction until a valid submission or cancellation.
 
 ## Text and corrections
 
+See [field rows](../fields.md) for shared caption widths, public focus
+targets and input limits. The [suggestion example](../reading-editors.md)
+covers marked ranges, selection and completion events.
+
 `Field::new` accepts a native editor. Call `with_hint` and `with_error` to
 connect its visible label, description and polite error message. The error
 adds a shape, a border, the invalid state and an explicit error link.
@@ -202,6 +206,9 @@ axis before editing the other. The host can reset both coordinates to any
 `Position` using an ordinary localised action.
 
 ### Choose slider behaviour
+
+See [tracks and playback](../tracks.md) for independent pointer and
+keyboard distances, the focusable response and touch-sized grips.
 
 Keep `Slider::show` for immediate `Option<f64>` updates. Use `show_phased`
 for distinct drag previews and a final decision. Keyboard, page clicks
