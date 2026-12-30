@@ -1,8 +1,8 @@
 # 0011 — Shared application workspaces
 
 Accepted by the owner for all Flieder applications. Design F replaces the
-application palette, primary action and accent saturation rules in
-[0009](0009-lime.md). The [identity decision](0010-identities.md) stands.
+product default in [0006](0006-personal-themes.md) and the application
+palette, primary action and accent saturation rules in [0009](0009-lime.md). The [identity decision](0010-identities.md) stands.
 
 ## Decision
 

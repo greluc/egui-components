@@ -24,20 +24,24 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-Flieder UI 0.8.0 provides independent `tiles` and `dock`
-features on `flieder-egui`. For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
-use the following pins.
+The [design contract](README.md) applies to every Flieder host. To evaluate
+design F, use a checkout with the new design. The published 0.8.0 packages
+contain the earlier defaults. Keep the application on its reviewed packages
+until the updated release passes the [consumer checks](../hosting.md#compatibility-checks).
+
+For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
+in an adjacent checkout, use the following dependencies.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.8.0", features = ["tiles"] }
+flieder-egui = { path = "../flieder/crates/flieder-egui", features = ["tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
-To evaluate a neighbouring checkout, replace `version = "=0.8.0"` with
-`path = "../flieder/crates/flieder-egui"`. Add `icons` for shared outlines.
-The [panel comparison](tiles-comparison.md) covers the host's own window
+Enable `tiles` and `dock` independently on `flieder-egui`. Add `icons` for
+shared outlines. Use [workspace tabs and local panel tabs](navigation.md#workspace-and-local-tabs)
+at their respective levels. The [panel comparison](tiles-comparison.md) covers the host's own window
 management and the adapter's drawing and input responses.
 
 The unpublished [Studio package](../../crates/flieder-egui-integrations/Cargo.toml)
@@ -57,7 +61,12 @@ uses [`ViewTheme::apply`](../../crates/flieder-egui/src/view_theme.rs)
 on both egui styles before creating panels. Compare the resolved theme
 when updating styles. The same pack and mode can supply a new palette,
 density or motion setting. Pass the same palette to custom painting,
-actions and [embedded pages](#native-runtimes).
+actions and [embedded pages](#native-runtimes). Use `ViewTheme::scope`
+to carry distinct control roles into the workspace. In that scope,
+`workspace::colours(ui)` supplies the header, diagram surface, decorative
+grid, selection marker and primary states. Give essential data and controls
+their own contrasting ink and edges. Keep [protected actions](protected-surface.md)
+visible ahead of [toolbar overflow](navigation.md#allocate-commands-by-priority).
 Give the plot and each table stable, distinct identities.
 The application owns the model, sorting, pane state, commands, rendering
 backend and any storage. The core and `flieder-egui` build independently
@@ -90,7 +99,11 @@ The [page](../../crates/flieder-egui-integrations/examples/studio/report.html)
 and [CSS](../../web/tokens.css) are compiled into the example. No network
 resource or external navigation is needed. The host scopes its messages
 to that trusted page. The [palette bridge](../../crates/flieder-egui-integrations/src/webview.rs)
-uses the token stylesheet's mode key and thirteen colour variables.
+uses the token stylesheet's mode key and all 23 colour variables from
+[`Palette::roles`](../../crates/flieder-design/src/workspace_colours.rs).
+These include the 13 common colours and ten derived roles for workspace
+surfaces, selection marks and primary actions. A personal palette supplies
+its own pairs to those roles. Host-specific control overrides stay local.
 It writes fixed role names and hex channels into one dedicated style
 element. The override applies only to screens without forced colours.
 For an initial personal palette put `webview::palette_css(&palette)`
@@ -131,26 +144,27 @@ starts with two personal accents under the same custom ID in Dark, then
 restores the brand default and exercises all four modes. It checks the
 CSS canvas, body text and summary accent from the same document against
 the resolved palette. The page reports computed colours through IPC.
-The PNGs show the separate egui framebuffer. Each sample includes a
-`controls-<name>.png` capture of the form alongside the overview. Compare the primary action
-in [Dark](../../crates/flieder-egui-integrations/evidence/controls-dark.png),
-[Light](../../crates/flieder-egui-integrations/evidence/controls-light.png)
-and [personal teal](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png).
+Each **WebView2** text file records the backend, scale, mode and three
+computed colours. The **Overview** and **Controls** PNGs capture the native
+egui framebuffer separately. The summary uses `accent` for text. For an
+enabled primary command, inspect **Copy CSV** in the [density gallery](density.md#compare-the-native-windows).
+The empty name field in **Controls** keeps **Apply** disabled.
 
-| Mode and seed | Canvas and text reported by WebView2 | Summary accent | Native overview |
-| --- | --- | --- | --- |
-| Dark · custom `#008478` | `#14121B` and `#F8F6FF` | `#55AEA5` | [Teal with a white heading](../../crates/flieder-egui-integrations/evidence/custom-teal.png) |
-| Dark · custom `#E77E23` | `#14121B` and `#F8F6FF` | `#EA8F3F` | [Orange with a black heading](../../crates/flieder-egui-integrations/evidence/custom-orange.png) |
-| Dark | `#16181C` and `#FFFFFF` | `#A673FF` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
-| Light | `#F1F2F4` and `#16092C` | `#6400CE` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
-| Dark high contrast | `#000000` and `#FFFFFF` | `#C38AFF` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
-| Light high contrast | `#FFFFFF` and `#000000` | `#5400BA` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
+| Mode and seed | Canvas | Text | Summary accent | Evidence |
+| --- | --- | --- | --- | --- |
+| Dark | `#14171C` | `#F4F6FA` | `#C1A8FF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark.txt) |
+| Light | `#DFE3E8` | `#192331` | `#58279C` | [Overview](../../crates/flieder-egui-integrations/evidence/light.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light.txt) |
+| Dark high contrast | `#000000` | `#FFFFFF` | `#D7BFFF` | [Overview](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-dark-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/dark-contrast.txt) |
+| Light high contrast | `#FFFFFF` | `#000000` | `#480088` | [Overview](../../crates/flieder-egui-integrations/evidence/light-contrast.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-light-contrast.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/light-contrast.txt) |
+| Dark · custom `#008478` | `#14121B` | `#F8F6FF` | `#55AEA5` | [Overview](../../crates/flieder-egui-integrations/evidence/custom-teal.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/custom-teal.txt) |
+| Dark · custom `#E77E23` | `#14121B` | `#F8F6FF` | `#EA8F3F` | [Overview](../../crates/flieder-egui-integrations/evidence/custom-orange.png) · [Controls](../../crates/flieder-egui-integrations/evidence/controls-custom-orange.png) · [WebView2](../../crates/flieder-egui-integrations/evidence/custom-orange.txt) |
 
 Weekly reviews in the captures rise from 14 to 32. The six counts are
 14, 21, 17, 26, 22 and 32. The selected appearance and view are underlined.
 
-The recorded Windows run used WebView2 159.0.4402.78, wgpu, 1.5 pixels
-per point, a 1,080 × 760 point viewport and Noto Sans for egui.
+The recorded Windows run used Wry with WebView2, wgpu, 1.5 pixels per
+point, a 1,080 × 760 point viewport and Noto Sans for egui. Each native
+image measures 1,620 × 1,140 pixels.
 The page requests Noto Sans and falls back to the local sans-serif face.
 The chart tests exercise all modes and widths of 320, 825 and 1,024 points.
 [Headless tests](../../crates/flieder-egui-integrations/examples/studio/checks.rs)

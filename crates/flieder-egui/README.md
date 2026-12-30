@@ -4,6 +4,12 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
+The development checkout includes the shared violet primary action,
+`Action::default_button`, priority routing with `Toolbar::commands` and
+the `workspace` layout helpers. Run the `workspaces` example in
+`flieder-egui-integrations` with its `studio` feature from that checkout.
+These changes require a subsequent release before registry adoption.
+
 The following pins target Flieder UI 0.8.0. This host supplies its own fonts.
 See the [integration guide](https://github.com/greluc/flieder/blob/v0.8.0/docs/hosting.md)
 for application setup. The [0.8.0 migration checks](https://github.com/greluc/flieder/blob/v0.8.0/docs/design/verification.md#flieder-ui-080)

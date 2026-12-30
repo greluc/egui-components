@@ -14,6 +14,7 @@ independent of translation, order and label changes.
 
 ## Integration examples
 
+- [Workspace hierarchy, protected header, commands and inspector](design/workspaces.md)
 - [Action rows, passive samples, low dialogs and drawing surfaces](action-layout.md)
 - [Field alignment, focus, input limits and unbounded numbers](fields.md)
 - [Horizontal reading and suggestion editors](reading-editors.md)

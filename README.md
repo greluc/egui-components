@@ -3,8 +3,10 @@
 Flieder is the design system by **greluc** for **LucWerk** projects.
 The [artwork collection](brand/marks/README.md) includes both identities.
 Flieder UI supplies Rust libraries for applications across brands.
-The greluc default pairs deep violet
-with lime actions on neutral grey workspaces.
+The [shared workspace](docs/design/workspaces.md) pairs deep violet actions
+and light labels with layered neutral surfaces. The development version
+includes [desktop and web examples](docs/design/verification.md#shared-workspaces).
+Published 0.8.0 packages retain their original palette.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the

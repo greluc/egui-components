@@ -7,7 +7,7 @@
 | [0003](0003-themes-and-fluent.md) | Accepted target | Reusable theme selection, Fluent runtime and host extension points |
 | [0004](0004-distribution-and-type.md) | Accepted target | Registry versions and shared UI typography |
 | [0005](0005-flieder.md) | Partly superseded by 0006, 0007, 0009 and 0010 | Brand, portable contracts, media and host migration |
-| [0006](0006-personal-themes.md) | Partly superseded by 0009 | Brand defaults and personal themes in egui applications |
+| [0006](0006-personal-themes.md) | Partly superseded by 0009 and 0011 | Brand defaults and personal themes in egui applications |
 | [0007](0007-control-size.md) | Accepted for local implementation | Hybrid control sizes and independent system preferences |
 | [0008](0008-portable-extensions.md) | Proposed for review | Portable themes and isolated Fluent extensions |
 | [0009](0009-lime.md) | Partly superseded by 0011 | Violet and lime on neutral workspaces |

@@ -1,5 +1,52 @@
 # Verification and migration
 
+## Shared workspaces
+
+The development checkout implements [decision 0011](../adr/0011-workspaces.md)
+and [these desktop and web examples](workspaces.md). The versioned sections
+below describe earlier releases. Wait for a reviewed registry release of
+the new source before changing a production pin.
+
+1. Compare `Palette::roles()`, JSON and both token sheets with
+   `node tokens/check.mjs`. Replace supplied defaults and offline copies
+   together. Preserve theme documents, personal choices and original keys.
+   Test a custom violet seed separately from the named preset, then repeat
+   with dimming, forced colours and reduced motion.
+2. Check the [native example](workspaces.md) and [browser suite](../../web/tests/workspace.cjs).
+   Verify the separate idle, hover, pressed, focused and disabled states.
+   Check menu opening, selected tabs and cell focus together. Exercise
+   Tab, arrows, F10, left Alt, AltGr, F1 and Escape, pointer and touch.
+   Recheck native window switching and screen reader output on the target OS.
+3. At 1280 × 900, 800 × 600 and 400 × 300, switch locale and resize
+   mid-edit. Check text up to 300% and two device pixels per point.
+   Verify target and gap pairs of 36/8 for regular and 48/12 for mixed,
+   unknown or touch input. Check 32/6 for compact actions, toggles and
+   search and 28/6 for remaining compact targets.
+4. Retest each host's data adapters, fonts, translations, real stored
+   palettes and protected targets. Confirm the full labels and values
+   in the accessibility tree. Simulate safety commands without hardware.
+   Reject any snapshot update that covers a clipped action or lost focus.
+   Preserve the old dependency set and export set for rollback.
+
+### Workspace contrast
+
+Use opaque sRGB and compare before rounding. Text includes ordinary,
+secondary, link and three status inks. Each minimum covers canvas, header,
+panel, control, selection and plot. The final column includes both the
+resting and hover edges. Frame, divider and grid are decorative.
+
+| Mode | Text | Functional border | Focus and marker | Action edge |
+| --- | ---: | ---: | ---: | ---: |
+| Dark | 4.55 | 3.90 | 5.04 | 3.65 |
+| Light | 5.43 | 3.86 | 7.45 | 7.88 |
+| Dark high contrast | 7.27 | 18.50 | 11.26 | 18.50 |
+| Light high contrast | 7.96 | 17.49 | 10.72 | 17.49 |
+
+The ordinary primary label measures 12.28∶1 at rest, 9.39∶1 on hover
+and 14.74∶1 when pressed. Pure white gives 13.29∶1, 10.16∶1 and
+15.94∶1 in contrast modes. The focus ring has its own gap. Recompute
+contrast against the actual surrounding surface for every host override.
+
 ## Flieder UI 0.8.0
 
 Pin all direct Flieder crates to `=0.8.0` together. Keep egui 0.38.1 and
@@ -48,7 +95,7 @@ palettes together. Preserve personal packs and their saved IDs.
 The local checks covered Windows egui and WebView2, the three browser
 engines, handbook and document PDFs, Office templates and drawing proofs.
 
-### Colour checks
+### Colour checks for 0.7.0
 
 The minima below use the unrounded sRGB values exported from the four
 brand palettes. Each column reports the lowest ratio on the canvas,
