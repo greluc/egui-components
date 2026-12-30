@@ -13,14 +13,14 @@ default = []
 dock = ["dep:egui", "dep:flieder-egui", "flieder-egui/dock"]
 extras = ["dep:egui", "dep:egui_extras", "dep:flieder-egui"]
 icons = ["dep:egui_extras", "egui_extras/svg"]
-plot = ["dep:egui", "dep:egui_plot"]
+plot = ["dep:egui", "dep:egui_plot", "dep:flieder-egui"]
 table = ["dep:egui", "dep:egui_table"]
 tiles = ["dep:egui", "dep:egui_tiles", "dep:flieder-egui", "flieder-egui/tiles"]
 webview = ["dep:egui_webview", "dep:eframe", "dep:flieder-egui"]
 studio = [
     "dock", "extras", "icons", "plot", "table", "tiles", "webview",
     "dep:egui_dock", "dep:image", "eframe/accesskit", "eframe/clipboard", "eframe/default_fonts",
-    "flieder-egui/fluent", "flieder-egui/noto-sans",
+    "flieder-egui/fluent", "flieder-egui/noto-sans", "flieder-egui/icons", "egui_kittest/wgpu",
 ]
 
 [dependencies]
@@ -50,6 +50,10 @@ required-features = ["studio"]
 
 [[example]]
 name = "density"
+required-features = ["studio"]
+
+[[example]]
+name = "workspaces"
 required-features = ["studio"]
 
 [[example]]

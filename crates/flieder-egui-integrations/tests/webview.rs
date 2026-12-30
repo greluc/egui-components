@@ -13,6 +13,15 @@ fn web_pages_follow_individual_role_changes_within_each_mode() {
     for mode in Mode::ALL {
         let mut palette = Palette::brand(mode);
         let initial = webview::palette_css(&palette);
+        assert!(
+            initial.contains("--flieder-primary-hover: #522E81;"),
+            "primary state"
+        );
+        assert_eq!(
+            initial.matches("--flieder-").count(),
+            23,
+            "all workspace roles"
+        );
         palette.accent = Rgb::new(0x10, 0x7d, 0xfe);
         let css = webview::palette_css(&palette);
         assert_ne!(css, initial, "refresh the same mode {mode:?}");
