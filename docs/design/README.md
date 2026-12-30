@@ -46,18 +46,33 @@ for physical checks at actual size.
 
 | Mode key | Canvas | Panel | Primary text | Minimum text | Boundary and focus |
 | --- | --- | --- | --- | --- | --- |
-| `dark` | `#14121B` | `#1F1C29` | `#F8F6FF` | 4.5∶1 | 3∶1 |
-| `light` | `#F6F5FA` | `#FFFFFF` | `#1E192A` | 4.5∶1 | 3∶1 |
+| `dark` | `#16181C` | `#22252A` | `#FFFFFF` | 4.5∶1 | 3∶1 |
+| `light` | `#F1F2F4` | `#FFFFFF` | `#16092C` | 4.5∶1 | 3∶1 |
 | `dark-contrast` | `#000000` | `#000000` | `#FFFFFF` | 7∶1 | 3∶1 |
 | `light-contrast` | `#FFFFFF` | `#FFFFFF` | `#000000` | 7∶1 | 3∶1 |
 
 **greluc default.** Use `brand.field` (#3C1F66) with `brand.on-field` (white)
-for a substantial area such as a title, section break or navigation surface.
-Use `accent-fill` (#58279C) with `on-accent` (white) for the main action.
-Use the mode's `accent` for links, focus and a visible edge around a dark
-button. Preserve approved logos and their exclusion zones. Use subject-specific
+for a masthead or section break. Reserve `brand.highlight` (#B2EC5E) for
+short emphasis on the violet field. Keep large work surfaces neutral.
+Use lime `accent-fill` (#B2EC5E) with violet `on-accent` (#3C1F66) for
+the main action. The pair has 9.53∶1 contrast. Use the mode's `accent`
+for links, focus and the button edge on light surfaces. Avoid lime text
+on light backgrounds. Preserve approved logos and their exclusion zones. Use subject-specific
 colours only for meaningful domain signals, with labels, shapes and applicable
 safety rules. User-provided content retains its colours.
+
+**Strong colours.** Use saturated violet for focus, links and active
+indicators. Give controls a deep violet fill in Dark and a violet edge
+on white in Light. Distinguish errors, warnings and success with saturated
+red, amber and green, plus a label or symbol. Keep the large work surfaces
+neutral. The following values apply to the greluc default alone.
+
+| Mode | Accent | Error | Warning | Success |
+| --- | --- | --- | --- | --- |
+| Dark | `#A673FF` | `#FF4C42` | `#FFB000` | `#00E681` |
+| Light | `#6400CE` | `#B60018` | `#8C4100` | `#006442` |
+| Dark high contrast | `#C38AFF` | `#FF7A6B` | `#FFBA00` | `#00FF81` |
+| Light high contrast | `#5400BA` | `#900014` | `#703400` | `#004F30` |
 
 **Colour pairs.** `canvas` is the workspace, `panel` groups related content,
 `control` is an input surface and `selection` marks a selected or active item.

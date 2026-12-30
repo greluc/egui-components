@@ -52,11 +52,12 @@ pub struct Profile {
     pub accent: Rgb,
     /// Preferred spacing before any host-specific target adjustment.
     pub density: Density,
+    brand: bool,
 }
 
 impl Default for Profile {
     fn default() -> Self {
-        Self::new(Rgb::VIOLET, Density::Comfortable)
+        Self::brand(Density::Comfortable)
     }
 }
 
@@ -64,7 +65,33 @@ impl Profile {
     /// Combines an opaque accent and a density preset.
     #[must_use]
     pub const fn new(accent: Rgb, density: Density) -> Self {
-        Self { accent, density }
+        Self {
+            accent,
+            density,
+            brand: false,
+        }
+    }
+
+    pub(crate) const fn brand(density: Density) -> Self {
+        Self {
+            accent: Rgb::VIOLET,
+            density,
+            brand: true,
+        }
+    }
+
+    fn uses_brand(self) -> bool {
+        self.brand && self.accent == Rgb::VIOLET
+    }
+
+    /// Returns the profile's starting surfaces for product overrides.
+    #[must_use]
+    pub fn surfaces(self, mode: Mode) -> Surfaces {
+        if self.uses_brand() {
+            Palette::brand(mode).surfaces()
+        } else {
+            Surfaces::for_mode(mode)
+        }
     }
 
     /// Selects the personal profile, then the team profile, then the product default.
@@ -76,7 +103,11 @@ impl Profile {
     /// Resolves the selected accent against the user's mode.
     #[must_use]
     pub fn palette(self, mode: Mode) -> Palette {
-        Palette::new(mode, self.accent)
+        if self.uses_brand() {
+            Palette::brand(mode)
+        } else {
+            Palette::new(mode, self.accent)
+        }
     }
 
     /// Resolves the accent against product surfaces and checks all resulting pairs.
@@ -88,10 +119,10 @@ impl Profile {
     /// # Examples
     ///
     /// ```
-    /// use flieder_design::{Density, Mode, Rgb, Surfaces, Theme};
+    /// use flieder_design::{Density, Mode, Rgb, Theme};
     ///
     /// let profile = Theme::Sky.profile(Density::Comfortable);
-    /// let mut surfaces = Surfaces::for_mode(Mode::Dark);
+    /// let mut surfaces = profile.surfaces(Mode::Dark);
     /// surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
     /// let palette = profile.palette_with_surfaces(Mode::Dark, surfaces)?;
     /// assert_eq!(palette.canvas, surfaces.canvas);
@@ -102,7 +133,11 @@ impl Profile {
         mode: Mode,
         surfaces: Surfaces,
     ) -> Result<Palette, ContrastError> {
-        let palette = Palette::from_surfaces(mode, self.accent, surfaces);
+        let palette = if self.uses_brand() {
+            Palette::brand(mode).with_brand_surfaces(surfaces)
+        } else {
+            Palette::from_surfaces(mode, self.accent, surfaces)
+        };
         palette.validate()?;
         Ok(palette)
     }

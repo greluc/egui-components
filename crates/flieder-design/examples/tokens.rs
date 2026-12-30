@@ -32,6 +32,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut output = io::stdout().lock();
     colour(&mut output, "brand.field", Rgb::AUBERGINE)?;
     colour(&mut output, "brand.on-field", Rgb::WHITE)?;
+    colour(&mut output, "brand.highlight", Rgb::LIME)?;
     writeln!(output, "motion.standard {}ms", metrics::TRANSITION_MS)?;
     for (name, value) in [
         ("type.ui-small", metrics::SUPPORT),

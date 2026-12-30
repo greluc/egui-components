@@ -4,14 +4,14 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-The following pins target Flieder UI 0.6.0. This host supplies its own fonts.
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.6.0/docs/hosting.md)
+The following pins target Flieder UI 0.7.0. This host supplies its own fonts.
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.7.0/docs/hosting.md)
 for application setup.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.6.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.7.0", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
@@ -145,12 +145,12 @@ choose an accent and change the dark canvas without changing the other
 three backgrounds.
 
 ```rust
-use flieder_egui::design::{ContrastError, Density, Mode, Rgb, Surfaces, Theme};
+use flieder_egui::design::{ContrastError, Density, Mode, Rgb, Theme};
 
 let seed = Rgb::new(0x00, 0x71, 0x65);
 let profile = Theme::Custom(seed).profile(Density::Comfortable);
 for mode in Mode::ALL {
-    let mut surfaces = Surfaces::for_mode(mode);
+    let mut surfaces = profile.surfaces(mode);
     if mode == Mode::Dark {
         surfaces.canvas = Rgb::new(0x12, 0x20, 0x2d);
     }

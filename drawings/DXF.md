@@ -50,7 +50,7 @@ The Noto Sans capitals measure 714 units per 1,000 em in both faces.
 
 [Entity codes](https://help.autodesk.com/cloudhelp/2027/ENU/AutoCAD-DXF/files/GUID-3610039E-27D1-4E23-B6D3-7E60B22BB5BD.htm)
 carry the source layer, lineweight in hundredths of a millimetre and
-true colour for violet and white. Black uses adaptive colour index 7
+true colour for violet, lime and white. Black uses adaptive colour index 7
 for CAD's dark or light model background. Keep the paper preview white
 and verify any local colour or plot-style overrides. `VIEWPORTS` is
 non-printing and contains no drawing marks.

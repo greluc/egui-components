@@ -24,18 +24,18 @@ for that platform. The tests use egui's headless harness.
 
 ## Adoption
 
-Flieder UI 0.6.0 provides independent `tiles` and `dock`
+Flieder UI 0.7.0 provides independent `tiles` and `dock`
 features on `flieder-egui`. For [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 use the following pins.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.6.0", features = ["tiles"] }
+flieder-egui = { version = "=0.7.0", features = ["tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
-To evaluate a neighbouring checkout, replace `version = "=0.6.0"` with
+To evaluate a neighbouring checkout, replace `version = "=0.7.0"` with
 `path = "../flieder/crates/flieder-egui"`. Add `icons` for shared outlines.
 The [panel comparison](tiles-comparison.md) covers the host's own window
 management and the adapter's drawing and input responses.
@@ -132,16 +132,19 @@ restores the brand default and exercises all four modes. It checks the
 CSS canvas, body text and summary accent from the same document against
 the resolved palette. The page reports computed colours through IPC.
 The PNGs show the separate egui framebuffer. Each sample includes a
-`controls-<name>.png` capture of the form alongside the overview.
+`controls-<name>.png` capture of the form alongside the overview. Compare the primary action
+in [Dark](../../crates/flieder-egui-integrations/evidence/controls-dark.png),
+[Light](../../crates/flieder-egui-integrations/evidence/controls-light.png)
+and [personal teal](../../crates/flieder-egui-integrations/evidence/controls-custom-teal.png).
 
 | Mode and seed | Canvas and text reported by WebView2 | Summary accent | Native overview |
 | --- | --- | --- | --- |
 | Dark · custom `#008478` | `#14121B` and `#F8F6FF` | `#55AEA5` | [Teal with a white heading](../../crates/flieder-egui-integrations/evidence/custom-teal.png) |
 | Dark · custom `#E77E23` | `#14121B` and `#F8F6FF` | `#EA8F3F` | [Orange with a black heading](../../crates/flieder-egui-integrations/evidence/custom-orange.png) |
-| Dark | `#14121B` and `#F8F6FF` | `#AB91CE` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
-| Light | `#F6F5FA` and `#1E192A` | `#58279C` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
-| Dark high contrast | `#000000` and `#FFFFFF` | `#B69FD5` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
-| Light high contrast | `#FFFFFF` and `#000000` | `#58279C` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
+| Dark | `#16181C` and `#FFFFFF` | `#A673FF` | [Dark chart and weekly values](../../crates/flieder-egui-integrations/evidence/dark.png) |
+| Light | `#F1F2F4` and `#16092C` | `#6400CE` | [Light chart and weekly values](../../crates/flieder-egui-integrations/evidence/light.png) |
+| Dark high contrast | `#000000` and `#FFFFFF` | `#C38AFF` | [White text on black with violet selection](../../crates/flieder-egui-integrations/evidence/dark-contrast.png) |
+| Light high contrast | `#FFFFFF` and `#000000` | `#5400BA` | [Black text on white with violet selection](../../crates/flieder-egui-integrations/evidence/light-contrast.png) |
 
 Weekly reviews in the captures rise from 14 to 32. The six counts are
 14, 21, 17, 26, 22 and 32. The selected appearance and view are underlined.

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use egui::{Context, ViewportCommand};
-use flieder_egui::design::{Mode, Palette, Rgb, Theme};
+use flieder_egui::design::{Density, Mode, Rgb, Theme};
 
 use crate::handbook::Handbook;
 use crate::snapshot::Snapshot;
@@ -105,7 +105,14 @@ impl<'report> Capture<'report> {
         }
         let name = self.current.name;
         match &self.stage {
-            Stage::Page if page.matches(&Palette::new(self.mode(), self.theme().accent())) => {
+            Stage::Page
+                if page.matches(
+                    &self
+                        .theme()
+                        .profile(Density::Comfortable)
+                        .palette(self.mode()),
+                ) =>
+            {
                 let observation = page.observation().ok_or("Missing page response")?;
                 let record = format!(
                     "{} at {} pixels per point\n{observation}\n",

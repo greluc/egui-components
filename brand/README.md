@@ -10,7 +10,7 @@ and use dark otherwise. Forced system colours take priority.
 | Start here | Use it to |
 | --- | --- |
 | [Identity and language](handbook.md#identity-and-language) | Place an approved mark or the greluc sender and write in German or British English. |
-| [Visual system](handbook.md#visual-system) | Choose a violet, set type and check the meaning of icons, images and charts. |
+| [Visual system](handbook.md#visual-system) | Pair violet and lime, set type and check the meaning of icons, images and charts. |
 | [Interaction](handbook.md#interaction) | Adapt a task to available space, input, motion and writing direction. |
 | [Applications](handbook.md#applications) | Prepare correspondence, presentations, technical references, user guides and drawings. |
 | [Stewardship](handbook.md#stewardship) | Plan a migration, review an exception and check the finished work. |

@@ -1,7 +1,8 @@
 # Flieder
 
 Flieder is the design system for **greluc**. Flieder UI supplies the Rust
-libraries for applications across brands. Violet is the greluc default.
+libraries for applications across brands. The greluc default pairs deep violet
+with lime actions on neutral grey workspaces.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the
@@ -9,6 +10,11 @@ Spurwerk role mapping and migration from earlier versions.
 See [files and corrections](docs/files.md), [control sizes and sample
 windows](docs/design/density.md) and [host acceptance](docs/design/host-acceptance.md)
 for examples and verification results.
+
+**Flieder UI 0.7.0** updates the greluc preset across all four modes.
+Personal accents and theme files keep their colours. Retain the chosen
+theme ID and [check bundled brand palettes](docs/design/verification.md#violet-and-lime)
+when upgrading.
 
 **Flieder UI 0.6.0** adds [host-managed fields](docs/design/inputs.md#fields-in-a-host-managed-window),
 compact [scrollable menus](docs/design/navigation.md), optional cancellation
@@ -74,7 +80,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.6.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.7.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

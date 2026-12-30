@@ -4,6 +4,9 @@ Accepted. The owner requires Flieder UI to support applications
 across brands and let people personalise them with their own themes.
 Spurwerk needs to preserve installable user packs during adoption.
 
+> [0009](0009-lime.md) updates the greluc default and distinguishes the
+> named preset from a personal choice of the same violet seed.
+
 ## Decision
 
 An application supplies its brand default. People can choose a preset,

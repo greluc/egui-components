@@ -62,6 +62,8 @@ fn each_role_is_checked_on_the_surface_where_it_is_painted() -> Result<(), Box<d
     );
     let mut bad = controls;
     bad.focus.inner = Rgb::BLACK;
+    palette.accent_fill = Rgb::VIOLET;
+    palette.on_accent = Rgb::WHITE;
     let error = bad
         .validate(&palette)
         .err()

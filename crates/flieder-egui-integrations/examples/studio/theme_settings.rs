@@ -12,7 +12,7 @@ pub(super) struct ThemeSettings {
     density: DensityPreference,
     draft: Draft,
     custom: Option<Rgb>,
-    applied_seed: Rgb,
+    applied: Theme,
     palette: Palette,
     preview_open: bool,
 }
@@ -23,7 +23,7 @@ impl Default for ThemeSettings {
             density: DensityPreference::Automatic,
             draft: Draft::default(),
             custom: None,
-            applied_seed: Rgb::VIOLET,
+            applied: Theme::Violet,
             palette: Palette::default(),
             preview_open: false,
         }
@@ -37,21 +37,22 @@ impl ThemeSettings {
         }
     }
 
-    pub(super) fn header_fill(&self) -> Rgb {
-        if self.draft.preview() == Theme::Violet {
-            Rgb::AUBERGINE
+    pub(super) fn header(&self) -> (Rgb, Rgb) {
+        if self.applied == Theme::Violet {
+            (Rgb::AUBERGINE, Rgb::WHITE)
         } else {
-            self.palette.accent_fill
+            (self.palette.accent_fill, self.palette.on_accent)
         }
     }
 
     pub(super) fn resolve(&mut self, mode: Mode) -> ViewTheme {
-        let seed = self.draft.preview().accent();
-        if self.applied_seed != seed || self.palette.mode != mode {
-            self.palette = Palette::new(mode, seed);
-            self.applied_seed = seed;
+        let theme = self.draft.preview();
+        let density = sizing::resolve(self.density);
+        if self.applied != theme || self.palette.mode != mode {
+            self.palette = theme.profile(density).palette(mode);
+            self.applied = theme;
         }
-        ViewTheme::new(self.palette, sizing::resolve(self.density), Motion::Reduced)
+        ViewTheme::new(self.palette, density, Motion::Reduced)
     }
 
     pub(super) fn show(&mut self, ui: &mut Ui, labels: &Catalogue) {

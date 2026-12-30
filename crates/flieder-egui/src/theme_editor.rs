@@ -63,7 +63,7 @@ pub enum Edit {
 ///
 /// ```
 /// use egui::{Id, Ui};
-/// use flieder_egui::design::{Mode, Palette, Theme};
+/// use flieder_egui::design::{Density, Mode, Palette, Theme};
 /// use flieder_egui::theme_editor::{self, Draft, Edit};
 ///
 /// fn accent(ui: &mut Ui, draft: &mut Draft, mode: Mode, confirm: impl FnOnce(Theme)) -> Palette {
@@ -78,7 +78,7 @@ pub enum Edit {
 ///     if matches!(edit, Some(Edit::Apply | Edit::Reset)) {
 ///         confirm(draft.saved());
 ///     }
-///     Palette::new(mode, draft.preview().accent())
+///     draft.preview().profile(Density::Comfortable).palette(mode)
 /// }
 /// ```
 pub fn show<'label>(

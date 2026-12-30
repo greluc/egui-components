@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from figures import circuit, connectors, mechanical
-from scene import Box, Sheet, VIOLET, WHITE
+from scene import Box, LIME, Sheet, VIOLET, WHITE
 from sheet_sizes import BINDING, EDGE, SIZES
 
 TITLE_WIDTH = 180
@@ -31,7 +31,7 @@ def title_block(page, kind, example, size):
     page.items.append(Box("BRAND", VIOLET, x, y, TITLE_WIDTH, 12))
     page.label("BRAND", x + 4, y + 8, "greluc", 5.2, True, WHITE)
     page.label("FIELDS", x + 40, y + 8, title if example else "[Drawing title]",
-               5.2, True, WHITE, "Title")
+               5.2, True, LIME, "Title")
     scale = "1:1" if kind == "mechanical" else "NTS"
     row(page, x, y + 12, [
         (66, "Drawing identifier", "Identifier", f"DEMO-{number}" if example else "[Identifier]"),

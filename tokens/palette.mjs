@@ -115,6 +115,7 @@ function forcedPalette(selector) {
     --flieder-on-accent: HighlightText;
     --flieder-field: Canvas;
     --flieder-on-field: CanvasText;
+    --flieder-highlight: CanvasText;
     --flieder-warning: CanvasText;
     --flieder-error: CanvasText;
     --flieder-success: CanvasText;

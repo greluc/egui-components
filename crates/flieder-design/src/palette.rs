@@ -41,10 +41,34 @@ impl Default for Palette {
 }
 
 impl Palette {
-    /// Resolves the greluc default for a mode. Use [`Self::new`] for a personal accent.
-    #[must_use]
-    pub fn brand(mode: Mode) -> Self {
-        Self::new(mode, Rgb::VIOLET)
+    pub(crate) fn with_brand_surfaces(mut self, surfaces: Surfaces) -> Self {
+        self.canvas = surfaces.canvas;
+        self.panel = surfaces.panel;
+        self.control = surfaces.control;
+        self.selection = surfaces
+            .selection
+            .unwrap_or_else(|| self.control.tint(Rgb::VIOLET));
+        let targets = [self.canvas, self.panel, self.control, self.selection];
+        let endpoint = if self.mode.is_dark() {
+            Rgb::WHITE
+        } else {
+            Rgb::BLACK
+        };
+        for ink in [
+            &mut self.accent,
+            &mut self.error,
+            &mut self.warning,
+            &mut self.success,
+        ] {
+            *ink = fit(*ink, endpoint, &targets, self.mode.text_minimum());
+        }
+        self.border = fit(
+            self.border,
+            endpoint,
+            &targets,
+            crate::metrics::BORDER_MINIMUM,
+        );
+        self
     }
 
     /// Adapts the seed to every supported surface without recolouring status messages.

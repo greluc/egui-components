@@ -21,8 +21,8 @@ available to the desktop editor. The code example uses Consolas. Choose a
 local monospace replacement and check the line breaks if it is unavailable.
 Desktop files use installed fonts. Each includes its own editable contents
 and one embedded screenshot. Start with Dark and choose a different edition
-when needed. High contrast versions replace violet panels with the canvas
-colour.
+when needed. The opening and closing titles use lime on violet. Native high
+contrast versions use the canvas and text pair instead.
 
 - In PowerPoint, create a presentation from the POTX and select a Flieder
   layout under **New Slide**. Use **View → Slide Master** to edit the

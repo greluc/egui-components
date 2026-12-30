@@ -11,7 +11,7 @@ TEXT = {
     "/Default Paragraph Style": ("text", 12),
     "/Lbl": ("text", 12),
     "/Step": ("text", 12),
-    "/HeaderCell": ("on-field", 12),
+    "/HeaderCell": ("highlight", 12),
     "/BodyCell": ("text", 12),
     "/Artifact": ("secondary", 12),
 }

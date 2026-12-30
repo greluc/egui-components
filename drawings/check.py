@@ -13,7 +13,7 @@ from reportlab.lib.units import mm
 import draw_odf
 import layouts
 import paper
-from scene import INK, Label, ROOT, TOKENS, VIOLET, WHITE
+from scene import INK, Label, LIME, ROOT, TOKENS, VIOLET, WHITE
 import svg
 
 
@@ -52,7 +52,7 @@ def check_editions(page, base, work):
         colours = ["#" + bytes(round(float(v) * 255) for v in args).hex().upper()
                    for args, op in ops if op == b"rg"]
         expected = {canvas, text, accent} if suffix == ".pdf" else {INK}
-        assert set(colours) == expected | {VIOLET, WHITE}, path
+        assert set(colours) == expected | {LIME, VIOLET, WHITE}, path
         if suffix == ".pdf":
             assert colours[0] == canvas, path
             assert geometry.pop(0) == ([0, 0, page.width, page.height], b"re"), path

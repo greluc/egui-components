@@ -10,14 +10,14 @@ from reportlab.pdfbase.pdfdoc import PDFString
 from reportlab.pdfgen.canvas import Canvas
 
 from press import applications, engineering, identity
-from press.page import HEIGHT, ICONS, MARGIN, MEASURE, WHITE, Edition, editions
+from press.page import HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, WHITE, Edition, editions
 from press.page import REGULAR, STRONG, WIDTH, Page, load_faces, width
 from press.structure import marked, tag_pdf
 
 FIGURES = {
     "Names and attribution": identity.names,
     "Sender and clear space": identity.clearance,
-    "Two roles for violet": identity.violet,
+    "Violet and lime": identity.brand_pair,
     "Four modes": identity.modes,
     "Type and reading": identity.hierarchy,
     "Alignment and space": identity.intervals,
@@ -70,10 +70,10 @@ def cover(canvas, edition, front):
     sender, title, description = front
     page = Page(canvas, edition, "cover", title)
     page.paragraph(56, sender.removeprefix("# "), size=24, face=STRONG, ink=WHITE)
-    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=WHITE, role="H1")
+    page.paragraph(332, title, size=56, face=STRONG, leading=70, ink=HIGHLIGHT, role="H1")
     page.paragraph(446, description, size=19, leading=27, measure=345, ink=WHITE)
     with marked(page, "Artifact"):
-        page.rule(MARGIN, 741, WIDTH - MARGIN, 741, WHITE)
+        page.rule(MARGIN, 741, WIDTH - MARGIN, 741, HIGHLIGHT)
     page.paragraph(764, "Flieder", size=14, face=STRONG, ink=WHITE)
     canvas.showPage()
     return page.marks

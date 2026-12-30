@@ -117,11 +117,11 @@ Write ‘4 March 2027’ or ‘4. März 2027’ for the same example date. State
 
 ## Visual system
 
-### Two roles for violet
+### Violet and lime
 
-Use the darker violet for generous areas such as covers and headers. Keep the brighter violet for the primary action.
+Use deep violet for covers and headers. Keep the workspace neutral grey. Use lime for the main action or a short title on violet. Use strong violet for focus and selection. Choose saturated red, amber and green for feedback.
 
-> Large fields use #3C1F66 with white at 13.29:1. Primary actions use #58279C with white at 9.61:1. These ratios are rounded for display.
+> White on deep violet (#3C1F66) gives 13.29:1. Deep violet on lime (#B2EC5E) gives 9.53:1. Both ratios are rounded.
 
 #### Set the hierarchy
 
@@ -129,7 +129,7 @@ Use a broad, flat field for a cover, a chapter break or a site introduction. Kee
 
 #### Protect meaning
 
-Use violet as the greluc default. People can choose their own themes in egui applications. Keep status, safety and domain signals clear through labels and shapes. Preserve colours in evidence, photographs and supplied logos. Avoid new brand accents, decorative gradients and coloured shadows.
+Keep lime separate from success and warning messages. Respect personal themes in egui. Keep status, safety and domain signals clear through labels and shapes. Preserve colours in evidence, photographs and supplied logos. Avoid decorative gradients and coloured shadows.
 
 [WCAG luminance calculation](https://www.w3.org/TR/WCAG22/#dfn-relative-luminance)
 
@@ -137,11 +137,11 @@ Use violet as the greluc default. People can choose their own themes in egui app
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #58279C on #F6F5FA, dark #AB91CE on #14121B. High contrast light #58279C on #FFFFFF, dark #B69FD5 on #000000.
+> Links on each canvas. Light #6400CE on #F1F2F4, dark #A673FF on #16181C. High contrast light #5400BA on #FFFFFF, dark #C38AFF on #000000.
 
 #### Test the rendered pair
 
-Use the resolved accent for link text, focus and meaningful outlines. The action fill alone has too little contrast against the dark canvas. Pair it with a visible edge. Check every surface after compositing, including selection, controls and pop-ups.
+Use the resolved accent for link text, focus and meaningful outlines. Outline lime actions on light surfaces. Keep the focus ring distinct from the outline. Check every surface after compositing, including selection, controls and pop-ups.
 
 #### Set a clear floor
 
@@ -413,11 +413,11 @@ Use a light reading surface for routine printing. A full violet cover suits a pr
 
 #### Prepare the colour
 
-Keep the shared digital values in sRGB. Ask the printer for the output profile, stock, trim, bleed and finishing requirements. Convert for that combination. A single CMYK recipe cannot represent every press and paper. Proof solid violet, reversed lettering, fine rules and any domain signal at final size.
+Keep the shared digital values in sRGB. Ask the printer for the output profile, stock, trim, bleed and finishing requirements. Convert for that combination. A single CMYK recipe cannot represent every press and paper. Proof violet, lime, reversed lettering, fine rules and any domain signal at final size.
 
 #### Labels and signs
 
-Lead with the object or destination. Keep the identifier in live text beside a barcode or QR code and provide a human-readable route. Preserve the code’s required quiet zone. Keep violet away from official warnings and safety markings. Test scanning and readability at the intended distance and light level.
+Lead with the object or destination. Keep the identifier in live text beside a barcode or QR code and provide a human-readable route. Preserve the code’s required quiet zone. Keep brand colours away from official warnings and safety markings. Test scanning and readability at the intended distance and light level.
 
 #### Check without colour
 

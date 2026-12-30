@@ -81,9 +81,9 @@ fn changed_background_is_painted_after_the_host_wakes_one_idle_view() {
 }
 
 #[test]
-fn custom_accent_leaves_every_other_role_untouched() {
+fn changing_a_personal_seed_leaves_every_other_role_untouched() {
     for mode in Mode::ALL {
-        let default = Palette::brand(mode);
+        let default = Palette::new(mode, Rgb::VIOLET);
         let mut personal = Theme::Custom(Rgb::new(0, 132, 120))
             .profile(Density::Comfortable)
             .palette(mode);

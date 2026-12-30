@@ -1,6 +1,6 @@
 //! Cross-medium invariants for the greluc identity and adaptive layouts.
 
-use flieder_design::{Density, Input, Mode, Palette, Rgb, Viewport};
+use flieder_design::{Density, Input, Mode, Palette, Profile, Rgb, Theme, Viewport};
 
 #[test]
 fn export_uses_stable_mode_names_and_shared_units() {
@@ -26,13 +26,39 @@ fn export_uses_stable_mode_names_and_shared_units() {
 }
 
 #[test]
-fn brand_ink_and_primary_actions_keep_the_same_identity() {
+fn brand_pairs_lime_with_aubergine_and_keeps_violet_focus() {
+    const MIN_SATURATION_PERCENT: u16 = 45;
+
     assert_eq!(Rgb::AUBERGINE, Rgb::new(0x3c, 0x1f, 0x66), "brand field");
     assert!(Rgb::WHITE.contrast(Rgb::AUBERGINE) >= 7.0, "title ink");
     for mode in Mode::ALL {
         let palette = Palette::brand(mode);
-        assert_eq!(palette.accent_fill, Rgb::VIOLET, "primary in {mode:?}");
-        assert_eq!(palette.on_accent, Rgb::WHITE, "title ink in {mode:?}");
+        assert_eq!(
+            palette.accent_fill,
+            Rgb::new(0xb2, 0xec, 0x5e),
+            "primary in {mode:?}"
+        );
+        assert_eq!(palette.on_accent, Rgb::AUBERGINE, "action ink in {mode:?}");
+        assert_eq!(palette, Profile::default().palette(mode), "default profile");
+        assert_eq!(
+            palette,
+            Theme::Violet.profile(Density::Touch).palette(mode),
+            "preset"
+        );
+        for ink in [
+            palette.accent,
+            palette.error,
+            palette.warning,
+            palette.success,
+        ] {
+            let mut channels = [ink.red, ink.green, ink.blue];
+            channels.sort_unstable();
+            let [low, _, high] = channels;
+            assert!(
+                high > 0 && u16::from(high - low) * 100 >= u16::from(high) * MIN_SATURATION_PERCENT,
+                "saturated ink {ink:?} in {mode:?}"
+            );
+        }
         assert_eq!(palette.validate(), Ok(()), "all roles in {mode:?}");
     }
 }
@@ -92,4 +118,42 @@ fn extra_panes_need_content_and_room_after_scaling() {
         1,
         "invalid dimensions"
     );
+}
+
+#[test]
+fn brand_workspaces_use_neutral_greys_and_respect_contrast_modes() {
+    for (mode, canvas, panel) in [
+        (
+            Mode::Dark,
+            Rgb::new(0x16, 0x18, 0x1c),
+            Rgb::new(0x22, 0x25, 0x2a),
+        ),
+        (Mode::Light, Rgb::new(0xf1, 0xf2, 0xf4), Rgb::WHITE),
+        (Mode::DarkContrast, Rgb::BLACK, Rgb::BLACK),
+        (Mode::LightContrast, Rgb::WHITE, Rgb::WHITE),
+    ] {
+        let p = Palette::brand(mode);
+        assert_eq!((p.canvas, p.panel), (canvas, panel), "{mode:?} workspace");
+    }
+}
+
+#[test]
+fn custom_violet_is_independent_of_the_named_brand() {
+    for mode in Mode::ALL {
+        let personal = Theme::Custom(Rgb::VIOLET).profile(Density::Comfortable);
+        let explicit = Palette::new(mode, Rgb::VIOLET);
+        assert_eq!(personal.palette(mode), explicit, "custom seed in {mode:?}");
+        assert_ne!(
+            explicit.accent_fill,
+            Palette::brand(mode).accent_fill,
+            "distinct actions"
+        );
+        let mut edited = Profile::default();
+        edited.accent = Rgb::TEAL;
+        assert_eq!(
+            edited.palette(mode),
+            Palette::new(mode, Rgb::TEAL),
+            "edited profile"
+        );
+    }
 }

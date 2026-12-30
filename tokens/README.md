@@ -11,7 +11,7 @@ a new contract version and an explicit migration.
 
 | Group | Consumer contract |
 | --- | --- |
-| `brand` | `field` and `on-field` form the large violet surface and its text. |
+| `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
 | `modes` | Pick one complete group by `Mode::token_name()`. Use the 13 roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
@@ -29,7 +29,8 @@ system = json.loads(Path("tokens/flieder.tokens.json").read_text(encoding="utf-8
 theme = system["modes"]["dark-contrast"]
 button = {role: theme[role]["$value"]["hex"] for role in ("accent-fill", "on-accent", "accent")}
 touch = system["target"]["touch"]["$value"]["value"]
-assert button["accent-fill"] == "#58279C" and touch == 48
+assert button["accent-fill"] == "#B2EC5E" and button["on-accent"] == "#3C1F66"
+assert touch == 48
 toolbar = system["controls"]["comfortable"]["toolbar"]
 assert toolbar["visual"]["$value"]["value"] == 32
 assert toolbar["target"]["$value"]["value"] == 36

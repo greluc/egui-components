@@ -6,7 +6,7 @@ use egui::accesskit::{Invalid, Role, Toggled};
 use egui::{Key, Modifiers, Ui, Vec2, Window};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use flieder_egui::design::{Mode, Palette, Rgb};
+use flieder_egui::design::{Mode, Palette, Rgb, Theme};
 use flieder_egui::i18n::Catalogue;
 use flieder_egui::{Density, Motion, ViewTheme, appearance};
 
@@ -103,7 +103,7 @@ fn theme_settings_keep_custom_seeds_across_preset_and_preview_changes()
     host.run();
     assert_eq!(
         host.state_mut().resolve(mode).palette.accent_fill,
-        Rgb::VIOLET,
+        Palette::brand(mode).accent_fill,
         "reset"
     );
     host.get_by_label("Custom").click();
@@ -402,4 +402,28 @@ fn german_controls_keep_the_draft_across_reflow() -> Result<(), Box<dyn Error + 
     );
     assert!(host.query_by_label("Ada").is_some(), "trimmed preview");
     Ok(())
+}
+
+#[test]
+fn changing_between_custom_violet_and_brand_repaints_without_switching_modes() {
+    let mut settings = ThemeSettings::default();
+    for mode in Mode::ALL {
+        settings.select(Theme::Custom(Rgb::VIOLET));
+        assert_eq!(
+            settings.resolve(mode).palette,
+            Palette::new(mode, Rgb::VIOLET),
+            "personal"
+        );
+        settings.select(Theme::Violet);
+        assert_eq!(
+            settings.resolve(mode).palette,
+            Palette::brand(mode),
+            "brand"
+        );
+        assert_eq!(
+            settings.header(),
+            (Rgb::AUBERGINE, Rgb::WHITE),
+            "brand title"
+        );
+    }
 }

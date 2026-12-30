@@ -4,7 +4,7 @@
 
 use std::error::Error;
 
-use flieder_design::{Mode, Rgb, ThemeFile};
+use flieder_design::{Mode, Palette, Rgb, ThemeFile};
 
 #[test]
 fn load_all_modes_and_keep_the_original_seed() -> Result<(), Box<dyn Error>> {
@@ -43,4 +43,33 @@ fn malformed_roles_and_one_bad_mode_reject_the_whole_candidate() {
         ThemeFile::load("examples/not-a-file.toml").is_err(),
         "missing"
     );
+}
+
+#[test]
+fn personal_violet_files_keep_their_own_actions_and_backgrounds() -> Result<(), Box<dyn Error>> {
+    let source = "schema = 1\nid = \"personal\"\nname = \"Personal\"\naccent = \"#58279C\"";
+    let personal = ThemeFile::parse(source)?;
+    for mode in Mode::ALL {
+        assert_eq!(
+            *personal.palette(mode),
+            Palette::new(mode, Rgb::VIOLET),
+            "file in {mode:?}"
+        );
+    }
+    assert_eq!(
+        personal.palette(Mode::Dark).canvas,
+        Rgb::new(20, 18, 27),
+        "inherited canvas"
+    );
+    let explicit = ThemeFile::parse(&format!(
+        "{source}\n[dark]\ncanvas = \"#101010\"\naccent-fill = \"#ffffff\"\non-accent = \"#000000\""
+    ))?;
+    let dark = explicit.palette(Mode::Dark);
+    assert_eq!(dark.canvas, Rgb::new(16, 16, 16), "personal canvas");
+    assert_eq!(
+        (dark.accent_fill, dark.on_accent),
+        (Rgb::WHITE, Rgb::BLACK),
+        "personal action"
+    );
+    Ok(())
 }

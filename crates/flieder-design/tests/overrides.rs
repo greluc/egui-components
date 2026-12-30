@@ -83,7 +83,7 @@ fn default_surfaces_preserve_every_preset() -> Result<(), Box<dyn Error>> {
     for theme in Theme::BUILT_INS {
         let profile = theme.profile(Density::Comfortable);
         for mode in Mode::ALL {
-            let palette = profile.palette_with_surfaces(mode, Surfaces::for_mode(mode))?;
+            let palette = profile.palette_with_surfaces(mode, profile.surfaces(mode))?;
             assert_eq!(palette, profile.palette(mode), "{theme:?} in {mode:?}");
         }
     }

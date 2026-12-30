@@ -9,6 +9,7 @@ from sheet_sizes import A4_LANDSCAPE
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = json.loads((ROOT / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
 INK = TOKENS["modes"]["light-contrast"]["text"]["$value"]["hex"]
+LIME = TOKENS["brand"]["highlight"]["$value"]["hex"]
 VIOLET = TOKENS["brand"]["field"]["$value"]["hex"]
 WHITE = TOKENS["brand"]["on-field"]["$value"]["hex"]
 

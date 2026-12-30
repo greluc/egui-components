@@ -5,6 +5,13 @@ or install a pack. Keep theme identity separate from mode, language,
 density, text scale and motion. [Decision 0006](../adr/0006-personal-themes.md)
 sets the boundary between the shared controls and the application.
 
+**Violet and lime.** Keep the preset or pack ID when saving a choice.
+Resolve `theme.profile(density).palette(mode)` to retain the selected
+backgrounds and action pair. Passing `theme.accent()` to `Palette::new`
+requests a personal palette. A custom violet seed keeps violet buttons.
+Only update bundled packs that intentionally mirror the greluc default.
+See [migration and checks](verification.md#violet-and-lime).
+
 **Availability.** The published
 [0.3.0](https://github.com/greluc/flieder/tree/v0.3.0) supports schema 1
 packs, a complete palette change and independent views. Version 0.4.0

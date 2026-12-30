@@ -44,9 +44,19 @@ async function checkWidth(page, width) {
     assert.deepEqual(dimensions, { overflow: 0, undersized: [] }, 'viewport ' + width);
 }
 
+async function checkEdges(page, mode) {
+    const expected = mode.endsWith('-contrast') ? '2px' : '1px';
+    for (const selector of ['nav button', 'nav select', 'th', 'td']) {
+        const edges = await page.locator(selector).evaluateAll(nodes =>
+            nodes.map(node => getComputedStyle(node).borderBottomWidth));
+        assert.deepEqual([...new Set(edges)], [expected], mode + ' edges on ' + selector);
+    }
+}
+
 async function modesAndLayout(page, engine) {
     for (const mode of modes) {
         await page.selectOption('#mode', mode);
+        await checkEdges(page, mode);
         const image = await page.locator('img').evaluate(async el => {
             await el.decode();
             return el.getAttribute('src');
@@ -85,6 +95,7 @@ async function standalone(browser) {
     const screenshots = new Set();
     for (const mode of modes) {
         await page.selectOption('#mode', mode);
+        await checkEdges(page, mode);
         screenshots.add(await page.locator('img').evaluate(async image => {
             await image.decode();
             return image.src;

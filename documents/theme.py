@@ -5,7 +5,7 @@ from pack import add, root
 
 
 def theme(palette):
-    """Offer the two violet roles and their tints on the native theme palette."""
+    """Offer lime, violet and their supporting colours on the native theme palette."""
     node = root("a:theme", {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"})
     node.set("name", "Flieder")
     elements = add(node, "a:themeElements")

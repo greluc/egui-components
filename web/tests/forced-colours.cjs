@@ -8,7 +8,7 @@ const components = readFileSync(path.resolve(__dirname, '../flieder.css'), 'utf8
 const system = {
     canvas: 'Canvas', panel: 'Canvas', control: 'ButtonFace', selection: 'ButtonFace',
     text: 'CanvasText', secondary: 'CanvasText', border: 'ButtonText', accent: 'LinkText',
-    'accent-fill': 'Highlight', 'on-accent': 'HighlightText', field: 'Canvas', 'on-field': 'CanvasText',
+    'accent-fill': 'Highlight', 'on-accent': 'HighlightText', field: 'Canvas', 'on-field': 'CanvasText', highlight: 'CanvasText',
     warning: 'CanvasText', error: 'CanvasText', success: 'CanvasText'
 };
 

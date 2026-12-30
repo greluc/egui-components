@@ -1,5 +1,6 @@
 //! Renderer-independent design roles, contrast and language keys.
 
+mod brand;
 mod contrast;
 mod control_colours;
 mod control_size;

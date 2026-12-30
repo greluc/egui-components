@@ -3,6 +3,7 @@
 :root {
     --flieder-field: #3C1F66;
     --flieder-on-field: #FFFFFF;
+    --flieder-highlight: #B2EC5E;
     --flieder-type-family: "Noto Sans", sans-serif;
     --flieder-type-regular: 400;
     --flieder-type-semibold: 600;
@@ -73,38 +74,38 @@
 :root:not([data-mode]), [data-mode="system"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #14121B;
-    --flieder-panel: #1F1C29;
-    --flieder-control: #2C2838;
-    --flieder-selection: #322745;
-    --flieder-text: #F8F6FF;
-    --flieder-secondary: #CDC8DB;
-    --flieder-border: #9E97AE;
-    --flieder-accent: #AB91CE;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
-    --flieder-warning: #FFCF7B;
-    --flieder-error: #FFB1BA;
-    --flieder-success: #74E3B5;
+    --flieder-canvas: #16181C;
+    --flieder-panel: #22252A;
+    --flieder-control: #271443;
+    --flieder-selection: #350762;
+    --flieder-text: #FFFFFF;
+    --flieder-secondary: #DADBDF;
+    --flieder-border: #9652FF;
+    --flieder-accent: #A673FF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
+    --flieder-warning: #FFB000;
+    --flieder-error: #FF4C42;
+    --flieder-success: #00E681;
 }
 
 @media (prefers-color-scheme: light) {
     :root:not([data-mode]), [data-mode="system"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #F6F5FA;
+        --flieder-canvas: #F1F2F4;
         --flieder-panel: #FFFFFF;
-        --flieder-control: #EFEDF5;
-        --flieder-selection: #DCD4E9;
-        --flieder-text: #1E192A;
-        --flieder-secondary: #4B465B;
-        --flieder-border: #716A82;
-        --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #6B3C00;
-        --flieder-error: #931436;
-        --flieder-success: #00553C;
+        --flieder-control: #FFFFFF;
+        --flieder-selection: #E1D2FF;
+        --flieder-text: #16092C;
+        --flieder-secondary: #382354;
+        --flieder-border: #701FCE;
+        --flieder-accent: #6400CE;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #8C4100;
+        --flieder-error: #B60018;
+        --flieder-success: #006442;
     }
 }
 
@@ -115,16 +116,16 @@
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #101010;
-        --flieder-selection: #191322;
+        --flieder-selection: #210044;
         --flieder-text: #FFFFFF;
         --flieder-secondary: #FFFFFF;
         --flieder-border: #FFFFFF;
-        --flieder-accent: #B69FD5;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #FFE885;
-        --flieder-error: #FFC3CD;
-        --flieder-success: #8FFFC9;
+        --flieder-accent: #C38AFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #FFBA00;
+        --flieder-error: #FF7A6B;
+        --flieder-success: #00FF81;
     }
 }
 
@@ -135,16 +136,16 @@
         --flieder-canvas: #FFFFFF;
         --flieder-panel: #FFFFFF;
         --flieder-control: #F8F8F8;
-        --flieder-selection: #E4DDEC;
+        --flieder-selection: #E7DEFF;
         --flieder-text: #000000;
         --flieder-secondary: #000000;
         --flieder-border: #000000;
-        --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #502D00;
-        --flieder-error: #70001E;
-        --flieder-success: #003C2B;
+        --flieder-accent: #5400BA;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #703400;
+        --flieder-error: #900014;
+        --flieder-success: #004F30;
     }
 }
 
@@ -153,19 +154,19 @@
     :root:is(:not([data-mode]), [data-mode="system"]) {
         color-scheme: dark;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #14121B;
-        --flieder-panel: #1F1C29;
-        --flieder-control: #2C2838;
-        --flieder-selection: #322745;
-        --flieder-text: #F8F6FF;
-        --flieder-secondary: #CDC8DB;
-        --flieder-border: #9E97AE;
-        --flieder-accent: #AB91CE;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #FFCF7B;
-        --flieder-error: #FFB1BA;
-        --flieder-success: #74E3B5;
+        --flieder-canvas: #16181C;
+        --flieder-panel: #22252A;
+        --flieder-control: #271443;
+        --flieder-selection: #350762;
+        --flieder-text: #FFFFFF;
+        --flieder-secondary: #DADBDF;
+        --flieder-border: #9652FF;
+        --flieder-accent: #A673FF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #FFB000;
+        --flieder-error: #FF4C42;
+        --flieder-success: #00E681;
     }
 }
 
@@ -176,53 +177,53 @@
         --flieder-canvas: #000000;
         --flieder-panel: #000000;
         --flieder-control: #101010;
-        --flieder-selection: #191322;
+        --flieder-selection: #210044;
         --flieder-text: #FFFFFF;
         --flieder-secondary: #FFFFFF;
         --flieder-border: #FFFFFF;
-        --flieder-accent: #B69FD5;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #FFE885;
-        --flieder-error: #FFC3CD;
-        --flieder-success: #8FFFC9;
+        --flieder-accent: #C38AFF;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #FFBA00;
+        --flieder-error: #FF7A6B;
+        --flieder-success: #00FF81;
     }
 }
 
 [data-mode="dark"] {
     color-scheme: dark;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #14121B;
-    --flieder-panel: #1F1C29;
-    --flieder-control: #2C2838;
-    --flieder-selection: #322745;
-    --flieder-text: #F8F6FF;
-    --flieder-secondary: #CDC8DB;
-    --flieder-border: #9E97AE;
-    --flieder-accent: #AB91CE;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
-    --flieder-warning: #FFCF7B;
-    --flieder-error: #FFB1BA;
-    --flieder-success: #74E3B5;
+    --flieder-canvas: #16181C;
+    --flieder-panel: #22252A;
+    --flieder-control: #271443;
+    --flieder-selection: #350762;
+    --flieder-text: #FFFFFF;
+    --flieder-secondary: #DADBDF;
+    --flieder-border: #9652FF;
+    --flieder-accent: #A673FF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
+    --flieder-warning: #FFB000;
+    --flieder-error: #FF4C42;
+    --flieder-success: #00E681;
 }
 
 [data-mode="light"] {
     color-scheme: light;
     --flieder-edge-width: 1px;
-    --flieder-canvas: #F6F5FA;
+    --flieder-canvas: #F1F2F4;
     --flieder-panel: #FFFFFF;
-    --flieder-control: #EFEDF5;
-    --flieder-selection: #DCD4E9;
-    --flieder-text: #1E192A;
-    --flieder-secondary: #4B465B;
-    --flieder-border: #716A82;
-    --flieder-accent: #58279C;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
-    --flieder-warning: #6B3C00;
-    --flieder-error: #931436;
-    --flieder-success: #00553C;
+    --flieder-control: #FFFFFF;
+    --flieder-selection: #E1D2FF;
+    --flieder-text: #16092C;
+    --flieder-secondary: #382354;
+    --flieder-border: #701FCE;
+    --flieder-accent: #6400CE;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
+    --flieder-warning: #8C4100;
+    --flieder-error: #B60018;
+    --flieder-success: #006442;
 }
 
 [data-mode="dark-contrast"] {
@@ -231,16 +232,16 @@
     --flieder-canvas: #000000;
     --flieder-panel: #000000;
     --flieder-control: #101010;
-    --flieder-selection: #191322;
+    --flieder-selection: #210044;
     --flieder-text: #FFFFFF;
     --flieder-secondary: #FFFFFF;
     --flieder-border: #FFFFFF;
-    --flieder-accent: #B69FD5;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
-    --flieder-warning: #FFE885;
-    --flieder-error: #FFC3CD;
-    --flieder-success: #8FFFC9;
+    --flieder-accent: #C38AFF;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
+    --flieder-warning: #FFBA00;
+    --flieder-error: #FF7A6B;
+    --flieder-success: #00FF81;
 }
 
 [data-mode="light-contrast"] {
@@ -249,35 +250,35 @@
     --flieder-canvas: #FFFFFF;
     --flieder-panel: #FFFFFF;
     --flieder-control: #F8F8F8;
-    --flieder-selection: #E4DDEC;
+    --flieder-selection: #E7DEFF;
     --flieder-text: #000000;
     --flieder-secondary: #000000;
     --flieder-border: #000000;
-    --flieder-accent: #58279C;
-    --flieder-accent-fill: #58279C;
-    --flieder-on-accent: #FFFFFF;
-    --flieder-warning: #502D00;
-    --flieder-error: #70001E;
-    --flieder-success: #003C2B;
+    --flieder-accent: #5400BA;
+    --flieder-accent-fill: #B2EC5E;
+    --flieder-on-accent: #3C1F66;
+    --flieder-warning: #703400;
+    --flieder-error: #900014;
+    --flieder-success: #004F30;
 }
 
 @media print {
     :root[data-print="light"] {
         color-scheme: light;
         --flieder-edge-width: 1px;
-        --flieder-canvas: #F6F5FA;
+        --flieder-canvas: #F1F2F4;
         --flieder-panel: #FFFFFF;
-        --flieder-control: #EFEDF5;
-        --flieder-selection: #DCD4E9;
-        --flieder-text: #1E192A;
-        --flieder-secondary: #4B465B;
-        --flieder-border: #716A82;
-        --flieder-accent: #58279C;
-        --flieder-accent-fill: #58279C;
-        --flieder-on-accent: #FFFFFF;
-        --flieder-warning: #6B3C00;
-        --flieder-error: #931436;
-        --flieder-success: #00553C;
+        --flieder-control: #FFFFFF;
+        --flieder-selection: #E1D2FF;
+        --flieder-text: #16092C;
+        --flieder-secondary: #382354;
+        --flieder-border: #701FCE;
+        --flieder-accent: #6400CE;
+        --flieder-accent-fill: #B2EC5E;
+        --flieder-on-accent: #3C1F66;
+        --flieder-warning: #8C4100;
+        --flieder-error: #B60018;
+        --flieder-success: #006442;
     }
 }
 
@@ -296,6 +297,7 @@
         --flieder-on-accent: HighlightText;
         --flieder-field: Canvas;
         --flieder-on-field: CanvasText;
+        --flieder-highlight: CanvasText;
         --flieder-warning: CanvasText;
         --flieder-error: CanvasText;
         --flieder-success: CanvasText;

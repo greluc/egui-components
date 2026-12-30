@@ -14,6 +14,7 @@ const translations = Array.from(document.querySelectorAll('[data-de]'), element 
 const choose = (english, german) => language.value === 'de-DE' ? german : english;
 const colours = [
     ['field', 'Brand field', 'Markenfläche'],
+    ['highlight', 'Lime on violet', 'Limette auf Violett'],
     ['on-field', 'Text on brand field', 'Text auf Markenfläche'],
     ['on-accent', 'Primary action text', 'Text der Primäraktion'],
     ['accent-fill', 'Primary action', 'Primäraktion'],

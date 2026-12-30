@@ -2,18 +2,21 @@ body.flieder {
     --wrap: min(100% - 2rem, 72rem);
     --banner: var(--flieder-field);
     --on-banner: var(--flieder-on-field);
+    --cover-title: var(--flieder-highlight);
     margin: 0;
 }
 
 :root[data-mode$="-contrast"] .flieder {
     --banner: var(--flieder-canvas);
     --on-banner: var(--flieder-text);
+    --cover-title: var(--flieder-text);
 }
 
 @media (prefers-contrast: more) {
     :root:is(:not([data-mode]), [data-mode="system"]) .flieder {
         --banner: var(--flieder-canvas);
         --on-banner: var(--flieder-text);
+        --cover-title: var(--flieder-text);
     }
 }
 
@@ -52,7 +55,7 @@ body.flieder {
     border-block-end: var(--edge);
 }
 
-.cover h1 { font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
+.cover h1 { color: var(--cover-title); font-size: clamp(2rem, 1rem + 4vw, 3.75rem); max-inline-size: 30ch; }
 .flieder .cover p { margin: 0; }
 .flieder .cover p:first-child { margin-block-end: 1rem; font-size: 1.125rem; }
 .flieder .cover p:last-child { margin-block-start: 1.5rem; }
@@ -108,7 +111,7 @@ footer {
     .bar, .page { display: block; padding: 0; }
     .bar strong { font-size: 16pt; }
     .cover { padding-block: 6pt; background: transparent; color: var(--flieder-text); }
-    .cover h1 { font-size: 29pt; }
+    .cover h1 { color: inherit; font-size: 29pt; }
     .flieder .cover p:first-child, .flieder .cover p:last-child {
         font-size: 12pt;
         margin-block: 3pt;
