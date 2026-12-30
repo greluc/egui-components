@@ -11,6 +11,7 @@ pub struct NavigationHeader<'a> {
     name: &'a str,
     status: &'a str,
     mark: Option<SizedTexture>,
+    mark_gap: Option<f32>,
 }
 
 impl<'a> NavigationHeader<'a> {
@@ -20,12 +21,24 @@ impl<'a> NavigationHeader<'a> {
             name,
             status,
             mark: None,
+            mark_gap: None,
         }
     }
 
     /// Adds a decorative host texture sized in logical points beside the name.
     pub const fn mark(mut self, texture: SizedTexture) -> Self {
         self.mark = Some(texture);
+        self
+    }
+
+    /// Sets the gap in logical points between a visible mark and the name.
+    /// Negative or non-finite values restore the horizontal item spacing.
+    pub const fn mark_gap(mut self, points: f32) -> Self {
+        self.mark_gap = if points.is_finite() && points >= 0.0 {
+            Some(points)
+        } else {
+            None
+        };
         self
     }
 
@@ -44,6 +57,7 @@ impl<'a> NavigationHeader<'a> {
                 let width = ui.available_width();
                 ui.set_min_width(width);
                 let gap = ui.spacing().item_spacing.x;
+                let mark_gap = self.mark_gap.unwrap_or(gap);
                 let name = || RichText::new(self.name).heading();
                 let measure = |text: WidgetText| {
                     text.into_galley(ui, None, f32::INFINITY, TextStyle::Body)
@@ -56,9 +70,9 @@ impl<'a> NavigationHeader<'a> {
                     image.size.is_finite()
                         && image.size.x > 0.0
                         && image.size.y > 0.0
-                        && image.size.x + gap + title <= width
+                        && image.size.x + mark_gap + title <= width
                 });
-                let identity = title + mark.map_or(0.0, |image| image.size.x + gap);
+                let identity = title + mark.map_or(0.0, |image| image.size.x + mark_gap);
                 let status = if self.status.is_empty() {
                     0.0
                 } else {
@@ -69,6 +83,7 @@ impl<'a> NavigationHeader<'a> {
                 let brand = |ui: &mut Ui| {
                     if let Some(texture) = mark {
                         let (_, rect) = ui.allocate_space(texture.size);
+                        ui.add_space(mark_gap - gap);
                         Image::from_texture(texture).paint_at(ui, rect);
                     }
                     ui.label(name());

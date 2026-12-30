@@ -1,5 +1,8 @@
 //! A decorative mark shares the header with labelled workspaces and ordinary actions.
 
+#[path = "navigation_header/mark_gap.rs"]
+mod mark_gap;
+
 use egui::accesskit::Role;
 use egui::load::SizedTexture;
 use egui::{Id, Key, Shape, TextureId, Ui};
@@ -14,20 +17,24 @@ const MARK: TextureId = TextureId::User(42);
 
 fn draw(ui: &mut Ui, current: &mut u8, density: Density, mode: Mode) {
     let _palette = appearance::brand(ui.style_mut(), mode, density, Motion::Reduced);
+    let header =
+        NavigationHeader::new("Studio", "Lokal").mark(SizedTexture::new(MARK, [36.0, 24.0]));
+    show(ui, current, header);
+}
+
+fn show(ui: &mut Ui, current: &mut u8, header: NavigationHeader<'_>) {
     let tabs = [
         Item::tab(1, "Dokumente durchsuchen"),
         Item::tab(2, "Übersetzungen vergleichen"),
     ];
     let save = Action::new(Id::unique("save"), "Speichern");
-    let (event, _) = NavigationHeader::new("Studio", "Lokal")
-        .mark(SizedTexture::new(MARK, [36.0, 24.0]))
-        .show(
-            ui,
-            Bar::new(Id::unique("views"), "Ansichten", &tabs),
-            *current,
-            save.width(ui),
-            |ui| ui.add(save),
-        );
+    let (event, _) = header.show(
+        ui,
+        Bar::new(Id::unique("views"), "Ansichten", &tabs),
+        *current,
+        save.width(ui),
+        |ui| ui.add(save),
+    );
     if let Some(Event::Select(key)) = event {
         *current = key;
     }

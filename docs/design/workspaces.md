@@ -165,6 +165,13 @@ Give its displayed size in logical points and keep the texture alive in
 the host. Omit `mark` for a text identity. Use an empty status when there
 is no current message.
 
+By default the mark and name use the current horizontal item spacing.
+Set `mark_gap` in logical points when a brand needs a fixed gap across
+densities. For example, a 32-point mark with an 8-point gap uses 40 points
+of the row. The header measures both together and reserves neither when
+the mark is absent or does not fit. Status and commands keep their usual
+spacing.
+
 ```rust
 use egui::load::SizedTexture;
 use egui::{Id, Ui};
@@ -178,6 +185,7 @@ fn header(ui: &mut Ui, current: &mut u8, mark: SizedTexture) -> bool {
     let save = Action::new(Id::unique("save"), "Save");
     let (event, button) = NavigationHeader::new("Studio", "Local")
         .mark(mark)
+        .mark_gap(8.0)
         .show(ui, tabs, *current, save.width(ui), |ui| ui.add(save));
     if let Some(Event::Select(next)) = event {
         *current = next;
