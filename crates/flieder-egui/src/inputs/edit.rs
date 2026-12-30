@@ -1,12 +1,14 @@
 use egui::accesskit::{Action, ActionData};
+use egui::text_edit::TextEditState;
 use egui::{
     Align2, Event, Id, ImeEvent, Key, KeyboardShortcut, Modifiers, Response, TextBuffer, TextEdit,
-    Ui,
+    Ui, Widget,
 };
 use flieder_design::ControlRole;
 
+use super::{EditorTarget, limit};
 use crate::dialog::FormPass;
-use crate::{ControlLayout, Field};
+use crate::{ControlLayout, Field, LabelPosition};
 
 /// An explicit decision about the current draft.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -28,6 +30,18 @@ pub struct EditResponse {
     pub submitted: bool,
 }
 
+/// The native text editor, submission decision and insertion feedback.
+#[non_exhaustive]
+#[must_use]
+pub struct EditOutput {
+    /// The focusable editor, excluding the label, hint and correction.
+    pub response: Response,
+    /// The host decision and independent submission flag.
+    pub decision: EditResponse,
+    /// At least one insertion exceeded the limit in this pass.
+    pub rejected: bool,
+}
+
 /// A named editor for a host-owned draft and its last accepted value.
 #[derive(Clone, Copy, Debug)]
 #[must_use]
@@ -37,6 +51,8 @@ pub struct Edit<'label> {
     hint: Option<&'label str>,
     error: Option<&'label str>,
     rows: Option<usize>,
+    position: LabelPosition,
+    limit: Option<usize>,
     pub(super) suffix: Option<&'label str>,
 }
 
@@ -49,8 +65,34 @@ impl<'label> Edit<'label> {
             hint: None,
             error: None,
             rows: None,
+            position: LabelPosition::Above,
+            limit: None,
             suffix: None,
         }
+    }
+
+    /// Places the caption beside the field when both fit on one line.
+    pub const fn side_label(self) -> Self {
+        self.label_position(LabelPosition::Beside)
+    }
+
+    /// Shares a caption layout with other controls in the same form.
+    pub const fn label_position(mut self, position: LabelPosition) -> Self {
+        self.position = position;
+        self
+    }
+
+    /// Limits new input to the remaining Unicode scalar slots after replacing a selection.
+    /// Paste and IME take the fitting prefix and preserve the unselected suffix.
+    pub const fn char_limit(mut self, limit: usize) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Returns the stable target of the native text editor.
+    #[must_use]
+    pub fn target(self) -> EditorTarget {
+        EditorTarget::new(self.id)
     }
 
     /// Preserves the hint when a correction appears.
@@ -79,29 +121,60 @@ impl<'label> Edit<'label> {
 
     /// Reports an explicit submission even for unchanged text. Validate before acting.
     pub fn show_response(self, ui: &mut Ui, draft: &mut String, saved: &str) -> EditResponse {
-        let response = self.draw(ui, draft, Align2::LEFT_CENTER, "");
-        let outcome = decide(ui, &response, self.rows.is_none(), draft != saved);
-        if outcome.event == Some(EditEvent::Revert) {
+        self.show_editor(ui, draft, saved).decision
+    }
+
+    /// Returns the editor response, submission decision and any rejected input.
+    pub fn show_editor(self, ui: &mut Ui, draft: &mut String, saved: &str) -> EditOutput {
+        let insertion = limit::draw(draft, self.limit, |text| {
+            self.draw(ui, text, Align2::LEFT_CENTER, "")
+        });
+        let decision = decide(ui, &insertion.response, self.rows.is_none(), draft != saved);
+        if decision.event == Some(EditEvent::Revert) {
             saved.clone_into(draft);
             ui.ctx().request_repaint();
         }
-        outcome
+        EditOutput {
+            response: insertion.response,
+            decision,
+            rejected: insertion.rejected,
+        }
     }
 
     /// Edits a masked single line without retaining a separate saved value.
     /// The host clears or restores its buffer on cancellation.
     pub fn masked(self, ui: &mut Ui, draft: &mut dyn TextBuffer) -> EditResponse {
-        let control = TextEdit::singleline(draft)
-            .id(self.id.with("editor"))
-            .password(true)
-            .return_key(None)
-            .desired_width(f32::INFINITY);
-        let response = ui.add(
-            Field::new(self.id, self.label, control)
-                .with_hint(self.hint)
-                .with_error(self.error),
-        );
-        decide(ui, &response, true, true)
+        self.masked_editor(ui, draft).decision
+    }
+
+    /// Returns masked input feedback and the editor without keeping an undo history.
+    pub fn masked_editor(self, ui: &mut Ui, draft: &mut dyn TextBuffer) -> EditOutput {
+        let insertion = limit::draw(draft, self.limit, |text| {
+            let control = TextEdit::singleline(text)
+                .id(self.target().id())
+                .password(true)
+                .return_key(None)
+                .desired_width(f32::INFINITY);
+            ui.add(self.field(control))
+        });
+        let response = insertion.response;
+        if let Some(mut state) = TextEditState::load(ui.ctx(), response.id) {
+            state.clear_undoer();
+            state.store(ui.ctx(), response.id);
+        }
+        let decision = decide(ui, &response, true, true);
+        EditOutput {
+            response,
+            decision,
+            rejected: insertion.rejected,
+        }
+    }
+
+    const fn field<W: Widget>(self, control: W) -> Field<'label, W> {
+        Field::new(self.id, self.label, control)
+            .label_position(self.position)
+            .with_hint(self.hint)
+            .with_error(self.error)
     }
 
     /// Shows selectable text with no value-changing actions.
@@ -121,7 +194,7 @@ impl<'label> Edit<'label> {
             None => TextEdit::singleline(draft).return_key(None).align(align),
             Some(rows) => TextEdit::multiline(draft).desired_rows(rows),
         }
-        .id(self.id.with("editor"))
+        .id(self.target().id())
         .hint_text(placeholder)
         .interactive(ui.is_enabled())
         .desired_width(f32::INFINITY)
@@ -149,11 +222,7 @@ impl<'label> Edit<'label> {
             })
             .inner
         };
-        ui.add(
-            Field::new(self.id, self.label, draw)
-                .with_hint(self.hint)
-                .with_error(self.error),
-        )
+        ui.add(self.field(draw))
     }
 }
 

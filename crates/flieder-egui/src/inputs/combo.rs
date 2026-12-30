@@ -66,7 +66,7 @@ impl<K: Copy + Eq + AsIdSalt> Choices<'_, K> {
         let field = Field::new(self.id, self.label, |ui: &mut Ui| opener(ui, value))
             .native_frame(ui.visuals().button_frame)
             .with_hint(self.hint);
-        let field = if self.side { field.side_label() } else { field };
+        let field = field.label_position(self.position);
         let response = ui.add_enabled(self.items.iter().any(|item| item.enabled), field);
         let popup = self.id.with("popup");
         let open = Popup::is_id_open(ui.ctx(), popup);

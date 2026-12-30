@@ -35,6 +35,14 @@ pub(super) fn draft<T: Copy + 'static>(ui: &Ui, id: Id) -> Option<T> {
     previous::<T>(ui, id).map(|state| state.draft)
 }
 
+pub(super) fn cancel(ui: &Ui, id: Id) -> bool {
+    if previous::<f64>(ui, id).is_none() {
+        return false;
+    }
+    ui.data_mut(|data| data.remove::<Drag<f64>>(id));
+    true
+}
+
 #[derive(Default)]
 struct Pointer {
     press: Option<Pos2>,
@@ -152,13 +160,18 @@ pub(super) fn drag<T: Copy + Send + Sync + PartialEq + 'static>(
         if !owns_press || !response.interact_rect.contains(point) {
             return None;
         }
+        // On the shortest seek track the thumb edge coincides with the midpoint.
+        let grabbed = match track {
+            TrackPress::Page => hit.contains(point),
+            TrackPress::Seek => hit.signed_distance_to_pos(point) < 0.0,
+        };
         let mut state = Drag {
             pass,
             start: confirmed,
             last: point,
             dragging: false,
             previewed: false,
-            grab: hit.contains(point).then_some(point - hit.min),
+            grab: grabbed.then_some(point - hit.min),
             draft: confirmed,
         };
         if state.grab.is_none() && track == TrackPress::Seek {

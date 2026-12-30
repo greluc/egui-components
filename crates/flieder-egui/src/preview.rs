@@ -1,8 +1,6 @@
 //! Provider-neutral media and viewport interaction.
-use crate::{
-    Action, ViewTheme,
-    inputs::{Change, Scale, Slider},
-};
+use crate::inputs::{Change, InvalidScale, Scale, Slider};
+use crate::{Action, ViewTheme};
 use egui::{Id, Key, Modifiers, Rect, Response, Sense, Ui, accesskit::Role};
 
 /// Formats elapsed whole seconds with an optional hours field.
@@ -35,6 +33,19 @@ pub struct Playback<'a> {
     play: &'a str,
     repeat: &'a str,
     volume: Option<Volume<'a>>,
+    volume_scale: Scale,
+}
+
+/// Host command and the actual focus targets for the tracks present in this frame.
+#[non_exhaustive]
+#[must_use]
+pub struct PlaybackResponse {
+    /// Command proposed to the host.
+    pub request: Option<Transport>,
+    /// Seek track, absent when the duration is unknown.
+    pub timeline: Option<Response>,
+    /// Level control when volume is available.
+    pub volume: Option<Response>,
 }
 
 struct Volume<'a> {
@@ -63,6 +74,7 @@ impl<'a> Playback<'a> {
             play,
             repeat,
             volume: None,
+            volume_scale: Scale::UNIT,
         }
     }
     /// Adds a normalised level with the host's localised formatter.
@@ -79,6 +91,20 @@ impl<'a> Playback<'a> {
         });
         self
     }
+    /// Configures the normalised level's pointer, arrow and page distances.
+    ///
+    /// # Errors
+    /// Returns an error for invalid distances on the unit interval.
+    pub fn try_volume_steps(
+        mut self,
+        drag: f64,
+        step: f64,
+        page: f64,
+    ) -> Result<Self, InvalidScale> {
+        self.volume_scale = Scale::try_with_steps(0.0..=1.0, drag, step, page)?;
+        Ok(self)
+    }
+
     /// Omit the timeline for unknown duration.
     #[must_use]
     pub fn show(
@@ -88,6 +114,18 @@ impl<'a> Playback<'a> {
         repeating: bool,
         timeline: Option<Timeline<'_>>,
     ) -> Option<Transport> {
+        self.show_with_response(ui, playing, repeating, timeline)
+            .request
+    }
+
+    /// Returns the track responses alongside the command and cancels an obsolete seek.
+    pub fn show_with_response(
+        self,
+        ui: &mut Ui,
+        playing: bool,
+        repeating: bool,
+        timeline: Option<Timeline<'_>>,
+    ) -> PlaybackResponse {
         let mut request = None;
         ui.horizontal_wrapped(|ui| {
             if ui
@@ -103,28 +141,37 @@ impl<'a> Playback<'a> {
                 request = Some(Transport::Repeat(!repeating));
             }
         });
-        if let Some(track) = timeline {
-            let slider = Slider::new(self.id.with("time"), track.name, track.scale).seek_on_press();
-            let change = ui
+        let time_id = self.id.with("time");
+        let timeline = if let Some(track) = timeline {
+            let slider = Slider::new(time_id, track.name, track.scale).seek_on_press();
+            let output = ui
                 .add_enabled_ui(track.seekable, |ui| {
-                    slider.show_phased(ui, track.position, track.format)
+                    slider.show_phased_with_response(ui, track.position, track.format)
                 })
                 .inner;
-            if let Some(change) = change {
+            if let Some(change) = output.inner {
                 request = Some(Transport::Seek(change));
             }
+            Some(output.response)
+        } else {
+            if Slider::cancel(ui, time_id) {
+                request = Some(Transport::Seek(Change::Revert));
+            }
+            None
+        };
+        let volume = self.volume.map(|volume| {
+            let slider = Slider::new(self.id.with("volume"), volume.label, self.volume_scale);
+            let output = slider.show_with_response(ui, volume.level, volume.format);
+            if let Some(value) = output.inner {
+                request = Some(Transport::Volume(value));
+            }
+            output.response
+        });
+        PlaybackResponse {
+            request,
+            timeline,
+            volume,
         }
-        if let Some(volume) = self.volume
-            && let Ok(scale) = Scale::try_new(0.0..=1.0, 0.01)
-            && let Some(value) = Slider::new(self.id.with("volume"), volume.label, scale).show(
-                ui,
-                volume.level,
-                volume.format,
-            )
-        {
-            request = Some(Transport::Volume(value));
-        }
-        request
     }
 }
 

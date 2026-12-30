@@ -2,13 +2,16 @@ use std::error::Error;
 use std::fmt::{self, Display, Formatter};
 use std::ops::RangeInclusive;
 
-use egui::accesskit::{Action, ActionData, Orientation, Role};
-use egui::{EventFilter, Key, Modifiers, Response, Ui};
+use egui::accesskit::{Action, Orientation, Role};
+use egui::{Response, Ui};
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+use super::increments::Increments;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum SliderPages {
     Tenths,
     WholeSteps,
+    Explicit { drag: f64, page: f64 },
 }
 
 /// A finite, increasing interval with a positive increment.
@@ -33,7 +36,7 @@ impl Display for InvalidScale {
 impl Error for InvalidScale {}
 
 impl Scale {
-    pub(super) const POSITION: Self = Self {
+    pub(crate) const UNIT: Self = Self {
         start: 0.0,
         end: 1.0,
         step: 0.01,
@@ -65,7 +68,37 @@ impl Scale {
         })
     }
 
-    /// Rounds a slider's page jump to the nearest whole number of steps, at least one.
+    /// Sets the pointer grid, arrow increment and page jump in the same host unit.
+    /// The two keyboard distances may exceed a short interval and clamp at its ends.
+    ///
+    /// # Errors
+    /// Returns an error for an invalid pointer grid or a non-positive, non-finite
+    /// or numerically unusable keyboard distance.
+    pub fn try_with_steps(
+        range: RangeInclusive<f64>,
+        drag: f64,
+        step: f64,
+        page: f64,
+    ) -> Result<Self, InvalidScale> {
+        let scale = Self::try_new(range, drag)?;
+        for distance in [step, page] {
+            if !distance.is_finite()
+                || distance <= 0.0
+                || scale.start + distance <= scale.start
+                || scale.end - distance >= scale.end
+            {
+                return Err(InvalidScale);
+            }
+        }
+        Ok(Self {
+            step,
+            slider_pages: SliderPages::Explicit { drag, page },
+            ..scale
+        })
+    }
+
+    /// Rounds an automatic page jump to the nearest whole number of steps, at least one.
+    /// Explicit distances from [`Self::try_with_steps`] take precedence.
     /// Track clicks, page keys and the accessibility tree use the same jump.
     ///
     /// ```
@@ -80,7 +113,9 @@ impl Scale {
     /// ```
     #[must_use]
     pub const fn with_step_aligned_pages(mut self) -> Self {
-        self.slider_pages = SliderPages::WholeSteps;
+        if matches!(self.slider_pages, SliderPages::Tenths) {
+            self.slider_pages = SliderPages::WholeSteps;
+        }
         self
     }
 
@@ -88,6 +123,7 @@ impl Scale {
         if role == Role::Slider {
             let tenth = (self.end - self.start) / 10.0;
             match self.slider_pages {
+                SliderPages::Explicit { page, .. } => page,
                 SliderPages::Tenths => tenth.max(self.step),
                 SliderPages::WholeSteps => (tenth / self.step).round().max(1.0) * self.step,
             }
@@ -115,24 +151,38 @@ impl Scale {
         if fraction >= 1.0 {
             self.end
         } else {
-            self.snap(fraction.mul_add(range, self.start))
+            let grid = match self.slider_pages {
+                SliderPages::Explicit { drag, .. } => drag,
+                SliderPages::Tenths | SliderPages::WholeSteps => self.step,
+            };
+            self.quantise(fraction.mul_add(range, self.start), grid)
         }
     }
 
     pub(super) fn snap(self, value: f64) -> f64 {
+        self.quantise(value, self.step)
+    }
+
+    pub(super) fn commit(self, value: f64) -> f64 {
+        // Explicit pointer grids apply during projection, never to keyboard offsets.
+        match self.slider_pages {
+            SliderPages::Explicit { .. } => self.bound(value),
+            SliderPages::Tenths | SliderPages::WholeSteps => self.snap(value),
+        }
+    }
+
+    fn quantise(self, value: f64, grid: f64) -> f64 {
         let value = self.bound(value);
         if value >= self.end {
             return self.end;
         }
         let distance = value - self.start;
-        let steps_per_unit = self.step.recip();
+        let steps_per_unit = grid.recip();
         // Divide by whole steps per unit to avoid drifting past decimal thresholds.
         let snapped = if steps_per_unit.is_finite() && steps_per_unit.fract() == 0.0 {
             self.start + (distance * steps_per_unit).round() / steps_per_unit
         } else {
-            (distance / self.step)
-                .round()
-                .mul_add(self.step, self.start)
+            (distance / grid).round().mul_add(grid, self.start)
         };
         self.bound(snapped)
     }
@@ -186,87 +236,12 @@ impl Scale {
         value: impl FnOnce() -> V,
         position_axis: Option<Orientation>,
     ) -> Option<f64> {
-        if !response.enabled() {
-            return None;
-        }
-        let focused = response.has_focus();
-        let (increase, decrease) = if position_axis == Some(Orientation::Vertical) {
-            (Key::ArrowDown, Key::ArrowUp)
-        } else {
-            (Key::ArrowUp, Key::ArrowDown)
+        let input = Increments {
+            step: self.step,
+            page: self.jump(role),
+            limits: (role == Role::Slider).then_some((self.start, self.end)),
         };
-        let slider = role == Role::Slider;
-        if focused {
-            ui.memory_mut(|mem| {
-                mem.set_focus_lock_filter(
-                    response.id,
-                    EventFilter {
-                        vertical_arrows: true,
-                        horizontal_arrows: true,
-                        escape: position_axis.is_some(),
-                        ..EventFilter::default()
-                    },
-                );
-            });
-        }
-        let adjustment = ui.input_mut(|input| {
-            let mut change = None;
-            input.consume_accesskit_action_requests(response.id, |request| {
-                let pending = change.unwrap_or(Adjustment::Offset(0.0));
-                if request.action == Action::Increment {
-                    change = Some(pending.offset(self.step));
-                } else if request.action == Action::Decrement {
-                    change = Some(pending.offset(-self.step));
-                } else if request.action == Action::SetValue
-                    && let Some(ActionData::NumericValue(value)) = request.data
-                    && value.is_finite()
-                {
-                    change = Some(Adjustment::Set(value));
-                } else {
-                    return false;
-                }
-                true
-            });
-            if !focused {
-                return change;
-            }
-            let mut take = |key| input.consume_key(Modifiers::NONE, key);
-            let pending = change.unwrap_or(Adjustment::Offset(0.0));
-            if take(increase) || (slider && take(Key::ArrowRight)) {
-                Some(pending.offset(self.step))
-            } else if take(decrease) || (slider && take(Key::ArrowLeft)) {
-                Some(pending.offset(-self.step))
-            } else if take(Key::PageUp) {
-                Some(pending.offset(self.jump(role)))
-            } else if take(Key::PageDown) {
-                Some(pending.offset(-self.jump(role)))
-            } else if slider && take(Key::Home) {
-                Some(Adjustment::Set(self.start))
-            } else if slider && take(Key::End) {
-                Some(Adjustment::Set(self.end))
-            } else {
-                change
-            }
-        })?;
-        let next = match adjustment {
-            Adjustment::Set(number) => number,
-            Adjustment::Offset(delta) => value().into()? + delta,
-        };
+        let next = input.adjust(ui, response, || value().into(), position_axis)?;
         Some(self.bound(next))
-    }
-}
-
-#[derive(Clone, Copy)]
-enum Adjustment {
-    Set(f64),
-    Offset(f64),
-}
-
-impl Adjustment {
-    const fn offset(self, amount: f64) -> Self {
-        match self {
-            Self::Set(value) => Self::Set(value + amount),
-            Self::Offset(delta) => Self::Offset(delta + amount),
-        }
     }
 }
