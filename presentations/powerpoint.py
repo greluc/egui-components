@@ -26,7 +26,7 @@ def theme(palette):
     colours = node(elements, "a:clrScheme", name="Flieder")
     for key, role in (
         ("dk1", "text"), ("lt1", "canvas"), ("dk2", "secondary"), ("lt2", "panel"),
-        ("accent1", "accent"), ("accent2", "accent-fill"), ("accent3", "field"),
+        ("accent1", "accent"), ("accent2", "brand-field"), ("accent3", "highlight"),
         ("accent4", "secondary"), ("accent5", "border"), ("accent6", "selection"),
         ("hlink", "accent"), ("folHlink", "accent"),
     ):

@@ -2,7 +2,7 @@ use egui::accesskit::{Role, SortDirection};
 use egui::{AsIdSalt, Sense, Ui, Vec2, WidgetInfo};
 
 use super::collection::Changes;
-use super::geometry::{self, Geometry};
+use super::geometry::{self, Caption, Geometry};
 use super::{Collection, Direction, Sort, State};
 
 pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
@@ -13,6 +13,9 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
     layout: &Geometry,
 ) {
     let row = layout.allocate(ui);
+    let band = layout.band(row);
+    ui.painter()
+        .rect_filled(band, 0, ui.visuals().table.header_fill);
     for (index, column) in view.columns.iter().enumerate() {
         let rect = layout.cell(row, index);
         let id = view.id.with(("heading", index));
@@ -25,8 +28,15 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
         let mut label = column.label;
         let mut text = rect;
         let sorted = state.sort.filter(|order| order.column == index);
-        ui.painter()
-            .rect_filled(rect, 0, ui.visuals().table.header_fill);
+        let cell = layout.band(rect);
+        if sense.senses_click() && response.hovered() {
+            ui.painter()
+                .rect_filled(cell, 0, ui.style().interact(&response).bg_fill);
+        }
+        if index != 0 {
+            ui.painter()
+                .line_segment([cell.left_top(), cell.left_bottom()], layout.divider);
+        }
         if let (Some(order), Some((ascending, descending))) = (sorted, column.sorted) {
             let (name, direction, sort) = match order.direction {
                 Direction::Ascending => (ascending, Vec2::UP, SortDirection::Ascending),
@@ -48,8 +58,11 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
             &response,
             column.label,
             text,
-            ui.visuals().weak_text_color(),
-            column.numeric,
+            Caption {
+                ink: ui.visuals().weak_text_color(),
+                numeric: column.numeric,
+                emphasis: true,
+            },
         );
         if response.clicked() && ui.memory(|memory| memory.allows_interaction(ui.layer_id())) {
             changes.request_focus = true;
@@ -62,4 +75,5 @@ pub(super) fn draw<K: Copy + Eq + AsIdSalt>(
             }
         }
     }
+    layout.rule(ui, band);
 }

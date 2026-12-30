@@ -3,7 +3,7 @@
 pub enum Input {
     /// Only precise pointing devices and keyboard input are available.
     Precise,
-    /// A touch screen or another coarse pointer is available.
+    /// Direct touch input is confirmed.
     Touch,
 }
 
@@ -16,8 +16,16 @@ pub enum Capabilities {
     Unknown,
     /// Only precise pointing and keyboard input are available.
     Precise,
-    /// Touch or another coarse pointer is the sole pointing method.
+    /// Direct touch is confirmed with no known precise pointer.
     Touch,
-    /// Precise and coarse pointing are available together.
+    /// Precise pointing and direct touch are both confirmed.
     Hybrid,
+}
+
+impl Capabilities {
+    /// Returns whether a device report or direct contact confirms touch input.
+    #[must_use]
+    pub const fn has_touch(self) -> bool {
+        matches!(self, Self::Touch | Self::Hybrid)
+    }
 }

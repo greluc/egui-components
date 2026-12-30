@@ -1,5 +1,8 @@
 # Control size and system preferences
 
+> [0013](0013-touch.md) supersedes the unknown-device fallback and
+> eligibility for an explicit Touch choice.
+
 The owner requested saved control sizes on hybrid machines and independent
 system updates. This decision covers local implementation. It narrows the
 hybrid rule in [0005](0005-flieder.md) to automatic sizing. The colour

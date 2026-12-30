@@ -151,3 +151,28 @@ fn the_label_and_space_each_change_an_enabled_switch_once() {
         assert_eq!(*host.state(), [true, false], "no disabled dispatch");
     }
 }
+
+#[test]
+fn an_active_switch_has_a_neutral_track_and_a_distinct_thumb() {
+    use egui::Shape;
+    use flieder_egui::design::{Density, Mode, Palette};
+    use flieder_egui::{Motion, ViewTheme, appearance};
+
+    for mode in Mode::ALL {
+        let palette = Palette::brand(mode);
+        let theme = ViewTheme::new(palette, Density::Touch, Motion::Reduced);
+        let host = Harness::new_ui(|ui| {
+            theme.scope(ui, Id::unique("view"), |ui| {
+                let _change = Setting::new(Id::unique("power"), "Light").switch(ui, true);
+            });
+        });
+        let shapes = &host.output().shapes;
+        let marker = palette.workspace().marker;
+        assert!(shapes.iter().any(|clip|matches!(&clip.shape, Shape::Rect(track) if track.fill == appearance::colour(palette.selection))), "neutral track in {mode:?}");
+        assert!(shapes.iter().any(|clip|matches!(&clip.shape, Shape::Circle(thumb) if thumb.fill == appearance::colour(marker))), "indicator in {mode:?}");
+        assert!(
+            marker.contrast(palette.selection) >= 3.0,
+            "thumb against track in {mode:?}"
+        );
+    }
+}

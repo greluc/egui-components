@@ -1,5 +1,17 @@
 # Component contract
 
+## Shared application layout
+
+Follow [Design D](design/workspaces.md) in all application shells.
+Use `workspace::body` and `headline` for bounded content and a responsive
+command group. Give each `workspace::card` a stable host ID, accessible name
+and readable painted label. Use `Details::select` to open an inspector in
+a narrow pane. Give secondary actions their own hit targets and stable IDs.
+Reserve protected commands before fitting any ordinary navigation.
+Resolve [control size](design/density.md) from the saved choice and
+confirmed input before measuring any controls. Use the desktop default
+for missing or unreliable input reports, including a stored Touch choice.
+
 ## API and theme
 
 A widget borrows its content for a frame. Callers own state and reconcile
@@ -14,6 +26,7 @@ independent of translation, order and label changes.
 
 ## Integration examples
 
+- [Workspace hierarchy, protected header, commands and inspector](design/workspaces.md)
 - [Action rows, passive samples, low dialogs and drawing surfaces](action-layout.md)
 - [Field alignment, focus, input limits and unbounded numbers](fields.md)
 - [Horizontal reading and suggestion editors](reading-editors.md)

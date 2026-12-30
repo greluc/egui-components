@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en-GB" data-mode="system">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workspace · Flieder</title>
+    <link rel="stylesheet" href="tokens.css">
+    <link rel="stylesheet" href="flieder.css">
+    <link rel="stylesheet" href="workspace.css">
+    <link rel="stylesheet" href="records.css">
+    <script defer src="input.js"></script>
+    <script defer src="navigation.js"></script>
+    <script defer src="workspace.js"></script>
+    <script defer src="previews.js"></script>
+    <script defer src="example.js"></script>
+</head>
+<body class="flieder workbench">
+    <svg hidden aria-hidden="true" width="0" height="0">
+        <defs>
+            <symbol id="icon-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol>
+            <symbol id="icon-list" viewBox="0 0 24 24"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></symbol>
+            <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M9 9l1 0" /><path d="M9 13l6 0" /><path d="M9 17l6 0" /></symbol>
+            <symbol id="icon-ruler-measure" viewBox="0 0 24 24"><path d="M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75" /><path d="M9 12v2" /><path d="M6 12v3" /><path d="M12 12v3" /><path d="M18 12v3" /><path d="M15 12v2" /><path d="M3 3v4" /><path d="M3 5h18" /><path d="M21 3v4" /></symbol>
+            <symbol id="icon-adjustments-horizontal" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 6l8 0" /><path d="M16 6l4 0" /><path d="M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 12l2 0" /><path d="M10 12l10 0" /><path d="M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 18l11 0" /><path d="M19 18l1 0" /></symbol>
+            <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+            <symbol id="icon-copy" viewBox="0 0 24 24"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+            <symbol id="icon-dots" viewBox="0 0 24 24"><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+            <symbol id="icon-circle-check" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></symbol>
+            <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" /></symbol>
+        </defs>
+    </svg>
+    <header>
+        <a class="skip" href="#work" data-de="Zum Inhalt">Skip to content</a>
+        <div class="mast">
+            <a href="index.html">Flieder</a>
+            <div role="tablist" aria-label="Workspaces" data-name-de="Arbeitsbereiche">
+                <button role="tab" id="records-tab" aria-controls="records" aria-selected="true"><svg aria-hidden="true" class="icon"><use href="#icon-file-text"/></svg><span data-de="Verwalten">Manage</span></button>
+                <button role="tab" id="analysis-tab" aria-controls="analysis" aria-selected="false" tabindex="-1"><svg aria-hidden="true" class="icon"><use href="#icon-ruler-measure"/></svg><span data-de="Messen">Measure</span></button>
+                <button role="tab" id="settings-tab" aria-controls="settings" aria-selected="false" tabindex="-1"><svg aria-hidden="true" class="icon"><use href="#icon-adjustments-horizontal"/></svg><span data-de="Anpassen">Adjust</span></button>
+                <button role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1" data-de="Verlauf">History</button>
+            </div>
+            <div role="menubar" aria-label="Application menu" data-name-de="Anwendungsmenü">
+                <button role="menuitem" id="file" aria-expanded="false" aria-haspopup="menu" aria-controls="file-menu" data-de="Datei">File</button>
+                <button role="menuitem" id="view" aria-expanded="false" aria-haspopup="menu" aria-controls="view-menu" tabindex="-1" data-de="Ansicht">View</button>
+                <button role="menuitem" id="help" aria-expanded="false" aria-haspopup="menu" aria-controls="help-menu" tabindex="-1" data-de="Hilfe">Help</button>
+            </div>
+            <div class="context">
+                <label><span data-de="Sprache">Language</span>
+                    <select id="language">
+                        <option lang="en-GB" value="en-GB">English</option>
+                        <option lang="de-DE" value="de-DE">Deutsch</option>
+                    </select>
+                </label>
+                <label><span data-de="Darstellung">Appearance</span>
+                    <select id="mode">
+                        <option value="system" data-de="Wie System">System</option>
+                        <option value="dark" data-de="Dunkel">Dark</option>
+                        <option value="light" data-de="Hell">Light</option>
+                        <option value="dark-contrast" data-de="Dunkel, hoher Kontrast">Dark, high contrast</option>
+                        <option value="light-contrast" data-de="Hell, hoher Kontrast">Light, high contrast</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+    </header>
+    <main id="work" tabindex="-1">
+        <div id="records" role="tabpanel" aria-labelledby="records-tab">
+            <div class="heading">
+                <div>
+                    <div class="kicker" data-de="Verwalten / Bahnhof">Manage / Station</div>
+                    <h1 id="project" data-de="Dokumente">Documents</h1>
+                </div>
+                <div class="commands" role="group" aria-labelledby="project">
+                    <input id="filter" type="search" aria-label="Search by name or reference" data-name-de="Name oder Kennung suchen">
+                    <select id="review-filter" aria-label="Filter by review status" data-name-de="Nach Prüfstand filtern">
+                        <option value="all" data-de="Alle Entwürfe">All drafts</option>
+                        <option value="reviewed" data-de="Geprüft">Reviewed</option>
+                        <option value="pending" data-de="Offen">Pending</option>
+                    </select>
+                    <button id="add"><svg aria-hidden="true" class="icon"><use href="#icon-plus"/></svg><span data-de="Hinzufügen">Add</span></button>
+                    <button id="copy" data-priority="1"><svg aria-hidden="true" class="icon"><use href="#icon-copy"/></svg><span data-de="Duplizieren">Duplicate</span></button>
+                    <button id="compare" class="primary" aria-haspopup="dialog" aria-controls="comparison" data-de="Vergleich">Compare</button>
+                    <button id="more" class="plain" aria-haspopup="menu" aria-expanded="false" aria-controls="actions" aria-label="Actions" data-name-de="Aktionen"><svg aria-hidden="true" class="icon"><use href="#icon-dots"/></svg></button>
+                </div>
+            </div>
+            <div class="panel-head">
+                <div role="tablist" aria-label="View" data-name-de="Ansicht">
+                    <button role="tab" id="drafts-tab" aria-controls="drafts" aria-selected="true"><svg aria-hidden="true" class="icon"><use href="#icon-grid"/></svg><span data-de="Bilder">Pictures</span></button>
+                    <button role="tab" id="table-tab" aria-controls="table-view" aria-selected="false" tabindex="-1"><svg aria-hidden="true" class="icon"><use href="#icon-list"/></svg><span data-de="Tabelle">Table</span></button>
+                    <button role="tab" id="sheet-tab" aria-controls="sheet" aria-selected="false" tabindex="-1"><svg aria-hidden="true" class="icon"><use href="#icon-file-text"/></svg><span data-de="Datenblatt">Data sheet</span></button>
+                </div>
+                <span id="summary" class="secondary" role="status"></span>
+                <button class="plain" id="panel" aria-haspopup="menu" aria-expanded="false" aria-controls="panel-menu" aria-label="Panel" data-name-de="Fenstermenü"><svg aria-hidden="true" class="icon"><use href="#icon-dots"/></svg></button>
+            </div>
+            <div id="split" class="split">
+                <div id="list">
+                    <div id="drafts" role="tabpanel" aria-labelledby="drafts-tab">
+                        <div id="cards" class="cards"></div>
+                    </div>
+                    <div class="panel" id="table-view" role="tabpanel" aria-labelledby="table-tab" hidden>
+                        <div class="collection" role="region" aria-labelledby="table-tab" tabindex="0">
+                            <table aria-labelledby="project">
+                                <thead><tr>
+                                    <th scope="col" aria-sort="ascending"><button id="sort" data-de="Name">Name</button></th>
+                                    <th scope="col" data-de="Kennung">Reference</th>
+                                    <th scope="col" data-de="Seiten">Pages</th>
+                                    <th scope="col" data-de="Format">Paper</th>
+                                    <th scope="col" data-de="Prüfstand">Review</th>
+                                </tr></thead>
+                                <tbody id="rows"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="sheet" role="tabpanel" aria-labelledby="sheet-tab" hidden>
+                        <div class="rail panel" id="rail"></div>
+                    </div>
+                    <div class="secondary" id="empty" hidden data-de="Keine Treffer. Setze Suche und Filter zurück oder füge einen Entwurf hinzu.">No matches. Clear the search and filter or add a draft.</div>
+                </div>
+                <button id="details" aria-controls="inspector" hidden data-de="Details">Details</button>
+                <aside class="panel inspector" id="inspector" aria-labelledby="object">
+                    <div class="detail-title">
+                        <button id="back" hidden><svg aria-hidden="true" class="icon"><use href="#icon-arrow-left"/></svg><span data-de="Zurück">Back</span></button>
+                        <div id="reference" class="eyebrow"></div>
+                        <h2 id="object"></h2>
+                    </div>
+                    <div id="preview" class="picture" aria-hidden="true"></div>
+                    <div class="facts" tabindex="0" role="region" aria-labelledby="object">
+                        <section>
+                            <h3 data-de="Umfang">Length</h3>
+                            <dl>
+                                <div><dt data-de="Seiten">Pages</dt><dd id="pages"></dd></div>
+                                <div><dt data-de="Papierformat">Paper size</dt><dd id="format"></dd></div>
+                            </dl>
+                        </section>
+                        <section>
+                            <h3 data-de="Prüfstand">Review status</h3>
+                            <label for="reviewed" id="progress-label"></label>
+                            <progress id="reviewed" max="1" value="0"></progress>
+                        </section>
+                    </div>
+                    <button id="full-sheet" data-de="Ganzes Datenblatt →">Full data sheet →</button>
+                </aside>
+            </div>
+        </div>
+        <section id="history" role="tabpanel" aria-labelledby="history-tab" tabindex="0" hidden>
+            <div class="kicker" data-de="Verlauf / Bahnhof">History / Station</div>
+            <h1 data-de="Änderungen">Changes</h1>
+            <p class="secondary" data-de="Änderungen erscheinen hier, bis du die Seite schließt.">Changes appear here until you close the page.</p>
+            <ol id="changes" class="panel"></ol>
+        </section>
+        <section id="analysis" role="tabpanel" aria-labelledby="analysis-tab" tabindex="0" hidden>
+            <div class="kicker" data-de="Messen / Bahnhof">Measure / Station</div>
+            <h1 data-de="Bearbeitungszeit">Editing time</h1>
+            <div class="split">
+            <figure class="panel">
+                <figcaption data-de="Minuten pro Tag">Minutes per day</figcaption>
+                <div class="plot">
+                    <svg viewBox="0 0 540 190" font-size="16" aria-hidden="true">
+                        <path class="grid" d="M40 20H500 M40 80H500 M40 140H500 M40 20V140 M270 20V140 M500 20V140"/>
+                        <path class="series" d="M40 80L270 20L500 140"/>
+                        <text x="10" y="26">60</text><text x="10" y="86">30</text><text x="10" y="146">0</text>
+                        <text x="16" y="175">01.12.</text><text x="241" y="175">02.12.</text><text x="464" y="175">03.12.</text>
+                    </svg>
+                </div>
+            </figure>
+            <div class="inspector panel"><table>
+                <caption data-de="Bearbeitungszeit im Dezember">Editing time in December</caption>
+                <thead><tr><th scope="col" data-de="Tag">Day</th><th scope="col" data-de="Dauer">Duration</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">01.12.</th><td>30 min</td></tr>
+                    <tr><th scope="row">02.12.</th><td>60 min</td></tr>
+                    <tr><th scope="row">03.12.</th><td>0 min</td></tr>
+                </tbody>
+            </table></div>
+            </div>
+        </section>
+        <section id="settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
+            <div class="kicker" data-de="Anpassen / Bahnhof">Adjust / Station</div>
+            <h1 data-de="Bedienung">Controls</h1>
+            <div class="settings panel">
+            <div class="fields">
+                <label for="density" data-de="Bediengröße">Control size</label>
+                <select id="density">
+                    <option value="automatic" data-de="Automatisch">Automatic</option>
+                    <option value="compact" data-de="Kompakt">Compact</option>
+                    <option value="comfortable" data-de="Komfortabel">Comfortable</option>
+                    <option value="touch" data-de="Touch" disabled>Touch</option>
+                </select>
+                <div><label id="zoom-label" for="zoom" data-de="Vergrößerung">Zoom</label> <output for="zoom"></output></div>
+                <input type="range" id="zoom" aria-labelledby="zoom-label" min="50" max="200" value="100" step="5">
+                <div><label id="volume-label" for="volume" data-de="Lautstärke">Volume</label> <output for="volume"></output></div>
+                <input type="range" id="volume" aria-labelledby="volume-label" aria-orientation="vertical" min="0" max="100" value="50">
+            </div>
+            <button disabled class="primary" aria-describedby="reason" data-de="Veröffentlichen">Publish</button>
+            <p id="reason" data-de="Diese Vorschau hat keine Verbindung zum Server.">This preview is offline.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="readout"><svg aria-hidden="true" class="icon"><use href="#icon-circle-check"/></svg><span data-de="Beispieldaten · Keine Verbindung">Sample data · No connection</span>
+        <a href="../crates/flieder-egui/assets/tabler/LICENSE" data-de="Tabler-Lizenz">Tabler licence</a>
+    </footer>
+    <div role="menu" id="file-menu" popover="manual" aria-labelledby="file">
+        <button role="menuitem" id="add-item" data-de="Hinzufügen">Add</button>
+        <button role="menuitem" id="publish" aria-disabled="true" aria-describedby="reason" data-explanation="explanation" aria-keyshortcuts="F1" data-de="Veröffentlichen · Grund (F1)">Publish · Reason (F1)</button>
+    </div>
+    <div role="menu" id="view-menu" popover="manual" aria-labelledby="view">
+        <button role="menuitem" id="show-list" data-de="Entwürfe">Drafts</button>
+        <button role="menuitem" id="show-settings" data-de="Bedienung">Controls</button>
+    </div>
+    <div role="menu" id="help-menu" popover="manual" aria-labelledby="help">
+        <button role="menuitem" id="how" data-de="Bedienung mit Tastatur">Keyboard controls</button>
+    </div>
+    <div role="menu" id="panel-menu" popover="manual" aria-labelledby="panel">
+        <button role="menuitem" id="show-history" data-de="Verlauf">History</button>
+    </div>
+    <div role="menu" id="actions" popover="manual" aria-labelledby="more">
+        <button role="menuitem" id="clear" aria-describedby="summary" data-de="Auswahl aufheben">Clear selection</button>
+        <button role="menuitem" id="remove" aria-describedby="summary" class="destructive" data-de="Löschen…">Delete…</button>
+    </div>
+    <dialog id="comparison" aria-labelledby="compare-title">
+        <h2 id="compare-title" data-de="Entwürfe vergleichen">Compare drafts</h2>
+        <p id="compare-hint" data-de="Markiere mindestens zwei Einträge. Die Auswahl gilt in allen Ansichten.">Select at least two records. The selection applies to every view.</p>
+        <div class="collection" tabindex="0" role="region" aria-labelledby="compare-title">
+            <table aria-labelledby="compare-title">
+                <thead><tr>
+                    <th scope="col" data-de="Name">Name</th>
+                    <th scope="col" data-de="Seiten">Pages</th>
+                    <th scope="col" data-de="Format">Paper</th>
+                    <th scope="col" data-de="Prüfstand">Review</th>
+                </tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <form method="dialog"><button autofocus data-de="Schließen">Close</button></form>
+    </dialog>
+    <dialog aria-labelledby="why" id="explanation">
+        <h2 id="why" tabindex="-1" autofocus data-de="Veröffentlichen gesperrt">Publishing unavailable</h2>
+        <p data-de="In dieser Vorschau bleiben alle Eingaben auf deinem Gerät. Es gibt keine Verbindung zu einem Server. Beim Schließen der Seite gehen die Änderungen verloren.">All changes in this preview stay on your device. There is no connection to a server. Closing this page discards your changes.</p>
+        <form method="dialog"><button data-de="Schließen">Close</button></form>
+    </dialog>
+    <dialog aria-labelledby="keys" id="keyboard">
+        <h2 id="keys" data-de="Bedienung mit Tastatur">Keyboard controls</h2>
+        <p data-de="F10 öffnet die Menüleiste. Nutze Pfeiltasten zum Wechseln und Escape zur Rückkehr. F1 erklärt gesperrte Befehle.">F10 focuses the menu bar. Use the arrow keys to navigate, Escape to return and F1 to explain unavailable commands.</p>
+        <form method="dialog"><button data-de="Schließen">Close</button></form>
+    </dialog>
+    <dialog aria-labelledby="question" id="confirm">
+        <h2 id="question" data-de="Ausgewählte Entwürfe löschen?">Delete selected drafts?</h2>
+        <p id="affected"></p>
+        <form method="dialog" class="actions">
+            <button value="cancel" autofocus data-de="Abbrechen">Cancel</button>
+            <button value="delete" class="destructive" data-de="Endgültig löschen">Delete permanently</button>
+        </form>
+    </dialog>
+</body>
+</html>

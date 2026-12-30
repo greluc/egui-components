@@ -1,4 +1,4 @@
-use egui::accesskit::Live;
+use egui::accesskit::{Live, Role};
 use egui::epaint::RectShape;
 use egui::{
     Button, Color32, Frame, Id, Margin, Response, RichText, Shape, Stroke, StrokeKind,
@@ -7,7 +7,7 @@ use egui::{
 use flieder_design::{ControlColours, ControlRole, Palette};
 
 use crate::segmented::PreviewState;
-use crate::{ControlLayout, ViewTheme, appearance};
+use crate::{ControlLayout, ViewTheme, appearance, typography};
 
 enum Kind {
     Standard,
@@ -17,7 +17,7 @@ enum Kind {
     Destructive,
     Toolbar,
     Toggle(bool),
-    Primary { fill: Color32, ink: Color32 },
+    Primary(Palette),
 }
 
 /// A wrapping, keyboard-operable action with a stable caller-owned identity.
@@ -29,6 +29,7 @@ pub struct Action<'label> {
     name: Option<&'label str>,
     shortcut: Option<&'label str>,
     polite: bool,
+    default_button: bool,
     kind: Kind,
 }
 
@@ -41,6 +42,7 @@ impl<'label> Action<'label> {
             name: None,
             shortcut: None,
             polite: false,
+            default_button: false,
             kind: Kind::Standard,
         }
     }
@@ -54,6 +56,12 @@ impl<'label> Action<'label> {
     /// Announces the host's localised shortcut without consuming any key.
     pub const fn shortcut(mut self, caption: &'label str) -> Self {
         self.shortcut = Some(caption);
+        self
+    }
+
+    /// Announces a host-selected default command without changing its paint or handling Enter.
+    pub const fn default_button(mut self) -> Self {
+        self.default_button = true;
         self
     }
 
@@ -102,6 +110,9 @@ impl<'label> Action<'label> {
             ControlRole::Action
         };
         let mut layout = ControlLayout::new(ui, role);
+        if matches!(self.kind, Kind::Primary(_)) && ui.style().override_font_id.is_none() {
+            layout.font.family = typography::semibold(ui.style()).family;
+        }
         if let Some(stroke) = self.outline(ui, ViewTheme::controls(ui.stack()))
             && ViewTheme::metrics(ui.stack(), role).is_none()
         {
@@ -145,10 +156,7 @@ impl<'label> Action<'label> {
     /// Pairs the resolved accent fill with its contrasting label.
     pub const fn primary(id: Id, label: &'label str, palette: &Palette) -> Self {
         Self {
-            kind: Kind::Primary {
-                fill: appearance::colour(palette.accent_fill),
-                ink: appearance::colour(palette.on_accent),
-            },
+            kind: Kind::Primary(*palette),
             ..Self::new(id, label)
         }
     }
@@ -200,9 +208,16 @@ impl<'label> Action<'label> {
                     .frame_when_inactive(selected || visuals.button_frame);
                 (button, ink)
             }
-            Kind::Primary { fill, ink } => {
-                let button = Button::new(RichText::new(self.label).color(ink)).fill(fill);
-                (button, ink)
+            Kind::Primary(palette) => {
+                let ink = if ViewTheme::unavailable(ui) {
+                    visuals.weak_text_color()
+                } else {
+                    appearance::colour(palette.on_accent)
+                };
+                (
+                    Button::new(RichText::new(self.label).color(ink)).fill(Color32::TRANSPARENT),
+                    ink,
+                )
             }
         }
     }
@@ -210,13 +225,7 @@ impl<'label> Action<'label> {
     fn outline(&self, ui: &Ui, controls: Option<ControlColours>) -> Option<Stroke> {
         Some(match self.kind {
             Kind::Destructive => Stroke::new(2.0, ui.visuals().error_fg_color),
-            Kind::Primary { .. } => {
-                let mut edge = ui.visuals().widgets.active.bg_stroke;
-                if let Some(pack) = controls {
-                    edge.color = appearance::colour(pack.edge);
-                }
-                edge
-            }
+            Kind::Primary(palette) => primary_edge(ui, &palette, controls),
             Kind::Standard
             | Kind::Flat
             | Kind::Link
@@ -265,6 +274,23 @@ impl Action<'_> {
                 );
                 ui.painter().set(background, frame);
                 response
+            } else if let Kind::Primary(palette) = self.kind {
+                let background = ui.painter().add(Shape::Noop);
+                let mut spacing = primary_edge(ui, &palette, controls);
+                spacing.color = Color32::TRANSPARENT;
+                let response = stroked_button(ui, button, spacing);
+                let (fill, _, stroke) = primary_state(ui, &response, &palette);
+                ui.painter().set(
+                    background,
+                    RectShape::new(
+                        response.rect,
+                        ui.visuals().widgets.inactive.corner_radius,
+                        fill,
+                        stroke,
+                        StrokeKind::Inside,
+                    ),
+                );
+                response
             } else if let Some(stroke) = self.outline(ui, controls) {
                 stroked_button(ui, button, stroke)
             } else {
@@ -281,7 +307,9 @@ impl Action<'_> {
                 node.set_label(name);
             }
             if matches!(self.kind, Kind::Link) {
-                node.set_role(egui::accesskit::Role::Link);
+                node.set_role(Role::Link);
+            } else if self.default_button && !matches!(self.kind, Kind::Toggle(_)) {
+                node.set_role(Role::DefaultButton);
             }
             if self.polite {
                 node.set_live(Live::Polite);
@@ -300,14 +328,6 @@ impl Action<'_> {
         controls: Option<ControlColours>,
     ) {
         let sample = ViewTheme::preview_state(ui);
-        let down = sample.map_or_else(
-            || response.is_pointer_button_down_on(),
-            |state| state == PreviewState::Pressed,
-        );
-        let hover = sample.map_or_else(
-            || response.hovered(),
-            |state| state == PreviewState::Hovered,
-        );
         if matches!(self.kind, Kind::Toggle(true)) {
             let edge = response.rect.shrink(4.0);
             ui.painter().line_segment(
@@ -315,13 +335,10 @@ impl Action<'_> {
                 Stroke::new(2.0, ink),
             );
         }
-        if matches!(self.kind, Kind::Primary { .. } | Kind::Destructive) && (hover || down) {
-            ui.painter().rect_stroke(
-                response.rect.shrink(2.0),
-                ui.visuals().widgets.active.corner_radius,
-                Stroke::new(if down { 2.0 } else { 1.0 }, ink),
-                StrokeKind::Inside,
-            );
+        if matches!(self.kind, Kind::Destructive) {
+            feedback(ui, response, ink, None);
+        } else if let Kind::Primary(palette) = &self.kind {
+            feedback(ui, response, ink, Some(palette));
         }
         if ViewTheme::unavailable(ui) {
             let edge = response.rect.shrink(4.0);
@@ -339,6 +356,109 @@ impl Action<'_> {
             ViewTheme::paint_focus(ui, response, controls.map(|pack| pack.focus));
         }
     }
+}
+
+fn primary_edge(ui: &Ui, palette: &Palette, controls: Option<ControlColours>) -> Stroke {
+    let v = ui.visuals();
+    let mut edge = v.widgets.active.bg_stroke;
+    if let Some(pack) = controls {
+        edge.color = appearance::colour(pack.edge);
+    } else if edge.color == appearance::colour(palette.accent) {
+        edge = Stroke::new(
+            v.window_stroke.width,
+            appearance::colour(palette.workspace().primary_edge),
+        );
+    }
+    edge
+}
+
+impl Action<'_> {
+    pub(crate) fn paint_toolbar_primary(ui: &Ui, response: &Response) -> Color32 {
+        let palette = ViewTheme::palette_for(ui);
+        let v = ui.visuals();
+        let fallback = (
+            v.selection.bg_fill,
+            v.selection.stroke.color,
+            v.widgets.active.bg_stroke,
+        );
+        let (fill, ink, stroke) = palette
+            .as_ref()
+            .map_or(fallback, |p| primary_state(ui, response, p));
+        ui.painter().rect(
+            response.rect,
+            v.widgets.inactive.corner_radius,
+            fill,
+            stroke,
+            StrokeKind::Inside,
+        );
+        feedback(ui, response, ink, palette.as_ref());
+        ink
+    }
+}
+
+fn feedback(ui: &Ui, response: &Response, ink: Color32, palette: Option<&Palette>) {
+    if ViewTheme::unavailable(ui)
+        || palette.is_some_and(|p| p.workspace().primary_hover != p.accent_fill)
+    {
+        return;
+    }
+    let (hover, pressed) = pointer_state(ui, response);
+    if hover || pressed {
+        ui.painter().rect_stroke(
+            response.rect.shrink(2.0),
+            ui.visuals().widgets.active.corner_radius,
+            Stroke::new(if pressed { 2.0 } else { 1.0 }, ink),
+            StrokeKind::Inside,
+        );
+    }
+}
+
+fn pointer_state(ui: &Ui, response: &Response) -> (bool, bool) {
+    if let Some(state) = ViewTheme::preview_state(ui) {
+        return (
+            state == PreviewState::Hovered,
+            state == PreviewState::Pressed,
+        );
+    }
+    (response.hovered(), response.is_pointer_button_down_on())
+}
+
+fn primary_state(ui: &Ui, response: &Response, p: &Palette) -> (Color32, Color32, Stroke) {
+    if ViewTheme::unavailable(ui) {
+        return (
+            appearance::colour(p.control),
+            ui.visuals().weak_text_color(),
+            Stroke::new(
+                ui.visuals().window_stroke.width,
+                appearance::colour(p.border),
+            ),
+        );
+    }
+    let (hover, pressed) = pointer_state(ui, response);
+    let amount = if ViewTheme::preview_state(ui).is_some() || ui.style().animation_time <= 0.0 {
+        f32::from(hover)
+    } else {
+        ui.ctx().animate_bool_with_time(
+            response.id.with("flieder.primary"),
+            hover,
+            ui.style().animation_time,
+        )
+    };
+    let w = p.workspace();
+    let controls = ViewTheme::controls(ui.stack());
+    let mut edge = primary_edge(ui, p, controls);
+    if controls.is_none() && w.primary_hover != p.accent_fill {
+        edge.color = edge.color.lerp_to_gamma(
+            appearance::colour(w.primary_hover_edge),
+            if pressed { 1.0 } else { amount },
+        );
+    }
+    let fill = if pressed {
+        appearance::colour(w.primary_pressed)
+    } else {
+        appearance::colour(p.accent_fill).lerp_to_gamma(appearance::colour(w.primary_hover), amount)
+    };
+    (fill, appearance::colour(p.on_accent), edge)
 }
 
 // The frame must know the stroke before egui resolves its internal padding.

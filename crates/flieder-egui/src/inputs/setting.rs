@@ -120,19 +120,20 @@ fn switch(ui: &mut Ui, layout: ControlLayout, label: &str, on: bool) -> Response
     let radius = height * 0.5;
     let visuals = ui.style().interact(&response);
     let (centre, fill, thumb) = if on {
-        let (fill, thumb) = ViewTheme::controls(ui.stack()).map_or_else(
+        let fill = ui.visuals().table_selected_row_fill();
+        let thumb = ViewTheme::controls(ui.stack()).map_or_else(
             || {
-                (
-                    ui.visuals().selection.bg_fill,
-                    ui.visuals().selection.stroke.color,
-                )
+                let Some(palette) = ViewTheme::palette_for(ui) else {
+                    return ink;
+                };
+                let marker = palette.workspace().marker;
+                if marker.contrast(palette.selection) >= 3.0 {
+                    appearance::colour(marker)
+                } else {
+                    ink
+                }
             },
-            |pack| {
-                (
-                    appearance::colour(pack.selection.fill),
-                    appearance::colour(pack.selection.ink),
-                )
-            },
+            |pack| appearance::colour(pack.selection.ink),
         );
         (track.right_center() - egui::vec2(radius, 0.0), fill, thumb)
     } else {

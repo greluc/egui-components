@@ -4,11 +4,12 @@ import re
 import sys
 from pathlib import Path
 
+from PIL import Image
 from pypdf import PdfReader
 
 from press.contrast import verify_colours
 from press.engineering import schedule
-from press.page import ACTION, FIELD, ICONS, MODES, ROOT, dimension, editions
+from press.page import FIELD, HIGHLIGHT, ICONS, MODES, ROOT, dimension, editions
 
 
 def check_page(page, expected, parent_tree):
@@ -65,13 +66,38 @@ def check_text(reader, source):
             assert copy in visible, copy
 
 
+def check_artwork(reader, titles):
+    """Match the cover scene and both tagged identities to the distributed PNGs."""
+    for title, files in (
+        ("Brand handbook", ("greluc/logo-on-violet.png", "workbench.png")),
+        ("Names and attribution", ("greluc/logo-on-violet.png", "lucwerk/logo-on-violet.png")),
+    ):
+        page = reader.pages[titles.index(title)]
+        images = page["/Resources"].get("/XObject", {})
+        drawn = [images[args[0]] for args, op in page.get_contents().operations if op == b"Do"]
+        for image, file in zip(drawn, files, strict=True):
+            with Image.open(ROOT / "brand/marks" / file) as source:
+                assert (image["/Width"], image["/Height"]) == source.size, file
+                assert image.get_data() == source.convert("RGB").tobytes(), file
+                if "A" in source.getbands():
+                    assert image["/SMask"].get_data() == source.getchannel("A").tobytes(), file
+
+
 def check_examples(reader, elements):
     """Keep the text equivalents in sync with the distributed assets."""
     alternatives = [node["/Alt"] for node in elements if node["/S"] == "/Figure"]
+    assert "greluc" in alternatives
+    assert any("greluc" in text and "LucWerk" in text and "lime" in text for text in alternatives)
     for palette in MODES.values():
         pair = f"{palette['accent']} on {palette['canvas']}"
         assert any(pair in text for text in alternatives), pair
-    assert any(FIELD in text and ACTION in text for text in alternatives)
+    assert any(FIELD in text and HIGHLIGHT in text for text in alternatives)
+    inventory = next(text for text in alternatives if "Camera 01" in text)
+    assert "Table" in inventory and "desk" in inventory
+    example = next(text for page in reader.pages if "Camera 01" in (text := page.extract_text()))
+    specimen = " ".join(example.split()).partition(inventory)[0]
+    for item in ("Camera 01", "Desk"):
+        assert specimen.count(item) == 2, item
     for name in ("compact", "comfortable", "touch"):
         pair = f"{dimension('target', name)} and {dimension('gap', name)}"
         assert any(pair in text for text in alternatives), name
@@ -109,6 +135,7 @@ def check(path, mode):
         lines += verify_colours(page, mode, title)
     elements = [ref.get_object() for page in reader.pages
                 for ref in parent_tree[page["/StructParents"]]]
+    check_artwork(reader, pages)
     check_examples(reader, elements)
     translations = sum(node.get("/Lang") == "de-DE" for node in elements)
     assert translations == source.count('<span lang="de-DE">') > 0

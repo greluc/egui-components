@@ -1,0 +1,115 @@
+.workbench .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(19.5rem, (100% - 2rem) / 3)), 1fr));
+    gap: 1rem;
+}
+.workbench .cards article { display: flex; flex-direction: column; }
+.workbench .cards article:has([aria-pressed="true"]) {
+    outline: var(--flieder-shape-focus) solid var(--flieder-marker);
+    background-color: var(--flieder-selection);
+}
+.workbench :is(.cards, .rail) button {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-align: start;
+}
+.workbench :is(.cards, .rail) button:focus-visible { outline-offset: calc(-1 * var(--ring)); }
+.workbench :is(.cards, .rail) button:hover { background-color: var(--flieder-selection); }
+.workbench .cards button[data-record] { flex: 1; }
+.workbench .cards [aria-pressed="true"] { text-decoration: none; }
+.workbench .cards footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-block-start: var(--divider);
+}
+.workbench .cards footer button {
+    color: var(--flieder-marker);
+    min-block-size: var(--target);
+    padding-inline: var(--flieder-workspace-caption);
+}
+.workbench .cards footer button:last-child { font-weight: var(--flieder-type-semibold); }
+.workbench [data-compare]::before { content: "+ "; }
+.workbench [data-compare][aria-pressed="true"]::before { content: "✓ "; }
+.workbench .card-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    padding: 0.625rem 1rem;
+}
+.workbench .card-info .eyebrow { margin-block-end: 0; }
+.workbench .card-info > strong, .workbench .card-info > .secondary { grid-column: 1 / -1; }
+.workbench .card-info > strong { font-size: var(--flieder-type-ui-heading); }
+.workbench .card-info > .secondary { font-size: 0.9375em; }
+.workbench .reviewed { color: var(--flieder-success); }
+.workbench .pending { color: var(--flieder-secondary); }
+.workbench .reviewed::before { content: "● "; }
+.workbench .pending::before { content: "○ "; }
+.workbench .rail button {
+    inline-size: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+    gap: 0.125rem 0.875rem;
+    align-items: center;
+    padding: 0.75rem;
+    border-inline-start: var(--flieder-shape-row-marker) solid transparent;
+    border-block-end: var(--divider);
+}
+.workbench .rail button[aria-pressed="true"] {
+    background: var(--flieder-selection);
+    border-inline-start-color: var(--flieder-marker);
+    text-decoration: none;
+}
+.workbench .rail .picture { grid-row: span 2; block-size: 3rem; }
+.workbench .picture {
+    display: grid;
+    place-items: center;
+    background: var(--flieder-on-field);
+    block-size: clamp(6.5rem, 11.3vh, 9.625rem);
+    inline-size: 100%;
+}
+.workbench .collection .picture { inline-size: min(100%, 7.5rem); block-size: 2.75rem; }
+.workbench .inspector .picture {
+    inline-size: calc(100% + 2 * var(--inset));
+    margin: var(--inset) calc(-1 * var(--inset)) 0;
+    block-size: clamp(10rem, 17vh, 13rem);
+}
+.workbench .facts { display: grid; gap: var(--inset); }
+.workbench .split:has([role="tabpanel"]:not([hidden]) > .rail) .facts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.workbench .split:has([role="tabpanel"]:not([hidden]) > .rail) .inspector .picture {
+    block-size: clamp(10rem, 24vh, 20rem);
+}
+.workbench .split:has([role="tabpanel"]:not([hidden]) > .rail) #full-sheet { display: none; }
+.workbench .picture svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    stroke: var(--flieder-field);
+    fill: none;
+}
+.workbench .picture .blocks { stroke-width: 39; opacity: 0.055; stroke-dasharray: 84 6; }
+.workbench .picture .roads { stroke-width: 2; opacity: 0.12; }
+.workbench .picture .river { stroke-width: 12; opacity: 0.18; }
+.workbench .picture polyline { stroke-linejoin: round; }
+.workbench .picture .outline { stroke: var(--flieder-on-field); stroke-width: 12; }
+.workbench .picture .route { stroke-width: 5; }
+.workbench .picture circle { stroke-width: 3; fill: var(--flieder-on-field); }
+.workbench .picture .terminal { fill: var(--flieder-highlight); }
+@media screen and (min-width: 52.5rem) and (min-height: 48rem) {
+    .workbench #inspector { position: sticky; inset-block-start: var(--gap); }
+}
+@container (width < 95rem) {
+    .workbench .cards { gap: 0.75rem; }
+}
+@container (width < 24rem) {
+    .workbench .card-info, .workbench .rail button { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+    .workbench .cards article:has([aria-pressed="true"]) { outline-color: Highlight; }
+    .workbench .picture svg { stroke: CanvasText; }
+}

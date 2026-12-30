@@ -55,10 +55,7 @@ pub fn row<R>(
             .inner
     });
     if selected {
-        let marker = pack.map_or_else(
-            || ui.visuals().widgets.active.bg_stroke.color,
-            |controls| appearance::colour(controls.selection.indicator),
-        );
+        let marker = crate::workspace::colours(ui).marker;
         let mut bar = response.response.rect;
         let width = f32::from(metrics::SELECTION_WIDTH);
         if rtl {

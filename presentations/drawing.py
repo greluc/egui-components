@@ -68,7 +68,7 @@ def table(tree, slot, index, palette):
         node(tracks, "a:gridCol", w=width * EMU_PER_POINT)
     for number, row in enumerate(slot.rows):
         tr = node(grid, "a:tr", h=slot.box.height * EMU_PER_POINT // len(slot.rows))
-        ink = palette["text" if number else "on-header"]
+        ink = palette["text" if number else "secondary"]
         for value in row:
             cell = node(tr, "a:tc")
             text = node(cell, "a:txBody")
@@ -77,8 +77,8 @@ def table(tree, slot, index, palette):
             props = node(cell, "a:tcPr", anchor="ctr", marL=12 * EMU_PER_POINT)
             for side in ("a:lnL", "a:lnR", "a:lnT"):
                 node(node(props, side), "a:noFill")
-            fill(node(props, "a:lnB", w=EMU_PER_POINT), palette["border"])
-            fill(props, palette["panel" if number else "header"])
+            fill(node(props, "a:lnB", w=EMU_PER_POINT), palette["divider"])
+            fill(props, palette["panel" if number else "control"])
 
 
 def draw(tree, page, palette, image=None):

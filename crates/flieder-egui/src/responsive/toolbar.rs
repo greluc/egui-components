@@ -1,4 +1,7 @@
-use egui::{Align, Id, Layout, Rect, Ui, UiBuilder, pos2};
+use egui::{Align, AsIdSalt, Id, Layout, Rect, Ui, UiBuilder, pos2};
+
+use crate::ControlLayout;
+use crate::navigation::{Bar, Event};
 
 /// Draws measured groups once, wrapping before a group that would overflow.
 #[must_use]
@@ -7,6 +10,7 @@ pub struct Toolbar<'a> {
     id: Id,
     bounds: Rect,
     rows: usize,
+    primary: bool,
     x: f32,
     y: f32,
 }
@@ -29,6 +33,7 @@ impl<'a> Toolbar<'a> {
             id,
             bounds: Rect::from_min_max(start, start),
             rows: 0,
+            primary: false,
             x: start.x,
             y: start.y,
         }
@@ -46,7 +51,7 @@ impl<'a> Toolbar<'a> {
         }
         let slot = Rect::from_min_max(
             pos2(self.x, self.y),
-            pos2(self.x + width, available.bottom().max(self.y)),
+            pos2(self.x + width, self.y + self.ui.spacing().interact_size.y),
         );
         let mut child = self.ui.new_child(
             UiBuilder::new()
@@ -54,7 +59,6 @@ impl<'a> Toolbar<'a> {
                 .max_rect(slot)
                 .layout(Layout::left_to_right(Align::Center).with_main_wrap(true)),
         );
-        child.set_max_height(self.ui.spacing().interact_size.y);
         let result = draw(&mut child);
         self.bounds = self
             .bounds
@@ -63,6 +67,33 @@ impl<'a> Toolbar<'a> {
         self.x = slot.right().max(child.min_rect().right()) + self.ui.spacing().item_spacing.x;
         result
     }
+    /// Fits commands in the remaining space and routes overflow to a named menu.
+    /// Start a trailing command group with [`crate::navigation::Item::group_start`].
+    /// Draw search first with [`Self::group`]. Keep protected controls in their reserved region.
+    pub fn commands<K: Copy + Eq + AsIdSalt>(
+        &mut self,
+        bar: Bar<'_, K>,
+        more: &str,
+    ) -> Option<Event<K>> {
+        let minimum = ControlLayout::new(self.ui, flieder_design::ControlRole::Toolbar)
+            .minimum
+            .x;
+        let available = self.ui.available_rect_before_wrap();
+        let remaining = available.right() - self.x;
+        let width = if remaining < minimum {
+            available.width()
+        } else {
+            remaining
+        };
+        let trailing = self.rows > 0;
+        let mut primary = self.primary;
+        let result = self.group(bar.group_id(), width, |ui| {
+            bar.commands(ui, more, &mut primary, trailing)
+        });
+        self.primary = primary;
+        result
+    }
+
     /// Advances the parent past the actual content, including wrapped labels.
     #[must_use]
     pub fn finish(self) -> ToolbarLayout {

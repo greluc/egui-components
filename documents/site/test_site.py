@@ -24,6 +24,8 @@ class Publications(unittest.TestCase):
                 self.assertEqual(embedded.count("data:font/ttf;base64,"), 2)
                 self.assertNotIn("<link ", embedded)
                 self.assertNotIn("publication.js", embedded)
+                self.assertNotIn('src="../../web/input.js"', embedded)
+                self.assertLess(embedded.index("function fliederInput("), embedded.index("fliederInput(document.body)"))
                 self.assertIn("SIL OPEN FONT LICENSE", embedded)
 
     def test_structure(self):

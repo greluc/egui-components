@@ -1,34 +1,35 @@
 # Personal themes in egui
 
-A brand supplies the default. A person can select a preset, edit an accent
-or install a pack. Keep theme identity separate from mode, language,
-density, text scale and motion. [Decision 0006](../adr/0006-personal-themes.md)
-sets the boundary between the shared controls and the application.
+All Flieder applications start with [design D](README.md). A person can
+select a preset, edit an accent or install a pack. Keep theme identity
+separate from mode, language, density, text scale and motion.
+[Decision 0006](../adr/0006-personal-themes.md) sets the boundary between
+shared controls and the application.
 
-**Violet and lime.** Keep the preset or pack ID when saving a choice.
-Resolve `theme.profile(density).palette(mode)` to retain the selected
-backgrounds and action pair. Passing `theme.accent()` to `Palette::new`
-requests a personal palette. A custom violet seed keeps violet buttons.
-Only update bundled packs that intentionally mirror the greluc default.
-See [migration and checks](verification.md#violet-and-lime).
+## Upgrade without losing a choice
 
-**Availability.** The published
-[0.3.0](https://github.com/greluc/flieder/tree/v0.3.0) supports schema 1
-packs, a complete palette change and independent views. Version 0.4.0
-adds schema 2 and a portable editor. See the [dependency pins](../../README.md#flieder-ui)
-and [consumer checks](portable-acceptance.md) before adopting it.
+| Stored state | Resolve on upgrade |
+| --- | --- |
+| No explicit choice, or a built-in profile that tracks the common default | Resolve `Theme::Violet.profile(density).palette(mode)` or `Palette::brand(mode)`. Update the factory definition in every supported mode. |
+| A named preset or personal seed | Retain its identity. `Theme::Custom(Rgb::VIOLET)` remains a personal palette even when its seed equals the default preset's accent. |
+| A saved pack, including a separate Dimmed profile | Preserve the key, original document, inherited data and any per-mode roles. A dark mode alone cannot identify the pack. |
+| A temporary system override | Honour the reported colours. Restore the selected pack when the override ends, including in secondary windows. |
 
-[0.2.0](https://github.com/greluc/flieder/tree/v0.2.0) includes the
-[profile and accent APIs](../hosting.md#personal-themes). Its complete
-style builds the violet palette internally. Layering a personal palette
-over it can leave old table edges, grid stripes and IME underlines.
-Keep the consumer's tested adapter and registry pin until a compatible
-release passes the same checks.
+Retain the original value when a legacy settings file cannot distinguish
+a choice from a factory value. Use the host's version and provenance data
+to identify defaults. A colour match alone is insufficient. Converting
+every preset to `Palette::new(mode, theme.accent())` discards its identity.
+
+The common primary pair is `accent_fill` and `on_accent`. Design D uses
+`#B2EC5E` behind `#152305` in Dark, `#40216D` behind white in Light and
+`#3C1F66` behind white in high contrast. Personal palettes supply their own pair. Compare two saved
+accents and the four factory modes in [Studio](integrations.md#reproduce-the-evidence).
+Use the same [evaluation checkout](integrations.md#adoption) for all crates.
 
 ## Resolve and apply a choice
 
 For the optional `theme-file` format see [loading local themes](../files.md).
-The [portable document API](../portable-themes.md) in 0.4.0 keeps other
+The [portable document API](../portable-themes.md) keeps other
 applications' data through edits. Retain the `ThemeDocument` in the
 editor and pass `document.theme()` to `ViewTheme::from_file` for each view.
 Keep a schema 1 copy for readers pinned to 0.3.0.
@@ -62,22 +63,45 @@ Apply [system settings](system.md) even when the colour mode stays fixed.
    content's canvas and supplies the control roles. Use distinct stable
    IDs per view and per command. Use `theme.popup` for detached pop-ups.
    `dialog::preview` inherits the enclosing view. Pass the same theme to
-   secondary windows and use its palette for custom painting.
+   secondary windows. When using host-defined command sizes, create the
+   view with `ViewTheme::from_profile` or copy the metrics into a file-based
+   view with `with_metrics`.
 6. For a trusted embedded document, apply [the common screen palette](integrations.md#reproduce-the-evidence)
-   on load and on every change. The bridge covers common roles. Additional
-   host roles, print and forced system colours have separate contracts.
+   on load and on every change. The bridge exports the common roles and
+   their derived layers. Additional host roles, print and forced system
+   colours have separate contracts.
+
+### Workspace layers
+
+Resolve [`palette.workspace()`](../../crates/flieder-design/src/workspace_colours.rs)
+for custom renderers. In egui use [`workspace::colours(ui)`](../../crates/flieder-egui/src/workspace/colours.rs)
+inside the view's scope. An existing personal palette needs no extra file
+keys. For a palette different from the factory palette, the header uses
+`panel`, the plot uses `canvas`, and frames, dividers and grid lines use
+`border`. Both selection and navigation markers use `accent`. Hover and press preserve the
+personal primary pair. A view with `ControlColours` supplies its own
+selection indicator and primary edge. Verify focus, hover and press
+separately, especially under forced colours.
+
+In the factory palette, the fine workspace lines are decorative. Keep
+essential boundaries, diagrams, labels and data distinguishable on their
+own. Keep status, signal and safety colours independent of the primary
+action. Use the [protected surface](protected-surface.md) for commands
+that must remain available during dialogs.
 
 ### Selection and focus
 
 Keep `Palette::selection` readable with all ordinary text and status roles.
-It supplies a common active surface. The text editor uses `accent` with
-`control` ink for marked text. A selected item has its own pair. Use
-[`selection::row`](../../crates/flieder-egui/src/selection.rs) for a leading
-marker and item text, and expose selection through the interactive control.
+The text editor uses `accent` with `control` ink for marked text. A selected
+row uses the table's selected fill or the pack's explicit item pair.
+[`selection::row`](../../crates/flieder-egui/src/selection.rs) reserves a
+four-point marker at the leading edge and applies selected ink. Emphasise
+the identifier and expose selection through the interactive control.
+Keep the focused cell visible independently of selection.
 For an `egui_extras` row with `set_selected(true)`, call
 `selection::selected_cell(ui)` inside each `row.col` closure before
-drawing labels. The table otherwise uses the text editor's ink. Keep a
-visible non-colour cue and check any explicitly styled text on that fill.
+drawing labels to apply pack-specific ink. Keep a visible non-colour cue
+and check explicitly styled text on that fill.
 
 `Action` uses the pack's primary edge, selected pair and two focus strokes.
 `Field` draws both focus strokes. Reserve room for the two-point ring and
@@ -160,6 +184,18 @@ workspace, map `SurfaceWindow` to `canvas` and `SurfacePanel` to both
 resting button surface. Validate each mapping independently.
 
 ## Spurwerk acceptance
+
+For design D, check both the planning and operating workspaces. Apply
+`Palette::brand` to the four factory defaults. Keep the adapter above for
+independently resolved packs. Verify same-ID reload, Dimmed restoration
+after system contrast, inert stop and power targets above a dialog and
+focus return to fields in narrow layouts. Review changed image references
+before accepting them. See the [migration checks](verification.md).
+
+### Historical pack comparison
+
+The following ratios describe the two snapshots below. Recalculate them
+against the current consumer and palette before adoption.
 
 Two isolated Windows x64 trials used Rust 1.101.0, egui and egui_kittest
 0.38.1, the development Flieder crates and Spurwerk's Noto Sans and Noto

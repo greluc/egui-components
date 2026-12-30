@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use egui::text::LayoutJob;
 use egui::{Align, Color32, Galley, Rect, Response, Shape, Stroke, StrokeKind, Ui, Vec2};
-use flieder_design::ControlRole;
+use flieder_design::{ControlRole, metrics};
 
 use super::{Kind, PreviewState, Segment};
 use crate::{ControlLayout, ViewTheme, appearance};
@@ -166,12 +166,7 @@ impl Cell {
         );
         let (fill, ink) = if checked {
             ViewTheme::controls(ui.stack()).map_or_else(
-                || {
-                    (
-                        ui.visuals().selection.bg_fill,
-                        ui.visuals().selection.stroke.color,
-                    )
-                },
+                || (widgets.active.weak_bg_fill, ui.visuals().text_color()),
                 |pack| {
                     (
                         appearance::colour(pack.selection.fill),
@@ -197,10 +192,13 @@ impl Cell {
         painter.galley(origin, Arc::clone(&self.text), ink);
         let edge = self.surface.shrink(4.0);
         if checked {
-            painter.line_segment(
-                [edge.left_bottom(), edge.right_bottom()],
-                Stroke::new(2.0, ink),
+            let width = f32::from(metrics::PANEL_TAB);
+            let marker = crate::workspace::colours(ui).marker;
+            let y = width.mul_add(
+                -0.5,
+                self.surface.bottom() - widgets.inactive.bg_stroke.width,
             );
+            painter.hline(edge.x_range(), y, Stroke::new(width, marker));
         }
         if !enabled {
             painter.extend(Shape::dashed_line(

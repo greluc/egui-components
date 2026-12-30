@@ -47,6 +47,7 @@ pub fn install(context: &Context) {
 /// Use [`crate::progress::show`] for progress with a separate readable label.
 pub fn apply(style: &mut Style, palette: &Palette) {
     let p = palette;
+    let layers = p.workspace();
     let width = if p.mode.is_contrast() { 2.0 } else { 1.0 };
     let border = Stroke::new(width, colour(p.border));
     let highlight = Stroke::new(f32::from(metrics::FOCUS_WIDTH), colour(p.accent));
@@ -62,9 +63,16 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.dark_mode = p.mode.is_dark();
     visuals.override_text_color = None;
     visuals.widgets = Widgets {
-        noninteractive: widget(p.panel, border),
+        noninteractive: WidgetVisuals {
+            weak_bg_fill: colour(layers.header),
+            ..widget(p.panel, Stroke::new(width, colour(layers.divider)))
+        },
         inactive: widget(p.control, border),
-        hovered: widget(p.control, Stroke::new(width, colour(p.accent))),
+        hovered: if *p == Palette::brand(p.mode) {
+            widget(p.selection, border)
+        } else {
+            widget(p.control, Stroke::new(width, colour(p.accent)))
+        },
         active: widget(p.selection, highlight),
         open: widget(p.selection, highlight),
     };
@@ -72,7 +80,7 @@ pub fn apply(style: &mut Style, palette: &Palette) {
     visuals.window_fill = colour(p.panel);
     visuals.window_stroke = border;
     visuals.weak_text_color = Some(colour(p.secondary));
-    visuals.table.header_fill = colour(p.panel);
+    visuals.table.header_fill = colour(layers.plot);
     visuals.table.selected_row_fill = Some(colour(p.selection));
     visuals.selection.bg_fill = colour(p.accent);
     visuals.selection.stroke = Stroke::new(width + 1.0, colour(p.control));
@@ -116,11 +124,11 @@ pub fn complete(style: &mut Style, palette: &Palette, density: Density, motion: 
     visuals.grid.stripe_fill = Some(visuals.window_fill);
     let table = &mut visuals.table;
     table.stripe_fill = Some(visuals.window_fill);
-    table.hovered_row_fill = Some(colour(palette.control));
+    table.hovered_row_fill = Some(visuals.widgets.hovered.bg_fill);
     table.outer_stroke = border;
     table.header_stroke = border;
-    table.row_stroke = border;
-    table.column_stroke = border;
+    table.row_stroke = visuals.widgets.noninteractive.bg_stroke;
+    table.column_stroke = visuals.widgets.noninteractive.bg_stroke;
     table.resize_stroke = Some(focus);
     table.corner_radius = RADIUS;
 }

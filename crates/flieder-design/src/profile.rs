@@ -14,11 +14,14 @@ pub enum Density {
 }
 
 impl Density {
-    /// Keeps touch targets large on hybrid devices even when a mouse is in use.
+    /// Uses touch targets only for confirmed touch and normalises a stale desktop preset.
     #[must_use]
     pub const fn for_input(self, input: Input) -> Self {
         match input {
-            Input::Precise => self,
+            Input::Precise => match self {
+                Self::Compact => Self::Compact,
+                Self::Comfortable | Self::Touch => Self::Comfortable,
+            },
             Input::Touch => Self::Touch,
         }
     }

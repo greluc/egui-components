@@ -84,11 +84,11 @@ impl Target {
     }
 }
 
-pub(super) fn paint_focus(ui: &Ui, response: &Response) {
+pub(super) fn paint_focus(ui: &Ui, response: &Response, surface: Rect) {
     if response.has_focus() {
-        ViewTheme::paint_focus(
+        ViewTheme::ring(
             ui,
-            response,
+            surface,
             ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
         );
         let clip = ui.clip_rect();

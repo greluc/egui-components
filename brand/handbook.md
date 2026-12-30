@@ -2,7 +2,7 @@
 
 Brand handbook
 
-Flieder across products, publications and presentations
+Personal work by greluc and projects by LucWerk
 
 ## Identity and language
 
@@ -28,25 +28,25 @@ When the page feels crowded, protect the task, the evidence and the way back. Re
 
 ### Names and attribution
 
-A reader opening a project needs its name. A reader checking a design decision needs to know which system it follows.
+Use greluc for the person behind the work and LucWerk for projects. Give each product its own name.
 
-> greluc is the umbrella brand and sender. Flieder is the design system. Flieder UI is the name of the software libraries.
+> The greluc g has a lime dot. LucWerk pairs a white L with a solid lime W.
 
 #### Choose the right name
 
-A project page leads with the project name. A short ‘by greluc’ in the introduction or footer gives attribution where helpful. A slide for a shared audience can lead with greluc. In implementation notes, use exact package names such as flieder-egui.
+Sign a personal note or a photograph as greluc. Use LucWerk on a project page, a software release or a circuit board. The cover shows both uses. Keep Flieder as the name of the design system and Flieder UI for its libraries.
 
 #### Keep the identity intact
 
-Write greluc in lower case, including at the start of a sentence. Keep Flieder and product names in their approved spelling across languages. Do not invent a symbol, an initial, a translated brand name or a registered mark.
+Keep greluc in lower case and the capital L and W in LucWerk across languages. Use the complete logo when introducing a project. Use the 16 px symbol for a small screen icon. On a dark board, print the LW in white. Check that the gap between the letters stays open and the W stays connected.
 
 #### Share the stage
 
-Preserve approved product and partner artwork, including its original colours. Use separate, optically balanced positions for partners. Confirm permission and ordering before distribution. Use violet for the surrounding brand design.
+Preserve product and partner artwork in its original colours. Agree permission and order before distribution. A host using Flieder keeps its own identity and theme.
 
 ### Sender and clear space
 
-Use live Noto Sans SemiBold text when a signed-off logo is unavailable. The text is an attribution, so it remains searchable and resizable.
+Use live Noto Sans SemiBold for names in email, forced colours and text-only layouts. Keep the sender searchable and resizable.
 
 > Keep at least one em of clear space on all sides of greluc when it stands alone. The dotted perimeter shows the protected area.
 
@@ -56,7 +56,7 @@ One em equals the sender’s type size. At 20 CSS pixels reserve 20 CSS pixels o
 
 #### Place it
 
-Align the sender with the leading edge of the title or the footer. Use white on deep violet, deep violet on a light ground and the light violet accent on a dark canvas. Keep the area flat. Move the sender away from a busy image. Never distort, outline, recolour or crop an approved logo. Its own minimum size and clear space take precedence.
+Align the sender with the title or footer. Use the logo for the actual surface. Choose the violet artwork for light or lime backgrounds. On violet and dark grey, LucWerk keeps its white L and lime W. For greluc, the white g and lime dot on violet swap colours on dark grey. Keep the proportions and colours intact. Give an informative logo the name as its text alternative.
 
 [Reference for artwork handling](https://www.gov.uk/government/publications/uk-space-agency-communications-resources/branding-guidelines)
 
@@ -119,13 +119,13 @@ Write ‘4 March 2027’ or ‘4. März 2027’ for the same example date. State
 
 ### Violet and lime
 
-Use deep violet for covers and headers. Keep the workspace neutral grey. Use lime for the main action or a short title on violet. Use strong violet for focus and selection. Choose saturated red, amber and green for feedback.
+Deep violet and lime identify greluc and LucWerk on covers and marks. In applications the main command changes colour with the surface. Keep red, amber and green available for status.
 
 > White on deep violet (#3C1F66) gives 13.29:1. Deep violet on lime (#B2EC5E) gives 9.53:1. Both ratios are rounded.
 
 #### Set the hierarchy
 
-Use a broad, flat field for a cover, a chapter break or a site introduction. Keep working surfaces quiet. Give the main action one clear position. Two equally important alternatives can share neutral styling. Underline links even when their colour is distinct.
+Give each task one main action. In dark mode use #152305 on lime #B2EC5E (11.81:1). In light mode use white #FFFFFF on violet #40216D (12.68:1). Use white on deep violet in high contrast. Keep secondary actions neutral and underline links.
 
 #### Protect meaning
 
@@ -137,11 +137,11 @@ Keep lime separate from success and warning messages. Respect personal themes in
 
 Follow the system in apps and on the web. Default to dark with no signal or in static publications. Honour explicit choices. Forced system colours take priority.
 
-> Links on each canvas. Light #6400CE on #F1F2F4, dark #A673FF on #16181C. High contrast light #5400BA on #FFFFFF, dark #C38AFF on #000000.
+> Links on each canvas. Light #502983 on #F4F6F7, dark #CEB7FF on #10181E. High contrast light #480088 on #FFFFFF, dark #D7BFFF on #000000.
 
 #### Test the rendered pair
 
-Use the resolved accent for link text, focus and meaningful outlines. Outline lime actions on light surfaces. Keep the focus ring distinct from the outline. Check every surface after compositing, including selection, controls and pop-ups.
+Use the accent for links and focus. Leave a clear gap between the focus ring and the button edge. Check every surface after compositing, including selection, controls and pop-ups.
 
 #### Set a clear floor
 
@@ -158,7 +158,7 @@ Noto Sans Regular carries the text. SemiBold marks headings, important values an
 
 #### Set type for the medium
 
-On desktop start at 12 logical points for supporting text, 14 for body and controls and 20 for headings. On the web use 1rem for body text with a line height near 1.5. Aim for roughly 66 characters per line in long Latin text. For print start at 12 pt with 18 pt leading. Increase the type for the reader and viewing distance.
+Use 12 logical points for supporting text, 14 for controls and body copy, 20 for section headings, 30 for a detail title and 36 for a workspace title. On the web use 1rem for body text with a line height near 1.5. Aim for 66 characters per line in long Latin text. For print start at 12 pt with 18 pt leading. Increase type for the viewing distance.
 
 #### Cover the writing system
 
@@ -175,7 +175,7 @@ Begin at the reading edge. Align the heading, first line of text and primary act
 
 #### Keep the page calm
 
-Use a four-unit grid for layout. Start with 16-unit outer margins in a narrow pane and 32 where space permits. Use 12 units of notice padding and a six-unit radius on controls. Keep large identity fields and page edges square.
+Use a four-unit grid for layout. Start with 16-unit outer margins in a narrow pane and 32 where space permits. Give notices 12 units of padding. Use a two-unit corner radius for controls, menus and windows. Keep large identity fields and page edges square.
 
 #### Preserve relationships
 
@@ -237,6 +237,42 @@ State the sample size, uncertainty and any exclusions. Include the same figures 
 
 ## Interaction
 
+### Workspaces in every application
+
+Use design D across desktop and web. Keep product marks, documents, diagrams, alarms and personal themes under the host’s control.
+
+#### Find the task
+
+Group the product name, horizontal navigation and status in the header. Keep menus quiet with clear open, hover and focus states. Protect access to safety commands during dialogs. Place a short context label above the main heading and the main action alongside it.
+
+Underline the active workspace by three units in lime on dark or violet on light. Use a SemiBold name with an icon. Underline the active local view by three units in violet on a tinted surface. Keep its menu reachable.
+
+At normal type size, workspace and local tabs measure 26 and 24 units high in Compact, 32 and 28 in Comfortable, 36 and 32 in Touch. Align them to the bottom. Include the space above in each target, keeping 48 units in Touch.
+
+#### Act on a selection
+
+Keep search and frequent commands close to the data. Put occasional and destructive commands in a named actions menu. Confirm irreversible changes. Show focus separately from the default command.
+
+#### Read changing values
+
+Align digits and show units. Give each slider one value and an accessible name. Keep corrections beside fields. Give plots a fine grid, direct labels, a legend and a text equivalent. Inset captions by 12 units on both sides to align with the toolbar.
+
+[Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+
+### One selection across views
+
+Keep the same item selected across Images, Table and Data sheet. Use its stable identifier when sorting or switching views.
+
+> The Table view shows Camera 01 at the desk. The inspector repeats the selected name and location.
+
+#### Show what changed
+
+Pin sortable headings. Mark the selected row with a four-unit bar, a quiet tint and a bold name. Show keyboard focus separately. Keep the selection, draft and scroll position when returning from a narrow detail view.
+
+#### Give details room
+
+Centre the workspace at a maximum width of 1,800 units. Leave a gap of 20 units before the inspector. Give it 340 to 456 units of width, 24 units of padding and a three-unit violet top edge. In narrow windows open details separately.
+
 ### Space follows the task
 
 Size the experience from the space left after zoom, safe areas, sidebars and the on-screen keyboard. A large monitor can hold a narrow window.
@@ -276,19 +312,19 @@ Use the border colour and contrast rules in ‘Four modes’. At 100%, 150% and 
 
 ### Input and focus
 
-Keep control size separate from colour and window width. A compact window may still need touch targets.
+Use desktop sizes until a device reports touch support or someone uses touch. Window size and pointer precision alone are insufficient.
 
-> Minimum target size and gap in logical units. Compact uses 28 and 6. Comfortable uses 36 and 8. Touch uses 48 and 12.
+> Minimum target size and gap in logical units. Compact uses 28 and 6, with 32 for actions, toggles and search. Comfortable uses 36 and 8. Touch uses 48 and 12.
 
 #### Fit the hit area
 
-Automatic uses Comfortable for a precise pointer alone, or Compact by application choice. It uses Touch on hybrid devices. Honour a saved Compact or Comfortable choice on hybrids. Keep Touch for touch-only or unknown input. Retain the preference across device changes. A mouse move leaves the layout in place.
+With unknown or precise-only input, honour saved desktop sizes. For Automatic or Touch, use Comfortable unless the host defaults to Compact. Retain the saved choice. Touch-only devices require Touch. On hybrids, Automatic uses Touch and explicit choices apply. A mouse move leaves the layout in place.
 
 Start control labels at 13 points for Compact, 14 for Comfortable and 16 for Touch. Centre each label in its segment. Share one divider. Let type and targets grow together.
 
 #### Make keyboard focus visible
 
-Follow reading order. Give focus a two-unit outline with a one-unit gap. Reserve room at scroll edges. Underline selection separately. Let Escape dismiss an overlay and return focus to its opener. Provide a way out of embedded views. Offer keyboard and tap alternatives to gestures. Let people cancel ordinary presses.
+Follow reading order. Give focus a two-unit outline with a one-unit gap. Reserve room at scroll edges. Mark selection separately. Let Escape dismiss an overlay and return focus to its opener. Provide a way out of embedded views. Offer keyboard and tap alternatives to gestures. Let people cancel ordinary presses.
 
 [Keyboard interaction](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
 [Input criteria](https://www.w3.org/TR/WCAG22/#input-modalities)
@@ -311,7 +347,7 @@ Show a persistent outcome, including what was saved. Use a polite status for rou
 
 #### Reduce movement
 
-Use 120 ms for short feedback. With reduced motion, switch immediately, remove animated scrolling and replace continuous movement with static text. Provide a pause or stop control where automatic movement or updates could interfere with reading.
+Use 120 ms for colour changes. Show short messages and safety changes immediately. With reduced motion, switch immediately, remove animated scrolling and replace continuous movement with static text. Provide a pause or stop control where automatic movement or updates could interfere with reading.
 
 [Motion preferences](https://www.w3.org/TR/mediaqueries-5/#prefers-reduced-motion)
 [Status messages](https://www.w3.org/TR/WCAG22/#status-messages)
@@ -574,7 +610,7 @@ Use the repository assets with their accompanying terms. Keep a record of the or
 
 #### Typography
 
-Noto Sans Regular and SemiBold are supplied under the SIL Open Font License 1.1. Copyright 2022 The Noto Project Authors. Keep the copyright and licence with redistributed font files. Check language coverage on each target system. A fallback font needs its own distribution review.
+Noto Sans Regular and SemiBold are the reading faces. Copyright 2022 The Noto Project Authors. The greluc lettering uses Plus Jakarta Sans and LucWerk uses Archivo. All three font families use the SIL Open Font License 1.1. Keep the notices with redistributed fonts.
 
 #### Icons
 
@@ -582,7 +618,7 @@ The examples use the Tabler Outline set from release 3.63.0 under the MIT licenc
 
 #### Reuse
 
-A design library licence does not itself grant permission to present a derivative as an official greluc product. Agree attribution and endorsement separately. Keep recognised third-party marks in their approved contexts and remove unlicensed assets before hand-off.
+Agree use of the greluc and LucWerk marks with the owner. A library licence alone does not establish endorsement or trade mark clearance. The cover is an AI-generated illustration. Use a verified drawing for production.
 
 [Noto licence](https://openfontlicense.org/open-font-license-official-text/)
 [Tabler source](https://github.com/tabler/tabler-icons/releases/tag/v3.63.0)

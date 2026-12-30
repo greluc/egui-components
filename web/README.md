@@ -7,9 +7,17 @@ offline with no storage or submission to a server. Under **Templates and files**
 choose a publication and edition or paper size. Reports, technical references
 and guides offer A4 portrait and landscape for Word, Writer and PDF. Drawings
 also offer A3 landscape. Open the HTML articles in place to keep access to
-the styles and fonts. Choose their print layout in the article. The gallery
+the styles and fonts. Choose their print layout in the article. The template chooser
 links 263 downloads and six articles. Templates start in Dark independently
 of the gallery's appearance.
+
+Under [Logos and symbols](index.html#marks), download the greluc personal
+and LucWerk project logos for light surfaces, their black symbols for print
+or the [16 px LucWerk symbol](../brand/marks/lucwerk/symbol-16-on-violet.svg)
+for violet backgrounds. See the [artwork guide](../brand/marks/README.md)
+for all variants. The gallery shows the LucWerk logo on violet and its name
+as text in forced colours and in print. The shared stylesheets work
+independently of the gallery artwork.
 
 ## Use the CSS
 
@@ -26,7 +34,7 @@ illustrate a two-pane application.
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Entwurf prüfen · greluc</title>
+  <title>Entwurf prüfen · LucWerk</title>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="flieder.css">
 </head>
@@ -71,17 +79,158 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
 - Use native `dialog`, `details`, `progress`, table captions and scoped
   header cells. Include the current progress in a visible label. Allow
   keyboard and touch dismissal and restore the invoker.
-- Omit `data-density` or set it to `automatic` on the `flieder` element.
-  A fine pointer alone gives Comfortable. Hybrid, coarse and unknown
-  input use Touch. A fine pointer also enables explicit `compact` and
-  `comfortable` settings on hybrid devices. Keep the saved choice if a
-  pointer disconnects. Explicit `touch` works everywhere. See the
-  [density contract](../docs/design/density.md) for role sizes.
+- Use [desktop controls by default](#resolve-control-size). Confirm touch
+  availability before enabling larger targets. See the [density
+  contract](../docs/design/density.md) for role sizes.
 - Match layout changes to content minima. The form stacks below 52.5rem
   and caps the workspace at 90rem. Place skip links before repeated controls,
   preserve browser zoom and use logical positions. Do not copy the forms
   stylesheet onto unrelated native range, file or colour pickers without
   checking their platform-specific hit areas.
+
+## Resolve control size
+
+Set `data-density` on the `.flieder` container to `automatic` (the default),
+`comfortable`, `compact` or `touch`. Store this preference separately from
+current input capabilities. A small screen, zoom, missing pointer information
+or a coarse pointer alone always leave automatic sizing at the desktop
+default. A stored touch preference takes effect only with confirmed touch.
+
+| `data-input` | Automatic | Comfortable | Compact | Touch |
+| --- | --- | --- | --- | --- |
+| Missing, unknown or precise only | Comfortable | Comfortable | Compact | Comfortable |
+| `hybrid` | Touch | Comfortable | Compact | Touch |
+| `touch` | Touch | Touch | Touch | Touch |
+
+For a script-free host, set `data-input="touch"` on the same container only
+when touch is confirmed and no precise pointer is available. Use `hybrid`
+for both. Update or remove the attribute as devices change. Leave it out
+when the host has no device report. Neither the window width nor a saved
+size is a capability report.
+
+For a browser application, load [input.js](input.js) with `defer` before
+the application script and call `fliederInput(document.body)` once. The
+adapter owns `data-input`. It accepts a positive
+[maximum touch point count](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/maxTouchPoints)
+together with a coarse pointer report, or a
+[trusted](https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted)
+[pointer release from a touchscreen](https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pointerType).
+The latter changes the next frame, keeping the pressed target in place.
+A fine pointer alongside touch identifies a hybrid. Returning to the page
+or changing the coarse pointer report rechecks the available devices.
+
+Pass a native select as the optional second argument to display the active
+choice and disable unavailable sizes. Use the four preference values as
+option values, in the local language for the visible text. Restore the
+saved `data-density` before calling the adapter. Persist only changes made
+by the user. The adapter leaves an unavailable preference on the container
+and restores it in the picker when the device returns.
+
+## Build a workspace
+
+Design D uses a horizontal application header. The active workspace
+has a 3-point line below its label. In Dark the line and primary action
+are lime. In Light both are violet. The local tabs use a tinted fill and
+a violet lower edge. The inspector takes the same violet on its top edge.
+A four-point marker at the start of a row and a frame around a selected
+picture keep selection distinct from keyboard focus. The two high-contrast
+modes use their own colour pairs.
+
+Place the workspace tabs inside `.mast`. Put `.kicker` above the title
+inside `.heading` and the compact command group beside it. The shared
+layout caps content at 1,800 CSS pixels at the default font size. The
+inspector takes 340 to 456 pixels where there is room. Sizes scale with
+the root font. A chart caption has its own inset. Allow space inside
+the chart for axis labels. Scale SVG text along with its view box.
+
+Open the [working example](workspace.html) directly from disk. Its
+[workspace stylesheet](workspace.css) extends the common controls.
+For a gallery, add [records.css](records.css) after the workspace rules.
+Use `class="flieder workbench"` on the body. Load [input.js](input.js),
+[navigation.js](navigation.js) and [workspace.js](workspace.js) in order
+with `defer`. The [sample host](example.js)
+owns the records, sorting, access to data, confirmation and translations.
+Its local illustrations come from [previews.js](previews.js), loaded
+before the sample script. Replace those illustrations with your own
+content. Decorative previews are hidden from assistive technology.
+Give meaningful images a text equivalent in the host.
+Keep the [Tabler licence](../crates/flieder-egui/assets/tabler/LICENSE)
+with copies of the outline paths.
+
+```js
+fliederInput(document.body, document.querySelector('#density'));
+const navigation = fliederNavigation(document.body);
+const arrange = fliederCommands(document.querySelector('.commands'),
+    document.querySelector('#more'), navigation);
+const showList = fliederInspector(document.querySelector('.split'),
+    document.querySelector('#details'), document.querySelector('#back'));
+```
+
+- Name each menubar and tablist. Use direct child buttons with stable IDs.
+  Pair `aria-controls` with a named manual popover or tab panel. Set one
+  tab stop per strip. The active tab needs `aria-selected="true"` and
+  an associated visible panel. Place local tabs inside `.panel-head`.
+  Keep the panel menu beside the scrolling strip. `navigation.activate(tab)`
+  reveals the controlled panel and focuses its tab.
+- F10 or unmodified left Alt reaches the menu when the browser forwards
+  the key. Arrows move within a strip. Escape returns to the opener.
+  Give unavailable menu commands `aria-disabled`, `aria-describedby`
+  and a visible explanation trigger. Set `data-explanation` to a dialog
+  ID for F1, Enter or tap. Keep critical commands outside overflow groups.
+- Put search first and the actions menu trigger last in `.commands`.
+  Keep one primary action. Add `data-priority` to optional buttons.
+  Lower numbers move into the menu first. The same element retains its ID
+  and listeners. Call `arrange()` after changing labels. The resize observer
+  handles changes in available space.
+- Use `.split` with the list first, the details button and a named
+  inspector. The button points to the inspector via `aria-controls`.
+  Below 52.5rem the focused pane stays open. `showList()` returns to the list.
+  Use `.collection` around a named table. Keep sortable headings in
+  `thead`, row identifiers in `th` and the selected state on their
+  toggle buttons. Preserve object keys through filtering and sorting.
+- Wrap a label, input and correction inside `.field` so they can be
+  scrolled into view together. Use `.fields` for aligned label and
+  control pairs. `fliederRange(input, output, unit)` binds a native range
+  to a separate readout and returns a refresh function. Link the input
+  to the title only. Set `aria-orientation="vertical"` for a vertical track
+  and override `--flieder-range-length` on that input to set its length.
+  Give every chart an equivalent table. The `.plot` surface separates
+  decorative grid lines from meaningful series.
+
+### Work with records
+
+Choose Pictures, Table or Data sheet. Each view shares the same object
+IDs, search, review filter and selection. A picture or an item in the
+data sheet list selects one record. The Compare buttons under pictures
+and the table rows toggle individual records in the shared selection.
+Choose Compare in the command group to inspect the selected records
+side by side in a table. Escape returns focus to the command.
+Filtering does not clear a selection. The status reports both counts.
+The deletion dialog names all affected records, including filtered ones.
+
+Use `.cards` for the picture grid, `.collection` for a horizontally
+scrollable table, and `.rail` for the data sheet list. Mark the current
+view with a real tab and its associated tab panel. Resolve each button's
+`aria-pressed` from the single selection in the host. A narrow inspector
+opens on Details. Back returns to the list. When switching views from
+inside a narrow inspector, reveal the list on tab focus. Preserve the
+current object, sort order and filters.
+
+### Upgrade an existing site
+
+Replace both the selected token sheet and `flieder.css`. Existing
+`button.primary` markup selects the standard action automatically.
+Keep the standard focus ring separate from the button edge.
+Use `data-immediate` on protected regions. Reduced motion and live
+messages take effect without transitions.
+
+For personal profiles retain the complete saved palette, including
+`accent-fill` and `on-accent`. Add the [interactive roles](../tokens/README.md#resolve-the-standard-workspace)
+when supplying a custom palette. Resolve `--flieder-nav-marker` from
+`--flieder-marker` unless the profile supplies a separate workspace
+underline. Apply screen-only overrides alongside
+the selected mode and respect forced colours. Test both independent
+paper choices and automatic system changes before distributing a copy.
 
 ## Choose colours without JavaScript
 
@@ -213,9 +362,15 @@ node presentations/test_slides.cjs
 Alternatively use matching preinstalled engines via `FLIEDER_CHROMIUM`,
 `FLIEDER_FIREFOX` and `FLIEDER_WEBKIT` executable paths. Inspect the
 [verification record](../docs/design/verification.md) for what the assertions
-cover. The [radio tests](tests/radio.cjs) disable JavaScript, exercise
-keyboard selection and print, and simulate fine, coarse, mixed and
-absent pointer signals at 320 CSS pixels and enlarged text. Chromium
+cover. The [workspace tests](tests/workspace.cjs) cover the computed colours
+of both tab levels, the inspector, table header and primary action,
+personal overrides, focus rings, hit areas, the three collection views,
+filtering, comparison, keyboard navigation, touch and print.
+The [input tests](tests/input.cjs) cover missing and contradictory reports,
+hybrid and touch-only devices, disabled sizes, disconnection and restoration.
+The [radio tests](tests/radio.cjs) disable JavaScript and exercise
+keyboard selection, print and host-provided input capabilities at
+320 CSS pixels and enlarged text. Chromium
 also emulates increased contrast. The [forced colour tests](tests/forced-colours.cjs)
 check the screen and print variables in all three engines with and without
 JavaScript. They compare the computed backgrounds of `html` and `body`
@@ -231,7 +386,7 @@ and all four margins at 100% and check independent drawing and label sizes.
 To check an existing host, use an offline copy of its page with the same
 labels, scripts and styles. Swap only the token sheet and add the root
 attribute. Repeat each screen and print choice with scripts enabled and
-disabled. Compare the 15 colour variables and the body's computed background
+disabled. Compare all 27 colour variables and the body's computed background
 against the host. For Light print without forced colours,
 `getComputedStyle(document.documentElement).backgroundColor` and
 `getComputedStyle(document.body).backgroundColor` should both report

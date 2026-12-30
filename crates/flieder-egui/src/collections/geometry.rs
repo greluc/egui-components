@@ -6,11 +6,20 @@ use super::Collection;
 use super::collection::Kind;
 use super::viewport;
 use super::widths::Widths;
-use crate::{ControlLayout, ViewTheme};
+use crate::{ControlLayout, ViewTheme, typography, workspace};
 
 const INDENT: f32 = 16.0;
 
+#[derive(Clone, Copy)]
+pub(super) struct Caption {
+    pub ink: Color32,
+    pub numeric: bool,
+    pub emphasis: bool,
+}
+
 pub(super) struct Geometry {
+    pub divider: Stroke,
+    pub marker: Color32,
     pub layout: ControlLayout,
     pub width: f32,
     pub stride: f32,
@@ -44,7 +53,10 @@ impl Geometry {
             0.0
         };
         let height = (view.max_height.min(ui.available_height()) - header).max(stride);
+        let layers = workspace::colours(ui);
         Self {
+            divider: Stroke::new(1.0, layers.divider),
+            marker: layers.marker,
             layout,
             width,
             stride,
@@ -57,6 +69,15 @@ impl Geometry {
     pub(super) fn allocate(&self, ui: &mut Ui) -> Rect {
         let (_, rect) = ui.allocate_space(egui::vec2(self.width, self.stride));
         rect.shrink(self.layout.size.gap * 0.5)
+    }
+
+    pub(super) fn band(&self, rect: Rect) -> Rect {
+        rect.expand(self.layout.size.gap * 0.5)
+    }
+
+    pub(super) fn rule(&self, ui: &Ui, band: Rect) {
+        ui.painter()
+            .line_segment([band.left_bottom(), band.right_bottom()], self.divider);
     }
 
     pub(super) fn cell(&self, row: Rect, index: usize) -> Rect {
@@ -81,14 +102,17 @@ impl Geometry {
         response: &Response,
         label: &str,
         rect: Rect,
-        ink: Color32,
-        numeric: bool,
+        caption: Caption,
     ) {
         let bounds = rect.shrink2(egui::vec2(self.layout.size.gap * 0.5, 0.0));
-        let mut job = LayoutJob::simple_singleline(label.to_owned(), self.layout.font.clone(), ink);
+        let mut font = self.layout.font.clone();
+        if caption.emphasis {
+            font.family = typography::semibold(ui.style()).family;
+        }
+        let mut job = LayoutJob::simple_singleline(label.to_owned(), font, caption.ink);
         job.wrap = TextWrapping::truncate_at_width(bounds.width().max(0.0));
         let galley = ui.painter().layout_job(job);
-        let align = if numeric {
+        let align = if caption.numeric {
             Align2::RIGHT_CENTER
         } else {
             Align2::LEFT_CENTER
@@ -97,7 +121,9 @@ impl Geometry {
         if galley.elided {
             response.clone().on_hover_text(label);
         }
-        ui.painter().with_clip_rect(bounds).galley(pos, galley, ink);
+        ui.painter()
+            .with_clip_rect(bounds)
+            .galley(pos, galley, caption.ink);
     }
 }
 

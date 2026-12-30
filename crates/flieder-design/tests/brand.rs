@@ -12,7 +12,7 @@ fn export_uses_stable_mode_names_and_shared_units() {
         "token keys stay independent of locale"
     );
     assert_eq!(metrics::TRANSITION_MS, 120, "motion duration");
-    assert_eq!(metrics::CONTROL_RADIUS, 6, "control corner radius");
+    assert_eq!(metrics::CONTROL_RADIUS, 2, "control corner radius");
     assert_eq!(
         metrics::FOCUS_GAP + metrics::FOCUS_WIDTH,
         3,
@@ -26,31 +26,30 @@ fn export_uses_stable_mode_names_and_shared_units() {
 }
 
 #[test]
-fn brand_pairs_lime_with_aubergine_and_keeps_violet_focus() {
+fn primary_uses_paired_ink_and_status_inks_stay_distinct() {
     const MIN_SATURATION_PERCENT: u16 = 45;
 
     assert_eq!(Rgb::AUBERGINE, Rgb::new(0x3c, 0x1f, 0x66), "brand field");
     assert!(Rgb::WHITE.contrast(Rgb::AUBERGINE) >= 7.0, "title ink");
     for mode in Mode::ALL {
         let palette = Palette::brand(mode);
+        let (fill, ink) = match mode {
+            Mode::Dark => (Rgb::LIME, Rgb::new(0x15, 0x23, 0x05)),
+            Mode::Light => (Rgb::new(0x40, 0x21, 0x6d), Rgb::WHITE),
+            Mode::DarkContrast | Mode::LightContrast => (Rgb::AUBERGINE, Rgb::WHITE),
+        };
         assert_eq!(
-            palette.accent_fill,
-            Rgb::new(0xb2, 0xec, 0x5e),
-            "primary in {mode:?}"
+            (palette.accent_fill, palette.on_accent),
+            (fill, ink),
+            "{mode:?}"
         );
-        assert_eq!(palette.on_accent, Rgb::AUBERGINE, "action ink in {mode:?}");
         assert_eq!(palette, Profile::default().palette(mode), "default profile");
         assert_eq!(
             palette,
             Theme::Violet.profile(Density::Touch).palette(mode),
             "preset"
         );
-        for ink in [
-            palette.accent,
-            palette.error,
-            palette.warning,
-            palette.success,
-        ] {
+        for ink in [palette.error, palette.warning, palette.success] {
             let mut channels = [ink.red, ink.green, ink.blue];
             channels.sort_unstable();
             let [low, _, high] = channels;
@@ -72,8 +71,12 @@ fn input_and_available_space_are_independent() {
     ] {
         assert_eq!(
             density.for_input(Input::Precise),
-            density,
-            "explicit density"
+            if density == Density::Touch {
+                Density::Comfortable
+            } else {
+                density
+            },
+            "precise input always uses a desktop size"
         );
         assert_eq!(density.for_input(Input::Touch), Density::Touch, "hybrid");
         assert!((density.target() - target).abs() < f32::EPSILON, "size");
@@ -121,14 +124,14 @@ fn extra_panes_need_content_and_room_after_scaling() {
 }
 
 #[test]
-fn brand_workspaces_use_neutral_greys_and_respect_contrast_modes() {
+fn brand_workspaces_use_slate_layers_and_respect_contrast_modes() {
     for (mode, canvas, panel) in [
         (
             Mode::Dark,
-            Rgb::new(0x16, 0x18, 0x1c),
-            Rgb::new(0x22, 0x25, 0x2a),
+            Rgb::new(0x10, 0x18, 0x1e),
+            Rgb::new(0x20, 0x2e, 0x39),
         ),
-        (Mode::Light, Rgb::new(0xf1, 0xf2, 0xf4), Rgb::WHITE),
+        (Mode::Light, Rgb::new(0xf4, 0xf6, 0xf7), Rgb::WHITE),
         (Mode::DarkContrast, Rgb::BLACK, Rgb::BLACK),
         (Mode::LightContrast, Rgb::WHITE, Rgb::WHITE),
     ] {

@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
+fliederInput(document.body);
 const dialog = document.querySelector('dialog');
 let returnFocus;
 const title = byId('title');
@@ -18,6 +19,17 @@ const colours = [
     ['on-field', 'Text on brand field', 'Text auf Markenfläche'],
     ['on-accent', 'Primary action text', 'Text der Primäraktion'],
     ['accent-fill', 'Primary action', 'Primäraktion'],
+    ['primary-edge', 'Primary outline', 'Kontur der Primäraktion'],
+    ['primary-hover', 'Primary hover', 'Primäraktion bei Zeigerkontakt'],
+    ['primary-hover-edge', 'Hover and press outline', 'Kontur bei Zeigerkontakt und Druck'],
+    ['primary-pressed', 'Primary pressed', 'Gedrückte Primäraktion'],
+    ['header', 'Header', 'Kopfbereich'],
+    ['frame', 'Frame', 'Rahmen'],
+    ['divider', 'Divider', 'Trennlinie'],
+    ['plot', 'Plot', 'Zeichenfläche'],
+    ['grid', 'Grid', 'Raster'],
+    ['nav-marker', 'Workspace underline', 'Unterstreichung für Arbeitsbereiche'],
+    ['marker', 'Selection marker', 'Auswahlmarkierung'],
     ['accent', 'Links and focus', 'Links und Fokus'],
     ['canvas', 'Canvas', 'Hintergrund'],
     ['panel', 'Panel', 'Bereich'],
@@ -61,6 +73,19 @@ function updateStatus() {
     if (message !== status.textContent) status.textContent = message;
 }
 
+function revealError(input, error) {
+    input.focus({ preventScroll: true });
+    const field = input.closest('.field');
+    const clearance = parseFloat(getComputedStyle(field).scrollMarginBlockStart);
+    const top = window.visualViewport?.offsetTop ?? 0;
+    const height = window.visualViewport?.height ?? document.documentElement.clientHeight;
+    const start = field.getBoundingClientRect().top - top - clearance;
+    const end = error.getBoundingClientRect().bottom - top - height;
+    const limit = input.getBoundingClientRect().top - top - clearance;
+    // Keep the focus ring visible even when the correction needs scrolling.
+    window.scrollBy(0, Math.min(Math.floor(limit), Math.max(Math.floor(start), Math.ceil(end))));
+}
+
 function clearError() {
     byId('error').hidden = true;
     title.removeAttribute('aria-invalid');
@@ -77,6 +102,17 @@ function localise() {
     samples();
     updateStatus();
 }
+
+function currentSection() {
+    const target = location.hash || '#review';
+    for (const link of document.querySelectorAll('.masthead nav a')) {
+        if (link.hash === target) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+    }
+}
+
+window.addEventListener('hashchange', currentSection);
+currentSection();
 
 function applyMode() {
     root.dataset.mode = byId('mode').value;
@@ -104,7 +140,7 @@ byId('review').addEventListener('submit', event => {
         title.setAttribute('aria-invalid', 'true');
         byId('error').hidden = false;
         title.setAttribute('aria-describedby', 'error');
-        title.focus();
+        revealError(title, byId('error'));
         return;
     }
     byId('draft-title').textContent = title.value;

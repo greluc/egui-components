@@ -85,6 +85,15 @@ fn set_families(fonts: &mut FontDefinitions, regular: &str, semibold: &str) {
         .insert(FontFamily::Name(SEMIBOLD.into()), titles);
 }
 
+/// Resolves the heading family at the current body size, including host scaling.
+#[must_use]
+pub fn semibold(style: &Style) -> FontId {
+    FontId::new(
+        TextStyle::Body.resolve(style).size,
+        TextStyle::Heading.resolve(style).family,
+    )
+}
+
 /// Sets the shared size and weight scale for a style using the installed fonts.
 pub fn apply(style: &mut Style) {
     for (role, size) in [

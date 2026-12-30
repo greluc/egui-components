@@ -1,0 +1,2 @@
+wry (WebView2) at 1.5 pixels per point
+dark rgb(20, 18, 27) rgb(248, 246, 255) rgb(85, 174, 165) 36px

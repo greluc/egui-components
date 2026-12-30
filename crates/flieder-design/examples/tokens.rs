@@ -16,6 +16,8 @@ fn controls(output: &mut impl Write, name: &str, density: Density) -> io::Result
     for (role, control) in [
         ("action", ControlRole::Action),
         ("toolbar", ControlRole::Toolbar),
+        ("workspace-tab", ControlRole::WorkspaceTab),
+        ("panel-tab", ControlRole::PanelTab),
         ("text-segment", ControlRole::TextSegment),
         ("numeric-segment", ControlRole::NumericSegment),
         ("search", ControlRole::Search),
@@ -38,11 +40,26 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("type.ui-small", metrics::SUPPORT),
         ("type.ui-body", metrics::BODY),
         ("type.ui-heading", metrics::HEADING),
+        ("type.ui-title", metrics::WORKSPACE_TITLE),
+        ("type.ui-detail", metrics::DETAIL_TITLE),
+        ("shape.inspector", metrics::INSPECTOR_EDGE),
+        ("workspace.gap", metrics::WORKSPACE_GAP),
         ("shape.radius", metrics::CONTROL_RADIUS),
+        ("shape.tab-workspace", metrics::WORKSPACE_TAB),
+        ("shape.tab-panel", metrics::PANEL_TAB),
         ("shape.focus", metrics::FOCUS_WIDTH),
         ("shape.clearance", metrics::FOCUS_GAP),
     ] {
         writeln!(output, "{name} {value}")?;
+    }
+    writeln!(output, "workspace.caption {}", metrics::PANEL_INSET)?;
+    writeln!(output, "workspace.inset {}", metrics::INSPECTOR_INSET)?;
+    for (name, value) in [
+        ("min", metrics::INSPECTOR_MIN),
+        ("max", metrics::INSPECTOR_MAX),
+        ("limit", metrics::WORKSPACE_LIMIT),
+    ] {
+        writeln!(output, "workspace.{name} {value}")?;
     }
     for (name, density) in [
         ("compact", Density::Compact),
@@ -53,6 +70,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         writeln!(output, "gap.{name} {}", density.gap())?;
         controls(&mut output, name, density)?;
     }
+    writeln!(output, "shape.row-marker {}", metrics::SELECTION_WIDTH)?;
     let names = ["medium", "expanded", "large", "wide"];
     for (name, width) in names.into_iter().zip(Viewport::THRESHOLDS) {
         writeln!(output, "viewport.{name} {width}")?;
@@ -61,21 +79,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let name = mode.token_name();
         let p = Palette::brand(mode);
         p.validate()?;
-        for (role, value) in [
-            ("canvas", p.canvas),
-            ("panel", p.panel),
-            ("control", p.control),
-            ("selection", p.selection),
-            ("text", p.text),
-            ("secondary", p.secondary),
-            ("border", p.border),
-            ("accent", p.accent),
-            ("accent-fill", p.accent_fill),
-            ("on-accent", p.on_accent),
-            ("warning", p.warning),
-            ("error", p.error),
-            ("success", p.success),
-        ] {
+        for (role, value) in p.roles() {
             colour(&mut output, &format!("modes.{name}.{role}"), value)?;
         }
     }

@@ -21,8 +21,14 @@ available to the desktop editor. The code example uses Consolas. Choose a
 local monospace replacement and check the line breaks if it is unavailable.
 Desktop files use installed fonts. Each includes its own editable contents
 and one embedded screenshot. Start with Dark and choose a different edition
-when needed. The opening and closing titles use lime on violet. Native high
-contrast versions use the canvas and text pair instead.
+when needed. The opening and closing titles use lime on violet.
+The navigation controls use the shared [component stylesheet](../web/flieder.css).
+Table headings use neutral control surfaces, with distinct dividers below
+each row. PowerPoint exposes deep violet and lime as separate editable
+theme colours in the second and third accent slots. These slots stay fixed
+when the main action changes between lime in dark mode and violet in light
+mode. Body text, links and the slide background use the design D palette.
+High contrast covers use the canvas and text pair.
 
 - In PowerPoint, create a presentation from the POTX and select a Flieder
   layout under **New Slide**. Use **View → Slide Master** to edit the
@@ -74,10 +80,14 @@ the focus example at the actual projection distance. Describe the image
 aloud and make the accessible HTML available before the session. These
 checks follow [Microsoft’s accessibility guidance](https://support.microsoft.com/en-gb/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities)
 and [WAI’s guidance for presenters](https://www.w3.org/WAI/teach-advocate/accessible-presentations/).
-The example uses the [touch target token](../tokens/README.md). Navigation
-uses automatic sizing. Only a precise pointer without a coarse pointer
-reduces the targets. [Personal density](../docs/design/density.md) lets
-people choose smaller controls on hybrid devices.
+The example uses the shared `--action` minimum from
+[Flieder’s button styles](../web/flieder.css). The presentation calls
+[`fliederInput`](../web/input.js) on its navigation bar. Automatic uses
+36 CSS pixels by default. Confirmed touch support or a touch interaction
+raises this to 48. A narrow window or a coarse pointer alone leaves the
+desktop size in place. [Personal density](../docs/design/density.md)
+lets people choose smaller controls on hybrid devices. A saved Touch
+choice takes effect only while touch is available.
 
 For a new language, localise headings, controls, status messages, image
 descriptions and screenshots together. Set proofing languages. Provide

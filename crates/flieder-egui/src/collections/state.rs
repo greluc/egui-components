@@ -2,13 +2,10 @@ use std::cmp::Ordering;
 use std::collections::HashSet;
 use std::hash::Hash;
 
-use egui::Modifiers;
-
-use super::collection::Changes;
 use super::keyboard::Search;
-use super::projection::Projection;
+use super::projection::{IndexRef, Projection};
 use super::viewport::Viewport;
-use super::{DataError, Direction, RangeMode, Request, Sort};
+use super::{DataError, Direction, IndexedFrame, Sort};
 
 /// Which rows may be selected at once.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -21,6 +18,13 @@ pub enum Selection {
     Multiple,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Bookmark<K> {
+    pub current: Option<K>,
+    pub first: Option<K>,
+    count: usize,
+}
+
 /// Host-owned projection and interaction state for one view.
 #[derive(Clone, Debug)]
 pub struct State<K> {
@@ -31,11 +35,13 @@ pub struct State<K> {
     pub(super) viewport: Viewport,
     pub(super) sort: Option<Sort>,
     pub(super) header: Option<usize>,
+    pub(super) resume_cell: bool,
     pub(super) search: Search,
+    pub(super) bookmark: Option<Bookmark<K>>,
     expanded: HashSet<K>,
-    selected: HashSet<K>,
-    preferred: Option<K>,
-    anchor: Option<K>,
+    pub(super) selected: HashSet<K>,
+    pub(super) preferred: Option<K>,
+    pub(super) anchor: Option<K>,
 }
 
 impl<K: Copy + Eq + Hash> State<K> {
@@ -50,7 +56,9 @@ impl<K: Copy + Eq + Hash> State<K> {
             viewport: Viewport::default(),
             sort: None,
             header: None,
+            resume_cell: false,
             search: Search::default(),
+            bookmark: None,
             expanded: HashSet::new(),
             selected: HashSet::new(),
             preferred: None,
@@ -80,6 +88,32 @@ impl<K: Copy + Eq + Hash> State<K> {
             state.rows = Projection::indexed(count, key, position);
             state.sort = sort;
         });
+    }
+
+    /// Borrows a flat view for one frame, retaining only stable keys and interaction state.
+    /// Both lookups must agree on unique keys. Use the returned frame for focus and ranges.
+    pub fn indexed<'frame>(
+        &'frame mut self,
+        count: usize,
+        key: &'frame dyn Fn(usize) -> K,
+        position: &'frame dyn Fn(K) -> Option<usize>,
+        sort: Option<Sort>,
+    ) -> IndexedFrame<'frame, K> {
+        let index = IndexRef {
+            count,
+            key,
+            position,
+        };
+        self.reproject(Some(index), |state| {
+            if state.bookmark.is_none() {
+                state.rows = Projection::empty();
+            }
+            state.sort = sort;
+        });
+        IndexedFrame {
+            state: self,
+            index: Some(index),
+        }
     }
 
     /// Supplies nodes in preorder with zero-based depths and initially collapsed branches.
@@ -128,22 +162,21 @@ impl<K: Copy + Eq + Hash> State<K> {
     /// Returns the active visible object.
     #[must_use]
     pub fn current(&self) -> Option<K> {
-        self.rows.get(self.index).map(|row| row.key)
+        self.bookmark.map_or_else(
+            || self.rows.lookup(None).get(self.index).map(|row| row.key),
+            |b| b.current,
+        )
     }
 
     /// Moves the cursor to a visible object and reveals it on the next frame.
     pub fn focus(&mut self, key: K) -> bool {
-        let Some(index) = self.rows.find(key) else {
-            return false;
-        };
-        self.move_to(index);
-        true
+        IndexedFrame::stored(self).focus(key)
     }
 
     /// Returns both endpoints and the intervening visible keys in display order.
     /// A missing endpoint produces an empty range.
     pub fn range(&self, anchor: K, focused: K) -> impl Iterator<Item = K> + '_ {
-        self.rows.range(anchor, focused)
+        self.rows.lookup(None).range(anchor, focused)
     }
 
     /// Reports selection even when the object is filtered out.
@@ -188,8 +221,8 @@ impl<K: Copy + Eq + Hash> State<K> {
                 }
             });
             if !expanded
-                && current.is_some_and(|active| self.rows.find(active).is_none())
-                && let Some(parent) = self.rows.find(key)
+                && current.is_some_and(|active| self.rows.lookup(None).find(active).is_none())
+                && let Some(parent) = self.rows.lookup(None).find(key)
             {
                 self.index = parent;
                 self.viewport.reveal = true;
@@ -198,84 +231,42 @@ impl<K: Copy + Eq + Hash> State<K> {
     }
 
     fn update(&mut self, change: impl FnOnce(&mut Self)) {
-        let first = self.rows.get(self.viewport.first());
+        self.reproject(None, change);
+    }
+
+    fn reproject(&mut self, index: Option<IndexRef<'_, K>>, change: impl FnOnce(&mut Self)) {
+        let first = self.bookmark.map_or_else(
+            || {
+                self.rows
+                    .lookup(None)
+                    .get(self.viewport.first())
+                    .map(|row| row.key)
+            },
+            |b| b.first,
+        );
         let visible = self.viewport.contains(self.index);
         let current = self.preferred.or_else(|| self.current());
         change(self);
         self.rows.refresh(&self.expanded);
+        let rows = self.rows.lookup(index);
         self.preferred = current;
-        self.index = current
-            .and_then(|key| self.rows.find(key))
-            .unwrap_or_else(|| self.index.min(self.rows.len().saturating_sub(1)));
-        self.viewport
-            .restore(first.and_then(|row| self.rows.find(row.key)));
-        self.viewport.reveal |= visible && current.is_some();
-    }
-
-    pub(super) fn move_to(&mut self, index: usize) {
-        self.header = None;
-        self.index = index.min(self.rows.len().saturating_sub(1));
-        self.preferred = self.current();
-        self.anchor = self.preferred;
-        self.viewport.reveal = true;
-    }
-
-    pub(super) fn choose(
-        &mut self,
-        index: usize,
-        modifiers: Modifiers,
-        changes: &mut Changes<'_, K>,
-    ) {
-        let previous = self.current();
-        let anchor = self.anchor;
-        self.move_to(index);
-        let Some(key) = self.current() else { return };
-        let request = match self.selection {
-            Selection::None => Request::Focus(key),
-            Selection::Multiple if modifiers.shift => {
-                let anchor = anchor
-                    .filter(|&key| self.rows.find(key).is_some())
-                    .or(previous)
-                    .unwrap_or(key);
-                self.anchor = Some(anchor);
-                let mode = if modifiers.command {
-                    RangeMode::Add
-                } else {
-                    RangeMode::Replace
-                };
-                Request::Extend {
-                    anchor,
-                    focused: key,
-                    mode,
-                }
-            }
-            Selection::Multiple if modifiers.command => Request::Toggle(key),
-            Selection::Single | Selection::Multiple => Request::Choose(key),
-        };
-        if changes.external.is_none() {
-            self.select(request);
+        let active = current
+            .and_then(|key| rows.find(key))
+            .unwrap_or_else(|| self.index.min(rows.len().saturating_sub(1)));
+        let top = first.and_then(|key| rows.find(key));
+        if index.is_none()
+            || self.bookmark.is_none_or(|b| b.count != rows.len())
+            || active != self.index
+            || top != Some(self.viewport.first())
+        {
+            self.viewport.restore(top);
+            self.viewport.reveal |= visible && current.is_some();
         }
-        changes.requests.push(request);
-    }
-
-    fn select(&mut self, request: Request<K>) {
-        match request {
-            Request::Choose(key) => {
-                self.selected.clear();
-                self.selected.insert(key);
-            }
-            Request::Toggle(key) => self.set_selected(key, !self.is_selected(key)),
-            Request::Extend {
-                anchor,
-                focused,
-                mode,
-            } => {
-                if mode == RangeMode::Replace {
-                    self.selected.clear();
-                }
-                self.selected.extend(self.rows.range(anchor, focused));
-            }
-            Request::Focus(_) | Request::Remove => {}
-        }
+        self.index = active;
+        self.bookmark = index.map(|_| Bookmark {
+            current: rows.get(active).map(|row| row.key),
+            first: rows.get(self.viewport.first()).map(|row| row.key),
+            count: rows.len(),
+        });
     }
 }

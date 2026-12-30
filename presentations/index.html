@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Reviewing a draft · greluc</title>
     <link rel="stylesheet" href="../web/tokens.css" />
+    <link rel="stylesheet" href="../web/flieder.css" />
     <link rel="stylesheet" href="slides.css" />
+    <script defer="defer" src="../web/input.js"></script>
     <script defer="defer" src="slides.js"></script>
 </head>
 <body>
-    <nav aria-label="Presentation" hidden="hidden">
+    <nav class="flieder" aria-label="Presentation" hidden="hidden">
         <label>Appearance
             <select id="mode">
                 <option value="system">System</option>
@@ -67,15 +69,15 @@
                     <tr><th scope="row">Touch</th><td>48 × 48</td><td>12</td></tr>
                 </tbody>
             </table>
-            <p class="caption" data-box="64 406 820 80">Automatic uses Touch on hybrid devices. With a precise pointer you can choose smaller targets.</p>
+            <p class="caption" data-box="64 406 820 80">Automatic uses desktop sizes until the device reports touch support or you tap a control.</p>
         </section>
         <section id="code" aria-labelledby="css">
-            <h2 id="css" class="heading" data-box="64 46 832 66">A touch target for the Preview button</h2>
-            <pre class="code" data-box="64 143 832 226"><code>button {
-  min-inline-size: var(--flieder-target-touch);
-  min-block-size: var(--flieder-target-touch);
+            <h2 id="css" class="heading" data-box="64 46 832 66">How the Preview button adapts</h2>
+            <pre class="code" data-box="64 143 832 226"><code>.flieder button {
+  min-inline-size: var(--action);
+  min-block-size: var(--action);
 }</code></pre>
-            <p class="caption" data-box="64 417 820 78">The button can grow with the text and stays at least 48 CSS pixels wide and tall.</p>
+            <p class="caption" data-box="64 417 820 78">The minimum is 36 CSS pixels in Comfortable, 32 in Compact and 48 in Touch. Labels can grow.</p>
         </section>
         <section id="closing" aria-labelledby="finish">
             <h2 id="finish" class="display" data-box="64 169 832 104">Can you finish the edit?</h2>

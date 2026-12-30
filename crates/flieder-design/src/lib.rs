@@ -24,6 +24,7 @@ mod theme_file;
 #[cfg(feature = "theme-file")]
 mod theme_file_error;
 mod viewport;
+mod workspace_colours;
 
 pub use action_metrics::ActionMetrics;
 pub use contrast::{ContrastError, Foreground, Surface};
@@ -49,3 +50,4 @@ pub use theme_file::ThemeFile;
 #[cfg(feature = "theme-file")]
 pub use theme_file_error::ThemeFileError;
 pub use viewport::Viewport;
+pub use workspace_colours::WorkspaceColours;

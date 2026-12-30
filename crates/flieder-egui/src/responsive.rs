@@ -134,7 +134,12 @@ pub(crate) fn workspace_at<R>(
         ui.set_clip_rect(strip);
         ui.set_max_size(strip.size());
         ui.set_min_size(strip.size());
-        ui.painter().rect_filled(strip, 0, ui.visuals().panel_fill);
+        let surface = if order == Order::TOP {
+            crate::workspace::colours(ui).header
+        } else {
+            ui.visuals().panel_fill
+        };
+        ui.painter().rect_filled(strip, 0, surface);
         fixed(ui)
     })
     .inner

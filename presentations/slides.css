@@ -1,17 +1,3 @@
-@font-face {
-    font-family: "Noto Sans";
-    src: url("../crates/flieder-egui/assets/noto-sans/NotoSans-Regular.ttf") format("truetype");
-    font-weight: 400;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Noto Sans";
-    src: url("../crates/flieder-egui/assets/noto-sans/NotoSans-SemiBold.ttf") format("truetype");
-    font-weight: 600;
-    font-display: swap;
-}
-
 * { box-sizing: border-box; }
 
 html {
@@ -28,50 +14,23 @@ nav, nav div, label {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: .75rem;
+    gap: var(--gap);
 }
 
-nav {
+nav.flieder {
+    background: var(--flieder-header);
+    border-block-end: var(--frame);
     justify-content: space-between;
     padding: .75rem max(1rem, (100% - 90rem) / 2);
 }
 
-button, select {
-    max-inline-size: 100%;
-    min-block-size: var(--flieder-target-touch);
-    min-inline-size: var(--flieder-target-touch);
-    padding: .375rem .75rem;
-    color: var(--flieder-text);
-    background-color: var(--flieder-control);
-    border: var(--flieder-edge-width) solid var(--flieder-border);
-    border-radius: var(--flieder-shape-radius);
-    font: inherit;
-    cursor: pointer;
-}
-
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-    button, select {
-        min-block-size: var(--flieder-target-comfortable);
-        min-inline-size: var(--flieder-target-comfortable);
-    }
-}
-
-button[aria-pressed="true"], button:not([aria-disabled="true"]):hover, select:hover {
-    background-color: var(--flieder-accent-fill);
-    color: var(--flieder-on-accent);
-    border-color: var(--flieder-accent);
-    text-decoration: underline;
-}
-
-button[aria-disabled="true"] {
+nav.flieder button[aria-disabled="true"] {
     color: var(--flieder-secondary);
+    background-color: var(--flieder-control);
+    border: var(--edge);
     border-style: dashed;
+    transition: none;
     cursor: default;
-}
-
-:focus-visible {
-    outline: var(--flieder-shape-focus) solid var(--flieder-accent);
-    outline-offset: var(--flieder-shape-clearance);
 }
 
 main {
@@ -147,14 +106,14 @@ table {
 th, td {
     padding: max(.375rem, 1.1cqi);
     text-align: start;
-    border-block-end: var(--flieder-edge-width) solid var(--flieder-border);
+    border-block-end: var(--flieder-edge-width) solid var(--flieder-divider);
     font-weight: var(--flieder-type-regular);
 }
 
 th:first-child { inline-size: 48%; }
 th:last-child { inline-size: 20%; }
-thead { background: var(--flieder-field); color: var(--flieder-on-field); }
-main[data-enhanced] thead { color: var(--flieder-canvas); background: var(--flieder-text); }
+thead { background: var(--flieder-control); color: var(--flieder-secondary); }
+tbody { background: var(--flieder-panel); font-variant-numeric: tabular-nums; }
 
 @container (min-width: 46rem) {
     #compare, #image {
@@ -178,8 +137,7 @@ main[data-enhanced] thead { color: var(--flieder-canvas); background: var(--flie
 }
 
 @media (forced-colors: active) {
-    button[aria-disabled="true"] { color: GrayText; }
-    :focus-visible { outline-color: Highlight; }
+    nav.flieder button[aria-disabled="true"] { color: GrayText; }
 }
 
 @media screen {
@@ -189,7 +147,7 @@ main[data-enhanced] thead { color: var(--flieder-canvas); background: var(--flie
 @page { size: 13.333333in 7.5in; margin: 0; }
 
 @media print {
-    nav { display: none; }
+    nav.flieder { display: none; }
     main { inline-size: 100%; }
     section {
         min-block-size: 7.49in;

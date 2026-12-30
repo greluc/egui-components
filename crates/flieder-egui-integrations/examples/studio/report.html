@@ -9,12 +9,15 @@
         max-inline-size: 64ch;
     }
     h1 { font-weight: var(--flieder-type-semibold); margin-block-start: 0; }
+    :root { --target: var(--flieder-target-comfortable); }
+    :root[data-density="compact"] { --target: var(--flieder-target-compact); }
+    :root[data-density="touch"] { --target: var(--flieder-target-touch); }
     summary {
         color: var(--flieder-accent);
         cursor: pointer;
         font-weight: var(--flieder-type-semibold);
-        min-block-size: var(--flieder-target-touch);
-        line-height: var(--flieder-target-touch);
+        min-block-size: var(--target);
+        line-height: var(--target);
     }
     summary:focus-visible {
         outline: var(--flieder-shape-focus) solid currentColor;
@@ -33,10 +36,10 @@
             const style = getComputedStyle(document.body);
             const summary = getComputedStyle(document.querySelector('summary'));
             const mode = document.documentElement.dataset.mode;
-            if (mode) window.ipc.postMessage([mode, style.backgroundColor, style.color, summary.color].join(' '));
+            if (mode) window.ipc.postMessage([mode, style.backgroundColor, style.color, summary.color, summary.minBlockSize].join(' '));
         }
         new MutationObserver(report).observe(document.documentElement, {
-            attributes: true, attributeFilter: ['data-mode']
+            attributes: true, attributeFilter: ['data-mode', 'data-density']
         });
         report();
     </script>

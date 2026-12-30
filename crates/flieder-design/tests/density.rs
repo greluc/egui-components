@@ -8,18 +8,22 @@ fn desktop_defaults_and_explicit_choices_respect_the_available_devices() {
     use Density::{Comfortable, Compact};
     use DensityPreference as Choice;
 
-    for desktop in [Compact, Comfortable, Density::Touch] {
+    for (desktop, fallback) in [
+        (Compact, Compact),
+        (Comfortable, Comfortable),
+        (Density::Touch, Comfortable),
+    ] {
         for (choice, precise, hybrid) in [
-            (Choice::Automatic, desktop, Density::Touch),
+            (Choice::Automatic, fallback, Density::Touch),
             (Choice::Compact, Compact, Compact),
             (Choice::Comfortable, Comfortable, Comfortable),
-            (Choice::Touch, Density::Touch, Density::Touch),
+            (Choice::Touch, fallback, Density::Touch),
         ] {
             for (capabilities, expected) in [
                 (Precise, precise),
                 (Hybrid, hybrid),
                 (Touch, Density::Touch),
-                (Unknown, Density::Touch),
+                (Unknown, precise),
                 (Hybrid, hybrid),
             ] {
                 assert_eq!(
@@ -33,7 +37,7 @@ fn desktop_defaults_and_explicit_choices_respect_the_available_devices() {
     assert_eq!(Choice::default(), Choice::Automatic, "safe default");
     assert_eq!(
         Choice::default().resolve(Capabilities::default(), Density::default()),
-        Density::Touch,
+        Comfortable,
         "unknown device"
     );
     assert_eq!(

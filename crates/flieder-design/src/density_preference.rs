@@ -1,17 +1,17 @@
-use crate::{Capabilities, Density};
+use crate::{Capabilities, Density, Input};
 
 /// A person's saved control size, independent of the current devices and palette.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[non_exhaustive]
 pub enum DensityPreference {
-    /// Use the desktop default on precise-only devices and touch sizing elsewhere.
+    /// Use the desktop default until direct touch is confirmed.
     #[default]
     Automatic,
-    /// Use smaller controls wherever a precise pointer is available.
+    /// Use smaller controls unless touch is the only known input.
     Compact,
-    /// Use regular controls wherever a precise pointer is available.
+    /// Use regular controls unless touch is the only known input.
     Comfortable,
-    /// Use the largest targets on all devices.
+    /// Prefer the largest targets while touch is available.
     Touch,
 }
 
@@ -30,10 +30,10 @@ impl DensityPreference {
     #[must_use]
     pub const fn resolve(self, capabilities: Capabilities, desktop: Density) -> Density {
         match (capabilities, self) {
-            (Capabilities::Unknown | Capabilities::Touch, _)
-            | (_, Self::Touch)
-            | (Capabilities::Hybrid, Self::Automatic) => Density::Touch,
-            (Capabilities::Precise, Self::Automatic) => desktop,
+            (Capabilities::Touch, _) | (Capabilities::Hybrid, Self::Automatic | Self::Touch) => {
+                Density::Touch
+            }
+            (_, Self::Automatic | Self::Touch) => desktop.for_input(Input::Precise),
             (_, Self::Compact) => Density::Compact,
             (_, Self::Comfortable) => Density::Comfortable,
         }

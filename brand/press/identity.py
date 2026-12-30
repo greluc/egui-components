@@ -6,19 +6,19 @@ from reportlab.graphics.shapes import _renderPath
 from reportlab.graphics.svgpath import SvgPath
 from reportlab.lib.colors import HexColor
 
-from .page import ACTION, FIELD, HEIGHT, ICONS, MARGIN, MEASURE, MODES
-from .page import ON_ACTION, REGULAR, STRONG, WHITE, width
+from .page import FIELD, HEIGHT, HIGHLIGHT, ICONS, MARGIN, MEASURE, MODES
+from .page import REGULAR, STRONG, WHITE, width
 
 
 def names(page, y):
-    """Distinguish the brand, system and library names at reading size."""
-    page.field(MARGIN, y, MEASURE, 113, page.colours.tint)
-    for i, (name, purpose) in enumerate([
-        ("greluc", "Umbrella brand"), ("Flieder", "Design system"), ("Flieder UI", "Libraries")
+    """Place the two full signatures at matching optical heights."""
+    page.field(MARGIN, y, MEASURE, 113, FIELD)
+    for column, (name, label, size) in enumerate([
+        ("greluc", "Personal", 161), ("lucwerk", "Projects", 205)
     ]):
-        x = MARGIN + 18 + i * 156
-        page.label(x, y + 51, name, 23, page.colours.heading, STRONG)
-        page.label(x, y + 79, purpose, 12, page.colours.muted)
+        centre = MARGIN + (column + 0.5) * MEASURE / 2
+        page.artwork(f"{name}/logo-on-violet.png", centre - size / 2, y + 16, size)
+        page.label(centre - width(label) / 2, y + 91, label, 12, WHITE)
     return 113
 
 
@@ -49,8 +49,8 @@ def brand_pair(page, y):
     """Pair the two brand surfaces with their approved foreground."""
     split = round(MEASURE * 0.60)
     for x, w, fill, ink, usage in [
-        (MARGIN, split, FIELD, WHITE, "Large fields"),
-        (MARGIN + split, MEASURE - split, ACTION, ON_ACTION, "Actions"),
+        (MARGIN, split, FIELD, WHITE, "Covers"),
+        (MARGIN + split, MEASURE - split, HIGHLIGHT, FIELD, "Marks and actions"),
     ]:
         page.field(x, y, w, 134, fill)
         page.label(x + 18, y + 39, usage, 14, ink)
@@ -72,7 +72,7 @@ def modes(page, y):
         page.rule(x + 14, top + 60, x + 14 + width("Read"), top + 60, palette["accent"])
         page.label(x + 59, top + 57, palette["accent"], 12, palette["text"])
         page.label(x + 158, top + 57, palette["canvas"], 12, palette["text"])
-    frame = MODES["dark"]["border"]
+    frame = MODES["light"]["border"]
     for edge in (MARGIN, MARGIN + MEASURE):
         page.rule(edge, y, edge, y + 162, frame, 0.6)
     for edge in (y, y + 162):
@@ -103,7 +103,7 @@ def intervals(page, y):
     return 132
 
 
-def outline(page, x, y, name, size):
+def outline(page, x, y, name, size, ink=None):
     """Render a distributed Tabler outline on its native top-left SVG grid."""
     root = ElementTree.parse(ICONS / f"{name}.svg").getroot()
     if root.attrib["viewBox"] != "0 0 24 24":
@@ -115,7 +115,7 @@ def outline(page, x, y, name, size):
     canvas.setLineCap(1)
     canvas.setLineJoin(1)
     canvas.setLineWidth(float(root.attrib["stroke-width"]))
-    canvas.setStrokeColor(HexColor(page.colours.heading))
+    canvas.setStrokeColor(HexColor(ink or page.colours.heading))
     target = canvas.beginPath()
     for path in root:
         if path.get("stroke") != "none":

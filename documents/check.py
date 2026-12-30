@@ -89,6 +89,11 @@ def check_office(path, source, palette, template, page):
             assert package.read(part) == fresh.read(part), (path, part)
             if part.endswith((".xml", ".rels")):
                 xml.fromstring(package.read(part))
+        if is_word:
+            scheme = xml.fromstring(package.read("word/theme/theme1.xml"))
+            for key, role in (("accent1", "field"), ("accent2", "highlight"), ("accent3", "accent")):
+                colour = scheme.find(f".//{{*}}{key}/{{*}}srgbClr")
+                assert colour.get("val") == palette[role][1:], (path, key)
         verify = check_word if is_word else check_writer
         verify(package, template, source.title, page)
 

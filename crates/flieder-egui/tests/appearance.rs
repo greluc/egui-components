@@ -17,11 +17,34 @@ fn application_keeps_the_hosts_font_and_maps_all_four_modes() {
             "{mode:?} brightness"
         );
         assert_eq!(style.text_styles, typography, "{mode:?} host fonts");
+        assert_eq!(
+            style.visuals.table.header_fill,
+            appearance::colour(palette.workspace().plot),
+            "column heading surface in {mode:?}"
+        );
         let Rgb { red, green, blue } = palette.canvas;
         assert_eq!(
             style.visuals.panel_fill,
             Color32::from_rgb(red, green, blue),
             "{mode:?} canvas"
+        );
+    }
+}
+
+#[test]
+fn the_hovered_row_stands_out_on_a_flat_panel() {
+    for mode in Mode::ALL {
+        let mut style = Style::default();
+        appearance::complete(
+            &mut style,
+            &Palette::brand(mode),
+            flieder_egui::Density::Comfortable,
+            flieder_egui::Motion::Reduced,
+        );
+        let table = style.visuals.table;
+        assert_ne!(
+            table.hovered_row_fill, table.stripe_fill,
+            "hover in {mode:?}"
         );
     }
 }

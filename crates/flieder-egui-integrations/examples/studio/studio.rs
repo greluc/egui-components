@@ -108,7 +108,7 @@ impl<'report> Studio<'report> {
             .show(ui, |ui| self.navigation(ui));
         ui.separator();
         match self.view {
-            View::Guide => self.guide.show(ui, palette),
+            View::Guide => self.guide.show(ui, palette, self.themes.size.density()),
             View::Theme => {
                 ScrollArea::vertical()
                     .id_salt("theme-settings")
@@ -160,6 +160,7 @@ impl App for Studio<'_> {
                 self.content(ui, &active.palette)
             })
             .inner;
+        self.themes.size.observe(ui.ctx());
         if let Some(check) = &mut self.capture {
             if let Err(error) = result.and_then(|()| check.advance(ui.ctx(), &self.guide)) {
                 check.finish(ui.ctx(), Err(error));

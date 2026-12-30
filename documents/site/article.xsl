@@ -13,6 +13,7 @@
         <link rel="stylesheet" href="../../web/tokens.css"/>
         <link rel="stylesheet" href="../../web/flieder.css"/>
         <link rel="stylesheet" href="publication.css"/>
+        <script defer="defer" src="../../web/input.js"><xsl:text> </xsl:text></script>
         <script defer="defer" src="publication.js"><xsl:text> </xsl:text></script>
       </head>
       <body class="flieder" id="start">

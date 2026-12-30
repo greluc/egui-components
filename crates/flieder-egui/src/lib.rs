@@ -35,6 +35,7 @@ pub mod theme_picker;
 pub mod tiles;
 pub mod typography;
 mod view_theme;
+pub mod workspace;
 
 pub use action::Action;
 pub use activation::first_presses;

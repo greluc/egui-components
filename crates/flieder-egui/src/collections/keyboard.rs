@@ -2,7 +2,7 @@ use egui::accesskit::Action;
 use egui::{AsIdSalt, Event, EventFilter, Key, Modifiers, Ui};
 
 use super::collection::{Changes, Kind};
-use super::{Collection, Request, Selection, Sort, State};
+use super::{Collection, IndexedFrame, Request, Selection, Sort};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Search {
@@ -13,7 +13,7 @@ pub(super) struct Search {
 pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
     ui: &Ui,
     view: &Collection<'_>,
-    state: &mut State<K>,
+    frame: &mut IndexedFrame<'_, K>,
     changes: &mut Changes<K>,
     text: &mut impl FnMut(K, usize) -> T,
 ) {
@@ -21,7 +21,7 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
         return;
     }
     let focused = ui.memory(|memory| memory.has_focus(view.id));
-    if view.menu && state.header.is_none() && state.current().is_some() {
+    if view.menu && frame.state.header.is_none() && frame.current().is_some() {
         ui.ctx()
             .accesskit_node_builder(view.id, |node| node.add_action(Action::ShowContextMenu));
         changes.keyboard_menu = ui.input_mut(|input| {
@@ -30,7 +30,7 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
                     && (input.consume_key(Modifiers::NONE, Key::Menu)
                         || input.consume_key(Modifiers::SHIFT, Key::F10))
         });
-        state.viewport.reveal |= changes.keyboard_menu;
+        frame.state.viewport.reveal |= changes.keyboard_menu;
     }
     if !focused {
         return;
@@ -46,9 +46,9 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
         );
     });
     let can_remove = view.removable
-        && state.selection != Selection::None
-        && state.header.is_none()
-        && state.current().is_some();
+        && frame.state.selection != Selection::None
+        && frame.state.header.is_none()
+        && frame.current().is_some();
     let events = ui.input_mut(|input| {
         input
             .events
@@ -79,17 +79,17 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
             .collect::<Vec<_>>()
     });
     for event in events {
-        let prior = state.current();
-        let was_header = state.header.is_some();
+        let prior = frame.current();
+        let was_header = frame.state.header.is_some();
         let count = changes.requests.len();
         if let Event::Key { key, modifiers, .. } = event {
-            navigate(view, state, changes, key, modifiers);
+            navigate(view, frame, changes, key, modifiers);
         } else if let Event::Text(input) = event {
-            search(state, text, &input, ui.input(|input| input.time));
+            search(frame, text, &input, ui.input(|input| input.time));
         }
         if changes.requests.len() == count
-            && state.header.is_none()
-            && let Some(key) = state.current()
+            && frame.state.header.is_none()
+            && let Some(key) = frame.current()
             && (was_header || prior != Some(key))
         {
             changes.requests.push(Request::Focus(key));
@@ -99,27 +99,27 @@ pub(super) fn handle<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
 
 fn navigate<K: Copy + Eq + AsIdSalt>(
     view: &Collection<'_>,
-    state: &mut State<K>,
+    frame: &mut IndexedFrame<'_, K>,
     changes: &mut Changes<K>,
     key: Key,
     modifiers: Modifiers,
 ) {
-    let index = state.index;
+    let index = frame.state.index;
     if view.cells && matches!(key, Key::ArrowLeft | Key::ArrowRight) {
         if modifiers.is_none() {
-            state.column = if key == Key::ArrowLeft {
-                state.column.saturating_sub(1)
+            frame.state.column = if key == Key::ArrowLeft {
+                frame.state.column.saturating_sub(1)
             } else {
-                (state.column + 1).min(view.columns.len().saturating_sub(1))
+                (frame.state.column + 1).min(view.columns.len().saturating_sub(1))
             };
-            if state.header.is_some() {
-                state.header = Some(state.column);
+            if frame.state.header.is_some() {
+                frame.state.header = Some(frame.state.column);
             }
-            state.viewport.reveal = true;
+            frame.state.viewport.reveal = true;
         }
         return;
     }
-    if let Some(column) = state.header {
+    if let Some(column) = frame.state.header {
         if matches!(key, Key::ArrowLeft | Key::ArrowRight) {
             let mut headings = view.headings();
             let next = if key == Key::ArrowLeft {
@@ -127,23 +127,25 @@ fn navigate<K: Copy + Eq + AsIdSalt>(
             } else {
                 headings.find(|&c| c > column)
             };
-            state.header = next.or(Some(column));
+            frame.state.header = next.or(Some(column));
         } else if matches!(key, Key::Enter | Key::Space)
             && view
                 .columns
                 .get(column)
                 .is_some_and(|heading| heading.sorted.is_some())
         {
-            changes.sort = Some(Sort::next(column, state.sort));
-        } else if key == Key::ArrowDown && state.current().is_some() {
-            state.move_to(index);
+            changes.sort = Some(Sort::next(column, frame.state.sort));
+        } else if key == Key::ArrowDown && frame.current().is_some() {
+            frame.move_to(index);
         }
         return;
     }
     let next = if key == Key::ArrowUp {
         if index == 0 && !modifiers.shift {
-            state.header = if view.cells {
-                view.columns.get(state.column).map(|_| state.column)
+            frame.state.header = if view.cells {
+                view.columns
+                    .get(frame.state.column)
+                    .map(|_| frame.state.column)
             } else {
                 view.headings().next()
             };
@@ -155,69 +157,70 @@ fn navigate<K: Copy + Eq + AsIdSalt>(
     } else if key == Key::Home {
         0
     } else if key == Key::End {
-        state.rows.len().saturating_sub(1)
+        frame.rows().len().saturating_sub(1)
     } else if key == Key::PageUp {
-        index.saturating_sub(state.viewport.page())
+        index.saturating_sub(frame.state.viewport.page())
     } else if key == Key::PageDown {
-        index.saturating_add(state.viewport.page())
+        index.saturating_add(frame.state.viewport.page())
     } else {
         if key == Key::Space {
-            state.choose(index, modifiers, changes);
+            frame.choose(index, modifiers, changes);
         } else if matches!(key, Key::Delete | Key::Backspace) {
             changes.requests.push(Request::Remove);
         } else if key == Key::Enter {
-            changes.opened = state.current();
+            changes.opened = frame.current();
         } else if view.kind == Kind::Tree {
-            disclose(state, key == Key::ArrowRight);
+            disclose(frame, key == Key::ArrowRight);
         }
         return;
     };
-    if modifiers.shift && state.selection == Selection::Multiple {
-        state.choose(next, modifiers, changes);
+    if modifiers.shift && frame.state.selection == Selection::Multiple {
+        frame.choose(next, modifiers, changes);
     } else {
-        state.move_to(next);
+        frame.move_to(next);
     }
 }
 
-fn disclose<K: Copy + Eq + AsIdSalt>(state: &mut State<K>, right: bool) {
-    let Some(row) = state.rows.get(state.index) else {
+fn disclose<K: Copy + Eq + AsIdSalt>(frame: &mut IndexedFrame<'_, K>, right: bool) {
+    let Some(row) = frame.rows().get(frame.state.index) else {
         return;
     };
-    if row.branch && right != state.is_expanded(row.key) {
-        state.set_expanded(row.key, right);
+    if row.branch && right != frame.state.is_expanded(row.key) {
+        frame.state.set_expanded(row.key, right);
     } else if right && row.branch {
-        state.move_to(state.index + 1);
+        frame.move_to(frame.state.index + 1);
     } else if !right && let Some(parent) = row.parent {
-        state.focus(parent);
+        frame.focus(parent);
     }
 }
 
 fn search<K: Copy + Eq + AsIdSalt, T: AsRef<str>>(
-    state: &mut State<K>,
+    frame: &mut IndexedFrame<'_, K>,
     text: &mut impl FnMut(K, usize) -> T,
     input: &str,
     time: f64,
 ) {
     const PREFIX_TIMEOUT_SECONDS: f64 = 0.75;
-    if time - state.search.time > PREFIX_TIMEOUT_SECONDS {
-        state.search.text.clear();
+    if time - frame.state.search.time > PREFIX_TIMEOUT_SECONDS {
+        frame.state.search.text.clear();
     }
-    let start = state.index + usize::from(state.search.text.is_empty());
-    state.search.time = time;
-    state
+    let start = frame.state.index + usize::from(frame.state.search.text.is_empty());
+    frame.state.search.time = time;
+    frame
+        .state
         .search
         .text
         .extend(input.chars().flat_map(char::to_lowercase));
-    let count = state.rows.len();
+    let count = frame.rows().len();
     let mut indices = (start..count).chain(0..start.min(count));
     if let Some(index) = indices.find(|&i| {
-        state.rows.get(i).is_some_and(|row| {
-            text(row.key, state.column)
+        frame.rows().get(i).is_some_and(|row| {
+            text(row.key, frame.state.column)
                 .as_ref()
                 .to_lowercase()
-                .starts_with(&state.search.text)
+                .starts_with(&frame.state.search.text)
         })
     }) {
-        state.move_to(index);
+        frame.move_to(index);
     }
 }

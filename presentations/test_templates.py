@@ -39,6 +39,14 @@ class Templates(unittest.TestCase):
         for link in self.html.findall(".//*[@src]"):
             self.assertTrue((ROOT / link.get("src")).is_file())
 
+    def test_action_size_uses_the_shared_policy(self):
+        code = content(self.html.find(".//code"))
+        css = (ROOT.parent / "web/flieder.css").read_text(encoding="utf-8")
+        for axis in ("inline", "block"):
+            rule = f"min-{axis}-size: var(--action);"
+            self.assertIn(rule, code)
+            self.assertIn(rule, css)
+
     def test_portable(self):
         from web.offline import export
 
@@ -66,6 +74,21 @@ class Templates(unittest.TestCase):
             size = tokens["target"][name]["$value"]["value"]
             gap = tokens["gap"][name]["$value"]["value"]
             self.assertEqual(list(map(content, row.findall("td"))), [f"{size} × {size}", str(gap)])
+
+    def test_theme_colours(self):
+        tokens = json.loads((ROOT.parent / "tokens/flieder.tokens.json").read_text(encoding="utf-8"))
+        brand = tokens["brand"]
+        for mode, suffix in product(MODES, ("potx", "pptx")):
+            path = ROOT / f"flieder-{mode}.{suffix}"
+            with self.subTest(file=path.name), ZipFile(path) as package:
+                theme = ET.fromstring(package.read("ppt/theme/theme1.xml"))
+                palette = tokens["modes"][mode]
+                roles = {"lt1": palette["canvas"], "dk1": palette["text"],
+                         "accent1": palette["accent"], "accent2": brand["field"],
+                         "accent3": brand["highlight"], "hlink": palette["accent"]}
+                for key, role in roles.items():
+                    colour = theme.find(f".//{{*}}{key}/{{*}}srgbClr")
+                    self.assertEqual(colour.get("val"), role["$value"]["hex"].removeprefix("#"), key)
 
     def test_powerpoint(self):
         for mode, suffix in product(MODES, ("potx", "pptx")):

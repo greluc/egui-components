@@ -4,6 +4,7 @@
 > colour and theme selection in egui applications. The brand defaults stand.
 > [0007](0007-control-size.md) limits the hybrid minimum to automatic sizing.
 > [0009](0009-lime.md) replaces the greluc colour defaults.
+> [0010](0010-identities.md) separates greluc authorship and LucWerk projects.
 
 Accepted by the owner for local implementation. greluc is the umbrella
 brand, Flieder the design system and Flieder UI its Rust libraries.

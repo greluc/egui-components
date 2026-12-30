@@ -87,8 +87,7 @@ impl ViewTheme {
         let rest = Self::resting_visuals(ui);
         let distinct_border =
             widgets.hovered.bg_stroke != rest.bg_stroke && !widgets.hovered.bg_stroke.is_empty();
-        let native_hover =
-            framed && !focus && (distinct_border || widgets.hovered.bg_fill != rest.bg_fill);
+        let native_hover = framed && !focus && distinct_border;
         if pressed || (hovered && !native_hover) {
             let ink = if pressed {
                 widgets.active.fg_stroke.color

@@ -12,7 +12,7 @@ use crate::{Density, Message, Profile, Rgb};
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[non_exhaustive]
 pub enum Theme {
-    /// Violet with lime primary actions, the shared default.
+    /// Shared preset with lime actions in Dark and violet actions in Light.
     #[default]
     Violet,
     /// Sky blue.

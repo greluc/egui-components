@@ -111,6 +111,7 @@ impl<'report> Capture<'report> {
                         .theme()
                         .profile(Density::Comfortable)
                         .palette(self.mode()),
+                    Density::Comfortable,
                 ) =>
             {
                 let observation = page.observation().ok_or("Missing page response")?;

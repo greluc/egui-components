@@ -43,25 +43,9 @@ struct ScreenPalette<'a>(&'a Palette);
 
 impl Display for ScreenPalette<'_> {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
-        let palette = self.0;
         // Only fixed role names and hex digits cross the script boundary.
-        let roles = [
-            ("canvas", palette.canvas),
-            ("panel", palette.panel),
-            ("control", palette.control),
-            ("selection", palette.selection),
-            ("text", palette.text),
-            ("secondary", palette.secondary),
-            ("border", palette.border),
-            ("accent", palette.accent),
-            ("accent-fill", palette.accent_fill),
-            ("on-accent", palette.on_accent),
-            ("warning", palette.warning),
-            ("error", palette.error),
-            ("success", palette.success),
-        ];
         formatter.write_str("@media screen and (forced-colors: none) { :root[data-mode] {")?;
-        for (role, colour) in roles {
+        for (role, colour) in self.0.roles() {
             write!(
                 formatter,
                 " --flieder-{role}: #{:02X}{:02X}{:02X};",

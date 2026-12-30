@@ -1,5 +1,79 @@
 # Verification and migration
 
+## Flieder UI 0.9.0
+
+Upgrade all direct Flieder dependencies to `=0.9.0` together after registry
+publication. Keep egui 0.38.1, the existing features and font provider.
+Rust 1.99 supports the core and Fluent. The adapter needs Rust 1.100.
+When upgrading from 0.7.0 also apply the [0.8.0 checks](#flieder-ui-080)
+to the new version, especially the single allowance for action outlines.
+
+- Use [Design D](../adr/0012-design-d.md) for factory profiles. Keep
+  theme IDs, portable documents and application extensions intact.
+  Update bundled defaults, the `nav-marker` token and web assets together.
+- Pass current capabilities to `DensityPreference::resolve` and the size
+  picker. Remove host fallbacks that treat unknown input as touch.
+  Follow the [size matrix](density.md) and include `web/input.js` in
+  web distributions that detect devices.
+- Use `Action::default_button` independently of visual emphasis. Route
+  `Event::RequestConfirmation` to the host before executing a command.
+  Pass `None` to `Number::read_only` for a missing reading.
+- To roll back, remove calls to the new APIs and restore the previous
+  pins, lockfile, supplied profiles and reference assets as a set.
+  Preserve user themes and saved choices.
+
+## Shared workspaces
+
+Check the [desktop and web examples](workspaces.md) against the same
+revision as the host. Repeat these checks with the registry packages.
+
+1. Compare `Palette::roles()`, JSON and both token sheets with
+   `node tokens/check.mjs`. Replace supplied defaults and offline copies
+   together. Preserve theme documents, personal choices and original keys.
+   Test a custom violet seed separately from the named preset, then repeat
+   with dimming, forced colours and reduced motion.
+2. Check the [native example](workspaces.md) and [browser suite](../../web/tests/workspace.cjs).
+   Verify the separate idle, hover, pressed, focused and disabled states.
+   Check menu opening, selected tabs and cell focus together. Exercise
+   Tab, arrows, F10, left Alt, AltGr, F1 and Escape, pointer and touch.
+   Recheck native window switching and screen reader output on the target OS.
+3. At 1280 × 900, 800 × 600 and 400 × 300, switch locale and resize
+   mid-edit. Check text up to 300% and two device pixels per point.
+   Verify 36/8 for the desktop default with precise or unknown input,
+   including a stored Touch choice. Check 48/12 for confirmed touch and
+   automatic hybrid input. Test the first contact, removal and reconnection.
+   Check 32/6 for compact actions, toggles and
+   search and 28/6 for remaining compact targets.
+4. Retest each host's data adapters, fonts, translations, real stored
+   palettes and protected targets. Confirm the full labels and values
+   in the accessibility tree. Simulate safety commands without hardware.
+   Reject any snapshot update that covers a clipped action or lost focus.
+   Preserve the old dependency set and export set for rollback.
+5. Change from pictures to rows and the data sheet, select a new record,
+   filter the collection and return from the narrow inspector. Verify
+   the selection, search and keyboard focus. Open a dialog and confirm
+   that ordinary navigation in the reserved strip is disabled while
+   independent protected targets remain usable.
+
+### Workspace contrast
+
+Use opaque sRGB and compare before rounding. Text includes ordinary,
+secondary, link and three status inks. Each minimum covers canvas, header,
+panel, control, selection and plot. The final column includes both the
+resting and hover edges. Frame, divider and grid are decorative.
+
+| Mode | Text | Functional border | Focus and marker | Action edge |
+| --- | ---: | ---: | ---: | ---: |
+| Dark | 5.68 | 3.33 | 7.23 | 9.19 |
+| Light | 4.90 | 3.15 | 8.70 | 8.37 |
+| Dark high contrast | 7.27 | 18.50 | 11.26 | 18.50 |
+| Light high contrast | 7.96 | 17.49 | 10.72 | 17.49 |
+
+For the primary label, rest, hover and press measure 11.81∶1, 13.37∶1
+and 9.29∶1 in Dark. In Light the values are 12.68∶1, 10.16∶1 and
+15.94∶1. The two high contrast modes give 13.29∶1, 10.16∶1 and 15.94∶1. The focus ring has its own gap. Recompute
+contrast against the actual surrounding surface for every host override.
+
 ## Flieder UI 0.8.0
 
 Pin all direct Flieder crates to `=0.8.0` together. Keep egui 0.38.1 and
@@ -48,7 +122,7 @@ palettes together. Preserve personal packs and their saved IDs.
 The local checks covered Windows egui and WebView2, the three browser
 engines, handbook and document PDFs, Office templates and drawing proofs.
 
-### Colour checks
+### Colour checks for 0.7.0
 
 The minima below use the unrounded sRGB values exported from the four
 brand palettes. Each column reports the lowest ratio on the canvas,

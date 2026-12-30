@@ -63,4 +63,6 @@ window.addEventListener("keydown", event => {
 
 applyMode();
 show();
-document.querySelector("nav").hidden = false;
+const navigation = document.querySelector("nav");
+fliederInput(navigation);
+navigation.hidden = false;

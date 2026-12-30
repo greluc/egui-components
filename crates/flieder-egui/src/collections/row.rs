@@ -3,9 +3,9 @@ use egui::{AsIdSalt, Color32, Id, Rect, Response, Sense, Ui, UiBuilder, Vec2, Wi
 use flieder_design::metrics;
 
 use super::collection::{Changes, Kind};
-use super::geometry::{self, Geometry};
+use super::geometry::{self, Caption, Geometry};
 use super::projection::Entry;
-use super::{Collection, MenuPlace, Request, RowMenu, Selection, State};
+use super::{Collection, IndexedFrame, MenuPlace, Request, RowMenu, Selection};
 use crate::{ViewTheme, appearance};
 
 fn cell_id(row: Id, column: usize) -> Id {
@@ -25,7 +25,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
     pub(super) fn draw<T: AsRef<str>>(
         mut self,
         ui: &mut Ui,
-        state: &mut State<K>,
+        frame: &mut IndexedFrame<'_, K>,
         changes: &mut Changes<K>,
         text: &mut impl FnMut(K, usize) -> T,
         labels: &mut Vec<T>,
@@ -35,7 +35,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         if self.view.kind == Kind::Tree {
             let symbol = self.layout.branch(&mut self.rect, self.item.depth);
             if self.item.branch {
-                self.disclosure(ui, state, changes, symbol, id);
+                self.disclosure(ui, frame, changes, symbol, id);
             }
         }
         let label = text(key, 0);
@@ -43,7 +43,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         let role = match self.view.kind {
             Kind::Tree => Role::TreeItem,
             Kind::Table => Role::Row,
-            Kind::List if state.selection == Selection::None => Role::ListItem,
+            Kind::List if frame.state.selection == Selection::None => Role::ListItem,
             Kind::List => Role::ListBoxOption,
         };
         let builder = UiBuilder::new()
@@ -62,17 +62,26 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             row.expand_to_include_rect(self.rect);
             let ink = self.background(&row);
             if self.view.kind == Kind::Table {
-                self.cell(&row, state, 0, label.as_ref(), ink);
+                self.cell(&row, frame, 0, label.as_ref(), ink);
                 for index in 1..self.view.columns.len() {
                     let value = text(key, index);
-                    self.cell(&row, state, index, value.as_ref(), ink);
+                    self.cell(&row, frame, index, value.as_ref(), ink);
                     if self.view.row_name.is_some() {
                         labels.push(value);
                     }
                 }
             } else {
-                self.layout
-                    .text(&row, &row.response(), label.as_ref(), self.rect, ink, false);
+                self.layout.text(
+                    &row,
+                    &row.response(),
+                    label.as_ref(),
+                    self.rect,
+                    Caption {
+                        ink,
+                        numeric: false,
+                        emphasis: self.selected,
+                    },
+                );
             }
         }
         let Some(response) = ui.ctx().read_response(id) else {
@@ -89,11 +98,11 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                 .collect();
             WidgetInfo::labeled(role, ui.is_enabled(), name(&parts))
         });
-        self.describe(ui, state, id);
-        self.interact(ui, state, changes, &response);
-        if self.index == state.index && state.header.is_none() {
+        self.describe(ui, frame, id);
+        self.interact(ui, frame, changes, &response);
+        if self.index == frame.state.index && frame.state.header.is_none() {
             if self.view.cells
-                && let Some(cell) = ui.ctx().read_response(cell_id(id, state.column))
+                && let Some(cell) = ui.ctx().read_response(cell_id(id, frame.state.column))
             {
                 self.view.active(ui, changes, &cell);
             } else {
@@ -102,17 +111,17 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
         }
     }
 
-    fn describe(&self, ui: &Ui, state: &State<K>, id: Id) {
+    fn describe(&self, ui: &Ui, frame: &IndexedFrame<'_, K>, id: Id) {
         ui.ctx().accesskit_node_builder(id, |node| {
             node.set_position_in_set(self.index);
             if self.view.kind == Kind::Table {
                 node.set_row_index(self.index);
-                node.set_size_of_set(state.rows.len());
+                node.set_size_of_set(frame.rows().len());
             }
             if self.view.kind == Kind::Tree {
                 node.set_level(self.item.depth);
                 if self.item.branch {
-                    let expanded = state.is_expanded(self.item.key);
+                    let expanded = frame.state.is_expanded(self.item.key);
                     node.set_expanded(expanded);
                     if ui.is_enabled() {
                         node.add_action(if expanded {
@@ -123,7 +132,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                     }
                 }
             }
-            if state.selection != Selection::None {
+            if frame.state.selection != Selection::None {
                 node.set_selected(self.selected);
                 if self.selected
                     && let Some(text) = self.view.selected_description
@@ -144,7 +153,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
     fn interact(
         &self,
         ui: &Ui,
-        state: &mut State<K>,
+        frame: &mut IndexedFrame<'_, K>,
         changes: &mut Changes<K>,
         response: &Response,
     ) {
@@ -166,7 +175,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                 || ui.input(|input| {
                     input.has_accesskit_action_request(response.id, Action::ShowContextMenu)
                 })
-                || changes.keyboard_menu && self.index == state.index);
+                || changes.keyboard_menu && self.index == frame.state.index);
         if self.view.menu && response.secondary_clicked() {
             let Some(point) = response
                 .interact_pointer_pos()
@@ -192,16 +201,16 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             if self.view.cells
                 && let Some(column) = click.or(focus).or_else(|| self.clicked_column(response))
             {
-                state.column = column;
+                frame.state.column = column;
             }
             if response.double_clicked() {
                 changes.opened = Some(self.item.key);
             } else if response.clicked() || click.is_some() {
-                state.choose(self.index, ui.input(|input| input.modifiers), changes);
+                frame.choose(self.index, ui.input(|input| input.modifiers), changes);
             } else if focus.is_some()
                 || ui.input(|input| input.has_accesskit_action_request(response.id, Action::Focus))
             {
-                state.move_to(self.index);
+                frame.move_to(self.index);
                 changes.requests.push(Request::Focus(self.item.key));
             } else {
                 return;
@@ -220,46 +229,33 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
     }
 
     fn background(&self, ui: &Ui) -> Color32 {
-        if self.view.stripe == super::collection::RowStyle::Striped && !self.selected {
-            if self.index % 2 == 1 {
-                ui.painter()
-                    .rect_filled(self.rect, 0, ui.visuals().faint_bg_color);
-            }
-            ui.painter().line_segment(
-                [self.rect.left_bottom(), self.rect.right_bottom()],
-                ui.visuals().widgets.noninteractive.bg_stroke,
-            );
-        }
+        let band = self.layout.band(self.rect);
+        let painter = ui.painter();
+        let mut ink = ui.visuals().text_color();
         if self.selected {
-            let pack = ViewTheme::controls(ui.stack());
-            let mut marker = self.rect;
+            let mut marker = band;
             marker.max.x = marker.min.x + f32::from(metrics::SELECTION_WIDTH);
-            let mut fill = self.rect;
+            let mut fill = band;
             fill.min.x = marker.max.x + f32::from(metrics::SELECTION_GAP);
-            let colour = pack.map_or_else(
-                || ui.visuals().widgets.active.bg_stroke.color,
-                |pack| appearance::colour(pack.selection.indicator),
-            );
-            ui.painter().rect_filled(marker, 0, colour);
-            ui.painter()
-                .rect_filled(fill, 0, ui.visuals().table_selected_row_fill());
-            return pack.map_or_else(
-                || ui.visuals().text_color(),
-                |pack| appearance::colour(pack.selection.ink),
-            );
+            painter.rect_filled(marker, 0, self.layout.marker);
+            painter.rect_filled(fill, 0, ui.visuals().table_selected_row_fill());
+            if let Some(pack) = ViewTheme::controls(ui.stack()) {
+                ink = appearance::colour(pack.selection.ink);
+            }
+        } else if ui.is_enabled() && ui.rect_contains_pointer(self.rect) {
+            painter.rect_filled(band, 0, ui.visuals().widgets.hovered.bg_fill);
+        } else if self.view.stripe == super::collection::RowStyle::Striped && self.index % 2 == 1 {
+            painter.rect_filled(band, 0, ui.visuals().faint_bg_color);
         }
-        if ui.is_enabled() && ui.rect_contains_pointer(self.rect) {
-            ui.painter()
-                .rect_filled(self.rect, 0, ui.visuals().widgets.hovered.bg_fill);
-        }
-        ui.visuals().text_color()
+        self.layout.rule(ui, band);
+        ink
     }
 
-    fn cell(&self, ui: &Ui, state: &State<K>, index: usize, label: &str, ink: Color32) {
+    fn cell(&self, ui: &Ui, frame: &IndexedFrame<'_, K>, index: usize, label: &str, ink: Color32) {
         let id = cell_id(ui.scope_id(), index);
         let rect = self.layout.cell(self.rect, index);
         let response = ui.interact(rect, id, Sense::hover());
-        let role = if state.selection == Selection::None {
+        let role = if frame.state.selection == Selection::None {
             Role::Cell
         } else {
             Role::GridCell
@@ -270,7 +266,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             node.set_column_index(index);
             if self.view.cells {
                 node.set_position_in_set(self.index);
-                node.set_size_of_set(state.rows.len());
+                node.set_size_of_set(frame.rows().len());
             }
             if ui.is_enabled() {
                 node.add_action(Action::Focus);
@@ -279,7 +275,7 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
                     node.add_action(Action::ShowContextMenu);
                 }
             }
-            if state.selection != Selection::None {
+            if frame.state.selection != Selection::None {
                 node.set_selected(self.selected);
             }
         });
@@ -288,23 +284,28 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             .columns
             .get(index)
             .is_some_and(|column| column.numeric);
+        let caption = Caption {
+            ink,
+            numeric,
+            emphasis: self.selected && index == 0,
+        };
         if let Some(decorate) = self.view.decorate {
             let text = decorate(self.index, index, label).caption();
-            self.layout.text(ui, &response, &text, rect, ink, numeric);
+            self.layout.text(ui, &response, &text, rect, caption);
         } else {
-            self.layout.text(ui, &response, label, rect, ink, numeric);
+            self.layout.text(ui, &response, label, rect, caption);
         }
     }
 
     fn disclosure(
         &self,
         ui: &Ui,
-        state: &mut State<K>,
+        frame: &mut IndexedFrame<'_, K>,
         changes: &mut Changes<K>,
         rect: Rect,
         id: Id,
     ) {
-        let expanded = state.is_expanded(self.item.key);
+        let expanded = frame.state.is_expanded(self.item.key);
         geometry::chevron(ui, rect, if expanded { Vec2::DOWN } else { Vec2::RIGHT });
         let response = ui.interact(rect, id.with("disclosure"), Sense::CLICK);
         let request = if expanded {
@@ -317,8 +318,8 @@ impl<K: Copy + Eq + AsIdSalt> Row<'_, K> {
             && (response.clicked()
                 || ui.input(|input| input.has_accesskit_action_request(id, request)))
         {
-            state.move_to(self.index);
-            state.set_expanded(self.item.key, !expanded);
+            frame.move_to(self.index);
+            frame.state.set_expanded(self.item.key, !expanded);
             changes.requests.push(Request::Focus(self.item.key));
             changes.request_focus = true;
         }

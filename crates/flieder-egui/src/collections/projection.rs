@@ -131,50 +131,24 @@ impl<K: Copy + Eq + Hash> Projection<K> {
         }
     }
 
-    pub(super) const fn len(&self) -> usize {
-        if let Some(source) = &self.index {
-            source.count
-        } else {
-            self.visible.len()
+    pub(super) fn lookup<'a>(&'a self, borrowed: Option<IndexRef<'a, K>>) -> Lookup<'a, K> {
+        Lookup {
+            index: borrowed.or_else(|| {
+                self.index.as_ref().map(|source| IndexRef {
+                    count: source.count,
+                    key: source.key.as_ref(),
+                    position: source.position.as_ref(),
+                })
+            }),
+            stored: self,
         }
-    }
-
-    pub(super) fn get(&self, index: usize) -> Option<Entry<K>> {
-        if let Some(source) = &self.index {
-            return (index < source.count).then(|| Entry {
-                key: (source.key)(index),
-                parent: None,
-                depth: 0,
-                branch: false,
-            });
-        }
-        self.visible
-            .get(index)
-            .and_then(|&row| self.entries.get(row))
-            .copied()
-    }
-
-    pub(super) fn range(&self, first: K, last: K) -> impl Iterator<Item = K> + '_ {
-        let indices = match (self.find(first), self.find(last)) {
-            (Some(a), Some(b)) => a.min(b)..a.max(b) + 1,
-            _ => 0..0,
-        };
-        indices.filter_map(|index| self.get(index).map(|row| row.key))
-    }
-
-    pub(super) fn find(&self, key: K) -> Option<usize> {
-        if let Some(source) = &self.index {
-            return (source.position)(key).filter(|&i| i < source.count && (source.key)(i) == key);
-        }
-        self.visible
-            .iter()
-            .position(|&i| self.entries.get(i).is_some_and(|row| row.key == key))
     }
 
     pub(super) fn sort(&mut self, mut compare: impl FnMut(&K, &K) -> Ordering) {
         if self.index.is_some() {
-            self.entries = (0..self.len())
-                .filter_map(|index| self.get(index))
+            let rows = self.lookup(None);
+            self.entries = (0..rows.len())
+                .filter_map(|index| rows.get(index))
                 .collect();
             self.index = None;
         }
@@ -203,5 +177,62 @@ impl<K: Copy + Eq + Hash> Projection<K> {
                 stack.extend(children.into_iter().rev());
             }
         }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct IndexRef<'a, K> {
+    pub count: usize,
+    pub key: &'a dyn Fn(usize) -> K,
+    pub position: &'a dyn Fn(K) -> Option<usize>,
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct Lookup<'a, K> {
+    index: Option<IndexRef<'a, K>>,
+    stored: &'a Projection<K>,
+}
+
+impl<'a, K: Copy + Eq> Lookup<'a, K> {
+    pub(super) const fn len(self) -> usize {
+        if let Some(source) = self.index {
+            source.count
+        } else {
+            self.stored.visible.len()
+        }
+    }
+
+    pub(super) fn get(self, index: usize) -> Option<Entry<K>> {
+        if let Some(source) = self.index {
+            return (index < source.count).then(|| Entry {
+                key: (source.key)(index),
+                parent: None,
+                depth: 0,
+                branch: false,
+            });
+        }
+        self.stored
+            .visible
+            .get(index)
+            .and_then(|&row| self.stored.entries.get(row))
+            .copied()
+    }
+
+    pub(super) fn range(self, first: K, last: K) -> impl Iterator<Item = K> + 'a {
+        let indices = match (self.find(first), self.find(last)) {
+            (Some(a), Some(b)) => a.min(b)..a.max(b) + 1,
+            _ => 0..0,
+        };
+        indices.filter_map(move |index| self.get(index).map(|row| row.key))
+    }
+
+    pub(super) fn find(self, key: K) -> Option<usize> {
+        if let Some(source) = self.index {
+            return (source.position)(key).filter(|&i| i < source.count && (source.key)(i) == key);
+        }
+        self.stored
+            .visible
+            .iter()
+            .position(|&i| self.stored.entries.get(i).is_some_and(|row| row.key == key))
     }
 }

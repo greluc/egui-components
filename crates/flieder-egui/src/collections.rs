@@ -3,6 +3,7 @@
 mod cell;
 mod collection;
 mod column;
+mod frame;
 mod geometry;
 mod header;
 mod keyboard;
@@ -17,6 +18,7 @@ mod widths;
 pub use cell::Cell;
 pub use collection::{Collection, Outcome};
 pub use column::{Column, Direction, InvalidWeight, Sort};
+pub use frame::IndexedFrame;
 pub use projection::DataError;
 pub use request::{RangeMode, Request};
 pub use row_menu::{MenuPlace, RowMenu};

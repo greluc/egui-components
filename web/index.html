@@ -3,10 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Flieder · greluc</title>
+    <meta name="author" content="greluc">
+    <title>Flieder · LucWerk</title>
     <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="flieder.css">
     <link rel="stylesheet" href="gallery.css">
+    <script defer src="input.js"></script>
     <script defer src="gallery.js"></script>
     <script defer src="library.js"></script>
 </head>
@@ -15,7 +17,10 @@
     <header class="masthead">
         <div class="page">
             <div class="toolbar">
-                <strong class="signature">greluc</strong>
+                <strong class="signature">
+                    <img src="../brand/marks/lucwerk/logo-on-violet.svg" alt="LucWerk" width="510" height="122">
+                    <span>LucWerk</span>
+                </strong>
                 <div class="controls">
                     <label><span data-de="Sprache">Language</span>
                         <select id="language">
@@ -34,9 +39,11 @@
                     </label>
                 </div>
             </div>
-            <h1>Flieder</h1>
-            <p data-de="Das Designsystem von greluc. Probiere aus, wie sich ein Entwurf mit Tastatur, Maus oder Touch prüfen lässt.">The greluc design system. Try reviewing a draft with a keyboard, mouse or touch screen.</p>
+            <div class="kicker" data-de="Flieder / Designsystem">Flieder / Design system</div>
+            <h1 data-de="Komponenten und Vorlagen">Components and templates</h1>
+            <p data-de="Das Designsystem von greluc für LucWerk. Probiere aus, wie sich ein Entwurf mit Tastatur, Maus oder Touch prüfen lässt.">The design system by greluc for LucWerk. Try reviewing a draft with a keyboard, mouse or touch screen.</p>
             <nav>
+                <a href="workspace.html" data-de="Arbeitsbereiche ausprobieren">Try the workspace</a>
                 <a href="#review" data-de="Formular">Review form</a>
                 <a href="#roles" data-de="Farbrollen">Colour roles</a>
                 <a href="#type" data-de="Schrift">Type</a>
@@ -46,12 +53,14 @@
     </header>
     <main id="content" class="page">
         <div class="workspace">
-            <form id="review" novalidate>
+            <form id="review" class="panel" novalidate>
                 <h2 data-de="Entwurf prüfen">Review a draft</h2>
                 <p class="secondary" data-de="Die Vorschau bleibt in diesem Fenster. Deine Eingaben werden nicht gespeichert.">Preview your changes in this window. Nothing is saved.</p>
-                <label for="title" data-de="Dokumenttitel (Pflichtfeld)">Document title (required)</label>
-                <input id="title" value="Station access guide" required dir="auto">
-                <p id="error" class="error" hidden data-de="Gib deinem Dokument einen Titel.">Enter a title for the document.</p>
+                <div class="field">
+                    <label for="title" data-de="Dokumenttitel (Pflichtfeld)">Document title (required)</label>
+                    <input id="title" value="Station access guide" required dir="auto">
+                    <p id="error" class="error" hidden data-de="Gib deinem Dokument einen Titel.">Enter a title for the document.</p>
+                </div>
                 <fieldset>
                     <legend data-de="Zielgruppe">Audience</legend>
                     <div class="options">
@@ -67,7 +76,7 @@
                     <button id="reset" type="reset" data-de="Zurücksetzen">Reset</button>
                 </div>
             </form>
-            <section id="checklist">
+            <section id="checklist" class="panel inspector">
                 <h2 data-de="Prüfstand">Review status</h2>
                 <label for="progress" id="count"></label>
                 <progress id="progress" max="2" value="1"></progress>
@@ -89,7 +98,7 @@
         </div>
         <section id="roles">
             <h2 data-de="Farben im Einsatz">Colour in use</h2>
-            <p data-de="Dunkelviolett kennzeichnet die Marke. Limette hebt die Hauptaktion hervor. Neutrale Grautöne bilden die Arbeitsfläche. Links und Fokusringe bleiben violett.">Deep violet identifies the brand. Lime marks the main action. Neutral greys form the workspace. Links and focus rings stay violet.</p>
+            <p data-de="Im dunklen Modus kennzeichnet Limette die Hauptaktion und den aktiven Arbeitsbereich. Im hellen Modus übernimmt Violett diese Aufgaben. Violette Linien markieren die lokale Ansicht und die Auswahl.">In Dark, lime identifies the primary action and active workspace. Light uses violet for both. Violet lines mark the local view and selection.</p>
             <dl class="swatches"></dl>
         </section>
         <section id="type">
@@ -106,7 +115,7 @@
                     <tr><th scope="row" data-de="Touch">Touch</th><td>48</td><td>12</td></tr>
                 </tbody>
             </table>
-            <p class="secondary" data-de="Alle Maße in logischen Einheiten bei Standardzoom. Automatisch gelten auf Hybridgeräten die großen Ziele. Mit einer Maus kannst du kleinere Ziele wählen.">Logical units at default zoom. Automatic uses touch targets on hybrid devices. With a precise pointer you can choose smaller controls.</p>
+            <p class="secondary" data-de="Alle Maße in logischen Einheiten bei Standardzoom. Der Standard ist Komfortabel. Automatisch wachsen die Ziele bei bestätigter Touch-Eingabe. Auf Hybridgeräten kannst du auch kleinere Ziele wählen.">Logical units at default zoom. Comfortable is the desktop default. Automatic uses larger targets when touch is confirmed. Hybrid devices also allow smaller controls.</p>
         </section>
         <section id="library">
             <h2 data-de="Vorlagen und Dateien">Templates and files</h2>
@@ -148,6 +157,26 @@
                 </div>
                 <p class="secondary" data-de="Ausgabe und Ausrichtung gelten für Office und PDF. In HTML wählst du Darstellung und Drucklayout im geöffneten Dokument.">Edition and orientation apply to Office and PDF. In HTML, choose the appearance and print layout in the open document.</p>
                 <div class="actions"></div>
+            </div>
+            <div class="workspace" id="marks">
+                <div>
+                    <h3 data-de="Logos und Bildzeichen">Logos and symbols</h3>
+                    <div class="signatures">
+                        <img src="../brand/marks/greluc/logo-on-violet.svg" alt="" width="401" height="122">
+                        <img src="../brand/marks/lucwerk/logo-on-violet.svg" alt="" width="510" height="122">
+                    </div>
+                    <p data-de="Das Notizbuch trägt das persönliche Logo von greluc. Auf Violett hat LucWerk ein weißes L und ein durchgehend limettengrünes W. Auf der Platine sind beide Buchstaben weiß.">The notebook carries the greluc personal logo. On violet, LucWerk pairs a white L with a solid lime W. Both letters are white on the circuit board.</p>
+                    <div class="actions">
+                        <a href="../brand/marks/greluc/logo-on-light.svg" download="greluc-logo-on-light.svg" data-de="greluc-Logo (SVG)">greluc logo (SVG)</a>
+                        <a href="../brand/marks/greluc/symbol-black.svg" download="greluc-symbol-black.svg" data-de="greluc-Bildzeichen (SVG)">greluc symbol (SVG)</a>
+                        <a href="../brand/marks/lucwerk/logo-on-light.svg" download="LucWerk-logo-on-light.svg" data-de="LucWerk-Logo (SVG)">LucWerk logo (SVG)</a>
+                        <a href="../brand/marks/lucwerk/symbol-black.svg" download="LucWerk-symbol-black.svg" data-de="LucWerk-Bildzeichen (SVG)">LucWerk symbol (SVG)</a>
+                        <a href="../brand/marks/lucwerk/symbol-16-on-violet.svg" download="LucWerk-symbol-16-on-violet.svg" data-de="LucWerk 16 px auf Violett (SVG)">LucWerk 16 px on violet (SVG)</a>
+                        <a href="../brand/marks/workbench.png" data-de="Illustration in Originalgröße (PNG)">Full-size illustration (PNG)</a>
+                        <a href="../brand/marks/README.md" data-de="Alle Varianten und Verwendung (Markdown)">All variants and usage (Markdown)</a>
+                    </div>
+                </div>
+                <img src="../brand/marks/workbench.png" alt="" width="1536" height="1024" loading="lazy">
             </div>
             <h3 data-de="Beispiele und Grundlagen">Examples and resources</h3>
             <div class="actions">

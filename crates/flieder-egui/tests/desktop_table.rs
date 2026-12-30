@@ -3,6 +3,72 @@ use egui::{Id, accesskit::Role};
 use egui_kittest::{Harness, kittest::Queryable};
 use flieder_egui::collections::{Cell, Collection, Column, Selection, State};
 #[test]
+fn the_default_table_separates_rows_and_emphasises_selected_identifiers() {
+    use egui::{FontFamily, FontId, Shape, TextStyle};
+    use flieder_egui::design::{Density, Mode, Palette};
+    use flieder_egui::{Motion, ViewTheme, appearance};
+
+    for mode in Mode::ALL {
+        let palette = Palette::brand(mode);
+        let theme = ViewTheme::new(palette, Density::Touch, Motion::Reduced);
+        let mut state = State::new(Selection::Multiple);
+        assert!(state.set_rows([1, 2, 3]).is_ok(), "unique identifiers");
+        state.set_selected(1, true);
+        state.set_selected(2, true);
+        let host = Harness::builder().build_ui_state(
+            |ui, state| {
+                theme.scope(ui, Id::unique("view"), |ui| {
+                    ui.style_mut()
+                        .text_styles
+                        .insert(TextStyle::Heading, FontId::monospace(20.0));
+                    Collection::table(
+                        Id::unique("objects"),
+                        "Objects",
+                        &[Column::new("Name"), Column::new("Length").numeric()],
+                    )
+                    .show(ui, state, |key, column| format!("{key}.{column}"));
+                });
+            },
+            state,
+        );
+        let mut markers = 0;
+        let mut lines = 0;
+        let mut emphatic = Vec::new();
+        for clip in &host.output().shapes {
+            if let Shape::Rect(r) = &clip.shape
+                && r.fill == appearance::colour(palette.workspace().marker)
+                && (r.rect.width() - 4.0).abs() < 0.1
+            {
+                markers += 1;
+            } else if let Shape::LineSegment {
+                points: [a, b],
+                stroke,
+            } = &clip.shape
+                && stroke.color == appearance::colour(palette.workspace().divider)
+                && (a.y - b.y).abs() < 0.1
+            {
+                lines += 1;
+            } else if let Shape::Text(t) = &clip.shape
+                && t.galley
+                    .job
+                    .sections
+                    .first()
+                    .is_some_and(|s| s.format.font_id.family == FontFamily::Monospace)
+            {
+                emphatic.push(t.galley.text());
+            }
+        }
+        assert_eq!(markers, 2, "one marker per selected row in {mode:?}");
+        assert_eq!(lines, 4, "one rule per row and header in {mode:?}");
+        assert_eq!(
+            emphatic,
+            ["Name", "Length", "1.0", "2.0"],
+            "only headers and selected identifiers in {mode:?}"
+        );
+    }
+}
+
+#[test]
 fn marked_cells_keep_numeric_names() {
     let mut state = State::new(Selection::Single);
     assert!(state.set_rows([10, 20]).is_ok(), "distinct keys");

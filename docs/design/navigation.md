@@ -7,6 +7,29 @@ across language, order, scale and density changes. Use unique command keys
 for host dispatch across all submenus. The host owns the selected task, open
 documents, permissions, command bindings, dock arrangement and persistence.
 
+## Workspace and local tabs
+
+Use `Bar::tabs` for the workspace. Its active title uses the heading family
+at the control size and a three-point underline in `nav-marker`. The
+default workspace symbol is a split pane. With the optional `icons` feature,
+supply a distinct outline for each task with `Item::tab(key, title).icon(icon)`.
+The complete localised title stays visible next to it. Inactive titles use
+secondary text. Install the two text weights before measuring the bar.
+
+Use `panel_tabs_with` for the row above a panel. A tinted selection
+and a three-point underline in `marker` identify the active view. Dock,
+Tiles and segmented view choices share that cue. Hover outlines survive
+system themes with identical fills. The focus ring remains separate from
+the selected edge.
+
+Use the [tab dimensions](density.md#measure-once-per-layout) for both levels. At the
+standard desktop density the workspace and panel faces measure 32 and 28
+points respectively. Each reserves a 36-point target. Keep the whole
+target available to the pointer, keyboard focus and assistive technology.
+Align the end menu symbol with the panel captions. For a custom action,
+use `ControlLayout::new(ui, ControlRole::PanelTab).surface(button.rect)`
+to position the artwork inside the button.
+
 ## A group with a single task area
 
 ```rust
@@ -42,8 +65,10 @@ neighbour when removing a selected document.
 
 Apply the view theme before measuring. Allocate the group the space left
 after safe insets and permanent controls. Keep safety actions separate
-from the list of commands eligible for overflow. A row that no longer
-fits is replaced by one labelled trigger. It shows the current task and
+from the list of commands eligible for overflow. A workspace row scrolls horizontally
+while each title fits individually and at least two adjacent titles fit
+together. Moving focus or changing selection reveals the relevant tab.
+In less space one labelled trigger shows the current task and
 opens a scrollable list with the complete labels, commands and submenus.
 The trigger elides long names to keep its arrow visible. It exposes the full
 current name as its accessible value. Returning
@@ -71,6 +96,10 @@ fn menu(ui: &mut Ui, items: &[Item<'_, u8>], title: &str,
     Bar::new(Id::unique("window.menu"), title, items).responsive_menu_bar(ui, space)
 }
 ```
+
+Idle menu titles are plain text on the header. Hover adds a surface and
+an outline. An open title keeps a lower rule as focus enters its menu.
+Keyboard focus has its own ring.
 
 Whole titles wrap in order while all rows fit the budget. Otherwise one
 scrollable row keeps the same names, font, targets and IDs. A single
@@ -175,6 +204,68 @@ When the application cycles multiple regions, handle F6 and Shift+F6 at
 window level before drawing individual bars. Keep native platform commands
 and their labels in the host.
 
+## Allocate commands by priority
+
+Use one `responsive::Toolbar` per task. Reserve the protected header and
+safety surface before the toolbar. Draw a search editor or other persistent
+group first with `group`. Pass the remaining commands to `commands` as one
+named bar. Each group uses a stable ID. A separate localised name identifies
+the trailing ellipsis and its popup.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item, Priority};
+use flieder_egui::responsive::Toolbar;
+use flieder_egui::{Field, SearchEvent};
+
+fn tools(ui: &mut Ui, query: &mut String, count: &str)
+    -> (Option<SearchEvent>, Option<Event<u8>>)
+{
+    let id = Id::unique("catalogue");
+    let mut toolbar = Toolbar::new(ui, id);
+    let search = toolbar.group(id.with("filter"), 272.0, |ui| {
+        Field::search_with_results(ui, id.with("query"), "Find", query, "Clear", count)
+    });
+    let items = [
+        Item::command(1, "Add").priority(Priority::Primary),
+        Item::command(2, "Import").shortcut("Ctrl+I"),
+        Item::command(3, "Export").priority(Priority::Occasional),
+        Item::command(4, "Delete").priority(Priority::Destructive),
+    ];
+    let commands = Bar::new(id.with("commands"), "Catalogue", &items)
+        .focus_disabled()
+        .reason_actions("Explain", "Close");
+    let request = toolbar.commands(commands, "More actions");
+    let _layout = toolbar.finish();
+    (search, request)
+}
+```
+
+Measure the search group for the host's labels and text size. The example uses
+a 272-point allowance. Commands start at the leading edge. A preceding
+search group or the first `Item::group_start()` moves the following commands
+to the trailing edge. The ellipsis always occupies the final slot.
+If the remaining width cannot hold one full target,
+the commands use the next row. Otherwise the toolbar reserves the menu target
+when needed, keeps one primary action and places complete frequent commands
+in source order. Additional primary candidates share the frequent priority.
+Rare commands, destructive commands, submenus and commands with explanations
+stay in the menu. Both placements preserve the same key, accessible label and
+shortcut. Use a scoped `ViewTheme` for personal colour roles and metrics.
+
+Handle `Event::RequestConfirmation(key)` by opening the host's confirmation
+flow. Run the destructive command only after a positive result and a fresh
+permission check. Keep accelerators on the same host route. The library
+exposes shortcut text and the host registers its shortcut once. Standard
+commands return `Event::Activate(key)`. Neither request changes product data.
+
+The [priority tests](../../crates/flieder-egui/tests/command_priority.rs)
+cover the trailing action, one primary, F6, arrow keys, Home and End, Tab,
+Escape, disabled reasons with F1, AccessKit activation and resizing while
+a command has focus. The [surface tests](../../crates/flieder-egui/tests/navigation_surfaces.rs)
+cover the menu and tab marks, system hover outlines and selection in narrow
+workspaces.
+
 ## Evidence and limits
 
 The [public API tests](../../crates/flieder-egui/tests/navigation.rs) use
@@ -194,6 +285,29 @@ Enable `tiles` to use that adapter. The title row itself only needs
 `flieder-egui`. Supply `Item::tab` with a stable host key and the full
 translated title. The row scrolls horizontally when the titles exceed
 its width. The view retains the same tab IDs as it changes size.
+
+Prefer `panel_tabs_with` when the panel has an actions menu. Measure
+the trailing control first so that scrolling only affects the titles.
+
+```rust
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item};
+use flieder_egui::Action;
+
+fn header(ui: &mut Ui, active: u8, titles: &[Item<'_, u8>],
+          commands: &[Item<'_, u8>]) -> (Option<Event<u8>>, Option<Event<u8>>) {
+    let id = Id::unique("inspector");
+    let more = Action::flat(id.with("more"), "…").accessible_name("Panel actions");
+    let width = more.width(ui);
+    Bar::new(id.with("panels"), "Details", titles)
+        .panel_tabs_with(ui, active, width, |ui| {
+            let opener = ui.add(more);
+            let request = opener.clicked().then_some(opener.rect.left_bottom());
+            Bar::new(id.with("menu"), "Panel actions", commands)
+                .context_menu_at(ui, &opener, request)
+        })
+}
+```
 
 Consume F6 and Shift+F6 at window level. When the destination is this
 group, call `bar.focus_item(ui, active)` immediately before drawing

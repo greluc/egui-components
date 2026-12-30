@@ -42,7 +42,7 @@ fn the_marker_is_on_the_surrounding_surface_in_both_directions() {
             fill.is_positive() && mark.is_positive(),
             "painted row and mark"
         );
-        assert!((mark.width() - 3.0).abs() < f32::EPSILON, "marker width");
+        assert!((mark.width() - 4.0).abs() < f32::EPSILON, "marker width");
         if align == Align::Min {
             assert!(mark.right() < fill.left(), "LTR mark before the fill");
         } else {
