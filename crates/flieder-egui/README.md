@@ -29,6 +29,16 @@ With `fluent`, use `Catalogue::loader` and its
 `CatalogueExtensions` for independent, versioned plug-in translations. The
 `icons` feature provides named Tabler button and painting APIs. Distribute
 the [Tabler notice](assets/tabler/LICENSE) with those assets.
+
+In a source checkout, use `workspace::NavigationHeader` to fit a product
+name, optional host texture, workspace tabs, status and ordinary commands.
+Measure commands with their current labels and include the gaps. Keep
+the product name readable when the mark cannot fit. Use
+`Item::tab(key, label)` for a text tab or add a distinct outline with
+`.icon(Icon::Browse)` when the `icons` feature is enabled. Recheck
+`Bar::tabs_width` after changing the artwork or language. These additions
+require a revision beyond 0.9.0.
+
 Enable `dock` for `dock::show_fixed` with `egui_dock` 0.23.0. The host
 owns the arrangement and supplies localised titles and panel content.
 

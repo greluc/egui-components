@@ -3,6 +3,8 @@
 ## Shared application layout
 
 Follow [Design D](design/workspaces.md) in all application shells.
+Use [`workspace::NavigationHeader`](design/workspaces.md#combine-a-mark-navigation-and-commands)
+for a host mark, name, measured tabs, status and ordinary commands.
 Use `workspace::body` and `headline` for bounded content and a responsive
 command group. Give each `workspace::card` a stable host ID, accessible name
 and readable painted label. Use `Details::select` to open an inspector in

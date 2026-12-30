@@ -4,6 +4,12 @@ use flieder_design::metrics;
 use crate::typography;
 use crate::workspace;
 
+pub(super) fn header_frame(ui: &Ui) -> Frame {
+    Frame::new()
+        .inner_margin(Margin::symmetric(12, 6))
+        .fill(workspace::colours(ui).header)
+}
+
 /// Gives the project and status their own row with measured room for host commands.
 /// Place safety-critical targets on [the protected surface](crate::protected_surface).
 pub fn header<R>(
@@ -14,11 +20,7 @@ pub fn header<R>(
     reserved: f32,
     commands: impl FnOnce(&mut Ui) -> R,
 ) -> R {
-    let layers = workspace::colours(ui);
-    let margin = Margin::symmetric(12, 6);
-    Frame::new()
-        .inner_margin(margin)
-        .fill(layers.header)
+    header_frame(ui)
         .show(ui, |ui| {
             let width = ui.available_width();
             ui.set_min_width(width);

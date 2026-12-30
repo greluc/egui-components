@@ -5,6 +5,7 @@ mod colours;
 mod details;
 mod diagram;
 mod headings;
+mod navigation_header;
 mod surfaces;
 
 use crate::typography;
@@ -13,6 +14,7 @@ pub use details::{Details, Pane};
 pub use diagram::{diagram, diagram_caption};
 use egui::{Align, Layout, RichText, Ui};
 pub use headings::{body, headline, kicker};
+pub use navigation_header::NavigationHeader;
 pub use surfaces::{header, inspector, panel, section, title};
 
 pub use colours::colours;

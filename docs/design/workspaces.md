@@ -46,6 +46,43 @@ and independently operable. When a selection opens narrow details, call
 `Details::select(Pane::Inspector)` after drawing the list. Return to the
 same item. Show the empty state when filtering removes every match.
 
+## Combine a mark, navigation and commands
+
+Use `workspace::NavigationHeader` for ordinary workspace navigation.
+Supply the product name as text. The optional host texture is decorative.
+Give its displayed size in logical points and keep the texture alive in
+the host. Omit `mark` for a text identity. Use an empty status when there
+is no current message.
+
+```rust
+use egui::load::SizedTexture;
+use egui::{Id, Ui};
+use flieder_egui::navigation::{Bar, Event, Item};
+use flieder_egui::workspace::NavigationHeader;
+use flieder_egui::Action;
+
+fn header(ui: &mut Ui, current: &mut u8, mark: SizedTexture) -> bool {
+    let items = [Item::tab(1, "Files"), Item::tab(2, "Revisions")];
+    let tabs = Bar::new(Id::unique("views"), "Views", &items);
+    let save = Action::new(Id::unique("save"), "Save");
+    let (event, button) = NavigationHeader::new("Studio", "Local")
+        .mark(mark)
+        .show(ui, tabs, *current, save.width(ui), |ui| ui.add(save));
+    if let Some(Event::Select(next)) = event {
+        *current = next;
+    }
+    button.clicked()
+}
+```
+
+Pass the complete command width including internal gaps. The header measures
+the [tab row](navigation.md#workspace-and-local-tabs) and moves it below the
+other content if the combined row would overflow. An oversized mark yields
+to the name. The host retains all labels, textures and command handling.
+Use `workspace::header` for the project and context without a navigation
+row. Reserve [protected actions](protected-surface.md) first. Leave them
+outside this header and its command callback.
+
 ## Start with a preset
 
 ```rust
