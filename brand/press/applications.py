@@ -1,7 +1,8 @@
 """Scale drawings of greluc applications on screen and paper."""
 
-from .page import FIELD, HIGHLIGHT, LAYOUT, MARGIN, MEASURE, MODES, REGULAR, ROOT, RULE, STRONG, WHITE
+from .page import FIELD, HIGHLIGHT, MARGIN, MEASURE, ROOT, RULE, STRONG, WHITE
 from .page import dimension, width
+from .tables import table
 
 
 def panes(page, y):
@@ -116,25 +117,10 @@ def letter(page, y):
 
 def review_table(page, y):
     """Show numeric alignment and the alternating paper surfaces at print size."""
-    spec = LAYOUT["table"]
-    inset = spec["paddingX"]
-    height = 18 + 2 * spec["paddingY"]
-    palette = MODES[page.colours.mode]
     rows = (("Status", "Pages", "Next step"), ("Approved", "8", "Keep the copy."),
             ("Changes needed", "3", "Check the directions."), ("Awaiting review", "1", "Check the map."))
-    for index, (status, count, action) in enumerate(rows):
-        top = y + index * height
-        fill = page.colours.background if index % 2 else page.colours.tint
-        page.field(MARGIN, top, MEASURE, height, fill if index else FIELD)
-        if index > 1:
-            page.field(MARGIN, top, MEASURE, RULE, palette[spec["divider"]])
-        face, ink = (REGULAR, page.colours.text) if index else (STRONG, HIGHLIGHT)
-        baseline = top + spec["paddingY"] + 13
-        page.label(MARGIN + inset, baseline, status, 12, ink, face)
-        edge = MARGIN + MEASURE / 2
-        page.label(edge - inset - width(count, 12, face), baseline, count, 12, ink, face)
-        page.label(edge + inset, baseline, action, 12, ink, face)
-    return height * len(rows)
+    half = MEASURE / 2
+    return table(page, MARGIN, y, rows, (half - 72, 72, half), numeric=(1,))
 
 
 def signature(page, y):

@@ -10,6 +10,7 @@ from zipfile import ZipFile
 from pypdf import PdfReader
 from reportlab.lib.units import mm
 
+import calibrated
 import draw_odf
 import layouts
 import paper
@@ -119,6 +120,10 @@ if __name__ == "__main__":
     options = parser.parse_args()
     paper.load_faces()
     with tempfile.TemporaryDirectory() as output:
+        proofs = Path(output) / "calibrated"
+        calibrated.build(proofs)
+        for proof in proofs.glob("*.pdf"):
+            assert proof.read_bytes() == (ROOT / "drawings/calibrated" / proof.name).read_bytes(), proof
         for sheet in layouts.sheets():
             verify(sheet, Path(output), options)
             print(sheet.name, "passed")

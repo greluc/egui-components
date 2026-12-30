@@ -31,6 +31,13 @@
     }
   },
   "contentsTitle": "h1",
+  "sheetTitle": {
+    "sizePt": 20,
+    "lineHeightPt": 30,
+    "gapMm": 3,
+    "reservedMm": 14,
+    "weight": "semibold"
+  },
   "table": {
     "paddingX": 8,
     "paddingY": 6,

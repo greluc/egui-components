@@ -56,6 +56,51 @@ def centre(image, x, y, *, vertical):
     return sum(samples) / len(samples) / PIXELS_PER_MM
 
 
+def check_calibration(case, path, width, height):
+    """Measure the title clearance, maximum field and reference axes on the printed page."""
+    reader = PdfReader(path)
+    page, = reader.pages
+    case.assertEqual(reader.root_object["/ViewerPreferences"]["/PrintScaling"], "/None")
+    text = page.extract_text().splitlines()
+    case.assertEqual(text[0], "Calibration sheet 1:1")
+    case.assertEqual(text.count("100 mm"), 2)
+    case.assertIn("Reference Centre", text)
+    case.assertTrue(text[-1].endswith("Page 1 of 1"))
+    face, size = next(args for args, op in page.get_contents().operations if op == b"Tf")
+    case.assertAlmostEqual(float(size) * 72 / 25.4, 20, places=4)
+    case.assertIn("SemiBold", page["/Resources"]["/Font"][face]["/BaseFont"])
+    for ink, back, limit in colours(page):
+        case.assertGreaterEqual(ratio(ink, back), limit)
+    with tempfile.TemporaryDirectory() as output:
+        prefix = Path(output) / "sheet"
+        subprocess.run(["pdftoppm", "-r", str(DPI), "-singlefile", "-png",
+                        str(path), str(prefix)], check=True)
+        with Image.open(prefix.with_suffix(".png")) as image:
+            check_field(case, image, width, height)
+
+
+def check_field(case, image, width, height):
+    """Probe between the 10 mm ticks so they cannot bias the line centres."""
+    def span(x, y, length, vertical):
+        axis = centre(image, x, y, vertical=vertical)
+        last = centre(image, x + length if vertical else x,
+                      y if vertical else y + length, vertical=vertical)
+        case.assertAlmostEqual(last - axis, length, delta=RASTER_TOLERANCE_MM)
+
+    for pixels, length in zip(image.size, (width, height), strict=True):
+        case.assertAlmostEqual(pixels / PIXELS_PER_MM, length, delta=RASTER_TOLERANCE_MM)
+    top = 15 + 14
+    bottom = height - 15 - 12 - 5
+    gap = image.crop((15 * PIXELS_PER_MM, (top - 3) * PIXELS_PER_MM,
+                      (width - 15) * PIXELS_PER_MM, top * PIXELS_PER_MM - 2))
+    case.assertEqual(gap.getcolors(), [(gap.width * gap.height, image.getpixel((0, 0)))])
+    span(15, top + 3, width - 30, True)
+    span(20, top, bottom - top, False)
+    left, start = (width - 100) / 2, (top + bottom - 100) / 2
+    span(left, start + 25, 100, True)
+    span(left + 25, start, 100, False)
+
+
 class Proofs(unittest.TestCase):
     def test_painted_contrast(self):
         paths = list(ROOT.glob("a*/*.pdf"))
@@ -67,6 +112,13 @@ class Proofs(unittest.TestCase):
                 self.assertEqual({limit for _, _, limit in pairs}, {3.0, 4.5})
                 for ink, back, limit in pairs:
                     self.assertGreaterEqual(ratio(ink, back), limit, (ink, back))
+
+    def test_calibrated_sheets(self):
+        for orientation, size in (("portrait", (210, 297)), ("landscape", (297, 210))):
+            for mode in ("light", "dark", "light-contrast", "dark-contrast"):
+                path = ROOT / "calibrated" / f"{orientation}-{mode}.pdf"
+                with self.subTest(path=path):
+                    check_calibration(self, path, *size)
 
     def test_actual_size(self):
         paths = list((ROOT / "a4-landscape").glob("*.pdf"))

@@ -114,6 +114,10 @@ the [same values](../crates/flieder-design/src/document.rs) from
 | H3 | 16 | 10 |
 | H4 to H6 | 14 | 10 |
 
+Reserve the [calibrated sheet title](../drawings/README.md#calibrated-sheets)
+for scale drawings and full-size templates. Keep the normal 14 pt space
+below the title on prose, lists and technical references.
+
 Measure between block boxes. At the top of a page omit the space above.
 Preserve the space below, including after an explicit page break. Where
 margins collapse, take the larger adjacent gap. Avoid blank paragraphs.

@@ -94,13 +94,18 @@ Rust hosts can use `flieder_design::document::{Heading, TABLE}` and
 point of output and keep a minimum width of 0.25 mm.
 
 Use [document-layout.json](document-layout.json) alongside the colour
-tokens. Its numeric lengths are points. Keep the print measurements
+tokens. Unsuffixed lengths are points. Keep the print measurements
 separate from CSS pixel dimensions. Look up `contentsTitle` in
 `headings` and use the table's role names in the chosen mode and
 brand group. Read `table.dark` for either dark mode and `table.light`
 for either light mode. Apply the [flow rules](../documents/README.md#spacing-and-tables)
 and regenerate the [publication CSS](../documents/site/layout.css) with
 `python -B -m documents.site.build`.
+
+For a [calibrated sheet](../drawings/README.md#calibrated-sheets),
+`sheetTitle.sizePt` and `lineHeightPt` are points, `gapMm` and
+`reservedMm` are millimetres. Resolve `sheetTitle.weight` in `type`.
+Rust hosts use `flieder_design::document::SHEET_TITLE`.
 
 ### Maintain the exports
 

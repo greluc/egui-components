@@ -26,11 +26,12 @@ def write_editions(page, base):
     write(page, base.with_name(base.name + "-light.pdf"), {}, None)
 
 
-def write(page, path, inks, background):
-    options = dict(initialFontName="Regular", pdfVersion=(1, 6)) if page.a4_landscape else {}
+def write(page, path, inks, background, *, actual_size=False):
+    actual_size = actual_size or page.a4_landscape
+    options = dict(initialFontName="Regular", pdfVersion=(1, 6)) if actual_size else {}
     pdf = Canvas(str(path), pagesize=(page.width*mm, page.height*mm), invariant=True,
                  lang="en-GB", **options)
-    if page.a4_landscape:
+    if actual_size:
         pdf.setViewerPreference("PrintScaling", "None")
     pdf.setAuthor("greluc")
     pdf.setTitle(page.name.replace("-", " ").capitalize())

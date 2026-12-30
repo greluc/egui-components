@@ -47,6 +47,12 @@ measurements in points, in portrait or landscape. Apply
 `Heading::Contents.spacing().at_page_start()` at the top of a contents page.
 Convert `TABLE.rule` (0.75 pt) once at output and keep at least 0.25 mm.
 
+For a calibrated drawing or a full-size template, use
+[`document::SHEET_TITLE`](src/document/sheet_title.rs). The single semibold
+line and its gap occupy `SHEET_TITLE.height_mm()` within the fixed
+`reserved_mm`. Keep the drawing at its original scale. Use
+`Heading::Title.spacing()` for prose and lists.
+
 Use `Mode::document_heading()` on paper and `Rgb::LIME` on violet covers.
 Resolve the header, text, row backgrounds and divider with
 `Mode::document_table()`. Start `row(index)` at zero and continue counting

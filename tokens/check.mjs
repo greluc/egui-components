@@ -6,6 +6,10 @@ const data = JSON.parse(readFileSync(new URL('flieder.tokens.json', import.meta.
 const layout = JSON.parse(readFileSync(new URL('document-layout.json', import.meta.url), 'utf8'));
 const source = readTokens();
 assert.equal(layout.unit, 'pt');
+const title = layout.sheetTitle;
+assert.deepEqual(title, { sizePt: 20, lineHeightPt: 30, gapMm: 3, reservedMm: 14, weight: 'semibold' });
+assert.ok(title.lineHeightPt * 25.4 / 72 + title.gapMm <= title.reservedMm);
+assert.equal(data.type[title.weight].$value, 600);
 assert.equal(layout.table.rule, 0.75, 'Table rules must print at least 0.25 mm wide');
 assert.deepEqual(Object.keys(layout.headings).sort(), ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'title']);
 assert.equal(layout.contentsTitle, 'h1');

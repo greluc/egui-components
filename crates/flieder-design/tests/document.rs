@@ -1,7 +1,18 @@
 //! Public print roles for native and portable publication layouts.
 
-use flieder_design::document::{Heading, TABLE};
+use flieder_design::document::{Heading, SHEET_TITLE, TABLE};
 use flieder_design::{Mode, Palette, Rgb};
+
+#[test]
+fn calibrated_sheet_title_keeps_the_full_drawing_area() {
+    assert_eq!((SHEET_TITLE.size_pt, SHEET_TITLE.line_height_pt), (20, 30));
+    assert_eq!((SHEET_TITLE.gap_mm, SHEET_TITLE.reserved_mm), (3, 14));
+    let height = SHEET_TITLE.height_mm();
+    assert!((height - 13.583_333_333).abs() < 1e-8);
+    assert!(height <= f64::from(SHEET_TITLE.reserved_mm));
+    let normal = SHEET_TITLE.line_height_pt + Heading::Title.spacing().after;
+    assert!(f64::from(normal) * 25.4 / 72.0 > f64::from(SHEET_TITLE.reserved_mm));
+}
 
 #[test]
 fn print_spacing_is_independent_of_screen_and_page_geometry() {

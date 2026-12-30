@@ -34,7 +34,7 @@ export function readTokens() {
         if (/^#[0-9A-F]{6}$/.test(value)) group[role] = colour(value);
         else if (/^\d+ms$/.test(value)) {
             group[role] = { $type: 'duration', $value: { value: Number.parseInt(value, 10), unit: 'ms' } };
-        } else if (/^\d+(?:\.\d+)?pt$/.test(value)) group[role] = Number.parseFloat(value);
+        } else if (/^\d+(?:\.\d+)?(?:pt|mm)$/.test(value)) group[role] = Number.parseFloat(value);
         else if (/^\d+$/.test(value)) group[role] = dimension(Number(value));
         else throw new Error('Unknown token value in ' + row);
     }
@@ -47,11 +47,12 @@ function dimension(value) {
     return { $type: 'dimension', $value: { value, unit: 'px' } };
 }
 
-function documentLayout({ headings, table }) {
+function documentLayout({ headings, sheetTitle, table }) {
     return {
         unit: 'pt',
         headings,
         contentsTitle: 'h1',
+        sheetTitle: { ...sheetTitle, weight: 'semibold' },
         table: {
             ...table,
             heading: 'highlight',

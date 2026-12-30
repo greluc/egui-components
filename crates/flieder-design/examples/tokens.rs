@@ -3,7 +3,7 @@
 use std::error::Error;
 use std::io::{self, Write};
 
-use flieder_design::document::{Heading, TABLE};
+use flieder_design::document::{Heading, SHEET_TITLE, TABLE};
 use flieder_design::{ControlRole, Density, Mode, Palette, Rgb, Viewport, metrics};
 
 fn colour(output: &mut impl Write, name: &str, value: Rgb) -> io::Result<()> {
@@ -46,6 +46,22 @@ fn document_layout(output: &mut impl Write) -> io::Result<()> {
         writeln!(output, "document.{role}.before {}pt", spacing.before)?;
         writeln!(output, "document.{role}.after {}pt", spacing.after)?;
     }
+    writeln!(
+        output,
+        "document.sheetTitle.sizePt {}pt",
+        SHEET_TITLE.size_pt
+    )?;
+    writeln!(
+        output,
+        "document.sheetTitle.lineHeightPt {}pt",
+        SHEET_TITLE.line_height_pt
+    )?;
+    writeln!(output, "document.sheetTitle.gapMm {}mm", SHEET_TITLE.gap_mm)?;
+    writeln!(
+        output,
+        "document.sheetTitle.reservedMm {}mm",
+        SHEET_TITLE.reserved_mm
+    )?;
     writeln!(output, "document.table.paddingX {}pt", TABLE.padding_x)?;
     writeln!(output, "document.table.paddingY {}pt", TABLE.padding_y)?;
     writeln!(output, "document.table.rule {}pt", TABLE.rule)

@@ -13,6 +13,7 @@ and use dark otherwise. Forced system colours take priority.
 
 The [spacing and tables example](handbook.md#spacing-and-tables) on page 24
 shows the [portable print rules](../documents/README.md#spacing-and-tables).
+Page 32 shows the [calibrated title rule](../drawings/README.md#calibrated-sheets).
 Use the [shared values](../tokens/document-layout.json) in a host renderer.
 
 | Start here | Use it to |

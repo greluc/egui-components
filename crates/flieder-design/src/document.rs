@@ -1,4 +1,4 @@
-//! Publication geometry in print points (1/72 inch) for both page orientations.
+//! Publication geometry in print points (1/72 inch) and millimetres for both page orientations.
 //!
 //! ```
 //! use flieder_design::Mode;
@@ -12,9 +12,11 @@
 //! ```
 
 mod heading;
+mod sheet_title;
 mod table_colours;
 mod table_metrics;
 
 pub use heading::{Heading, Spacing};
+pub use sheet_title::{SHEET_TITLE, SheetTitle};
 pub use table_colours::TableColours;
 pub use table_metrics::{TABLE, TableMetrics};

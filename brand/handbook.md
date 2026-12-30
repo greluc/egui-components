@@ -563,21 +563,21 @@ Choose portrait or landscape in documents/technical or documents/guide. Use land
 
 ### Drawings and connections
 
-Choose A4 portrait, A4 landscape or A3 landscape in drawings/. These training sheets give no manufacturing or wiring instructions.
+Use A4 or A3. The examples in drawings/ are for training only.
 
 > DEMO-E02, revision A, training only. View J1 from the mating side with the key up. Pins 1 to 3 run left to right. A runs from J1.1 to J2.1 via open contact S1. B links J1.2 to J2.2 directly. C links J1.3 to J2.3 directly.
 
 #### Mechanical drawings
 
-State view, units and scale. Use light lines in dark PDF previews. Keep CAD geometry and paper proofs black on white. Preserve coordinates when translating into a right-to-left language.
+State view, units and scale. Keep CAD lines black on white and coordinates fixed. Above a calibrated drawing or 1:1 template, reserve 14 mm for one 20 pt SemiBold title on a 30 pt line and a 3 mm gap. Keep the legend with the figure.
 
 #### Circuit diagrams and connection schedules
 
-Mark diagrams NTS for ‘not to scale’. Use approved engineering symbols. Match terminal identifiers and paths across diagram, schedule and text. Check the viewing side and key position against the manufacturer’s drawing.
+Mark unscaled diagrams NTS. Use approved symbols. Match terminal IDs and paths throughout. Check the view and key against the manufacturer’s drawing.
 
 #### Record each revision
 
-Link each sheet and revision to its reference. Record changes, reviews, approvals and dates. Proof at actual size. Include a text equivalent.
+Link sheets and revisions. Date changes, reviews and approvals. Proof at actual size. Supply equivalent text.
 
 [ISO 5457](https://www.iso.org/standard/29017.html)
 [ISO 7200](https://www.iso.org/standard/35446.html)

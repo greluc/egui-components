@@ -11,6 +11,8 @@ from pypdf import PdfReader
 from reportlab.lib.units import mm
 
 import build
+import calibrated
+from scene import Sheet
 
 
 class Layouts(unittest.TestCase):
@@ -20,6 +22,13 @@ class Layouts(unittest.TestCase):
         cls.addClassCleanup(output.cleanup)
         cls.root = Path(output.name)
         build.build(cls.root)
+
+    def test_calibrated_title_must_fit_beside_the_scale(self):
+        for size in ((210, 297), (297, 210)):
+            sheet = Sheet(Path("test"), *size)
+            with self.assertRaisesRegex(ValueError, "shorter single-line"):
+                calibrated.heading(sheet, "Very long title " * 12)
+            self.assertFalse(sheet.items)
 
     def test_build_produces_the_whole_drawing_library(self):
         sizes = {"a4": (210, 297), "a4-landscape": (297, 210), "a3": (420, 297)}

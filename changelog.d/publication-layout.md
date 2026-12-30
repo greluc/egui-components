@@ -3,6 +3,9 @@
 - Read print spacing and table metrics from `flieder_design::document`
   and resolve table colours with `Mode::document_table()`. The 0.75 pt
   row divider meets the 0.25 mm minimum in both orientations.
+- Use `flieder_design::document::SHEET_TITLE` for one-line titles above
+  calibrated drawings. Check scale with the [A4 proofs](../drawings/README.md#calibrated-sheets)
+  in both orientations and all four modes.
 
 ### Changed
 

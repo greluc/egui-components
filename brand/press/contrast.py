@@ -137,7 +137,9 @@ def verify_colours(page, mode, title):
         assert (palette["nav-marker"], palette["header"]) in rules, mode
         for role in ("selection", "panel"):
             assert (palette["marker"], palette[role]) in rules, (mode, role)
-    if title == "Spacing and tables":
+    if title in ("Spacing and tables", "Drawings and connections"):
+        headers = 3 if title == "Spacing and tables" else 5
+        assert sample.count((HIGHLIGHT, FIELD)) == headers, (mode, title, sample)
         dividers = [s for s in surfaces if s.colour == palette["divider"]]
         assert len(dividers) == 2, (mode, dividers)
         for bar in dividers:
