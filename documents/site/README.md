@@ -21,7 +21,10 @@ to the headings on the same page. Tab to **Skip to text**
 for the main reading order. **System** follows the screen colour scheme and
 increased contrast. Dark is the fallback without a colour scheme. Forced
 colours take precedence. Without scripts the full text, section links
-and browser print command still work.
+and browser print command still work. Controls start at the desktop
+size of 36 CSS pixels, including in narrow windows. The shared
+[input adapter](../../web/input.js) uses 48 CSS pixels only with confirmed
+touch input. With scripts disabled the document retains desktop sizing.
 
 Choose **A4 portrait** (210 × 297 mm) or **A4 landscape** (297 × 210 mm)
 in **Print layout**. This works from the keyboard, even without scripts.

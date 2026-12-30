@@ -9,17 +9,17 @@ const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 const articles = ['report', 'guide', 'technical'].flatMap(family =>
     ['example', 'template'].map(edition => family + '-' + edition));
 
-async function layout(page, width) {
+async function layout(page, width, minimum = 48) {
     await page.setViewportSize({ width, height: width < 600 ? 720 : 1030 });
-    const dimensions = await page.evaluate(async () => {
+    const dimensions = await page.evaluate(async target => {
         await document.fonts.ready;
         const root = document.documentElement;
         const controls = Array.from(document.querySelectorAll('nav a, footer a, button, select'));
         return {
             overflow: root.scrollWidth - root.clientWidth,
-            undersized: controls.filter(el => Math.min(el.offsetWidth, el.offsetHeight) < 48).map(el => el.outerHTML),
+            undersized: controls.filter(el => Math.min(el.offsetWidth, el.offsetHeight) < target).map(el => el.outerHTML),
         };
-    });
+    }, minimum);
     assert.deepEqual(dimensions, { overflow: 0, undersized: [] }, 'viewport ' + width);
 }
 
@@ -42,9 +42,9 @@ async function linksAndPrint(page) {
     const first = page.locator('nav a').first();
     const target = await first.getAttribute('href');
     await first.tap();
-    assert.equal(new URL(page.url()).hash, target);
+    await page.waitForURL(url => url.hash === target);
     await page.locator('footer a').tap();
-    assert.equal(new URL(page.url()).hash, '#start');
+    await page.waitForURL(url => url.hash === '#start');
     await page.evaluate(() => { window.print = () => { document.body.dataset.printed = 'yes'; }; });
     await page.locator('#print').click();
     assert.equal(await page.locator('body').getAttribute('data-printed'), 'yes');
@@ -60,6 +60,7 @@ async function publication(page, name, engine) {
     page.on('requestfailed', record);
     await page.goto(pathToFileURL(path.resolve(__dirname, name + '.html')).href);
     await linksAndPrint(page);
+    await page.waitForFunction(() => ['touch', 'hybrid'].includes(document.body.dataset.input));
     // axe separately probes linked stylesheets via XHR, which file URLs disallow.
     page.off('requestfailed', record);
     assert.deepEqual(failures, [], 'publication loading');
@@ -100,6 +101,14 @@ async function verify(engine) {
         }
         const reading = await browser.newPage({ javaScriptEnabled: false });
         const entry = pathToFileURL(path.resolve(__dirname, 'guide-example.html')).href;
+        const desktop = await browser.newPage({ hasTouch: false });
+        for (const name of articles) {
+            await desktop.goto(pathToFileURL(path.resolve(__dirname, name + '.html')).href);
+            assert.ok(['unknown', 'precise'].includes(await desktop.getAttribute('body', 'data-input')));
+            assert.equal(await desktop.locator('#print').evaluate(el => getComputedStyle(el).minHeight), '36px');
+            for (const width of [320, 1920]) await layout(desktop, width, 36);
+        }
+        await desktop.close();
         await printAppearance(browser, entry, 'body');
         await reading.goto(entry);
         assert.equal(await reading.locator('#mode:visible, #print:visible').count(), 0);

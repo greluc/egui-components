@@ -479,10 +479,12 @@
 }
 
 .flieder {
-    --target: var(--flieder-target-touch);
-    --action: var(--flieder-controls-touch-action-target);
-    --label: var(--flieder-controls-touch-label);
-    --gap: var(--flieder-gap-touch);
+    --target: var(--flieder-target-comfortable);
+    --action: var(--flieder-controls-comfortable-action-target);
+    --label: var(--flieder-controls-comfortable-label);
+    --gap: var(--flieder-gap-comfortable);
+    --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
     --duration: var(--flieder-motion-standard);
     --edge: var(--flieder-edge-width, 1px) solid var(--flieder-border);
     --frame: var(--flieder-edge-width) solid var(--flieder-frame);
@@ -498,27 +500,22 @@
     overflow-wrap: anywhere;
     accent-color: var(--flieder-accent);
 }
-@media (any-pointer: fine) {
-    .flieder[data-density="compact"] {
-        --target: var(--flieder-target-compact);
-        --action: var(--flieder-controls-compact-action-target);
-        --label: var(--flieder-controls-compact-label);
-        --gap: var(--flieder-gap-compact);
-    }
-    .flieder[data-density="comfortable"] {
-        --target: var(--flieder-target-comfortable);
-        --action: var(--flieder-controls-comfortable-action-target);
-        --label: var(--flieder-controls-comfortable-label);
-        --gap: var(--flieder-gap-comfortable);
-    }
+.flieder[data-density="compact"] {
+    --target: var(--flieder-target-compact);
+    --action: var(--flieder-controls-compact-action-target);
+    --label: var(--flieder-controls-compact-label);
+    --gap: var(--flieder-gap-compact);
+    --workspace-tab: var(--flieder-controls-compact-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-compact-panel-tab-visual);
 }
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-    .flieder:where(:not([data-density]), [data-density="automatic"]) {
-        --target: var(--flieder-target-comfortable);
-        --action: var(--flieder-controls-comfortable-action-target);
-        --label: var(--flieder-controls-comfortable-label);
-        --gap: var(--flieder-gap-comfortable);
-    }
+.flieder[data-input="touch"],
+.flieder[data-input="hybrid"]:not([data-density="compact"], [data-density="comfortable"]) {
+    --target: var(--flieder-target-touch);
+    --action: var(--flieder-controls-touch-action-target);
+    --label: var(--flieder-controls-touch-label);
+    --gap: var(--flieder-gap-touch);
+    --workspace-tab: var(--flieder-controls-touch-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-touch-panel-tab-visual);
 }
 @media (prefers-reduced-motion: reduce) {
     .flieder { --duration: var(--flieder-motion-reduced); }
@@ -1027,22 +1024,63 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <tr><th scope="row">Touch</th><td>48 × 48</td><td>12</td></tr>
                 </tbody>
             </table>
-            <p class="caption" data-box="64 406 820 80">Automatic uses Touch on hybrid devices. With a precise pointer you can choose smaller targets.</p>
+            <p class="caption" data-box="64 406 820 80">Automatic uses desktop sizes until the device reports touch support or you tap a control.</p>
         </section>
         <section id="code" aria-labelledby="css">
-            <h2 id="css" class="heading" data-box="64 46 832 66">A touch target for the Preview button</h2>
-            <pre class="code" data-box="64 143 832 226"><code>button {
-  min-inline-size: var(--flieder-target-touch);
-  min-block-size: var(--flieder-target-touch);
+            <h2 id="css" class="heading" data-box="64 46 832 66">How the Preview button adapts</h2>
+            <pre class="code" data-box="64 143 832 226"><code>.flieder button {
+  min-inline-size: var(--action);
+  min-block-size: var(--action);
 }</code></pre>
-            <p class="caption" data-box="64 417 820 78">The button can grow with the text and stays at least 48 CSS pixels wide and tall.</p>
+            <p class="caption" data-box="64 417 820 78">The minimum is 36 CSS pixels in Comfortable, 32 in Compact and 48 in Touch. Labels can grow.</p>
         </section>
         <section id="closing" aria-labelledby="finish">
             <h2 id="finish" class="display" data-box="64 169 832 104">Can you finish the edit?</h2>
             <p class="body" data-box="64 303 775 130">Preview a draft by touch. Now try it with just the keyboard.</p>
         </section>
     </main>
-<script>const deck = document.querySelector("main");
+<script>'use strict';
+
+/** Track confirmed input capabilities for one application root and its optional size picker. */
+function fliederInput(root, picker) {
+    const fine = matchMedia('(any-pointer: fine)');
+    const coarse = matchMedia('(any-pointer: coarse)');
+    let touched = false;
+
+    function apply() {
+        const touch = touched || (coarse.matches && navigator.maxTouchPoints > 0);
+        const only = touch && !fine.matches;
+        root.dataset.input = touch ? (only ? 'touch' : 'hybrid') : (fine.matches ? 'precise' : 'unknown');
+        if (!picker) return;
+        for (const option of picker.options) {
+            option.disabled = option.value === 'touch' ? !touch : only && option.value !== 'automatic';
+        }
+        const choice = root.dataset.density ?? 'automatic';
+        const option = Array.from(picker.options).find(item => item.value === choice);
+        picker.value = option?.disabled ? (only ? 'touch' : 'comfortable') : option?.value ?? 'automatic';
+    }
+
+    function refresh() {
+        touched = false;
+        apply();
+    }
+
+    picker?.addEventListener('change', () => {
+        root.dataset.density = picker.value;
+    });
+    root.addEventListener('pointerup', event => {
+        if (!event.isTrusted || event.pointerType !== 'touch' || touched) return;
+        touched = true;
+        // Keep the tap on the target that received the press.
+        requestAnimationFrame(apply);
+    }, true);
+    fine.addEventListener('change', apply);
+    coarse.addEventListener('change', refresh);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('focus', refresh);
+    apply();
+}
+</script><script>const deck = document.querySelector("main");
 const slides = Array.from(deck.querySelectorAll("section"));
 const mode = document.querySelector("#mode");
 const all = document.querySelector("#all");
@@ -1107,6 +1145,8 @@ window.addEventListener("keydown", event => {
 
 applyMode();
 show();
-document.querySelector("nav").hidden = false;
+const navigation = document.querySelector("nav");
+fliederInput(navigation);
+navigation.hidden = false;
 </script></body>
 </html>

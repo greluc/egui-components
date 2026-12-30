@@ -1,3 +1,5 @@
+fliederInput(document.body);
+
 const appearance = document.querySelector('#mode');
 const printButton = document.querySelector('#print');
 

@@ -80,10 +80,14 @@ the focus example at the actual projection distance. Describe the image
 aloud and make the accessible HTML available before the session. These
 checks follow [Microsoft’s accessibility guidance](https://support.microsoft.com/en-gb/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities)
 and [WAI’s guidance for presenters](https://www.w3.org/WAI/teach-advocate/accessible-presentations/).
-The example uses the [touch target token](../tokens/README.md). Navigation
-uses automatic sizing. Only a precise pointer without a coarse pointer
-reduces the targets. [Personal density](../docs/design/density.md) lets
-people choose smaller controls on hybrid devices.
+The example uses the shared `--action` minimum from
+[Flieder’s button styles](../web/flieder.css). The presentation calls
+[`fliederInput`](../web/input.js) on its navigation bar. Automatic uses
+36 CSS pixels by default. Confirmed touch support or a touch interaction
+raises this to 48. A narrow window or a coarse pointer alone leaves the
+desktop size in place. [Personal density](../docs/design/density.md)
+lets people choose smaller controls on hybrid devices. A saved Touch
+choice takes effect only while touch is available.
 
 For a new language, localise headings, controls, status messages, image
 descriptions and screenshots together. Set proofing languages. Provide

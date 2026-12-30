@@ -5,6 +5,7 @@ const { chromium, firefox, webkit } = require('playwright');
 
 const audit = require('./audit.cjs');
 const radio = require('./radio.cjs');
+const input = require('./input.cjs');
 const workspace = require('./workspace.cjs');
 const noColourScheme = require('./no-colour-scheme.cjs');
 
@@ -346,6 +347,7 @@ async function verify(engine) {
         await controlColours(browser);
         await fallback(browser);
         if (engine === chromium) await pointer(browser);
+        await input(browser);
         await radio(browser);
         await workspace(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });

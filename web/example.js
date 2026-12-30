@@ -273,7 +273,7 @@ byId('show-history').addEventListener('click', () => navigation.activate(byId('h
 byId('show-settings').addEventListener('click', () => navigation.activate(byId('settings-tab')));
 byId('how').addEventListener('click', () => byId('keyboard').showModal());
 byId('mode').addEventListener('change', event => { document.documentElement.dataset.mode = event.target.value; });
-byId('density').addEventListener('change', event => { document.body.dataset.density = event.target.value; });
+fliederInput(document.body, byId('density'));
 
 function localise() {
     document.documentElement.lang = byId('language').value;

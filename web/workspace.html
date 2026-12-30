@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="flieder.css">
     <link rel="stylesheet" href="workspace.css">
     <link rel="stylesheet" href="records.css">
+    <script defer src="input.js"></script>
     <script defer src="navigation.js"></script>
     <script defer src="workspace.js"></script>
     <script defer src="previews.js"></script>
@@ -183,7 +184,7 @@
                     <option value="automatic" data-de="Automatisch">Automatic</option>
                     <option value="compact" data-de="Kompakt">Compact</option>
                     <option value="comfortable" data-de="Komfortabel">Comfortable</option>
-                    <option value="touch" data-de="Touch">Touch</option>
+                    <option value="touch" data-de="Touch" disabled>Touch</option>
                 </select>
                 <div><label id="zoom-label" for="zoom" data-de="Vergrößerung">Zoom</label> <output for="zoom"></output></div>
                 <input type="range" id="zoom" aria-labelledby="zoom-label" min="50" max="200" value="100" step="5">

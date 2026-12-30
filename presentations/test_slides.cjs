@@ -8,11 +8,22 @@ const printAppearance = require('../web/tests/print.cjs');
 const entry = pathToFileURL(path.resolve(__dirname, 'index.html')).href;
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 
+async function checkActionSize(page, expected) {
+    const sizes = await page.locator('nav button').evaluateAll(nodes => nodes.map(button => {
+        const style = getComputedStyle(button);
+        return [style.minInlineSize, style.minBlockSize];
+    }));
+    assert.equal(sizes.length, 3);
+    for (const size of sizes) assert.deepEqual(size, [expected, expected]);
+}
+
 async function navigate(page) {
     await page.goto(entry);
     assert.equal(await page.locator('#back').getAttribute('aria-disabled'), 'true');
     await page.locator('#forward').tap();
     await page.locator('#chapter').waitFor();
+    await page.waitForFunction(() => ['touch', 'hybrid'].includes(document.querySelector('nav').dataset.input));
+    await checkActionSize(page, '48px');
     await page.keyboard.press('ArrowRight');
     await page.locator('#text').waitFor();
     await page.goBack();
@@ -97,6 +108,12 @@ async function standalone(browser) {
         if (!request.url().startsWith(file) && !request.url().startsWith('data:')) unexpected.push(request.url());
     });
     await page.goto(file);
+    await checkActionSize(page, '36px');
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.locator('nav').evaluate(nav => { nav.dataset.density = 'touch'; });
+    await checkActionSize(page, '36px');
+    await page.locator('nav').evaluate(nav => { delete nav.dataset.density; });
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.locator('#forward').click();
     await page.locator('#chapter').waitFor();
     await page.locator('#all').click();
@@ -120,11 +137,11 @@ async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
     try {
+        await standalone(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         page.setDefaultTimeout(5000);
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));
-        await standalone(browser);
         await navigate(page);
         await modesAndLayout(page, engine);
         await printAppearance(browser, entry, '#text', checkImage);

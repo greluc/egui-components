@@ -12,10 +12,12 @@
 }
 
 .flieder {
-    --target: var(--flieder-target-touch);
-    --action: var(--flieder-controls-touch-action-target);
-    --label: var(--flieder-controls-touch-label);
-    --gap: var(--flieder-gap-touch);
+    --target: var(--flieder-target-comfortable);
+    --action: var(--flieder-controls-comfortable-action-target);
+    --label: var(--flieder-controls-comfortable-label);
+    --gap: var(--flieder-gap-comfortable);
+    --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
     --duration: var(--flieder-motion-standard);
     --edge: var(--flieder-edge-width, 1px) solid var(--flieder-border);
     --frame: var(--flieder-edge-width) solid var(--flieder-frame);
@@ -31,27 +33,22 @@
     overflow-wrap: anywhere;
     accent-color: var(--flieder-accent);
 }
-@media (any-pointer: fine) {
-    .flieder[data-density="compact"] {
-        --target: var(--flieder-target-compact);
-        --action: var(--flieder-controls-compact-action-target);
-        --label: var(--flieder-controls-compact-label);
-        --gap: var(--flieder-gap-compact);
-    }
-    .flieder[data-density="comfortable"] {
-        --target: var(--flieder-target-comfortable);
-        --action: var(--flieder-controls-comfortable-action-target);
-        --label: var(--flieder-controls-comfortable-label);
-        --gap: var(--flieder-gap-comfortable);
-    }
+.flieder[data-density="compact"] {
+    --target: var(--flieder-target-compact);
+    --action: var(--flieder-controls-compact-action-target);
+    --label: var(--flieder-controls-compact-label);
+    --gap: var(--flieder-gap-compact);
+    --workspace-tab: var(--flieder-controls-compact-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-compact-panel-tab-visual);
 }
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-    .flieder:where(:not([data-density]), [data-density="automatic"]) {
-        --target: var(--flieder-target-comfortable);
-        --action: var(--flieder-controls-comfortable-action-target);
-        --label: var(--flieder-controls-comfortable-label);
-        --gap: var(--flieder-gap-comfortable);
-    }
+.flieder[data-input="touch"],
+.flieder[data-input="hybrid"]:not([data-density="compact"], [data-density="comfortable"]) {
+    --target: var(--flieder-target-touch);
+    --action: var(--flieder-controls-touch-action-target);
+    --label: var(--flieder-controls-touch-label);
+    --gap: var(--flieder-gap-touch);
+    --workspace-tab: var(--flieder-controls-touch-workspace-tab-visual);
+    --panel-tab: var(--flieder-controls-touch-panel-tab-visual);
 }
 @media (prefers-reduced-motion: reduce) {
     .flieder { --duration: var(--flieder-motion-reduced); }

@@ -79,17 +79,52 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
 - Use native `dialog`, `details`, `progress`, table captions and scoped
   header cells. Include the current progress in a visible label. Allow
   keyboard and touch dismissal and restore the invoker.
-- Omit `data-density` or set it to `automatic` on the `flieder` element.
-  A fine pointer alone gives Comfortable. Hybrid, coarse and unknown
-  input use Touch. A fine pointer also enables explicit `compact` and
-  `comfortable` settings on hybrid devices. Keep the saved choice if a
-  pointer disconnects. Explicit `touch` works everywhere. See the
-  [density contract](../docs/design/density.md) for role sizes.
+- Use [desktop controls by default](#resolve-control-size). Confirm touch
+  availability before enabling larger targets. See the [density
+  contract](../docs/design/density.md) for role sizes.
 - Match layout changes to content minima. The form stacks below 52.5rem
   and caps the workspace at 90rem. Place skip links before repeated controls,
   preserve browser zoom and use logical positions. Do not copy the forms
   stylesheet onto unrelated native range, file or colour pickers without
   checking their platform-specific hit areas.
+
+## Resolve control size
+
+Set `data-density` on the `.flieder` container to `automatic` (the default),
+`comfortable`, `compact` or `touch`. Store this preference separately from
+current input capabilities. A small screen, zoom, missing pointer information
+or a coarse pointer alone always leave automatic sizing at the desktop
+default. A stored touch preference takes effect only with confirmed touch.
+
+| `data-input` | Automatic | Comfortable | Compact | Touch |
+| --- | --- | --- | --- | --- |
+| Missing, unknown or precise only | Comfortable | Comfortable | Compact | Comfortable |
+| `hybrid` | Touch | Comfortable | Compact | Touch |
+| `touch` | Touch | Touch | Touch | Touch |
+
+For a script-free host, set `data-input="touch"` on the same container only
+when touch is confirmed and no precise pointer is available. Use `hybrid`
+for both. Update or remove the attribute as devices change. Leave it out
+when the host has no device report. Neither the window width nor a saved
+size is a capability report.
+
+For a browser application, load [input.js](input.js) with `defer` before
+the application script and call `fliederInput(document.body)` once. The
+adapter owns `data-input`. It accepts a positive
+[maximum touch point count](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/maxTouchPoints)
+together with a coarse pointer report, or a
+[trusted](https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted)
+[pointer release from a touchscreen](https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/pointerType).
+The latter changes the next frame, keeping the pressed target in place.
+A fine pointer alongside touch identifies a hybrid. Returning to the page
+or changing the coarse pointer report rechecks the available devices.
+
+Pass a native select as the optional second argument to display the active
+choice and disable unavailable sizes. Use the four preference values as
+option values, in the local language for the visible text. Restore the
+saved `data-density` before calling the adapter. Persist only changes made
+by the user. The adapter leaves an unavailable preference on the container
+and restores it in the picker when the device returns.
 
 ## Build a workspace
 
@@ -111,8 +146,9 @@ the chart for axis labels. Scale SVG text along with its view box.
 Open the [working example](workspace.html) directly from disk. Its
 [workspace stylesheet](workspace.css) extends the common controls.
 For a gallery, add [records.css](records.css) after the workspace rules.
-Use `class="flieder workbench"` on the body. Load [navigation.js](navigation.js)
-and [workspace.js](workspace.js) in order with `defer`. The [sample host](example.js)
+Use `class="flieder workbench"` on the body. Load [input.js](input.js),
+[navigation.js](navigation.js) and [workspace.js](workspace.js) in order
+with `defer`. The [sample host](example.js)
 owns the records, sorting, access to data, confirmation and translations.
 Its local illustrations come from [previews.js](previews.js), loaded
 before the sample script. Replace those illustrations with your own
@@ -122,6 +158,7 @@ Keep the [Tabler licence](../crates/flieder-egui/assets/tabler/LICENSE)
 with copies of the outline paths.
 
 ```js
+fliederInput(document.body, document.querySelector('#density'));
 const navigation = fliederNavigation(document.body);
 const arrange = fliederCommands(document.querySelector('.commands'),
     document.querySelector('#more'), navigation);
@@ -329,9 +366,11 @@ cover. The [workspace tests](tests/workspace.cjs) cover the computed colours
 of both tab levels, the inspector, table header and primary action,
 personal overrides, focus rings, hit areas, the three collection views,
 filtering, comparison, keyboard navigation, touch and print.
-The [radio tests](tests/radio.cjs) disable JavaScript, exercise
-keyboard selection and print, and simulate fine, coarse, mixed and
-absent pointer signals at 320 CSS pixels and enlarged text. Chromium
+The [input tests](tests/input.cjs) cover missing and contradictory reports,
+hybrid and touch-only devices, disabled sizes, disconnection and restoration.
+The [radio tests](tests/radio.cjs) disable JavaScript and exercise
+keyboard selection, print and host-provided input capabilities at
+320 CSS pixels and enlarged text. Chromium
 also emulates increased contrast. The [forced colour tests](tests/forced-colours.cjs)
 check the screen and print variables in all three engines with and without
 JavaScript. They compare the computed backgrounds of `html` and `body`

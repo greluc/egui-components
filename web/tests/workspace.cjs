@@ -111,11 +111,16 @@ async function surfaces(page) {
 
 async function tabGeometry(page) {
     await page.evaluate(() => document.fonts.ready);
-    const precise = await page.evaluate(() => matchMedia('(any-pointer: fine)').matches);
-    for (const [density, target, main, local] of [
-        ['touch', 48, 36, 32], ['comfortable', 36, 32, 28], ['compact', 28, 26, 24]
+    const original = await page.getAttribute('body', 'data-input');
+    for (const [input, density, hit, main, local] of [
+        ['unknown', 'automatic', 36, 32, 28],
+        ['precise', 'touch', 36, 32, 28],
+        ['hybrid', 'automatic', 48, 36, 32],
+        ['hybrid', 'comfortable', 36, 32, 28],
+        ['hybrid', 'compact', 28, 26, 24],
+        ['touch', 'compact', 48, 36, 32]
     ]) {
-        await page.evaluate(value => { document.body.dataset.density = value; }, density);
+        await page.evaluate(values => Object.assign(document.body.dataset, values), { input, density });
         for (const [mainTab, height] of [[true, main], [false, local]]) {
             const strip = page.locator(mainTab ? 'header [role="tablist"]' : '.panel-head [role="tablist"]');
             const hovered = strip.locator('[aria-selected=false]').first();
@@ -137,20 +142,19 @@ async function tabGeometry(page) {
                     };
                 });
             });
-            const hit = precise ? target : 48;
-            const face = precise ? height : mainTab ? 36 : 32;
             assert.equal(actual.length, 2);
             for (const tab of actual) {
                 assert.deepEqual(tab, {
-                    bar: hit, hit, face, corners: Array(4).fill('2px'), bottom: 0, painted: true
-                }, density + ' tabs');
+                    bar: hit, hit, face: height, corners: Array(4).fill('2px'), bottom: 0, painted: true
+                }, input + ' ' + density + ' tabs');
             }
         }
     }
-    await page.evaluate(() => {
+    await page.evaluate(input => {
+        document.body.dataset.input = input;
         delete document.body.dataset.density;
         document.documentElement.style.fontSize = '200%';
-    });
+    }, original);
     const main = page.locator('#records-tab');
     assert.ok(await main.evaluate(tab => parseFloat(getComputedStyle(tab, '::before').height) >= 64));
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
@@ -309,8 +313,12 @@ module.exports = async function workspace(browser) {
     assert.deepEqual(errors, [], 'workspace errors');
     await page.close();
     const touch = await browser.newPage({ offline: true, hasTouch: true, viewport: { width: 800, height: 600 } });
+    await touch.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { value: 0 }));
     await touch.goto(demo);
+    assert.equal(await touch.locator('#records-tab').evaluate(button => button.offsetHeight), 36);
     await touch.tap('#details');
+    await touch.waitForFunction(() => document.body.dataset.input === 'touch', null, { timeout: 4000 });
+    assert.equal(await touch.locator('#records-tab').evaluate(button => button.offsetHeight), 48);
     await touch.tap('#table-tab');
     assert.equal(await touch.locator('#rows:visible').count(), 1);
     await touch.tap('#sheet-tab');

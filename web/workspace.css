@@ -1,6 +1,4 @@
 .workbench {
-    --workspace-tab: var(--flieder-controls-touch-workspace-tab-visual);
-    --panel-tab: var(--flieder-controls-touch-panel-tab-visual);
     --gutter: clamp(1.25rem, 3vw, 4rem);
     --inset: var(--flieder-workspace-inset);
     --space: var(--flieder-workspace-gap);
@@ -13,22 +11,6 @@
     font-size: var(--label);
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
-}
-@media (any-pointer: fine) {
-    .workbench[data-density="compact"] {
-        --workspace-tab: var(--flieder-controls-compact-workspace-tab-visual);
-        --panel-tab: var(--flieder-controls-compact-panel-tab-visual);
-    }
-    .workbench[data-density="comfortable"] {
-        --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
-        --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
-    }
-}
-@media (any-pointer: fine) and (not (any-pointer: coarse)) {
-    .workbench:where(:not([data-density]), [data-density="automatic"]) {
-        --workspace-tab: var(--flieder-controls-comfortable-workspace-tab-visual);
-        --panel-tab: var(--flieder-controls-comfortable-panel-tab-visual);
-    }
 }
 .workbench [hidden] { display: none !important; }
 .workbench .skip:not(:focus) { position: absolute; inset-block-end: 100%; }

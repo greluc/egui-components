@@ -39,6 +39,14 @@ class Templates(unittest.TestCase):
         for link in self.html.findall(".//*[@src]"):
             self.assertTrue((ROOT / link.get("src")).is_file())
 
+    def test_action_size_uses_the_shared_policy(self):
+        code = content(self.html.find(".//code"))
+        css = (ROOT.parent / "web/flieder.css").read_text(encoding="utf-8")
+        for axis in ("inline", "block"):
+            rule = f"min-{axis}-size: var(--action);"
+            self.assertIn(rule, code)
+            self.assertIn(rule, css)
+
     def test_portable(self):
         from web.offline import export
 

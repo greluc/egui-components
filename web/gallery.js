@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const root = document.documentElement;
+fliederInput(document.body);
 const dialog = document.querySelector('dialog');
 let returnFocus;
 const title = byId('title');
