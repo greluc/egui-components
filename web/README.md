@@ -91,6 +91,69 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
   stylesheet onto unrelated native range, file or colour pickers without
   checking their platform-specific hit areas.
 
+## Build a workspace
+
+Open the [working example](workspace.html) directly from disk. Its
+[workspace stylesheet](workspace.css) extends the common controls.
+Use `class="flieder workbench"` on the body. Load [navigation.js](navigation.js)
+and [workspace.js](workspace.js) in order with `defer`. The [sample host](example.js)
+owns the records, sorting, access to data, confirmation and translations.
+Keep the [Tabler licence](../crates/flieder-egui/assets/tabler/LICENSE)
+with copies of the outline paths.
+
+```js
+const navigation = fliederNavigation(document.body);
+const arrange = fliederCommands(document.querySelector('.commands'),
+    document.querySelector('#more'), navigation);
+const showList = fliederInspector(document.querySelector('.split'),
+    document.querySelector('#details'), document.querySelector('#back'));
+```
+
+- Name each menubar and tablist. Use direct child buttons with stable IDs.
+  Pair `aria-controls` with a named manual popover or tab panel. Set one
+  tab stop per strip. The active tab needs `aria-selected="true"` and
+  an associated visible panel. Place local tabs inside `.panel-head`.
+  Keep the panel menu beside the scrolling strip. `navigation.activate(tab)`
+  reveals the controlled panel and focuses its tab.
+- F10 or unmodified left Alt reaches the menu when the browser forwards
+  the key. Arrows move within a strip. Escape returns to the opener.
+  Give unavailable menu commands `aria-disabled`, `aria-describedby`
+  and a visible explanation trigger. Set `data-explanation` to a dialog
+  ID for F1, Enter or tap. Keep critical commands outside overflow groups.
+- Put search first and the actions menu trigger last in `.commands`.
+  Keep one primary action. Add `data-priority` to optional buttons.
+  Lower numbers move into the menu first. The same element retains its ID
+  and listeners. Call `arrange()` after changing labels. The resize observer
+  handles changes in available space.
+- Use `.split` with the list first, the details button and a named
+  inspector. The button points to the inspector via `aria-controls`.
+  Below 52.5rem the focused pane stays open. `showList()` returns to the list.
+  Use `.collection` around a named table. Keep sortable headings in
+  `thead`, row identifiers in `th` and the selected state on their
+  toggle buttons. Preserve object keys through filtering and sorting.
+- Wrap a label, input and correction inside `.field` so they can be
+  scrolled into view together. Use `.fields` for aligned label and
+  control pairs. `fliederRange(input, output, unit)` binds a native range
+  to a separate readout and returns a refresh function. Link the input
+  to the title only. Set `aria-orientation="vertical"` for a vertical track
+  and override `--flieder-range-length` on that input to set its length.
+  Give every chart an equivalent table. The `.plot` surface separates
+  decorative grid lines from meaningful series.
+
+### Upgrade an existing site
+
+Replace both the selected token sheet and `flieder.css`. Existing
+`button.primary` markup selects the standard action automatically.
+Keep the standard focus ring separate from the button edge.
+Use `data-immediate` on protected regions. Reduced motion and live
+messages take effect without transitions.
+
+For personal profiles retain the complete saved palette, including
+`accent-fill` and `on-accent`. Add the [interactive roles](../tokens/README.md#resolve-the-standard-workspace)
+when supplying a custom palette. Apply screen-only overrides alongside
+the selected mode and respect forced colours. Test both independent
+paper choices and automatic system changes before distributing a copy.
+
 ## Choose colours without JavaScript
 
 Load [tokens-radio.css](tokens-radio.css) as the token sheet, followed
@@ -239,7 +302,7 @@ and all four margins at 100% and check independent drawing and label sizes.
 To check an existing host, use an offline copy of its page with the same
 labels, scripts and styles. Swap only the token sheet and add the root
 attribute. Repeat each screen and print choice with scripts enabled and
-disabled. Compare the 15 colour variables and the body's computed background
+disabled. Compare all 26 colour variables and the body's computed background
 against the host. For Light print without forced colours,
 `getComputedStyle(document.documentElement).backgroundColor` and
 `getComputedStyle(document.body).backgroundColor` should both report

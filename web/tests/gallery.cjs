@@ -5,8 +5,11 @@ const { chromium, firefox, webkit } = require('playwright');
 
 const audit = require('./audit.cjs');
 const radio = require('./radio.cjs');
+const workspace = require('./workspace.cjs');
 const noColourScheme = require('./no-colour-scheme.cjs');
 
+const { modes: palettes, brand } = require('../../tokens/flieder.tokens.json');
+const rgb = token => 'rgb(' + token.$value.components.map(x => Math.round(x * 255)).join(', ') + ')';
 const gallery = pathToFileURL(path.resolve(__dirname, '../index.html')).href;
 const modes = ['dark', 'light', 'dark-contrast', 'light-contrast'];
 const widths = [320, 390, 600, 768, 840, 1024, 1440, 1920, 3840, 5120];
@@ -79,9 +82,19 @@ async function identities(page) {
     const masthead = page.locator('.masthead');
     const logo = masthead.getByRole('img', { name: 'LucWerk' });
     assert.equal(await logo.getAttribute('src'), '../brand/marks/lucwerk/logo-on-violet.svg');
+    for (const mode of modes) {
+        await page.selectOption('#mode', mode);
+        for (const selector of ['.signature img', '.signatures']) {
+            const field = await page.locator(selector).evaluate(node => getComputedStyle(node).backgroundColor);
+            assert.equal(field, rgb(brand.field), mode + ' logo field');
+        }
+    }
+    await page.selectOption('#mode', 'system');
     const missized = await page.locator('.signature img, #marks .signatures img').evaluateAll(images =>
         images.filter(image => {
-            const { width, height } = image.getBoundingClientRect();
+            const style = getComputedStyle(image);
+            const width = parseFloat(style.width) - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            const height = parseFloat(style.height) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
             return !width || !height || !image.naturalHeight
                 || Number(image.getAttribute('width')) !== image.naturalWidth
                 || Number(image.getAttribute('height')) !== image.naturalHeight
@@ -167,7 +180,31 @@ async function keyboardFocus(page, mode, size) {
     });
     const label = mode + ' keyboard focus at ' + size;
     assert.ok(outline.fits && outline.width >= 2 && outline.gap >= 1, label);
-    assert.equal(outline.colour, outline.edge, label);
+    assert.equal(outline.colour, rgb(palettes[mode].accent), label);
+    assert.equal(outline.edge, rgb(palettes[mode]['primary-edge']), label);
+}
+
+async function invalidField(page) {
+    await page.selectOption('#language', 'de-DE');
+    await page.fill('#title', '');
+    for (const [width, height, size] of [[800, 600, '100%'], [400, 300, '200%'], [400, 300, '300%']]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(value => { document.documentElement.style.fontSize = value; }, size);
+        await page.focus('#preview');
+        await page.keyboard.press('Enter');
+        const rect = await page.locator('#title:focus-visible').evaluate(node => {
+            const style = getComputedStyle(node);
+            const clearance = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+            const box = node.getBoundingClientRect();
+            const error = document.querySelector('#error').getBoundingClientRect();
+            return { top: box.top - clearance, bottom: box.bottom + clearance, end: error.bottom };
+        });
+        assert.ok(rect.top >= 0 && rect.bottom <= height, 'focused field remains in view at ' + size);
+        if (rect.end - rect.top <= height) assert.ok(rect.end <= height, 'show the whole correction');
+        await page.locator('#error').evaluate(node => node.scrollIntoView({ block: 'end' }));
+        const end = await page.locator('#error').evaluate(node => node.getBoundingClientRect().bottom);
+        assert.ok(end <= height + 1, 'last line of the correction stays reachable');
+    }
 }
 
 async function controlColours(browser) {
@@ -179,15 +216,16 @@ async function controlColours(browser) {
         await keyboardFocus(page, mode, '100%');
         await page.setViewportSize({ width: 320, height: 800 });
         for (const size of ['150%', '200%']) await keyboardFocus(page, mode, size);
-        const highlight = await page.locator('.masthead h1').evaluate(node => getComputedStyle(node).color);
-        assert.equal(highlight, 'rgb(178, 236, 94)', mode + ' lime heading');
+        const header = await page.locator('.masthead').evaluate(node => getComputedStyle(node).backgroundColor);
+        assert.equal(header, rgb(palettes[mode].header), mode + ' neutral header');
         for (const id of ['language', 'mode']) {
             const select = page.locator('#' + id);
             await select.hover();
             const edge = await select.evaluate(node => getComputedStyle(node).borderTopColor);
-            assert.equal(edge, highlight, mode + ' hover on the violet masthead');
+            assert.equal(edge, rgb(palettes[mode].text), mode + ' hover');
         }
     }
+    await invalidField(page);
     await page.close();
 }
 
@@ -203,11 +241,11 @@ async function pointer(browser) {
     await page.emulateMedia({ media: 'print' });
     assert.equal(await token('canvas'), '#000000', 'print keeps increased contrast');
     await page.emulateMedia({ contrast: 'no-preference', media: 'print' });
-    assert.equal(await token('canvas'), '#16181C', 'dark default for PDF output');
+    assert.equal(await token('canvas'), '#14171C', 'dark default for PDF output');
     await page.emulateMedia({ media: 'screen' });
-    assert.equal(await token('canvas'), '#F1F2F4', 'light system setting');
+    assert.equal(await token('canvas'), '#DFE3E8', 'light system setting');
     await page.emulateMedia({ colorScheme: 'dark' });
-    assert.equal(await token('canvas'), '#16181C', 'live system switch');
+    assert.equal(await token('canvas'), '#14171C', 'live system switch');
     await page.emulateMedia({ colorScheme: 'light', contrast: 'more' });
     const button = page.locator('#preview');
     await page.fill('#title', '');
@@ -219,12 +257,20 @@ async function pointer(browser) {
     await page.fill('#title', 'Review');
     for (const mode of modes) {
         await page.selectOption('#mode', mode);
+        const inspect = async (fill, edge) => {
+            const actual = await button.evaluate(async node => {
+                await Promise.all(node.getAnimations().map(anim => anim.finished));
+                const style = getComputedStyle(node);
+                return [style.backgroundColor, style.borderTopColor, style.color];
+            });
+            assert.deepEqual(actual, [fill, edge, 'on-accent'].map(role => rgb(palettes[mode][role])), mode + ' ' + fill);
+        };
+        await page.mouse.move(0, 0);
+        await inspect('accent-fill', 'primary-edge');
         await button.hover();
+        await inspect('primary-hover', 'primary-hover-edge');
         await page.mouse.down();
-        const pressed = await button.evaluate(node => getComputedStyle(node).backgroundColor);
-        assert.equal(pressed, 'rgb(178, 236, 94)', mode + ' active fill');
-        assert.equal(await button.evaluate(node => getComputedStyle(node).color),
-            'rgb(60, 31, 102)', mode + ' action ink');
+        await inspect('primary-pressed', 'primary-hover-edge');
         await page.mouse.move(0, 0);
         await page.mouse.up();
         const chosen = await token('canvas');
@@ -232,7 +278,7 @@ async function pointer(browser) {
         assert.equal(await token('canvas'), chosen, mode + ' print honours the chosen mode');
         const samples = await page.locator('.swatches div').evaluateAll(nodes => nodes.map(node =>
             node.style.getPropertyValue('--sample') === node.querySelector('dd').textContent));
-        assert.equal(samples.length, 16);
+        assert.equal(samples.length, Object.keys({ ...brand, ...palettes[mode] }).length);
         assert.ok(samples.every(Boolean));
         await page.emulateMedia({ media: 'screen' });
     }
@@ -250,22 +296,22 @@ async function fallback(browser) {
     await page.goto(gallery);
     const canvas = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     assert.equal(await page.inputValue('#mode'), 'system');
-    assert.equal(await canvas(), 'rgb(241, 242, 244)');
+    assert.equal(await canvas(), 'rgb(223, 227, 232)');
     await page.evaluate(() => {
         document.documentElement.removeAttribute('data-mode');
         document.documentElement.removeAttribute('data-print');
     });
     await page.emulateMedia({ media: 'print' });
-    assert.equal(await canvas(), 'rgb(22, 24, 28)', 'no attributes required for dark PDF output');
+    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'no attributes required for dark PDF output');
     await page.evaluate(() => { document.documentElement.dataset.print = 'light'; });
-    assert.equal(await canvas(), 'rgb(241, 242, 244)', 'light paper opt-in');
+    assert.equal(await canvas(), 'rgb(223, 227, 232)', 'light paper opt-in');
     await page.emulateMedia({ media: 'screen' });
     await noColourScheme(page);
-    assert.equal(await canvas(), 'rgb(22, 24, 28)', 'dark without a system signal');
+    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'dark without a system signal');
     await page.selectOption('#mode', 'light');
-    assert.equal(await canvas(), 'rgb(241, 242, 244)', 'personal override');
+    assert.equal(await canvas(), 'rgb(223, 227, 232)', 'personal override');
     await page.selectOption('#mode', 'system');
-    assert.equal(await canvas(), 'rgb(22, 24, 28)', 'dark fallback restored');
+    assert.equal(await canvas(), 'rgb(20, 23, 28)', 'dark fallback restored');
     await page.close();
 }
 
@@ -290,12 +336,13 @@ async function verify(engine) {
     const executablePath = process.env['FLIEDER_' + engine.name().toUpperCase()];
     const browser = await engine.launch({ executablePath });
     try {
-        await signature(browser, 'signature.html', 'rgb(34, 37, 42)');
+        await signature(browser, 'signature.html', 'rgb(36, 41, 48)');
         await signature(browser, 'signature-light.html', 'rgb(255, 255, 255)');
         await controlColours(browser);
         await fallback(browser);
         if (engine === chromium) await pointer(browser);
         await radio(browser);
+        await workspace(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));

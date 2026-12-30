@@ -41,6 +41,7 @@
             <h1>Flieder</h1>
             <p data-de="Das Designsystem von greluc für LucWerk. Probiere aus, wie sich ein Entwurf mit Tastatur, Maus oder Touch prüfen lässt.">The design system by greluc for LucWerk. Try reviewing a draft with a keyboard, mouse or touch screen.</p>
             <nav>
+                <a href="workspace.html" data-de="Arbeitsbereiche ausprobieren">Try the workspace</a>
                 <a href="#review" data-de="Formular">Review form</a>
                 <a href="#roles" data-de="Farbrollen">Colour roles</a>
                 <a href="#type" data-de="Schrift">Type</a>
@@ -50,12 +51,14 @@
     </header>
     <main id="content" class="page">
         <div class="workspace">
-            <form id="review" novalidate>
+            <form id="review" class="panel" novalidate>
                 <h2 data-de="Entwurf prüfen">Review a draft</h2>
                 <p class="secondary" data-de="Die Vorschau bleibt in diesem Fenster. Deine Eingaben werden nicht gespeichert.">Preview your changes in this window. Nothing is saved.</p>
-                <label for="title" data-de="Dokumenttitel (Pflichtfeld)">Document title (required)</label>
-                <input id="title" value="Station access guide" required dir="auto">
-                <p id="error" class="error" hidden data-de="Gib deinem Dokument einen Titel.">Enter a title for the document.</p>
+                <div class="field">
+                    <label for="title" data-de="Dokumenttitel (Pflichtfeld)">Document title (required)</label>
+                    <input id="title" value="Station access guide" required dir="auto">
+                    <p id="error" class="error" hidden data-de="Gib deinem Dokument einen Titel.">Enter a title for the document.</p>
+                </div>
                 <fieldset>
                     <legend data-de="Zielgruppe">Audience</legend>
                     <div class="options">
@@ -71,7 +74,7 @@
                     <button id="reset" type="reset" data-de="Zurücksetzen">Reset</button>
                 </div>
             </form>
-            <section id="checklist">
+            <section id="checklist" class="panel">
                 <h2 data-de="Prüfstand">Review status</h2>
                 <label for="progress" id="count"></label>
                 <progress id="progress" max="2" value="1"></progress>
@@ -93,7 +96,7 @@
         </div>
         <section id="roles">
             <h2 data-de="Farben im Einsatz">Colour in use</h2>
-            <p data-de="Dunkelviolett kennzeichnet die Marke. Limette hebt die Hauptaktion hervor. Neutrale Grautöne bilden die Arbeitsfläche. Links und Fokusringe bleiben violett.">Deep violet identifies the brand. Lime marks the main action. Neutral greys form the workspace. Links and focus rings stay violet.</p>
+            <p data-de="Die Hauptaktion trägt helle Schrift auf Dunkelviolett. Neutrale Grautöne gliedern die Arbeitsfläche. Auswahl, Links und Fokus haben eigene Markierungen. Limette hebt die Marken auf Violett hervor.">The primary action uses light text on deep violet. Neutral greys separate work areas. Selection, links and focus have distinct indicators. Lime highlights the brands on violet.</p>
             <dl class="swatches"></dl>
         </section>
         <section id="type">

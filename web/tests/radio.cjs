@@ -11,12 +11,11 @@ const pageFormat = require('./page-format.cjs');
 const entry = pathToFileURL(path.resolve(__dirname, '../appearance.html')).href;
 
 async function colour(page, mode) {
-    const actual = await page.evaluate(() => {
+    const actual = await page.evaluate(roles => {
         const style = getComputedStyle(document.documentElement);
-        return ['canvas', 'text', 'accent'].map(role => style.getPropertyValue('--flieder-' + role).trim());
-    });
-    const { canvas, text, accent } = modes[mode];
-    assert.deepEqual(actual, [canvas, text, accent].map(role => role.$value.hex), mode);
+        return roles.map(role => style.getPropertyValue('--flieder-' + role).trim());
+    }, Object.keys(modes[mode]));
+    assert.deepEqual(actual, Object.values(modes[mode]).map(token => token.$value.hex), mode);
 }
 
 async function targets(page, target, gap) {

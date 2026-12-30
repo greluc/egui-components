@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="flieder.css">
     <style>
         main { max-inline-size: 40rem; margin-inline: auto; padding: 1rem; }
-        section { background: var(--flieder-panel); padding: 1rem; border: var(--edge); }
+        section { padding: 1rem; }
         @media print { .flieder fieldset.scheme { display: none; } }
     </style>
 </head>
@@ -29,7 +29,7 @@
             <label><input type="radio" name="print" value="follow" checked>Use the selected appearance</label>
             <label><input type="radio" name="print" value="light">Use a light page</label>
         </fieldset>
-        <section>
+        <section class="panel">
             <h2>Review notes</h2>
             <p>The print preview keeps your choice. Browser settings can override the colours.</p>
             <a href="README.md">Read the integration guide</a>
