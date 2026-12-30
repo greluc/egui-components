@@ -147,9 +147,11 @@ The [check](../../crates/flieder-egui-integrations/examples/studio/smoke.rs)
 starts with two personal accents under the same custom ID in Dark, then
 restores the brand default and exercises all four modes. It checks the
 CSS canvas, body text and summary accent from the same document against
-the resolved palette. The page reports computed colours through IPC.
-Each **WebView2** text file records the backend, scale, mode and three
-computed colours. The **Overview** and **Controls** PNGs capture the native
+the resolved palette. The embedded summary follows the host control
+size. Without confirmed touch the expected target is 36 CSS pixels in
+these captures. Each **WebView2** text file records the backend, scale,
+mode, three computed colours and the minimum target height reported by
+the page. The **Overview** and **Controls** PNGs capture the native
 egui framebuffer separately. The summary uses `accent` for text. For an
 enabled primary command, inspect **Copy CSV** in the [density gallery](density.md#compare-the-native-windows).
 The empty name field in **Controls** keeps **Apply** disabled.

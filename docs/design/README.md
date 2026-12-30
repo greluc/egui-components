@@ -140,11 +140,13 @@ through a keyboard- and touch-accessible detail view.
 
 | Simultaneous capabilities | Minimum target in each direction | Default clear gap |
 | --- | --- | --- |
-| Touch only, uncertain, hybrid on Automatic or explicit Touch | 48 | 12 |
-| Precise desktop default or explicit Comfortable with a precise pointer | 36 | 8 |
-| Compact desktop default on precise-only input or explicit Compact with a precise pointer | 28 | 6 |
+| Confirmed touch only, or confirmed hybrid on Automatic or Touch | 48 | 12 |
+| Desktop default, including unknown input, or explicit Comfortable on desktop or hybrid | 36 | 8 |
+| Compact desktop preset or explicit Compact on desktop or hybrid | 28 | 6 |
 
 Use the [control size matrix](density.md) to resolve a saved choice.
+Start at Comfortable until a device report or direct touch confirms touch
+input. A saved Touch choice stays inactive without confirmation.
 On a hybrid, restore an explicit Compact or Comfortable choice while a
 precise pointer remains available. Keep that choice when a capability
 change temporarily calls for Touch. A Compact viewport is a width class.

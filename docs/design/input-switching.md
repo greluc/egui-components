@@ -6,29 +6,26 @@ a touch screen. Keep the saved choice separate from the layout of each window.
 
 ## Resolve the size
 
-Flieder's [shared policy](density.md) permits an explicit compact or comfortable
-choice on hybrid devices. Spurwerk requires the following stricter rule.
-Resolve it in the application and leave the shared defaults intact.
+Use the [shared policy](density.md) on every window. Pass the current
+device report to the resolver. A branch that treats everything other than
+Precise as Touch enlarges the entire application on unknown hardware.
 
 ```rust
 use flieder_egui::design::{Capabilities, DensityPreference};
 use flieder_egui::Density;
 
 fn effective(saved: DensityPreference, input: Capabilities) -> Density {
-    if input == Capabilities::Precise {
-        saved.resolve(input, Density::Comfortable)
-    } else {
-        Density::Touch
-    }
+    saved.resolve(input, Density::Comfortable)
 }
 ```
 
 | Simultaneous input | Choice | Commands, toggles, search | Toolbar, segments, table rows | Gap |
 | --- | --- | ---: | ---: | ---: |
-| Touch, hybrid or unknown | Any | 48 | 48 | 12 |
-| Precise only | Automatic or comfortable | 36 | 36 | 8 |
-| Precise only | Compact | 32 | 28 | 6 |
-| Precise only | Touch | 48 | 48 | 12 |
+| Unknown or precise only | Automatic, Comfortable or saved Touch | 36 | 36 | 8 |
+| Unknown, precise only or hybrid | Compact | 32 | 28 | 6 |
+| Hybrid | Comfortable | 36 | 36 | 8 |
+| Hybrid | Automatic or Touch | 48 | 48 | 12 |
+| Touch only | Any | 48 | 48 | 12 |
 
 These are minimum hit heights and gaps between independent controls, in
 logical points. Connected segments share a boundary. A large font can increase
@@ -42,14 +39,15 @@ a common palette as well. Keep the supplied font families and text enlargement.
    window and target the person actually saw. A paired touch and primary
    pointer event counts once with `first_presses(ui, &response)`. Do not also
    dispatch the release click for that command.
-2. Collect device reports in observation order. When first contact and a report
-   arrive in the same frame, finish that press using the displayed layout.
-   If a touch is still unconfirmed, use touch sizing for the next layout and
-   request a fresh device report. A delayed mouse-only report must not end
-   this protection.
-3. Repaint the affected views. Keep a touch-capable report and the subsequent
-   removal distinct even when both arrive between frames. Restore the saved
-   desktop choice only after a current precise-only report establishes removal.
+2. Collect device reports in observation order. A direct touch is positive
+   evidence even if it arrives before the first platform report. Finish the
+   gesture at the displayed size. Apply the new capabilities on the next
+   layout and request a fresh report. Distinguish a real touch event from
+   its compatibility mouse event.
+3. Repaint the affected views. A delayed mouse-only report must not
+   invalidate a newer contact. With a current removal or an unknown report
+   and no remaining touch evidence, return to the desktop size. Restore a
+   saved Touch preference only after confirmation.
 
 Detection, report ordering, capability confirmation, persistence and dispatch
 remain in the host. A device report cannot be dated by Flieder. Use a generation
@@ -63,6 +61,12 @@ with `cargo test --locked -p flieder-egui --test input_switching`. It injects
 touch and pointer events on the second compact command. After reflow the first
 command covers that contact point. The second command receives exactly one press,
 the release fires neither command and the root viewport gets no event.
+
+### Historical 0.3.0 checks
+
+These archived checks document the earlier host policy, including its
+larger fallback for unknown devices. They do not establish conformance
+with [the current desktop default](../adr/0013-touch.md).
 
 The isolated Windows consumers used Rust 1.101.0, egui 0.38.1 and either
 `flieder-egui = "=0.3.0"` from the offline crates.io cache or the Flieder
@@ -92,7 +96,7 @@ The cached archives matched the SHA-256 checksums in the registry lockfiles.
 Both snapshots define 28-point buttons, 8-point spacing and a separate 40-point
 touch token in `crates/theme/themes/dark/layout.toml`. Those stock settings alone
 do not deliver the requested touch sizes. The isolated consumers applied the
-host policy above to Flieder controls using each kit's actual fonts and
+then-current host policy to Flieder controls using each kit's actual fonts and
 catalogues. The product sources, lockfiles and device handling stayed untouched.
 
 Both original UI kits passed all eight button tests with

@@ -8,6 +8,9 @@ command group. Give each `workspace::card` a stable host ID, accessible name
 and readable painted label. Use `Details::select` to open an inspector in
 a narrow pane. Give secondary actions their own hit targets and stable IDs.
 Reserve protected commands before fitting any ordinary navigation.
+Resolve [control size](design/density.md) from the saved choice and
+confirmed input before measuring any controls. Use the desktop default
+for missing or unreliable input reports, including a stored Touch choice.
 
 ## API and theme
 

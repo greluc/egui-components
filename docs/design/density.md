@@ -6,20 +6,28 @@ large touch targets. `Viewport::Compact` describes available space and
 
 ## Resolve the saved preference
 
-The host reports simultaneous input capabilities. A mouse event on a
-hybrid computer leaves it hybrid. Re-evaluate the layout when capabilities
-change and retain the saved value even when the effective size differs.
+Start with **Comfortable** (36 points) whenever touch input is unconfirmed.
+A dense desktop application can set Compact as its desktop default. Passing
+Touch as that default still resolves to Comfortable on a desktop. The
+[decision](../adr/0013-touch.md) applies to all Flieder applications.
 
-| Capabilities | Automatic | Compact | Comfortable | Touch |
+| Confirmed capabilities | Automatic | Compact | Comfortable | Saved Touch |
 | --- | --- | --- | --- | --- |
-| Precise | Desktop default | Compact | Comfortable | Touch |
-| Hybrid | Touch | Compact | Comfortable | Touch |
-| Touch only or unknown | Touch | Touch | Touch | Touch |
+| Unknown or precise only | Desktop default | Compact | Comfortable | Desktop default |
+| Touch and precise (Hybrid) | Touch | Compact | Comfortable | Touch |
+| Touch with no known precise pointer | Touch | Touch | Touch | Touch |
 
-Use `Density::Comfortable` for the desktop default or choose Compact for
-a dense desktop application. Pass the same default and capabilities to
-the picker and the resolver. Store the preference alongside other user
-settings, independently of colour, motion, language, contrast and zoom.
+A current platform report or direct contact can establish touch. Treat
+absent or ambiguous evidence as `Capabilities::Unknown`. A small window,
+a touchpad acting as a mouse, a large font and a coarse pointer alone
+cannot establish it. Keep the saved choice separate from the current
+device report. Restore it when the required input returns. On a confirmed
+hybrid, mouse movement alone leaves touch available.
+
+Pass the same desktop default and capabilities to the picker and resolver.
+Keep the preference independent of colour, motion, language, contrast and
+zoom. See [input changes](input-switching.md) for the first contact and
+[web integration](../../web/README.md#resolve-control-size) for HTML.
 
 ```rust
 use flieder_egui::design::{Capabilities, DensityPreference as Choice};
@@ -60,10 +68,12 @@ fn settings(
 ```
 
 Read the key on start-up, persist a changed key, and delete it to reset
-to Automatic. The automatic segment includes its resolved label, for
-example **Automatic · Touch**. Supply the group name and all copy from
-the host's catalogue. In a full application apply the resolved size to
-both styles before creating panels, preserving each view's palette and
+to Automatic. Without touch the picker disables the Touch option, skips
+it during keyboard navigation and shows the desktop result, for example
+**Automatic · Comfortable**. It leaves a stored Touch choice intact. On a
+confirmed hybrid the automatic label reads **Automatic · Touch**.
+Supply the group name and all copy from the host's catalogue. In a full
+application apply the resolved size to both styles before creating panels, preserving each view's palette and
 motion policy. Studio demonstrates this in **Theme → Control size**.
 
 ## Gallery previews
@@ -79,14 +89,15 @@ use flieder_egui::design::{Capabilities, DensityPreference as Choice};
 use flieder_egui::segmented::{Preview, PreviewState};
 use flieder_egui::{Density, density_picker};
 
-fn example(ui: &mut egui::Ui, name: &str, label: impl Fn(Choice) -> &'static str) {
+fn example(ui: &mut egui::Ui, devices: Capabilities, name: &str,
+           label: impl Fn(Choice) -> &'static str) {
     let sample = Preview {
         selected: Choice::Automatic,
         target: Choice::Compact,
         state: PreviewState::Focused,
     };
     density_picker::preview(ui, egui::Id::unique("keyboard"), name, sample,
-        Capabilities::Hybrid, Density::Comfortable, label);
+        devices, Density::Comfortable, label);
 }
 ```
 
@@ -194,8 +205,9 @@ on short screens so focus can scroll into view.
 ## Compare the native windows
 
 The same 840 × 760 point review queue ran on Windows with wgpu and
-Noto Sans at 150%, producing 1260 × 1140 pixel images. The example
-models a hybrid screen. The **0.2.0** build used the release tag's
+Noto Sans at 150%, producing 1260 × 1140 pixel images. The three captures
+simulate confirmed hybrid input so all sizes can be compared. The live
+example starts at desktop size. The **0.2.0** build used the release tag's
 `Density::Compact.for_input(Input::Touch)`, ordinary toggle actions,
 a labelled text field and standard row actions. Its numbers already
 centre in Flieder buttons. The new group also removes the inter-button
@@ -228,9 +240,11 @@ physical devices, screen reader and supported renderers before adoption.
 
 ## Migrate from 0.2.0
 
-The two-state `Density::for_input` still gives touch priority. Switch
-to `DensityPreference::resolve` for explicit hybrid choices. Replace
-local toggle groups, standard toolbar buttons and search wrappers with
+Pass `Input::Touch` to `Density::for_input` only with confirmed touch.
+For precise input it preserves desktop sizes and replaces a stored Touch
+value with Comfortable. Prefer `DensityPreference::resolve` for current
+capability reports, explicit hybrid choices and a custom desktop default.
+Replace local toggle groups, standard toolbar buttons and search wrappers with
 `segmented::show`, `Action::toolbar` and `Field::search`. Remove fixed
 `add_sized`, `min_size`, `set_min_height`, row heights, padding and
 `spacing.interact_size` overrides that hold controls at the previous

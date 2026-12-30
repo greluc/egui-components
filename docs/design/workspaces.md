@@ -10,9 +10,12 @@ uses local sample data. Run it from the workspace root.
 cargo run --locked -p flieder-egui-integrations --features studio --example workspaces
 ```
 
-The desktop gallery opens in German with Comfortable controls. Choose
-**Ansicht → Touch-Bedienung** (**View → Touch controls**) to simulate touch
-input. Clear the check mark to return to the desktop size. The same menu
+The desktop gallery opens in German with Comfortable controls. A touch
+release confirms direct input for the next layout. On a confirmed hybrid
+device, **Ansicht → Touch-Bedienung** (**View → Touch controls**) switches
+between desktop and touch. The option is unavailable without touch and
+fixed on while touch is the only known input. Without a platform monitor
+the example clears its device observations on focus loss. The menu also
 switches languages and cycles through the four colour modes.
 The example has no connection to equipment. Commands that would
 write or send data only display a message. The [web workspace](../../web/workspace.html)

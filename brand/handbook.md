@@ -312,13 +312,13 @@ Use the border colour and contrast rules in ‘Four modes’. At 100%, 150% and 
 
 ### Input and focus
 
-Keep control size separate from colour and window width. A compact window may still need touch targets.
+Use desktop sizes until a device reports touch support or someone uses touch. Window size and pointer precision alone are insufficient.
 
 > Minimum target size and gap in logical units. Compact uses 28 and 6, with 32 for actions, toggles and search. Comfortable uses 36 and 8. Touch uses 48 and 12.
 
 #### Fit the hit area
 
-Automatic uses Comfortable for a precise pointer alone, or Compact by application choice. It uses Touch on hybrid devices. Honour a saved Compact or Comfortable choice on hybrids. Keep Touch for touch-only or unknown input. Retain the preference across device changes. A mouse move leaves the layout in place.
+With unknown or precise-only input, honour saved desktop sizes. For Automatic or Touch, use Comfortable unless the host defaults to Compact. Retain the saved choice. Touch-only devices require Touch. On hybrids, Automatic uses Touch and explicit choices apply. A mouse move leaves the layout in place.
 
 Start control labels at 13 points for Compact, 14 for Comfortable and 16 for Touch. Centre each label in its segment. Share one divider. Let type and targets grow together.
 

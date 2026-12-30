@@ -19,8 +19,10 @@ the new source before changing a production pin.
    Recheck native window switching and screen reader output on the target OS.
 3. At 1280 × 900, 800 × 600 and 400 × 300, switch locale and resize
    mid-edit. Check text up to 300% and two device pixels per point.
-   Verify target and gap pairs of 36/8 for regular and 48/12 for mixed,
-   unknown or touch input. Check 32/6 for compact actions, toggles and
+   Verify 36/8 for the desktop default with precise or unknown input,
+   including a stored Touch choice. Check 48/12 for confirmed touch and
+   automatic hybrid input. Test the first contact, removal and reconnection.
+   Check 32/6 for compact actions, toggles and
    search and 28/6 for remaining compact targets.
 4. Retest each host's data adapters, fonts, translations, real stored
    palettes and protected targets. Confirm the full labels and values

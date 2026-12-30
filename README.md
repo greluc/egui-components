@@ -6,8 +6,9 @@ Flieder UI supplies Rust libraries for applications across brands.
 [Design D](docs/design/workspaces.md) gives all applications horizontal
 navigation, a shared selection across views and a responsive inspector.
 Dark pairs lime actions with slate surfaces. Light uses violet on white.
-The development version
-includes [desktop and web examples](docs/design/verification.md#shared-workspaces).
+Controls start at [desktop size](docs/design/density.md). Only confirmed
+touch input enables the larger targets in the
+[desktop and web examples](docs/design/verification.md#shared-workspaces).
 Published 0.8.0 packages retain their original palette.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.

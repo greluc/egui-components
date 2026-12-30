@@ -33,9 +33,11 @@ Keep the preference separate from the resolved result. Forced platform
 colours take precedence. Use `Preference::resolve_report` for distinct
 unreported and neutral schemes. Apply [system reports](design/system.md)
 independently of the chosen colours. Resolve [control size](design/density.md)
-with `DensityPreference::resolve` and simultaneous capabilities. See
-[input changes across windows](design/input-switching.md) for a stricter
-host policy on hybrid devices. Use `density_picker::preview` for independent
+with `DensityPreference::resolve` and simultaneous capabilities. Start
+with `Capabilities::Unknown` and `Density::Comfortable`. Only a current
+device report or direct touch may enable Touch. See
+[input changes across windows](design/input-switching.md) for contact,
+removal and the treatment of stale reports. Use `density_picker::preview` for independent
 gallery states and `density_picker::show` for the live preference.
 Before creating panels, apply the chosen style to each affected view.
 Repeat on palette, mode, density or motion changes, including live reloads.
