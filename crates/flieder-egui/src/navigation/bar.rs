@@ -1,7 +1,9 @@
 use egui::accesskit::{HasPopup, Role};
 use egui::{
-    AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Ui, UiBuilder,
+    AsIdSalt, Id, InnerResponse, Key, Memory, PointerButton, Pos2, Rect, Response, Shape, Ui,
+    UiBuilder,
 };
+use flieder_design::ControlRole;
 
 use super::face::Face;
 use super::item::{self, Kind};
@@ -10,8 +12,8 @@ use super::strip::{MenuSpace, Presentation, Strip};
 use super::target::Target;
 use super::tile::{self, Tile};
 use super::{ContextMenuOutcome, Event, Item, keyboard};
-use crate::ControlLayout;
 use crate::collections::MenuPlace;
+use crate::{ControlLayout, Density};
 
 /// One labelled group with a single keyboard tab stop.
 #[derive(Clone, Copy, Debug)]
@@ -89,7 +91,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     /// Reserves the measured command width outside the scrollable panel titles.
-    /// The gap shrinks before the commands move to their own row.
+    /// Touch preserves the full gap when the commands move to their own row.
     pub fn panel_tabs_with<R>(
         self,
         ui: &mut Ui,
@@ -97,35 +99,73 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
         width: f32,
         actions: impl FnOnce(&mut Ui) -> R,
     ) -> (Option<Event<K>>, R) {
-        let minimum = ControlLayout::new(ui, flieder_design::ControlRole::PanelTab).minimum;
-        let remaining = ui.available_width() - width;
-        if remaining < minimum.x {
+        if ui.spacing().interact_size.y < Density::Touch.target() {
+            return self.panel_header(ui, selected, width, 0.0, actions);
+        }
+        let area = ui.available_rect_before_wrap();
+        let visible = area.intersect(ui.clip_rect());
+        let gap = Density::Touch.gap();
+        if visible.width() < area.width()
+            && visible.width() >= width.max(ui.spacing().interact_size.x)
+        {
+            let bounds = Rect::from_x_y_ranges(visible.x_range(), area.y_range());
             return ui
-                .vertical(|ui| {
-                    let tabs = self.panel_tabs(ui, selected);
-                    let commands = ui.horizontal(|ui| {
-                        ui.add_space(remaining.max(0.0));
-                        actions(ui)
-                    });
-                    (tabs, commands.inner)
+                .scope_builder(UiBuilder::new().max_rect(bounds), |ui| {
+                    self.panel_header(ui, selected, width, gap, actions)
                 })
                 .inner;
         }
-        ui.horizontal(|ui| {
-            let gap = ui.spacing().item_spacing.x;
-            let space = (remaining - gap).max(minimum.x);
-            ui.spacing_mut().item_spacing.x = remaining - space;
-            let tabs = ui
-                .allocate_ui(egui::vec2(space, minimum.y), |ui| {
-                    ui.spacing_mut().item_spacing.x = gap;
-                    ui.set_min_width(space);
-                    self.panel_tabs(ui, selected)
-                })
-                .inner;
-            ui.spacing_mut().item_spacing.x = gap;
-            (tabs, actions(ui))
-        })
-        .inner
+        self.panel_header(ui, selected, width, gap, actions)
+    }
+
+    fn panel_header<R>(
+        self,
+        ui: &mut Ui,
+        selected: K,
+        width: f32,
+        minimum_gap: f32,
+        actions: impl FnOnce(&mut Ui) -> R,
+    ) -> (Option<Event<K>>, R) {
+        let minimum = ControlLayout::new(ui, ControlRole::PanelTab).minimum;
+        let span = ui.available_rect_before_wrap().x_range();
+        let remaining = ui.available_width() - width;
+        let titles =
+            |ui: &mut Ui| self.show(ui, Role::TabList, Some(selected), Presentation::PanelTitles);
+        // The menu determines the final height, but both controls paint above this surface.
+        let background = [Shape::Noop, Shape::Noop].map(|shape| ui.painter().add(shape));
+        let header = if remaining < minimum.x + minimum_gap {
+            ui.vertical(|ui| {
+                let gap = ui.spacing().item_spacing.y;
+                ui.spacing_mut().item_spacing.y = gap.max(minimum_gap);
+                let tabs = titles(ui);
+                let commands = ui.horizontal(|ui| {
+                    ui.add_space(remaining.max(0.0));
+                    actions(ui)
+                });
+                (tabs, commands.inner)
+            })
+        } else {
+            ui.horizontal(|ui| {
+                let gap = ui.spacing().item_spacing.x;
+                let space = (remaining - gap.max(minimum_gap)).max(minimum.x);
+                ui.spacing_mut().item_spacing.x = remaining - space;
+                let tabs = ui
+                    .allocate_ui(egui::vec2(space, minimum.y), |ui| {
+                        ui.spacing_mut().item_spacing.x = gap;
+                        ui.set_min_width(space);
+                        titles(ui)
+                    })
+                    .inner;
+                ui.spacing_mut().item_spacing.x = gap;
+                (tabs, actions(ui))
+            })
+        };
+        let rect = Rect::from_x_y_ranges(span, header.response.rect.y_range());
+        let surface = Presentation::PanelTitles.surface(ui, rect);
+        for (index, shape) in background.into_iter().zip(surface) {
+            ui.painter().set(index, shape);
+        }
+        header.inner
     }
 
     /// Routes a host focus request to an enabled title before drawing its row.
@@ -273,13 +313,20 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                     None
                 }
                 Presentation::Titles(space) => Some(space),
-                Presentation::Panels => None,
+                Presentation::Panels | Presentation::PanelTitles => None,
             };
             strip.responsive(ui, self.id, space, |ui, strip| {
                 self.row(ui, strip, selected, &mut menu, presentation)
             })
         });
         if role == Role::TabList {
+            // The horizontal title scroller consumes both axes of a scroll request.
+            if let Some(id) = menu.visible
+                && ui.memory(|memory| memory.has_focus(id))
+                && let Some(tab) = ui.ctx().read_response(id)
+            {
+                crate::reveal_vertical_focus(ui, id, tab.rect);
+            }
             let visible = result.response.rect.intersect(ui.clip_rect());
             ui.ctx().accesskit_node_builder(result.response.id, |node| {
                 if visible.is_positive() {
@@ -400,8 +447,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
                 rect,
                 stop,
                 role: item.role(role),
-                draggable: matches!(presentation, Presentation::Panels)
-                    && matches!(item.kind, Kind::Tab),
+                draggable: presentation.is_panel() && matches!(item.kind, Kind::Tab),
             };
             let surface = if target.role == Role::Tab {
                 layout.surface(rect)
@@ -424,6 +470,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             let activated = response.clicked() || access == Some(id);
             if scrollable
                 && ((resized && response.has_focus())
+                    || (role == Role::TabList && response.gained_focus())
                     || (role == Role::TabList && (changed || resized) && Some(id) == stop)
                     || activated
                     || menu.open == Some(id))

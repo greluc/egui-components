@@ -147,6 +147,11 @@ segments use the corresponding height for both axes at each size.
 | Control label | 13 | 14 | 16 |
 | Gap between independent controls | 6 | 8 | 12 |
 
+In Touch, the [panel menu](navigation.md#space-for-the-panel-menu) and
+the tab strip keep at least 12 points between their hit areas. The gap
+runs vertically when the menu wraps. Compact and Comfortable allow this
+gap to shrink before wrapping.
+
 Use `Density::size(role)` for starting values, then measure the active
 font and line height with `ControlLayout::new(ui, role)`. Use its
 `minimum` for allocation and `surface` for the vertical inset. A tab sits

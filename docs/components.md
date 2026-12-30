@@ -12,6 +12,8 @@ a narrow pane. Give secondary actions their own hit targets and stable IDs.
 Reserve protected commands before fitting any ordinary navigation.
 Give a movable panel tree the remaining window with
 [`workspace::dock_area`](design/workspaces.md#give-a-dock-the-full-window).
+Keep the titles, end menu and content of a short pane together inside
+[`workspace::panel_viewport`](design/workspaces.md#fit-a-short-pane).
 Use [`measure_headline`](design/workspaces.md#budget-space-for-a-list)
 before allocating a fixed page's list and preview.
 Resolve [control size](design/density.md) from the saved choice and

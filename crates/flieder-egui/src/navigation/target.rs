@@ -84,13 +84,16 @@ impl Target {
     }
 }
 
-pub(super) fn paint_focus(ui: &Ui, response: &Response, surface: Rect) {
+pub(super) fn paint_focus(ui: &Ui, response: &Response, surface: Rect, role: Role) {
     if response.has_focus() {
         ViewTheme::ring(
             ui,
             surface,
             ViewTheme::controls(ui.stack()).map(|pack| pack.focus),
         );
+        if role == Role::Tab {
+            return;
+        }
         let clip = ui.clip_rect();
         let clearance = f32::from(metrics::FOCUS_GAP + metrics::FOCUS_WIDTH);
         let height = clearance.mul_add(2.0, response.rect.height());

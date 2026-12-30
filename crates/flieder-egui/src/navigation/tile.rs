@@ -290,7 +290,7 @@ impl Tile {
         } else {
             response
         };
-        target::paint_focus(ui, &response, surface);
+        target::paint_focus(ui, &response, surface, target.role);
         response
     }
 
