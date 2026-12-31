@@ -12,12 +12,12 @@ direct Flieder dependencies to the same release.
 
 ```toml
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-flieder-web = "=0.10.0"
+flieder-web = "=0.11.0"
 wasm-bindgen = "=0.2.131"
 web-sys = { version = "=0.3.108", features = ["Element"] }
 ```
 
-Load [tokens.css](https://github.com/greluc/flieder/blob/v0.10.0/web/tokens.css) and [flieder.css](https://github.com/greluc/flieder/blob/v0.10.0/web/flieder.css)
+Load [tokens.css](https://github.com/greluc/flieder/blob/v0.11.0/web/tokens.css) and [flieder.css](https://github.com/greluc/flieder/blob/v0.11.0/web/flieder.css)
 in order. Use the same revision for both. Remove unconditional touch sizes
 from host styles. Restore the user's `data-density` on the `.flieder` element
 before mounting. Leave `data-input` unset.
@@ -37,7 +37,7 @@ remounting the same root or removing it. This releases the listeners,
 cancels any pending frame and removes `data-input`. Handle a failed mount
 locally so keyboard navigation and desktop sizes remain available. On
 pages without permission to run WebAssembly, leave the CSS defaults in
-place. The standalone [input.js](https://github.com/greluc/flieder/blob/v0.10.0/web/input.js) is for pages without
+place. The standalone [input.js](https://github.com/greluc/flieder/blob/v0.11.0/web/input.js) is for pages without
 their own Wasm module. Loading both would give the root two owners.
 
 To include a native size selector, enable the `HtmlSelectElement` feature
@@ -48,7 +48,7 @@ availability and the displayed selection. Persist only user changes.
 
 ## Check the integration
 
-Use the [input matrix](https://github.com/greluc/flieder/blob/v0.10.0/web/README.md#resolve-control-size). Confirm that
+Use the [input matrix](https://github.com/greluc/flieder/blob/v0.11.0/web/README.md#resolve-control-size). Confirm that
 keyboard input still works in each supported language and that switching
 devices preserves saved choices. Test one module per page, independent
 roots, disconnection, remounting and a page where Wasm is unavailable.

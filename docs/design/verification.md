@@ -11,6 +11,27 @@ and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
 
+## Flieder UI 0.11.0
+
+Pin every direct Flieder dependency to `=0.11.0` and update the application
+lockfile. Keep the existing features, font provider, personal themes and
+translations. The design core and Fluent still support Rust 1.99. The
+adapters require Rust 1.100. Keep egui 0.38.1. When upgrading from an
+earlier release, also apply the [0.10.0 checks](#flieder-ui-0100).
+
+- Scroll panel tabs at both edges. Check the visible caption, full tooltip
+  and accessible name beside the panel menu. Move focus with the keyboard
+  and confirm that the active tab and the menu remain reachable.
+- For a fixed gap beside a [host mark](workspaces.md#combine-a-mark-navigation-and-commands),
+  use `NavigationHeader::mark_gap`. Test with and without the mark at the
+  row break in each density. Reserve only the command group and its gaps.
+- To [open details below a filter](workspaces.md#open-details-below-a-filter),
+  opt into `InspectorPlacement::Top`. Check that the view scrolls only on
+  opening. Scroll manually and return with Enter to the original list item.
+  Leave the default `Reveal` in place to keep a visible return command still.
+- To roll back, remove uses of the two optional APIs and restore the
+  previous dependency pins and lockfile together.
+
 ## Flieder UI 0.10.0
 
 After registry publication, pin each direct Flieder dependency to

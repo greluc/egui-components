@@ -145,7 +145,7 @@ numeric percentage separately. Run it without a window using
 
 ## Position previews and reversible sliders
 
-Use Flieder UI 0.10.0 with egui 0.38.1 and Rust 1.100 or later. Both controls
+Use Flieder UI 0.11.0 with egui 0.38.1 and Rust 1.100 or later. Both controls
 work without optional features. Supply localised text from the application,
 including the value formatters. See the [host guide](../hosting.md).
 
