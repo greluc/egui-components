@@ -62,8 +62,12 @@ Use `set_inspector_enabled(false)` when the selection is empty. This
 disables the narrow route. A wide inspector can still explain the empty
 state. Use stable IDs for the row, the inner list and any enclosing scroll
 area. Opening narrow details reveals the return command. Enter returns
-focus to the opening row when present and restores the list position.
-If the opener has gone, retain a reachable route back to the list.
+focus to the opener and restores its position in the viewport. For a
+`Collection`, keep the same view state and object keys. The collection
+receives keyboard focus and its active row or cell anchors the scroll
+position, even if the inspector changed the height of the workspace.
+Arrow keys continue from that item. If the opener disappears, focus
+returns to the enabled details command.
 
 ### Open details below a filter
 

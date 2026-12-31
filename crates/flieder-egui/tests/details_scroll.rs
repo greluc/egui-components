@@ -2,14 +2,39 @@
 
 #[path = "details_scroll/opening.rs"]
 mod opening;
+#[path = "details_scroll/tree.rs"]
+mod tree;
 
 use egui::accesskit::Role;
-use egui::{Id, Key, Rect, ScrollArea, Ui};
+use egui::{
+    Id, Key, Modifiers, MouseWheelSource, MouseWheelUnit, Pos2, Rect, ScrollArea, TouchPhase, Ui,
+    UiBuilder,
+};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::design::Mode;
 use flieder_egui::workspace::{self, Details, Pane};
 use flieder_egui::{Action, Density, Motion, appearance};
+
+fn viewport() -> Rect {
+    Rect::from_min_size(egui::pos2(40.0, 108.0), egui::vec2(560.0, 257.0))
+}
+
+fn panel(ui: &mut Ui) -> Ui {
+    ui.new_child(UiBuilder::new().max_rect(viewport()))
+}
+
+fn scroll_preview<T>(host: &mut Harness<'_, T>, point: Pos2, distance: f32) {
+    host.event(egui::Event::PointerMoved(point));
+    host.event(egui::Event::MouseWheel {
+        source: MouseWheelSource::Unknown,
+        unit: MouseWheelUnit::Point,
+        delta: egui::vec2(0.0, -distance),
+        phase: TouchPhase::Move,
+        modifiers: Modifiers::NONE,
+    });
+    host.run();
+}
 
 #[derive(Default)]
 struct Catalogue {

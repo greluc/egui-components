@@ -2,6 +2,14 @@ use std::ops::Range;
 
 use egui::{Rect, ScrollArea, Ui};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Restore {
+    #[default]
+    None,
+    First,
+    Active,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(super) struct Viewport {
     first: usize,
@@ -9,7 +17,7 @@ pub(super) struct Viewport {
     stride: f32,
     height: f32,
     width: f32,
-    restore: bool,
+    restore: Restore,
     pub reveal: bool,
 }
 
@@ -18,11 +26,15 @@ impl Viewport {
         self.first
     }
 
-    pub(super) const fn restore(&mut self, first: Option<usize>) {
+    pub(super) const fn restore(&mut self, first: Option<usize>, keep_active: bool) {
         if let Some(first) = first {
             self.first = first;
         }
-        self.restore = true;
+        self.restore = if keep_active {
+            Restore::Active
+        } else {
+            Restore::First
+        };
     }
 
     pub(super) fn follow_resize(&mut self, width: f32, height: f32, stride: f32) {
@@ -44,16 +56,22 @@ impl Viewport {
             .auto_shrink([false, false])
             .min_scrolled_height(height)
             .max_height(height);
-        if self.restore || self.reveal || (stride - self.stride).abs() > f32::EPSILON {
+        let resized = (height - self.height).abs() > f32::EPSILON;
+        if self.restore != Restore::None
+            || self.reveal
+            || resized
+            || (stride - self.stride).abs() > f32::EPSILON
+        {
             // egui's kinetic bounds refer to the preceding projection.
             ui.spacing_mut().scroll.kinetic.rubber_band = false;
             let maximum = (points(total, stride) - height).max(0.0);
             let mut offset = points(self.first, stride) + self.offset;
-            if self.reveal {
+            // Reprojecting a visible row should only move the collection's own viewport.
+            if self.reveal || self.restore == Restore::Active || (resized && self.contains(index)) {
                 let top = points(index, stride);
                 offset = offset.min(top).max(top + stride - height);
             }
-            self.restore = false;
+            self.restore = Restore::None;
             self.reveal = false;
             return area.vertical_scroll_offset(offset.clamp(0.0, maximum));
         }

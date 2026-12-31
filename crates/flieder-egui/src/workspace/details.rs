@@ -2,7 +2,7 @@ use egui::accesskit::{self, TreeId};
 use egui::{Event, Id, Memory, Rect, TextStyle, Ui, UiBuilder, UiKind};
 use flieder_design::{Viewport, metrics};
 
-use crate::{Action, ViewTheme};
+use crate::{Action, ViewTheme, collections};
 
 /// A stable content target within a list and inspector layout.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
@@ -148,7 +148,7 @@ impl Details {
                     .is_some_and(|origin| origin.restore(ui, list));
             if !restored && change.enabled() {
                 change.request_focus();
-                if Origin::offset(ui).is_some() {
+                if Origin::can_scroll(ui) {
                     let target = ViewTheme::focus_rect(&change);
                     let align_top = self.active == Pane::Inspector
                         && self.inspector_placement == InspectorPlacement::Top;
@@ -179,8 +179,9 @@ impl Details {
 
 #[derive(Clone, Copy, Debug)]
 struct Origin {
-    id: Id,
-    outer: Option<f32>,
+    anchor: Id,
+    focus: Id,
+    inset: Option<f32>,
 }
 
 impl Origin {
@@ -205,46 +206,82 @@ impl Origin {
                     .map(|widget| widget.id)
             })
         });
-        let id = clicked.or_else(|| ui.memory(Memory::focused))?;
-        Self::bounds(ui, list, id)?;
+        let focused = ui.memory(Memory::focused);
+        let active = focused.and_then(|id| collections::active_descendant(ui, id));
+        // A collection owns keyboard focus while its active descendant anchors scrolling.
+        let (focus, anchor) = match (focused, active) {
+            (Some(owner), Some(item)) if clicked.is_none_or(|id| Self::opens(ui, id, item)) => {
+                (owner, item)
+            }
+            _ => {
+                let id = clicked.or(focused)?;
+                (id, id)
+            }
+        };
+        let target = Self::bounds(ui, list, focus, anchor)?;
         Some(Self {
-            id,
-            outer: Self::offset(ui),
+            focus,
+            anchor,
+            inset: Self::can_scroll(ui).then(|| target.top() - ui.clip_rect().top()),
         })
     }
 
-    fn bounds(ui: &Ui, list: Id, id: Id) -> Option<Rect> {
+    fn opens(ui: &Ui, clicked: Id, item: Id) -> bool {
+        // A pointer activates a table row, while an assistive click can target a cell.
+        clicked == item
+            || ui.ctx().viewport(|view| {
+                let widgets = &view.this_pass.widgets;
+                widgets
+                    .get(item)
+                    .is_some_and(|widget| widget.parent_id == clicked)
+                    || widgets
+                        .get(clicked)
+                        .is_some_and(|widget| widget.parent_id == item)
+            })
+    }
+
+    fn bounds(ui: &Ui, list: Id, focus: Id, anchor: Id) -> Option<Rect> {
         ui.ctx().viewport(|view| {
             let widgets = &view.this_pass.widgets;
             let (layer, start) = widgets.order(list)?;
-            let (owner, position) = widgets.order(id)?;
-            let target = widgets.get(id)?;
+            let (owner, position) = widgets.order(focus)?;
+            let control = widgets.get(focus)?;
+            let target = widgets.get(anchor)?;
             // Read immediately after the list, before any following siblings are drawn.
             (owner == layer
                 && position > start
+                && control.visible
+                && control.enabled
+                && control.sense.is_focusable()
+                && target.layer_id == layer
                 && target.visible
-                && target.enabled
-                && target.sense.is_focusable())
-            .then_some(target.rect)
+                && target.enabled)
+                .then_some(target.rect)
         })
     }
 
-    fn offset(ui: &Ui) -> Option<f32> {
+    fn can_scroll(ui: &Ui) -> bool {
         ui.stack()
             .iter()
-            .find(|entry| entry.kind() == Some(UiKind::ScrollArea))
-            .map(|entry| ui.clip_rect().top() - entry.max_rect.top())
+            .any(|entry| entry.kind() == Some(UiKind::ScrollArea))
     }
 
     fn restore(self, ui: &Ui, list: Id) -> bool {
-        let Some(target) = Self::bounds(ui, list, self.id) else {
+        if self.focus != self.anchor
+            && collections::active_descendant(ui, self.focus) != Some(self.anchor)
+        {
+            return false;
+        }
+        let Some(target) = Self::bounds(ui, list, self.focus, self.anchor) else {
             return false;
         };
-        if let Some((before, current)) = self.outer.zip(Self::offset(ui)) {
-            reveal(ui, target, current - before);
+        if let Some(inset) = self.inset
+            && Self::can_scroll(ui)
+        {
+            reveal(ui, target, ui.clip_rect().top() + inset - target.top());
         }
         // Focus after drawing so the opening key cannot activate the restored row.
-        ui.memory_mut(|memory| memory.request_focus(self.id));
+        ui.memory_mut(|memory| memory.request_focus(self.focus));
         ui.ctx().request_repaint();
         true
     }
