@@ -4,6 +4,18 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.11.2
+
+Pin direct Flieder dependencies to `=0.11.2` together after publication.
+Existing Rust calls and features stay the same. Hosts that ship HTML
+documents should follow the [migration checks](docs/design/verification.md#flieder-ui-0112).
+
+### Fixed
+
+- Document tables pass the Nu Html Checker with CSS checking enabled.
+  Refresh the token sheet and `publication.css` together in offline copies.
+  The selected palette supplies both table paper and alternating rows.
+
 ## 0.11.1
 
 Pin direct Flieder dependencies to `=0.11.1` together after publication.

@@ -11,6 +11,26 @@ and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
 
+## Flieder UI 0.11.2
+
+After publication, pin all direct Flieder dependencies to `=0.11.2` and
+update the host lockfile together. The Rust API, minimum Rust versions,
+egui 0.38.1, feature flags, theme files and language catalogues stay the
+same. For earlier releases, also follow the [0.11.1 checks](#flieder-ui-0111).
+
+- For [HTML publications](../../documents/site/README.md#reuse-headings-and-tables),
+  take `documents/site/publication.css` and the matching `web/tokens.css`
+  or `web/tokens-radio.css` from the same tag. Cargo updates leave these
+  host assets untouched. Rebuild offline copies and remove local table
+  paper overrides that duplicate the shared palette.
+- Run the [Nu Html Checker with CSS checking](../../web/README.md#reproduce-the-checks)
+  on the assembled pages and styles. Check system colours and an explicit
+  choice opposite to the system. Print both A4 orientations in all four
+  modes with a different screen choice. Light alternates white and
+  `#F4F6F7`. In high contrast, dividers distinguish rows on one surface.
+- To roll back, restore the previous dependency pins, lockfile and
+  matching styles together.
+
 ## Flieder UI 0.11.1
 
 After publication, pin all direct Flieder dependencies to `=0.11.1` and
