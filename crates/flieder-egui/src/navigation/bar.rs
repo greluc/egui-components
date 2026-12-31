@@ -80,6 +80,7 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
     }
 
     /// Shows the current selection and returns a request to change tabs or invoke a command.
+    /// Partial tabs keep their full accessible name and offer the full title on hover.
     pub fn tabs(self, ui: &mut Ui, selected: K) -> Option<Event<K>> {
         self.show(ui, Role::TabList, Some(selected), Presentation::Overflow)
     }
@@ -454,8 +455,8 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             } else {
                 rect
             };
-            if tile.face == Some(Face::Panel) {
-                tile.fit_panel(ui, &layout, surface);
+            if tile.is_tab() {
+                tile.fit_tab(ui, &layout, surface);
             }
             let response = tile.show_on(ui, target, surface, item, selected);
             if let Some(label) = item.close {

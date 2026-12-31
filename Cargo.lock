@@ -1643,14 +1643,14 @@ dependencies = [
 
 [[package]]
 name = "flieder-design"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "toml",
 ]
 
 [[package]]
 name = "flieder-egui"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "egui",
  "egui_dock",
@@ -1659,11 +1659,15 @@ dependencies = [
  "egui_tiles",
  "flieder-design",
  "flieder-i18n",
+ "unicode-bidi",
+ "unicode-bidi-mirroring",
+ "unicode-linebreak",
+ "unicode-segmentation",
 ]
 
 [[package]]
 name = "flieder-egui-integrations"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "eframe",
  "egui",
@@ -1680,7 +1684,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-i18n"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "flieder-design",
  "fluent-bundle",
@@ -1690,7 +1694,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-web"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "flieder-design",
  "wasm-bindgen",
@@ -4478,6 +4482,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "unicode-bidi"
+version = "0.3.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"
+
+[[package]]
+name = "unicode-bidi-mirroring"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5dfa6e8c60bb66d49db113e0125ee8711b7647b5579dc7f5f19c42357ed039fe"
+
+[[package]]
 name = "unicode-general-category"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4488,6 +4504,12 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
+
+[[package]]
+name = "unicode-linebreak"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3b09c83c3c29d37506a3e260c08c03743a6bb66a9cd432c6934ab501a190571f"
 
 [[package]]
 name = "unicode-properties"

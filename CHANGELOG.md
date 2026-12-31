@@ -4,6 +4,25 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.11.1
+
+Pin direct Flieder dependencies to `=0.11.1` together after publication.
+Keep the existing feature flags and follow the [migration checks](docs/design/verification.md#flieder-ui-0111).
+
+### Added
+
+- Use [`reading::heading` and `reading::label`](docs/reading-editors.md#standalone-headings-and-labels)
+  for standalone text that needs the same reading order as notices.
+
+### Fixed
+
+- Notices and action captions keep right-to-left words in reading order
+  across font changes. Accessible names and copied notice text retain
+  their logical order, including embedded Latin names and numbers.
+- Workspace tabs keep letters and icons whole at both scroll edges.
+  Hover reveals the full title, which remains available to screen readers.
+  Existing calls to `Bar::tabs` need no changes.
+
 ## 0.11.0
 
 Pin direct Flieder dependencies to `=0.11.0` together. Existing callers

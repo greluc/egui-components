@@ -17,9 +17,16 @@ with `Bar::tabs_width`.
 `Item::tab(key, title)` centres the localised text across the full target.
 With the optional `icons` feature, use `Item::tab(key, title).icon(icon)`
 to add a [distinct outline for the task](../../icons/README.md#workspace-navigation).
-The text remains visible. Without artwork the title keeps the whole width,
-including when a texture cannot be rendered. Measure again after changing
-the labels, artwork, font or density.
+A fully visible tab always shows its title. Without artwork the title
+keeps the whole width, including when a texture cannot be rendered.
+Measure again after changing the labels, artwork, font or density.
+
+At either scroll edge, the visible part of a tab can show a shorter
+title. A workspace tab with too little space for both an outline and
+a readable prefix centres the complete outline when it fits. A text-only
+tab uses a prefix and an ellipsis where possible. Hover shows the full
+title. The [workspace edge tests](../../crates/flieder-egui/tests/workspace_tab_edges.rs)
+exercise wheel and keyboard input with and without icons.
 
 For a scrolling row, AccessKit exposes the clipped viewport on the
 `TabList` and the complete target on each `Tab`. Use the intersection of

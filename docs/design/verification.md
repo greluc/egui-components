@@ -11,6 +11,27 @@ and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
 
+## Flieder UI 0.11.1
+
+After publication, pin all direct Flieder dependencies to `=0.11.1` and
+update the host lockfile together. Keep egui 0.38.1, the existing Rust
+minimum versions, features, themes, fonts and language catalogues. Hosts
+upgrading from older versions also need the [0.11.0 checks](#flieder-ui-0110).
+
+- Check [notices and commands](egui.md#bidirectional-notices-and-actions)
+  with Arabic, Persian, Hebrew and a left-to-right control. Compare the
+  rendered word positions with the original logical announcements and
+  names in all four modes. Use [the standalone helpers](../reading-editors.md#standalone-headings-and-labels)
+  for direct headings and labels. Check paragraph breaks, mixed text, keyboard
+  activation and copying both a word and a complete message. Verify
+  native speech separately with each supported reader.
+- Scroll [workspace tabs](navigation.md) at both edges with the wheel and
+  keyboard. Check a narrow window at 100% and 150%, with and without icons.
+  Confirm the active tab is reachable and the full title is present on
+  hover and in the accessibility tree.
+- To roll back, revert any use of the optional standalone helpers and
+  restore the previous pins and lockfile. Theme files remain compatible.
+
 ## Flieder UI 0.11.0
 
 Pin every direct Flieder dependency to `=0.11.0` and update the application
