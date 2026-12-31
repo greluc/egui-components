@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use egui::accesskit::TextDirection;
+use egui::accesskit::{Role, TextDirection};
 use egui::epaint::text::{ByteIndex, LayoutJob, TextFormat};
 use egui::{
     Atom, AtomKind, Button, FontSelection, Galley, IntoSizedResult, Label, Rect, Response,
@@ -13,7 +13,7 @@ use unicode_segmentation::UnicodeSegmentation as _;
 use super::cluster::{self, Cluster};
 use super::line::Line;
 use super::selection;
-use crate::{Action, Notice};
+use crate::Action;
 
 fn needs_layout(text: &str) -> bool {
     !text.is_ascii()
@@ -46,32 +46,46 @@ impl Action<'_> {
     }
 }
 
-impl Notice<'_> {
-    pub(crate) fn message_label(ui: &mut Ui, text: RichText) -> Response {
-        if !needs_layout(text.text()) {
-            return ui.add(Label::new(text).wrap());
+/// Shows a wrapping heading with its full logical name and the host's heading style.
+pub fn heading(ui: &mut Ui, text: impl Into<RichText>) -> Response {
+    let response = label(ui, text.into().heading());
+    ui.ctx().accesskit_node_builder(response.id, |node| {
+        node.set_role(Role::Heading);
+        if let Some(name) = node.value().map(str::to_owned) {
+            node.set_label(name);
+            node.clear_value();
         }
-        let rtl = unicode_bidi::get_base_direction(text.text()) == unicode_bidi::Direction::Rtl;
-        let job = WidgetText::from(text).into_layout_job(
-            ui.style(),
-            FontSelection::Default,
-            ui.text_valign(),
-        );
-        let mut clusters = Vec::new();
-        let selection = ui
-            .style()
-            .interaction
-            .selectable_labels
-            .then_some(&mut clusters);
-        let galley = layout(ui, job, ui.available_width(), selection);
-        let response = selection::show(ui, galley, &clusters);
-        if rtl {
-            ui.ctx().accesskit_node_builder(response.id, |node| {
-                node.set_text_direction(TextDirection::RightToLeft);
-            });
-        }
-        response
+    });
+    response
+}
+
+/// Shows a wrapping label with paragraph direction resolved from the supplied text.
+/// Pass the logical source and install the host's script fonts before layout.
+pub fn label(ui: &mut Ui, text: impl Into<RichText>) -> Response {
+    let text = text.into();
+    if !needs_layout(text.text()) {
+        return ui.add(Label::new(text).wrap());
     }
+    let rtl = unicode_bidi::get_base_direction(text.text()) == unicode_bidi::Direction::Rtl;
+    let job = WidgetText::from(text).into_layout_job(
+        ui.style(),
+        FontSelection::Default,
+        ui.text_valign(),
+    );
+    let mut clusters = Vec::new();
+    let selection = ui
+        .style()
+        .interaction
+        .selectable_labels
+        .then_some(&mut clusters);
+    let galley = layout(ui, job, ui.available_width(), selection);
+    let response = selection::show(ui, galley, &clusters);
+    if rtl {
+        ui.ctx().accesskit_node_builder(response.id, |node| {
+            node.set_text_direction(TextDirection::RightToLeft);
+        });
+    }
+    response
 }
 
 fn layout(

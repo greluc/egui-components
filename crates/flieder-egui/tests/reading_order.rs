@@ -4,7 +4,7 @@ use egui::accesskit::{Role, TextDirection};
 use egui::{Color32, CornerRadius, Galley, Id, Key, Margin, Shape};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
-use flieder_egui::{Action, Notice, NoticeStyle, Severity};
+use flieder_egui::{Action, Notice, NoticeStyle, Severity, reading as text};
 
 #[path = "support/reading.rs"]
 /// Layout fixture for a host with separate font runs.
@@ -235,5 +235,25 @@ fn a_long_word_can_break_only_between_graphemes() -> Result<(), &'static str> {
             "begin each line on a base character"
         );
     }
+    Ok(())
+}
+
+#[test]
+fn standalone_titles_and_labels_share_the_notice_reading_order() -> Result<(), &'static str> {
+    let title = "حالة الجهاز";
+    let caption = "בדיקה הצליחה";
+    let host = Harness::builder()
+        .with_context_setup(reading::split_fonts)
+        .build_ui_state(
+            |ui, _| {
+                text::heading(ui, title);
+                text::label(ui, egui::RichText::new(caption).strong());
+            },
+            false,
+        );
+    host.get_by_role_and_label(Role::Heading, title);
+    host.get_by_value(caption);
+    check_order(painted(&host, title)?, 'ح', 'ز');
+    check_order(painted(&host, caption)?, 'ב', 'צ');
     Ok(())
 }

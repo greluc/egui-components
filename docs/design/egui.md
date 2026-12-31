@@ -88,12 +88,17 @@ and combining characters. Spaces may come from a different font.
 The original message supplies the live announcement and clipboard text.
 The action uses its explicit accessible name when supplied. With selectable
 labels enabled, drag within a notice or double-click a word, then copy.
+Shift and the horizontal arrows extend or shrink the selection using the
+direction of the initial run. A double-click excludes the directional
+marks surrounding the word.
 Check a Latin identifier beside a right-to-left word, a bracketed number
 and a wrapped message. Check the focus and activation of adjacent commands
 before and after selection.
 
-This contract covers these two static text surfaces. Check editable text,
-cross-widget selection, other widgets and native speech separately.
+Use [`reading::heading` and `reading::label`](../reading-editors.md#standalone-headings-and-labels)
+for standalone copy. Direct egui labels and headings bypass the adapter.
+Check editable text, cross-widget selection, other widgets and native
+speech separately.
 
 ### Locale and release gates
 

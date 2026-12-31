@@ -16,6 +16,18 @@ mixed-direction text for display after wrapping. Keep your script fonts
 installed and test [reading and copying](https://github.com/greluc/flieder/blob/v0.11.1/docs/design/egui.md#bidirectional-notices-and-actions)
 with your own translations. No extra feature is required.
 
+Use [`reading::heading`] and [`reading::label`] for standalone copy
+that needs the same reading order. Both accept the host's localised text.
+
+```rust
+use flieder_egui::reading;
+
+fn show_status(ui: &mut egui::Ui, title: &str, status: &str) {
+    reading::heading(ui, title);
+    reading::label(ui, status);
+}
+```
+
 See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.1/docs/hosting.md)
 and [0.11.1 migration checks](https://github.com/greluc/flieder/blob/v0.11.1/docs/design/verification.md#flieder-ui-0111)
 for application setup. This example uses the host's own fonts.

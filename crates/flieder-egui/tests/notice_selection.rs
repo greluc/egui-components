@@ -173,6 +173,68 @@ fn arrow_keys_follow_the_selected_latin_word_and_copy_only_the_active_message() 
 }
 
 #[test]
+fn shift_arrows_cross_the_language_boundary_in_both_directions() {
+    let mut host = window(true);
+    let bounds = host.get_by_role(Role::Status).rect();
+    double_click(
+        &mut host,
+        bounds.left_center() + egui::vec2(bounds.width() * 0.2, 0.0),
+    );
+    host.key_press_modifiers(Modifiers::COMMAND, Key::A);
+    host.run();
+    copy(&mut host, Some("שלום Queue"));
+    for expected in [
+        "שלום Queu",
+        "שלום Que",
+        "שלום Qu",
+        "שלום Q",
+        "שלום ",
+        "שלום",
+        "שלו",
+    ] {
+        host.key_press_modifiers(Modifiers::SHIFT, Key::ArrowLeft);
+        host.run();
+        copy(&mut host, Some(expected));
+    }
+    for expected in ["שלום", "שלום ", "שלום Q"] {
+        host.key_press_modifiers(Modifiers::SHIFT, Key::ArrowRight);
+        host.run();
+        copy(&mut host, Some(expected));
+    }
+}
+
+#[test]
+fn a_double_click_inside_an_isolate_selects_only_the_visible_word() -> Result<(), &'static str> {
+    let source = "שרת \u{2068}host-02.example\u{2069} פעיל";
+    for (target, expected) in [('x', "example"), ('h', "host")] {
+        let mut host = with_message(source, true);
+        let point = host
+            .output()
+            .shapes
+            .iter()
+            .find_map(|part| {
+                let Shape::Text(text) = &part.shape else {
+                    return None;
+                };
+                if text.galley.text() != source {
+                    return None;
+                }
+                text.galley.rows.iter().find_map(|row| {
+                    let letter = row.glyphs.iter().find(|glyph| glyph.chr == target)?;
+                    let start = text.pos
+                        + row.pos.to_vec2()
+                        + letter.logical_rect().left_center().to_vec2();
+                    Some(start + egui::vec2(letter.advance_width * 0.25, 0.0))
+                })
+            })
+            .ok_or("missing host name letter")?;
+        double_click(&mut host, point);
+        copy(&mut host, Some(expected));
+    }
+    Ok(())
+}
+
+#[test]
 fn a_drag_selects_graphemes_only_when_labels_are_selectable() {
     for selectable in [false, true] {
         let mut host = window(selectable);

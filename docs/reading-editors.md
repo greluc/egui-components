@@ -1,5 +1,27 @@
 # Reading columns and suggestion editors
 
+## Standalone headings and labels
+
+Use `reading::heading` and `reading::label` for static localised text.
+Both wrap to the available width and preserve the original source for
+copying. The heading uses the host's heading style and exposes the
+heading role. Pass a string or a single styled `RichText` value.
+
+```rust
+use egui::{RichText, Ui};
+use flieder_egui::reading;
+
+fn status(ui: &mut Ui, title: &str, description: &str) {
+    reading::heading(ui, title);
+    reading::label(ui, RichText::new(description).strong());
+}
+```
+
+Replace direct calls to `ui.heading` and `ui.label` where mixed scripts
+or right-to-left translations need the [shared reading order](design/egui.md#bidirectional-notices-and-actions).
+Keep the host's alignment, font fallbacks and original translations.
+An update to the dependency alone leaves direct egui calls untouched.
+
 ## Read long lines
 
 `Lines::show` and `Lines::show_with` retain the single vertical row index.

@@ -4,8 +4,8 @@ use egui::{
     UiBuilder, Widget,
 };
 
-use crate::Action;
 use crate::inputs::Choice;
+use crate::{Action, reading};
 
 /// Announcement priority independent of the application's colour scheme.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -116,7 +116,7 @@ impl<'message> Notice<'message> {
             .fill(style.background)
             .show(ui, |ui| {
                 let text = RichText::new(self.message).color(style.foreground);
-                let label = Self::message_label(ui, text);
+                let label = reading::label(ui, text);
                 ui.ctx().accesskit_node_builder(label.id, |node| {
                     node.set_role(role);
                     node.set_label(self.message);

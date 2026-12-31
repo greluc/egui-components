@@ -21,15 +21,16 @@ upgrading from older versions also need the [0.11.0 checks](#flieder-ui-0110).
 - Check [notices and commands](egui.md#bidirectional-notices-and-actions)
   with Arabic, Persian, Hebrew and a left-to-right control. Compare the
   rendered word positions with the original logical announcements and
-  names in all four modes. Check paragraph breaks, mixed text, keyboard
+  names in all four modes. Use [the standalone helpers](../reading-editors.md#standalone-headings-and-labels)
+  for direct headings and labels. Check paragraph breaks, mixed text, keyboard
   activation and copying both a word and a complete message. Verify
   native speech separately with each supported reader.
 - Scroll [workspace tabs](navigation.md) at both edges with the wheel and
   keyboard. Check a narrow window at 100% and 150%, with and without icons.
   Confirm the active tab is reachable and the full title is present on
   hover and in the accessibility tree.
-- To roll back, restore the previous pins and lockfile. No theme conversion
-  or host API changes are required.
+- To roll back, revert any use of the optional standalone helpers and
+  restore the previous pins and lockfile. Theme files remain compatible.
 
 ## Flieder UI 0.11.0
 

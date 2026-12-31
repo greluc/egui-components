@@ -9,6 +9,7 @@ use egui::{
 };
 
 use super::cluster::Cluster;
+use super::line;
 
 #[derive(Clone, Copy)]
 struct Selection {
@@ -16,6 +17,8 @@ struct Selection {
     frame: u64,
     anchor: usize,
     head: usize,
+    // Keep the pointer's run direction across keyboard steps, even at a run boundary.
+    rtl: bool,
 }
 
 impl Selection {
@@ -30,20 +33,19 @@ impl Selection {
             if input.consume_key(Modifiers::COMMAND, Key::A) {
                 self.anchor = 0;
                 self.head = text.len();
+                // Select All places the moving end at the last visible logical grapheme.
+                self.rtl = clusters
+                    .iter()
+                    .filter(|cluster| cluster.rect.is_positive())
+                    .max_by_key(|cluster| cluster.bytes.end)
+                    .is_some_and(|cluster| cluster.rtl);
                 return;
             }
             let left = input.consume_key(Modifiers::SHIFT, Key::ArrowLeft);
             if !left && !input.consume_key(Modifiers::SHIFT, Key::ArrowRight) {
                 return;
             }
-            let active = clusters.iter().find(|cluster| {
-                if self.head > self.anchor {
-                    cluster.bytes.end == self.head
-                } else {
-                    cluster.bytes.start == self.head
-                }
-            });
-            if left == active.is_none_or(|cluster| cluster.rtl) {
+            if left == self.rtl {
                 if let Some(next) = text.get(self.head..).and_then(|s| s.graphemes(true).next()) {
                     self.head += next.len();
                 }
@@ -92,13 +94,15 @@ fn pointer(
         frame: response.ctx.cumulative_frame_nr(),
         anchor: head,
         head,
+        rtl: cluster.rtl,
     };
     if response.double_clicked() {
         let (index, word) = text
             .split_word_bound_indices()
             .find(|(start, word)| (*start..*start + word.len()).contains(&cluster.bytes.start))?;
-        selected.anchor = index;
-        selected.head = index + word.len();
+        let tail = word.trim_start_matches(line::directional_control);
+        selected.anchor = index + (word.len() - tail.len());
+        selected.head = selected.anchor + tail.trim_end_matches(line::directional_control).len();
     } else if let Some(range) = previous
         && !response.clicked()
     {
