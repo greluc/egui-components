@@ -4,16 +4,20 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-Flieder UI 0.11.2 uses lime primary actions in Dark and violet in Light.
+Flieder UI 0.11.3 uses lime primary actions in Dark and violet in Light.
 Use `Action::default_button` for the default role, `Toolbar::commands`
 for priority routing and `workspace` for responsive layouts. Start with
 desktop controls and require confirmed touch for larger touch targets.
 Run the `workspaces` example from the repository with the `studio`
 feature on `flieder-egui-integrations`.
 
+For narrow `workspace::Details`, keep the same collection state and
+stable object keys. Returning from a preview restores keyboard focus
+to the collection and the position of its active row or cell.
+
 Pass original translations to `Notice` and `Action`. The adapter orders
 mixed-direction text for display after wrapping. Keep your script fonts
-installed and test [reading and copying](https://github.com/greluc/flieder/blob/v0.11.2/docs/design/egui.md#bidirectional-notices-and-actions)
+installed and test [reading and copying](https://github.com/greluc/flieder/blob/v0.11.3/docs/design/egui.md#bidirectional-notices-and-actions)
 with your own translations. No extra feature is required.
 
 Use [`reading::heading`] and [`reading::label`] for standalone copy
@@ -28,14 +32,14 @@ fn show_status(ui: &mut egui::Ui, title: &str, status: &str) {
 }
 ```
 
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.2/docs/hosting.md)
-and [0.11.2 migration checks](https://github.com/greluc/flieder/blob/v0.11.2/docs/design/verification.md#flieder-ui-0112)
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.3/docs/hosting.md)
+and [0.11.3 migration checks](https://github.com/greluc/flieder/blob/v0.11.3/docs/design/verification.md#flieder-ui-0113)
 for application setup. This example uses the host's own fonts.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.11.2", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.11.3", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

@@ -11,6 +11,28 @@ and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
 
+## Flieder UI 0.11.3
+
+After publication, pin all direct Flieder dependencies to `=0.11.3` together
+and update the host lockfile. The public API, Rust minimum versions, egui
+0.38.1, feature flags, theme files and language catalogues stay the same.
+For upgrades from before 0.11.2, also follow the [0.11.2 checks](#flieder-ui-0112).
+
+- Keep the same [details view and collection state](workspaces.md#budget-space-for-a-list)
+  and stable object keys across redraws. A host that compensates for lost
+  focus or scroll position should remove that correction and repeat its
+  window tests.
+- Open a filtered tree item by pointer and an unfiltered last item with
+  End and Enter. Scroll the preview, refresh the data and return with
+  Enter. Check the same selection, active descendant and position within
+  one physical pixel, including after resizing. The next arrow key should
+  move the cursor immediately. Repeat with a table cell and an assistive
+  click. If the item disappears, check the enabled details command has
+  focus and remains visible.
+- Test the smallest window at 100–200% in each input density. Confirm
+  native screen-reader output separately. To roll back, restore the
+  previous pins, lockfile and any host correction removed during adoption.
+
 ## Flieder UI 0.11.2
 
 After publication, pin all direct Flieder dependencies to `=0.11.2` and
