@@ -82,8 +82,10 @@ against the shared tokens. It checks the [artwork](../brand/marks/README.md)
 and presentation packages with the standard Python library.
 For the remaining local checks, prepare Python 3.12 with the
 [handbook](../brand/requirements.txt), [document](../documents/requirements.txt)
-and [drawing](../drawings/requirements.txt) requirements. Install Playwright
-and axe-core in the [separate browser environment](../web/README.md).
+and [drawing](../drawings/requirements.txt) requirements. Use Java and the
+[separate browser environment](../web/README.md#reproduce-the-checks)
+to validate the publication HTML and CSS with the pinned Nu Html Checker
+and run the Playwright and axe-core tests.
 Use a dedicated temporary directory, including for downloaded schemas,
 profiles, browser engines and any platform runtime.
 

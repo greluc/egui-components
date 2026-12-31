@@ -243,12 +243,30 @@ async function withoutWasm(browser, entry) {
     await page.close();
 }
 
+async function screenTables(page, engine) {
+    for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ media: 'screen', colorScheme });
+        await page.check('[name=scheme][value=system]');
+        await tableRules(page, colorScheme);
+        if (engine === chromium) {
+            await page.emulateMedia({ contrast: 'more' });
+            await tableRules(page, colorScheme + '-contrast');
+            await page.emulateMedia({ contrast: 'no-preference' });
+        }
+        for (const mode of Object.keys(modes)) {
+            await page.check('[name=scheme][value=' + mode + ']');
+            await tableRules(page, mode);
+        }
+    }
+}
+
 async function radioTables(page, table, engine) {
     await page.goto(pathToFileURL(path.resolve(__dirname, '../../web/print.html')).href);
     for (const sheet of ['layout.css', 'publication.css']) {
         await page.addStyleTag({ url: pathToFileURL(path.resolve(__dirname, sheet)).href });
     }
     await page.locator('article').evaluate((node, html) => { node.innerHTML = html; }, table);
+    await screenTables(page, engine);
     await page.emulateMedia({ media: 'print' });
     for (const format of ['portrait', 'landscape', 'system-screen']) {
         await page.evaluate(value => {
@@ -259,11 +277,8 @@ async function radioTables(page, table, engine) {
                 document.querySelector('[name=orientation][value=' + value + ']').checked = true;
             }
         }, format);
-        if (format !== 'system-screen') {
-            const landscape = format === 'landscape';
-            await hostLayout(page, landscape);
-            if (engine === chromium) await checkPages(page, landscape, 1);
-        }
+        const landscape = format === 'landscape';
+        if (format !== 'system-screen') await hostLayout(page, landscape);
         for (const mode of Object.keys(modes)) {
             await page.evaluate(print => {
                 const screen = print.startsWith('dark') ? 'light' : 'dark';
@@ -275,6 +290,7 @@ async function radioTables(page, table, engine) {
                 nodes.map(node => getComputedStyle(node).backgroundColor));
             assert.deepEqual(backgrounds, [paper, paper], format + ' paper for ' + mode);
             await tableRules(page, mode);
+            if (engine === chromium && format !== 'system-screen') await checkPages(page, landscape, 1);
         }
     }
 }
@@ -292,6 +308,10 @@ async function verify(engine) {
             await page.emulateMedia({ forcedColors: 'active' });
             assert.equal(await page.locator('.cover').evaluate(el =>
                 getComputedStyle(el).getPropertyValue('--banner').trim()), 'Canvas');
+            const fills = await page.locator('table').evaluate(el =>
+                ['paper', 'stripe'].map(role => getComputedStyle(el)
+                    .getPropertyValue('--flieder-document-' + role).trim()));
+            assert.deepEqual(fills, ['Canvas', 'Canvas']);
         }
         const reading = await browser.newPage({ javaScriptEnabled: false });
         const entry = pathToFileURL(path.resolve(__dirname, 'guide-example.html')).href;

@@ -356,10 +356,12 @@ enables the four independent print palettes. Set
 </fieldset>
 ```
 
-For document tables, use `--flieder-document-stripe` for even rows.
+Use `--flieder-document-paper` for the table and odd body rows, and
+`--flieder-document-stripe` for even body rows. Both come from the
+selected document palette, including when it differs from the system.
 Light print uses white paper and a separate pale grey stripe. The two
 high-contrast modes use the same surface on both rows and a contrasting
-divider. Forced system colours use `Canvas` for the stripe. Refresh the
+divider. Forced system colours use `Canvas` for both surfaces. Refresh the
 [token sheet and publication styles](../documents/site/README.md#reuse-headings-and-tables) together
 when rebuilding offline pages.
 
@@ -381,12 +383,13 @@ sizes. Their print geometry remains with the host.
 
 The gallery runs offline without runtime packages. The [private test
 manifest](tests/package.json) and [lockfile](tests/package-lock.json)
-pin Playwright and axe-core for the gallery, articles and slides, and
-esbuild-wasm for the offline adapter.
+pin Playwright and axe-core for the gallery, articles and slides,
+esbuild-wasm for the offline adapter and the Nu Html Checker for
+publication HTML and CSS. The checker requires Java on the path.
 
 On Windows, set `$env:TEMP` to an empty task directory. Run these commands
 from the repository root in PowerShell 7. The initial download needs
-network access. In the same session, repeat the three Node commands
+network access. In the same session, repeat the Java and Node commands
 to run the checks offline.
 
 ```powershell
@@ -398,6 +401,7 @@ $env:NODE_PATH = Join-Path $tools 'node_modules'
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:TEMP 'browsers'
 npm ci --prefix $tools --include=dev --ignore-scripts --no-audit --no-fund &&
 & (Join-Path $env:NODE_PATH '.bin/playwright.cmd') install chromium firefox webkit &&
+java -jar (Join-Path $env:NODE_PATH 'vnu-jar/build/dist/vnu.jar') --also-check-css --skip-non-html --errors-only documents/site web/tokens.css web/tokens-radio.css web/flieder.css &&
 node web/tests/gallery.cjs &&
 node documents/site/test_publications.cjs &&
 node presentations/test_slides.cjs

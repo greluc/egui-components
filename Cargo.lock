@@ -1643,14 +1643,14 @@ dependencies = [
 
 [[package]]
 name = "flieder-design"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "toml",
 ]
 
 [[package]]
 name = "flieder-egui"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "egui",
  "egui_dock",
@@ -1667,7 +1667,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-egui-integrations"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "eframe",
  "egui",
@@ -1684,7 +1684,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-i18n"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "flieder-design",
  "fluent-bundle",
@@ -1694,7 +1694,7 @@ dependencies = [
 
 [[package]]
 name = "flieder-web"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "flieder-design",
  "wasm-bindgen",

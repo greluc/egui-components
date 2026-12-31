@@ -66,7 +66,11 @@ function documentLayout({ headings, sheetTitle, table }) {
 
 export function build({ document, ...resolved } = readTokens()) {
     const modes = Object.fromEntries(Object.entries(resolved.modes).map(([name, palette]) =>
-        [name, { ...palette, 'document-stripe': document.modes[name].stripe }]));
+        [name, {
+            ...palette,
+            'document-paper': document.modes[name].paper,
+            'document-stripe': document.modes[name].stripe
+        }]));
     const web = { ...resolved, modes };
     return new Map([
         [new URL('tokens/flieder.tokens.json', root), JSON.stringify(resolved, null, 2) + '\n'],
