@@ -39,7 +39,9 @@ signs and existing logos separate from the interface icon library.
 
 Pair each outline with a visible, localised label. The host chooses the
 label and keeps the tab identity independent of the icon and the wording.
-Keep these outlines upright in both reading directions.
+Keep these outlines upright in both reading directions. At a narrow
+[scroll edge](../docs/design/navigation.md#workspace-and-local-tabs),
+the outline can stand alone until the full tab comes into view.
 
 | Meaning | Rust role | Tabler outline |
 | --- | --- | --- |

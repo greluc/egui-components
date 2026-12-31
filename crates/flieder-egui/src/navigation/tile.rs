@@ -107,7 +107,11 @@ impl Tile {
         tile
     }
 
-    pub(super) fn fit_panel(&mut self, ui: &Ui, layout: &ControlLayout, rect: Rect) {
+    pub(super) const fn is_tab(&self) -> bool {
+        matches!(self.face, Some(Face::Panel | Face::Workspace))
+    }
+
+    pub(super) fn fit_tab(&mut self, ui: &Ui, layout: &ControlLayout, rect: Rect) {
         let width = rect.intersect(ui.clip_rect()).width();
         let required = self.padding.x.mul_add(2.0, self.text.size().x);
         #[cfg(feature = "icons")]
@@ -133,8 +137,14 @@ impl Tile {
         let content = self.padding.x.mul_add(-2.0, width).max(prefix.min(width));
         #[cfg(feature = "icons")]
         let content = if self.leading + prefix > content {
-            self.icon = None;
             self.leading = 0.0;
+            if self.face == Some(Face::Workspace)
+                && self.icon.is_some()
+                && width >= IconSize::Medium.points()
+            {
+                return;
+            }
+            self.icon = None;
             content
         } else {
             content - self.leading
@@ -150,7 +160,7 @@ impl Tile {
     }
 
     fn content(&self, ui: &Ui, rect: Rect, ink: Color32) {
-        let rect = if self.face == Some(Face::Panel) {
+        let rect = if self.is_tab() {
             let visible = rect.intersect(ui.clip_rect());
             if !visible.is_positive() {
                 return;
@@ -167,6 +177,8 @@ impl Tile {
                 let offset = (self.leading + self.text.size().x - side) * 0.5;
                 caption.min.x += self.leading;
                 (rect.center() - egui::vec2(offset, 0.0), side)
+            } else if self.is_tab() {
+                (rect.center(), IconSize::Medium.points())
             } else {
                 (rect.center(), IconSize::Large.points())
             };
@@ -174,7 +186,9 @@ impl Tile {
             Image::from_texture((texture.id(), area.size()))
                 .tint(ink)
                 .paint_at(ui, area);
-            self.caption(ui, caption, ink);
+            if self.leading > 0.0 {
+                self.caption(ui, caption, ink);
+            }
             return;
         }
         self.caption(ui, rect, ink);
@@ -290,7 +304,7 @@ impl Tile {
         #[cfg(not(feature = "icons"))]
         let icon_only = false;
         let response = if icon_only
-            || (self.face == Some(Face::Panel)
+            || (self.is_tab()
                 && (self.text.elided
                     || surface.intersect(ui.clip_rect()).width() < surface.width()))
             || (target.role == Role::Button && item.shortcut.is_some())
@@ -348,7 +362,7 @@ impl Tile {
             painter.galley(start, Arc::clone(&self.text), ink);
         } else {
             let position = rect.center() - offset - self.text.rect.center().to_vec2();
-            if self.face == Some(Face::Panel) {
+            if self.is_tab() {
                 let bounds = self.text.mesh_bounds.translate(position.to_vec2());
                 if bounds.left() < rect.left() || bounds.right() > rect.right() {
                     return;
