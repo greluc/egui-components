@@ -14,6 +14,17 @@ pub enum Pane {
     Inspector,
 }
 
+/// Initial scroll position when opening narrow details.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum InspectorPlacement {
+    /// Scroll only as far as needed to reveal the return command.
+    #[default]
+    Reveal,
+    /// Align the return command's focus ring with the top of the viewport.
+    Top,
+}
+
 /// Per-view navigation state. Keep the selection and input drafts in the host.
 #[derive(Clone, Debug, Default)]
 pub struct Details {
@@ -22,6 +33,7 @@ pub struct Details {
     trigger: Option<Id>,
     origin: Option<Origin>,
     inspector_disabled: bool,
+    inspector_placement: InspectorPlacement,
 }
 
 impl Details {
@@ -33,6 +45,11 @@ impl Details {
         }
         self.active = pane;
         self.restore = true;
+    }
+
+    /// Sets the one-time placement of the return command in the enclosing scroll area.
+    pub const fn set_inspector_placement(&mut self, placement: InspectorPlacement) {
+        self.inspector_placement = placement;
     }
 
     /// Enables the narrow details route, available by default.
@@ -132,7 +149,15 @@ impl Details {
             if !restored && change.enabled() {
                 change.request_focus();
                 if Origin::offset(ui).is_some() {
-                    reveal(ui, ViewTheme::focus_rect(&change), 0.0);
+                    let target = ViewTheme::focus_rect(&change);
+                    let align_top = self.active == Pane::Inspector
+                        && self.inspector_placement == InspectorPlacement::Top;
+                    let preferred = if align_top {
+                        ui.clip_rect().top() - target.top()
+                    } else {
+                        0.0
+                    };
+                    reveal(ui, target, preferred);
                 }
             }
         }

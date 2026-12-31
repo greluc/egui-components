@@ -338,6 +338,13 @@ Enable `tiles` to use that adapter. The title row itself only needs
 translated title. The row scrolls horizontally when the titles exceed
 its width. The view retains the same tab IDs as it changes size.
 
+At either scroll edge, only the visible part of a panel tab carries its
+caption. A shortened title keeps a readable prefix and an ellipsis when
+both fit. A sliver that cannot hold a complete glyph shows only the tab
+surface. Hover for the full title. AccessKit keeps the original title and
+the full target. Focusing or selecting a tab brings the target into view
+without changing the menu position.
+
 Prefer `panel_tabs_with` when the panel has an actions menu. Measure
 the trailing control first so that scrolling only affects the titles.
 
