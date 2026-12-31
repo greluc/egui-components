@@ -78,9 +78,11 @@ document, use `body.flieder { margin: 0; }` to leave the side margins
 to the named page. A 20 mm margin on each side leaves 170 mm in
 portrait and 257 mm in landscape. Check two, three and six columns
 in both orientations. With fixed layout and no column hints, the columns
-share the available space equally. Even rows use
-`--flieder-document-stripe`. On white paper the Light stripe is
-`#F4F6F7`. Keep screen and print colours independent.
+share the available space equally. The table and odd body rows use
+`--flieder-document-paper`. Even body rows use `--flieder-document-stripe`.
+On white paper the Light stripe is `#F4F6F7`. Refresh the token sheet
+and publication styles together. The palette resolves both colours for
+the chosen screen and print modes independently.
 
 Only the supplied article template adds [article.css](article.css)
 after the shared styles. It controls the cover, navigation, page layout
@@ -109,6 +111,8 @@ The browser needs no XML or XSLT processor.
 
 The article build uses Python 3.11+ and lxml. The browser test uses the
 same Playwright engines and axe-core as the [web gallery](../../web/README.md).
+Run the [Nu Html Checker with CSS validation](../../web/README.md#reproduce-the-checks)
+on the articles and shared styles before browser testing.
 The first command replaces the generated HTML and XML files. In Chromium,
 the test switches orientation by keyboard and checks A4 dimensions and page
 count for all six articles in both layouts. Portrait uses one page.

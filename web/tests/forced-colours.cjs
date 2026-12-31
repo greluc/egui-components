@@ -9,6 +9,7 @@ const system = {
     header: 'Canvas', frame: 'CanvasText', divider: 'CanvasText', plot: 'Canvas', grid: 'GrayText',
     marker: 'Highlight', 'nav-marker': 'Highlight', 'primary-edge': 'ButtonText', 'primary-hover': 'Highlight',
     'primary-hover-edge': 'ButtonText', 'primary-pressed': 'Highlight',
+    'document-paper': 'Canvas', 'document-stripe': 'Canvas',
     canvas: 'Canvas', panel: 'Canvas', control: 'ButtonFace', selection: 'ButtonFace',
     text: 'CanvasText', secondary: 'CanvasText', border: 'ButtonText', accent: 'LinkText',
     'accent-fill': 'Highlight', 'on-accent': 'HighlightText', field: 'Canvas', 'on-field': 'CanvasText', highlight: 'CanvasText',

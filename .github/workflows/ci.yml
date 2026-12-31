@@ -64,6 +64,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Join-Path $env:RUNNER_TEMP $package | Add-Content -LiteralPath $env:GITHUB_PATH
       - run: npm ci --prefix web/tests --include=dev --ignore-scripts --no-audit --no-fund
+      - name: Validate publication HTML and CSS
+        run: >-
+          java -jar web/tests/node_modules/vnu-jar/build/dist/vnu.jar
+          --also-check-css --skip-non-html --errors-only
+          documents/site web/tokens.css web/tokens-radio.css web/flieder.css
       - run: node web/build-input.mjs --check
       - run: web/tests/node_modules/.bin/playwright.cmd install chromium firefox webkit
       - name: Test the gallery, articles and offline slides
