@@ -12,7 +12,7 @@ jobs:
       matrix:
         runner: [ubuntu-26.04, windows-2025-vs2026]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: ${{ startsWith(matrix.runner, 'windows-') && 35 || 25 }}
     env:
       RUSTDOCFLAGS: -D warnings
     steps:
