@@ -454,6 +454,9 @@ impl<'a, K: Copy + Eq + AsIdSalt> Bar<'a, K> {
             } else {
                 rect
             };
+            if tile.face == Some(Face::Panel) {
+                tile.fit_panel(ui, &layout, surface);
+            }
             let response = tile.show_on(ui, target, surface, item, selected);
             if let Some(label) = item.close {
                 let close = Rect::from_min_size(

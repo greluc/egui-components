@@ -4,21 +4,21 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-Flieder UI 0.10.0 uses lime primary actions in Dark and violet in Light.
+Flieder UI 0.11.0 uses lime primary actions in Dark and violet in Light.
 Use `Action::default_button` for the default role, `Toolbar::commands`
 for priority routing and `workspace` for responsive layouts. Start with
 desktop controls and require confirmed touch for larger touch targets.
 Run the `workspaces` example from the repository with the `studio`
 feature on `flieder-egui-integrations`.
 
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.10.0/docs/hosting.md)
-and [0.10.0 migration checks](https://github.com/greluc/flieder/blob/v0.10.0/docs/design/verification.md#flieder-ui-0100)
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.0/docs/hosting.md)
+and [0.11.0 migration checks](https://github.com/greluc/flieder/blob/v0.11.0/docs/design/verification.md#flieder-ui-0110)
 for application setup. This example uses the host's own fonts.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.10.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.11.0", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
@@ -43,8 +43,15 @@ For platform contrast, pass complete pairs to
 Use `workspace::NavigationHeader` to fit a product
 name, optional host texture, workspace tabs, status and ordinary commands.
 Measure commands with their current labels and include the gaps. Keep
-the product name readable when the mark cannot fit. Use
-`Item::tab(key, label)` for a text tab or add a distinct outline with
+the product name readable when the mark cannot fit. Set `.mark_gap(8.0)`
+for a fixed eight-point gap between a visible mark and the name.
+
+Use `workspace::Details::set_inspector_placement` with
+`workspace::InspectorPlacement::Top` to bring the return command to the
+top when opening narrow details. The default `Reveal` only scrolls when
+the command needs to come into view.
+
+Use `Item::tab(key, label)` for a text tab or add a distinct outline with
 `.icon(Icon::Browse)` when the `icons` feature is enabled. Recheck
 `Bar::tabs_width` after changing the artwork or language. Keep the same tab keys across layout changes.
 

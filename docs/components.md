@@ -5,10 +5,14 @@
 Follow [Design D](design/workspaces.md) in all application shells.
 Use [`workspace::NavigationHeader`](design/workspaces.md#combine-a-mark-navigation-and-commands)
 for a host mark, name, measured tabs, status and ordinary commands.
+Set `mark_gap` to fix the space between the visible mark and name
+independently of control density.
 Use `workspace::body` and `headline` for bounded content and a responsive
 command group. Give each `workspace::card` a stable host ID, accessible name
 and readable painted label. Use `Details::select` to open an inspector in
-a narrow pane. Give secondary actions their own hit targets and stable IDs.
+a narrow pane. For previews beneath filters, choose the [initial inspector
+position](design/workspaces.md#open-details-below-a-filter) on the same
+`Details` instance. Give secondary actions their own hit targets and stable IDs.
 Reserve protected commands before fitting any ordinary navigation.
 Give a movable panel tree the remaining window with
 [`workspace::dock_area`](design/workspaces.md#give-a-dock-the-full-window).

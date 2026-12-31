@@ -65,6 +65,28 @@ area. Opening narrow details reveals the return command. Enter returns
 focus to the opening row when present and restores the list position.
 If the opener has gone, retain a reachable route back to the list.
 
+### Open details below a filter
+
+`InspectorPlacement::Reveal` keeps a visible return command in place.
+For a preview below several rows of tools, set the placement on the
+view's `Details` instance before calling `show`.
+
+```rust
+use flieder_egui::workspace::{Details, InspectorPlacement};
+
+let mut details = Details::default();
+details.set_inspector_placement(InspectorPlacement::Top);
+```
+
+With `Top`, opening the narrow inspector moves the focus ring of the
+return command to the top of the enclosing scroll area, as far as the
+scroll range allows. The row action and the built-in details command
+use the same rule. Call `select(Pane::Inspector)` only when the user
+opens a row. Subsequent scrolling belongs to the reader. Remove any
+extra scroll request for the same transition. Enter on the return
+command restores the originating row and scroll positions. Wide
+two-pane layouts keep their positions.
+
 ## Give a dock the full window
 
 In each main or detached viewport, reserve protected controls and any
@@ -165,6 +187,13 @@ Give its displayed size in logical points and keep the texture alive in
 the host. Omit `mark` for a text identity. Use an empty status when there
 is no current message.
 
+By default the mark and name use the current horizontal item spacing.
+Set `mark_gap` in logical points when a brand needs a fixed gap across
+densities. For example, a 32-point mark with an 8-point gap uses 40 points
+of the row. The header measures both together and reserves neither when
+the mark is absent or does not fit. Status and commands keep their usual
+spacing.
+
 ```rust
 use egui::load::SizedTexture;
 use egui::{Id, Ui};
@@ -178,6 +207,7 @@ fn header(ui: &mut Ui, current: &mut u8, mark: SizedTexture) -> bool {
     let save = Action::new(Id::unique("save"), "Save");
     let (event, button) = NavigationHeader::new("Studio", "Local")
         .mark(mark)
+        .mark_gap(8.0)
         .show(ui, tabs, *current, save.width(ui), |ui| ui.add(save));
     if let Some(Event::Select(next)) = event {
         *current = next;

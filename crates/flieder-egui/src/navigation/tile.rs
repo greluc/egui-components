@@ -101,17 +101,20 @@ impl Tile {
             tile.size.y = tile.size.y.max(IconSize::Medium.points());
         }
         if face == Some(Face::Panel) {
-            tile.fit_panel(ui, layout);
+            let width = ui.available_width().floor().max(layout.minimum.x);
+            tile.size.x = tile.size.x.min(width);
         }
         tile
     }
 
-    fn fit_panel(&mut self, ui: &Ui, layout: &ControlLayout) {
-        let width = ui.available_width().floor().max(layout.minimum.x);
-        if self.size.x <= width {
+    pub(super) fn fit_panel(&mut self, ui: &Ui, layout: &ControlLayout, rect: Rect) {
+        let width = rect.intersect(ui.clip_rect()).width();
+        let required = self.padding.x.mul_add(2.0, self.text.size().x);
+        #[cfg(feature = "icons")]
+        let required = required + self.leading;
+        if width <= 0.0 || width >= required {
             return;
         }
-        self.size.x = width;
         // Keep the title distinguishable from an adjacent ellipsis menu.
         let initial = self
             .text
@@ -147,6 +150,15 @@ impl Tile {
     }
 
     fn content(&self, ui: &Ui, rect: Rect, ink: Color32) {
+        let rect = if self.face == Some(Face::Panel) {
+            let visible = rect.intersect(ui.clip_rect());
+            if !visible.is_positive() {
+                return;
+            }
+            Rect::from_x_y_ranges(visible.x_range(), rect.y_range())
+        } else {
+            rect
+        };
         #[cfg(feature = "icons")]
         if let Some(texture) = &self.icon {
             let mut caption = rect;
@@ -278,7 +290,9 @@ impl Tile {
         #[cfg(not(feature = "icons"))]
         let icon_only = false;
         let response = if icon_only
-            || (self.face == Some(Face::Panel) && self.text.elided)
+            || (self.face == Some(Face::Panel)
+                && (self.text.elided
+                    || surface.intersect(ui.clip_rect()).width() < surface.width()))
             || (target.role == Role::Button && item.shortcut.is_some())
         {
             response.on_hover_ui(|ui| {
@@ -333,11 +347,14 @@ impl Tile {
             let start = rect.left_center() + egui::vec2(self.padding.x, -self.text.rect.center().y);
             painter.galley(start, Arc::clone(&self.text), ink);
         } else {
-            painter.galley(
-                rect.center() - offset - self.text.rect.center().to_vec2(),
-                Arc::clone(&self.text),
-                ink,
-            );
+            let position = rect.center() - offset - self.text.rect.center().to_vec2();
+            if self.face == Some(Face::Panel) {
+                let bounds = self.text.mesh_bounds.translate(position.to_vec2());
+                if bounds.left() < rect.left() || bounds.right() > rect.right() {
+                    return;
+                }
+            }
+            painter.galley(position, Arc::clone(&self.text), ink);
         }
         if self.chevron != 0.0 {
             let centre = rect.right_center() - offset - egui::vec2(self.padding.x, 0.0);

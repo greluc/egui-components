@@ -9,10 +9,10 @@ Dark pairs lime actions with slate surfaces. Light uses violet on white.
 Controls start at [desktop size](docs/design/density.md). Only confirmed
 touch input enables the larger targets in the
 [desktop and web examples](docs/design/verification.md#shared-workspaces).
-Flieder UI 0.10.0 adds Rust browser input, full-window docks,
-measured headers and [print geometry](tokens/document-layout.json).
-Check the [migration guide](docs/design/verification.md#flieder-ui-0100)
-before replacing the supplied palette or offline assets.
+Flieder UI 0.11.0 fits panel captions to the visible part of each tab.
+Hosts can set a fixed gap beside their mark and open narrow inspectors
+at the top of the viewport. See the [migration guide](docs/design/verification.md#flieder-ui-0110)
+for checks at different widths and input densities.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the
@@ -102,7 +102,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.10.0", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.11.0", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

@@ -4,6 +4,26 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.11.0
+
+Pin direct Flieder dependencies to `=0.11.0` together. Existing callers
+can keep their settings and feature flags. See the [migration checks](docs/design/verification.md#flieder-ui-0110).
+
+### Added
+
+- `workspace::NavigationHeader::mark_gap` sets the gap between a visible
+  mark and the name in logical points. Omitting it keeps the current
+  item spacing. A hidden mark takes no space.
+- Use `Details::set_inspector_placement(InspectorPlacement::Top)` to
+  reveal more of a narrow preview when opening details beneath filters.
+  The default keeps a visible return command in place.
+
+### Fixed
+
+- A partially visible panel tab fits its caption inside the scroll
+  viewport. Hover reveals the full title. The accessible name, hit
+  target and menu position stay the same.
+
 ## 0.10.0
 
 ### Added
