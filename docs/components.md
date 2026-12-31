@@ -79,6 +79,8 @@ child carries the full message and the live announcement.
 
 Keep concurrent conditions visible. Use meaningful wording even without
 colour. Supply the translated text and matching surface tokens together.
+Supply notices and action captions in logical reading order. Keep the
+[host's script fonts and directional isolates](design/egui.md#bidirectional-notices-and-actions).
 Use separate host tests for glyph coverage, reading order, contrast, native
 screen readers and persistence of a condition after another one clears.
 

@@ -25,6 +25,10 @@ egui_tiles = { workspace = true, optional = true }
 egui_extras = { version = "=0.38.1", default-features = false, optional = true }
 flieder-i18n = { workspace = true, optional = true }
 flieder-design.workspace = true
+unicode-bidi = "=0.3.18"
+unicode-bidi-mirroring = "=0.4.0"
+unicode-linebreak = "=0.1.5"
+unicode-segmentation = "=1.14.0"
 egui = { version = "=0.38.1", default-features = false, features = ["experimental"] }
 
 [dev-dependencies]

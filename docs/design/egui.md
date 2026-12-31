@@ -72,6 +72,29 @@ and TextEdit providers on upgrades.
 | Extras tables and virtual rows | Use [collections](collections.md) with stable row identities independent of visual index. Announce sort direction and selection. Offer a record view or export, including off-screen records. Test headers and keyboard traversal across lazy loading. |
 | Extras date picker, syntax highlighting, loaders | [Check date picker copy](https://github.com/emilk/egui/tree/0.38.1/crates/egui_extras/src/datepicker) and week rules. Prefer localised date fields with an explicit format hint. Validate every syntax ink against the code surface or use plain code. Install only loaders appropriate to the host, bound decoded size and provide errors. |
 
+### Bidirectional notices and actions
+
+Give `Notice` and `Action` the localised source in logical order. Install the
+host's fallback fonts before measuring text. Isolate inserted names and
+identifiers in the translation layer. A right-aligned panel controls
+placement separately from the direction of the text.
+
+For text containing right-to-left runs the adapter resolves paragraph
+levels, wraps at Unicode line breaks and orders the runs within each
+line. A long word can break between grapheme clusters. The shaper still
+receives the characters of each word in logical order, including joining
+and combining characters. Spaces may come from a different font.
+
+The original message supplies the live announcement and clipboard text.
+The action uses its explicit accessible name when supplied. With selectable
+labels enabled, drag within a notice or double-click a word, then copy.
+Check a Latin identifier beside a right-to-left word, a bracketed number
+and a wrapped message. Check the focus and activation of adjacent commands
+before and after selection.
+
+This contract covers these two static text surfaces. Check editable text,
+cross-widget selection, other widgets and native speech separately.
+
 ### Locale and release gates
 
 The [layout implementation](https://github.com/emilk/egui/blob/0.38.1/crates/epaint/src/text/text_layout.rs#L1567-L1570)

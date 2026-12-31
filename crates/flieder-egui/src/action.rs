@@ -1,4 +1,4 @@
-use egui::accesskit::{Live, Role};
+use egui::accesskit::{Live, Role, TextDirection};
 use egui::epaint::RectShape;
 use egui::{
     Button, Color32, Frame, Id, Margin, Response, RichText, Shape, Stroke, StrokeKind,
@@ -168,26 +168,26 @@ impl<'label> Action<'label> {
             Kind::Link => {
                 let ink = visuals.hyperlink_color;
                 (
-                    Button::new(RichText::new(self.label).color(ink).underline())
+                    Self::caption(RichText::new(self.label).color(ink).underline())
                         .frame_when_inactive(false),
                     ink,
                 )
             }
-            Kind::Flat => (Button::new(self.label).frame_when_inactive(false), normal),
+            Kind::Flat => (Self::caption(self.label).frame_when_inactive(false), normal),
             Kind::QuietDestructive => {
                 let ink = visuals.error_fg_color;
                 (
-                    Button::new(RichText::new(self.label).color(ink)).frame_when_inactive(false),
+                    Self::caption(RichText::new(self.label).color(ink)).frame_when_inactive(false),
                     ink,
                 )
             }
             Kind::Standard | Kind::Toolbar => (
-                Button::new(self.label).frame_when_inactive(visuals.button_frame),
+                Self::caption(self.label).frame_when_inactive(visuals.button_frame),
                 normal,
             ),
             Kind::Destructive => {
                 let ink = visuals.error_fg_color;
-                let button = Button::new(RichText::new(self.label).color(ink))
+                let button = Self::caption(RichText::new(self.label).color(ink))
                     .fill(ViewTheme::resting_visuals(ui).weak_bg_fill);
                 (button, ink)
             }
@@ -195,15 +195,15 @@ impl<'label> Action<'label> {
                 let (button, ink) = match (selected, controls) {
                     (true, Some(pack)) => {
                         let ink = appearance::colour(pack.selection.ink);
-                        let button = Button::new(RichText::new(self.label).color(ink))
+                        let button = Self::caption(RichText::new(self.label).color(ink))
                             .fill(appearance::colour(pack.selection.fill));
                         (button, ink)
                     }
                     (true, None) => {
                         let ink = visuals.selection.stroke.color;
-                        (Button::new(RichText::new(self.label).color(ink)), ink)
+                        (Self::caption(RichText::new(self.label).color(ink)), ink)
                     }
-                    (false, _) => (Button::new(self.label), normal),
+                    (false, _) => (Self::caption(self.label), normal),
                 };
                 let button = button
                     .selected(selected)
@@ -218,7 +218,7 @@ impl<'label> Action<'label> {
                     appearance::colour(palette.on_accent)
                 };
                 (
-                    Button::new(RichText::new(self.label).color(ink)).fill(Color32::TRANSPARENT),
+                    Self::caption(RichText::new(self.label).color(ink)).fill(Color32::TRANSPARENT),
                     ink,
                 )
             }
@@ -306,8 +306,13 @@ impl Action<'_> {
 
     fn announce(&self, ui: &Ui, response: &Response) {
         ui.ctx().accesskit_node_builder(response.id, |node| {
-            if let Some(name) = self.name.filter(|name| !name.trim().is_empty()) {
-                node.set_label(name);
+            let name = self
+                .name
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or(self.label);
+            node.set_label(name);
+            if unicode_bidi::get_base_direction(name) == unicode_bidi::Direction::Rtl {
+                node.set_text_direction(TextDirection::RightToLeft);
             }
             if matches!(self.kind, Kind::Link) {
                 node.set_role(Role::Link);

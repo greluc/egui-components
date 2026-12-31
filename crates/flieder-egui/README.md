@@ -4,21 +4,26 @@
 controls for egui. The `fluent` feature enables the shared language runtime.
 The separate `noto-sans` feature embeds the [common typeface](assets/noto-sans/README.md).
 
-Flieder UI 0.11.0 uses lime primary actions in Dark and violet in Light.
+Flieder UI 0.11.1 uses lime primary actions in Dark and violet in Light.
 Use `Action::default_button` for the default role, `Toolbar::commands`
 for priority routing and `workspace` for responsive layouts. Start with
 desktop controls and require confirmed touch for larger touch targets.
 Run the `workspaces` example from the repository with the `studio`
 feature on `flieder-egui-integrations`.
 
-See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.0/docs/hosting.md)
-and [0.11.0 migration checks](https://github.com/greluc/flieder/blob/v0.11.0/docs/design/verification.md#flieder-ui-0110)
+Pass original translations to `Notice` and `Action`. The adapter orders
+mixed-direction text for display after wrapping. Keep your script fonts
+installed and test [reading and copying](https://github.com/greluc/flieder/blob/v0.11.1/docs/design/egui.md#bidirectional-notices-and-actions)
+with your own translations. No extra feature is required.
+
+See the [integration guide](https://github.com/greluc/flieder/blob/v0.11.1/docs/hosting.md)
+and [0.11.1 migration checks](https://github.com/greluc/flieder/blob/v0.11.1/docs/design/verification.md#flieder-ui-0111)
 for application setup. This example uses the host's own fonts.
 
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.11.0", features = ["theme-file", "fluent", "icons", "tiles"] }
+flieder-egui = { version = "=0.11.1", features = ["theme-file", "fluent", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 
