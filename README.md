@@ -9,10 +9,12 @@ Dark pairs lime actions with slate surfaces. Light uses violet on white.
 Controls start at [desktop size](docs/design/density.md). Only confirmed
 touch input enables the larger targets in the
 [desktop and web examples](docs/design/verification.md#shared-workspaces).
-Flieder UI 0.11.2 supplies the paper and stripe colours for document
-tables from the same palette. Refresh the [publication styles](documents/site/README.md#reuse-headings-and-tables)
-and token sheet together. See the [migration guide](docs/design/verification.md#flieder-ui-0112)
-for screen, print and offline checks.
+Flieder UI 0.11.3 restores keyboard focus to the collection when you
+return from a narrow inspector. The active row or cell keeps its position
+after scrolling the preview or resizing the workspace. See the
+[migration guide](docs/design/verification.md#flieder-ui-0113).
+Refresh [publication styles](documents/site/README.md#reuse-headings-and-tables)
+and their token sheet together when updating offline documents.
 Applications using egui can offer [personal themes](docs/hosting.md#personal-themes),
 including user-created packs, while sharing the same controls and interaction rules.
 See the [egui theme guide](docs/design/personal-themes.md) for the
@@ -102,7 +104,7 @@ if Flieder supplies them.
 ```toml
 [dependencies]
 egui = { version = "=0.38.1", default-features = false }
-flieder-egui = { version = "=0.11.2", features = ["fluent", "theme-file", "icons", "tiles"] }
+flieder-egui = { version = "=0.11.3", features = ["fluent", "theme-file", "icons", "tiles"] }
 egui_tiles = { version = "=0.19.0", default-features = false }
 ```
 

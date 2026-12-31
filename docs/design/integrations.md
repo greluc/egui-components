@@ -25,7 +25,7 @@ for that platform. The tests use egui's headless harness.
 ## Adoption
 
 The [design contract](README.md) applies to every Flieder host.
-Use the [0.11.2 checks](verification.md#flieder-ui-0112) before adopting
+Use the [0.11.3 checks](verification.md#flieder-ui-0113) before adopting
 Design D. To test [tiled panels](../../crates/flieder-egui/README.md#tiled-panels)
 in an adjacent checkout, use the following dependencies.
 

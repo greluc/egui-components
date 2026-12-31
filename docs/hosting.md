@@ -8,8 +8,8 @@ available in every application.
 
 Use egui 0.38.1. For evaluation, point all Flieder dependencies at the
 same [local checkout](design/integrations.md#adoption). For registry
-adoption, pin every direct Flieder dependency to `=0.11.2` once available.
-Repeat the [migration checks](design/verification.md#flieder-ui-0112)
+adoption, pin every direct Flieder dependency to `=0.11.3` once available.
+Repeat the [migration checks](design/verification.md#flieder-ui-0113)
 against those packages before accepting the updated lockfile.
 
 ## Typography

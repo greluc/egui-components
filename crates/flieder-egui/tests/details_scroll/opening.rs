@@ -1,5 +1,5 @@
 use egui::accesskit::Role;
-use egui::{Key, Modifiers, MouseWheelSource, MouseWheelUnit, Rect, TouchPhase, Ui, UiBuilder};
+use egui::{Key, Rect, Ui};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT, Queryable};
 use flieder_egui::Density;
@@ -9,8 +9,7 @@ use flieder_egui::workspace::InspectorPlacement;
 use super::Catalogue;
 
 fn filtered(ui: &mut Ui, model: &mut Catalogue) {
-    let bounds = Rect::from_min_size(egui::pos2(40.0, 108.0), egui::vec2(560.0, 257.0));
-    let mut panel = ui.new_child(UiBuilder::new().max_rect(bounds));
+    let mut panel = super::panel(ui);
     let filters = if model.translated {
         ["Suchen", "Filtern"]
     } else {
@@ -111,15 +110,7 @@ fn check_opening(mode: Mode, density: Density, scale: f32, translated: bool) {
         "first content visible"
     );
     let top = host.state().outer;
-    host.event(egui::Event::PointerMoved(page.center()));
-    host.event(egui::Event::MouseWheel {
-        source: MouseWheelSource::Unknown,
-        unit: MouseWheelUnit::Point,
-        delta: egui::vec2(0.0, -96.0),
-        phase: TouchPhase::Move,
-        modifiers: Modifiers::NONE,
-    });
-    host.run();
+    super::scroll_preview(&mut host, page.center(), 96.0);
     let scrolled = host.state().outer;
     assert!(scrolled > top, "wheel scrolls past the return command");
     host.state_mut().translated = !translated;

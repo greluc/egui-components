@@ -259,8 +259,7 @@ impl<K: Copy + Eq + Hash> State<K> {
             || active != self.index
             || top != Some(self.viewport.first())
         {
-            self.viewport.restore(top);
-            self.viewport.reveal |= visible && current.is_some();
+            self.viewport.restore(top, visible && current.is_some());
         }
         self.index = active;
         self.bookmark = index.map(|_| Bookmark {

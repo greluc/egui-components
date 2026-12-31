@@ -1,3 +1,4 @@
+use egui::emath::GuiRounding;
 use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align2, Color32, Rect, Response, Shape, Stroke, Ui};
 use flieder_design::ControlRole;
@@ -52,7 +53,13 @@ impl Geometry {
         } else {
             0.0
         };
-        let height = (view.max_height.min(ui.available_height()) - header).max(stride);
+        // egui snaps the horizontal scroll origin even on its unscrolled axis.
+        let bounds = ui.available_rect_before_wrap();
+        let top = bounds
+            .top()
+            .round_to_pixels(ui.pixels_per_point())
+            .round_ui();
+        let height = (view.max_height.min(bounds.bottom() - top) - header).max(stride);
         let layers = workspace::colours(ui);
         Self {
             divider: Stroke::new(1.0, layers.divider),

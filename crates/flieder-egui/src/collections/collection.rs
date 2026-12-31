@@ -375,6 +375,7 @@ impl<'a> Collection<'a> {
         ui.ctx().accesskit_node_builder(self.id, |node| {
             node.set_active_descendant(response.id.accesskit_id());
         });
+        super::record_active(ui, self.id, response.id);
         if ui.memory(|memory| memory.has_focus(self.id)) {
             super::geometry::focus(ui, response);
         }

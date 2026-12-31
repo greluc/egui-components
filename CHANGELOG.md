@@ -4,6 +4,18 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.11.3
+
+Pin direct Flieder dependencies to `=0.11.3` together after publication.
+Existing calls and features stay the same. See the [migration checks](docs/design/verification.md#flieder-ui-0113)
+for hosts that restore focus or scroll position themselves.
+
+### Fixed
+
+- Returning from narrow details restores keyboard focus to the collection
+  and keeps the active row or cell in place after scrolling the preview.
+  If the item disappears, the enabled details command receives focus.
+
 ## 0.11.2
 
 Pin direct Flieder dependencies to `=0.11.2` together after publication.
