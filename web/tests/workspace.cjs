@@ -185,7 +185,8 @@ async function views(page) {
     await page.click('#compare');
     assert.equal(await page.locator('#comparison[open] tbody tr').count(), 2);
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#compare:focus').count(), 1);
+    await page.locator('#compare:focus').waitFor();
+    assert.equal(await page.locator('#comparison[open]').count(), 0);
     await page.click('#cards [data-compare="D-101"]');
     await page.click('#table-tab');
 }
