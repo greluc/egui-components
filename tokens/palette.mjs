@@ -25,7 +25,10 @@ function declarations(group, prefix = '') {
 function modeBlock(name, group, selector) {
     return [selector + ' {', '    color-scheme: ' + name.split('-')[0] + ';',
         '    --flieder-edge-width: ' + (name.endsWith('-contrast') ? '2px;' : '1px;'),
-        declarations(group), '}'].join('\n');
+        declarations(group),
+        ...['error-mark', 'error-surface'].filter(role => !(role in group.neutral))
+            .map(role => '    --flieder-neutral-' + role + ': initial;'),
+        '}'].join('\n');
 }
 
 function system(block, condition) {
@@ -134,5 +137,10 @@ function forcedPalette(selector) {
     --flieder-warning: CanvasText;
     --flieder-error: CanvasText;
     --flieder-success: CanvasText;
+    --flieder-neutral-error: CanvasText;
+    --flieder-neutral-success: CanvasText;
+    --flieder-neutral-warning: CanvasText;
+    --flieder-neutral-error-mark: initial;
+    --flieder-neutral-error-surface: initial;
 }`;
 }

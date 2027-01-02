@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Status messages · Flieder</title>
+    <link rel="stylesheet" href="tokens-radio.css">
+    <link rel="stylesheet" href="flieder.css">
+    <link rel="stylesheet" href="status.css">
+    <style>
+        main { max-inline-size: 46rem; margin-inline: auto; }
+        section { margin-block: 1rem; }
+        main, section { padding: min(1rem, 3vw); }
+        h1 { font-size: clamp(1.25rem, 6vw, 2.25rem); }
+        .status { font-weight: var(--flieder-type-semibold); }
+        .status svg { flex: none; inline-size: 1.5em; block-size: 1.5em; }
+        .success { color: var(--flieder-success); }
+        .warning { color: var(--flieder-warning); }
+    </style>
+</head>
+<body class="flieder" data-flieder-status="neutral">
+    <main>
+        <h1>Status messages</h1>
+        <p>Compare a short error label with a correction that wraps. Only the underlined links open another page.</p>
+        <fieldset class="scheme">
+            <legend>Appearance</legend>
+            <label><input type="radio" name="scheme" value="system">System</label>
+            <label><input type="radio" name="scheme" value="dark">Dark</label>
+            <label><input type="radio" name="scheme" value="light">Light</label>
+            <label><input type="radio" name="scheme" value="dark-contrast">Dark high contrast</label>
+            <label><input type="radio" name="scheme" value="light-contrast" checked>Light high contrast</label>
+        </fieldset>
+        <section class="panel">
+            <h2>Document review</h2>
+            <p class="status success">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
+                    <path d="M9 12l2 2l4 -4"/>
+                </svg>Draft saved
+            </p>
+            <p class="status warning">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 9v4"/>
+                    <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/>
+                    <path d="M12 16h.01"/>
+                </svg>Review the directions
+            </p>
+            <span class="error-label">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6l-12 12M6 6l12 12"/>
+                </svg>Error
+            </span>
+            <p class="error-message">
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6l-12 12M6 6l12 12"/>
+                </svg>Enter a title for the document so that readers can find it in the list of station guides.
+            </p>
+            <a href="index.html#review">Open the review form</a>
+        </section>
+        <a href="../crates/flieder-egui/assets/tabler/LICENSE">Tabler Icons licence</a>
+    </main>
+</body>
+</html>

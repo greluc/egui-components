@@ -88,6 +88,56 @@ invalid. See the [complete interaction contract](../docs/design/README.md).
   stylesheet onto unrelated native range, file or colour pickers without
   checking their platform-specific hit areas.
 
+## Corrections and short error labels
+
+Load [status.css](status.css) after the [token sheet](tokens.css) and
+[component styles](flieder.css). The [status example](status.html)
+uses the same rules with native radio buttons. Add
+`data-flieder-status="neutral"` to the `.flieder` container for the
+[neutral status inks](../tokens/README.md#neutral-status-inks).
+The attribute changes error, warning and success together. It leaves
+the link, focus and action roles alone.
+
+Use `.error-message` for a correction that can wrap and `.error-label`
+for a short, passive label. Both take a decorative inline
+[Tabler X](../crates/flieder-egui/assets/tabler/x.svg) followed by
+localised text. Keep the [licence](../crates/flieder-egui/assets/tabler/LICENSE)
+with distributed copies. In neutral Light high contrast the correction
+keeps dark red text beside a coral cross on black. The short label places
+both text and symbol on black. Keep links outside that label and underline
+them. The symbol follows the text size and leading edge. Forced colours
+use the system text colour with an outlined cross.
+
+```html
+<section class="flieder" data-flieder-status="neutral">
+  <h2>Review</h2>
+  <span class="error-label">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6l-12 12M6 6l12 12"/>
+    </svg>Error
+  </span>
+  <p class="error-message">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6l-12 12M6 6l12 12"/>
+    </svg>Enter a title for the document.
+  </p>
+</section>
+```
+
+Link a field correction with `aria-describedby` while the field is invalid.
+Keep both indicators out of the tab order. For a new failure use a single
+announcement. Avoid separate alerts on the short label and the correction.
+
+Omit the neutral attribute for the brand or a profile with its own status
+inks. The classes then use `--flieder-error` for the text and symbol.
+A profile can supply `--flieder-error-mark` and `--flieder-error-surface`
+as a validated pair on its own container. Reapply the chosen profile on
+each nested `data-mode` container. Test its actual backgrounds and keep
+personal overrides out of forced colours. Existing `.error` markup still
+works without the extra stylesheet.
+
 ## Resolve control size
 
 Set `data-density` on the `.flieder` container to `automatic` (the default),
@@ -401,7 +451,7 @@ $env:NODE_PATH = Join-Path $tools 'node_modules'
 $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:TEMP 'browsers'
 npm ci --prefix $tools --include=dev --ignore-scripts --no-audit --no-fund &&
 & (Join-Path $env:NODE_PATH '.bin/playwright.cmd') install chromium firefox webkit &&
-java -jar (Join-Path $env:NODE_PATH 'vnu-jar/build/dist/vnu.jar') --also-check-css --skip-non-html --errors-only documents/site web/tokens.css web/tokens-radio.css web/flieder.css &&
+java -jar (Join-Path $env:NODE_PATH 'vnu-jar/build/dist/vnu.jar') --also-check-css --skip-non-html --errors-only documents/site web/tokens.css web/tokens-radio.css web/flieder.css web/status.css web/status.html &&
 node web/tests/gallery.cjs &&
 node documents/site/test_publications.cjs &&
 node presentations/test_slides.cjs
@@ -417,6 +467,8 @@ filtering, comparison, keyboard navigation, touch and print.
 The [input tests](tests/input.cjs) cover missing and contradictory reports,
 hybrid and touch-only devices, disabled sizes, disconnection, restoration,
 independent roots and desktop fallback under a restrictive browser policy.
+The [status tests](tests/status.cjs) cover error labels, wrapping corrections,
+personal overrides, nested modes, forced colours and enlarged RTL text.
 The [radio tests](tests/radio.cjs) disable JavaScript and exercise
 keyboard selection, print and host-provided input capabilities at
 320 CSS pixels and enlarged text. Chromium

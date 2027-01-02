@@ -1,0 +1,49 @@
+.flieder[data-flieder-status="neutral"] {
+    --flieder-error: var(--flieder-neutral-error);
+    --flieder-warning: var(--flieder-neutral-warning);
+    --flieder-success: var(--flieder-neutral-success);
+    --flieder-error-mark: var(--flieder-neutral-error-mark);
+    --flieder-error-surface: var(--flieder-neutral-error-surface);
+}
+:where([data-mode]) {
+    --flieder-error-mark: initial;
+    --flieder-error-surface: initial;
+}
+
+.flieder :is(.error-message, .error-label) {
+    align-items: start;
+    gap: var(--gap);
+    font-weight: var(--flieder-type-semibold);
+}
+.flieder .error-message:not([hidden]) { display: flex; }
+.flieder .error-message { color: var(--flieder-error); }
+.flieder .error-label:not([hidden]) { display: inline-flex; }
+.flieder .error-label {
+    color: var(--flieder-error-mark, var(--flieder-error));
+    background-color: var(--flieder-error-surface, transparent);
+    border-radius: var(--flieder-shape-radius);
+    padding: 0.125em 0.5em;
+    max-inline-size: 100%;
+}
+.flieder :is(.error-message, .error-label) > svg {
+    flex: none;
+    inline-size: 1.5em;
+    block-size: 1.5em;
+    border-radius: 50%;
+    border: 0.125em solid currentColor;
+}
+.flieder .error-message > svg {
+    color: var(--flieder-error-mark, currentColor);
+    background-color: var(--flieder-error-surface, transparent);
+    border-color: var(--flieder-error-surface, currentColor);
+}
+
+@media (forced-colors: active) {
+    .flieder .error-message,
+    .flieder .error-message > svg,
+    .flieder .error-label {
+        color: CanvasText;
+        background-color: transparent;
+        border-color: currentColor;
+    }
+}

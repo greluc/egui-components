@@ -133,7 +133,10 @@ shared labels. Activate only the extension versions the host understands.
   and blank or unresolvable shared labels are errors. Existing plain text can
   be supplied with `i18n::literal` without interpreting its contents as syntax.
 - For [imported translations](files.md#languages-and-corrections), use
-  `Catalogue::loader` and call `finish()` after the last correction. Use
+  `Catalogue::loader` and call `finish()` after the last correction.
+  Handle `Error::Source` at this step too. Retain the supplied path and
+  line when reporting `ExpansionLimit` or `ReferenceCycle`. Keep the active
+  catalogue if the replacement fails. Use
   `Catalogue::try_new_with_options` for trusted application text with a
   fallback catalogue and optional host number formatter. Missing application
   messages and attributes follow the configured chain. A formatting error in

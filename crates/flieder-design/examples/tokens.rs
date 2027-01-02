@@ -85,6 +85,20 @@ fn document_colours(output: &mut impl Write, mode: Mode) -> io::Result<()> {
     Ok(())
 }
 
+fn neutral_status(output: &mut impl Write, mode: Mode) -> io::Result<()> {
+    let palette = Palette::new(mode, Rgb::VIOLET);
+    let name = mode.token_name();
+    let mut role = |key: &str, value| colour(output, &format!("neutralStatus.{name}.{key}"), value);
+    role("error", palette.error)?;
+    role("success", palette.success)?;
+    role("warning", palette.warning)?;
+    if let Some(marker) = palette.error_marker() {
+        role("error-mark", marker.ink)?;
+        role("error-surface", marker.fill)?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let mut output = io::stdout().lock();
     document_layout(&mut output)?;
@@ -133,6 +147,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     for mode in Mode::ALL {
         document_colours(&mut output, mode)?;
+        neutral_status(&mut output, mode)?;
         let name = mode.token_name();
         let p = Palette::brand(mode);
         p.validate()?;

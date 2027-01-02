@@ -5,7 +5,7 @@ use egui::{
 };
 
 use crate::inputs::Choice;
-use crate::{Action, reading};
+use crate::{Action, ViewTheme, reading};
 
 /// Announcement priority independent of the application's colour scheme.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -116,7 +116,15 @@ impl<'message> Notice<'message> {
             .fill(style.background)
             .show(ui, |ui| {
                 let text = RichText::new(self.message).color(style.foreground);
-                let label = reading::label(ui, text);
+                let label = if self.severity == Severity::Error
+                    && style.foreground == ui.visuals().error_fg_color
+                    && style.background == ui.visuals().window_fill
+                    && let Some(marker) = ViewTheme::error_marker(ui)
+                {
+                    ViewTheme::error_message(ui, marker, text)
+                } else {
+                    reading::label(ui, text)
+                };
                 ui.ctx().accesskit_node_builder(label.id, |node| {
                     node.set_role(role);
                     node.set_label(self.message);

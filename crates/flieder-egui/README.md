@@ -11,6 +11,11 @@ desktop controls and require confirmed touch for larger touch targets.
 Run the `workspaces` example from the repository with the `studio`
 feature on `flieder-egui-integrations`.
 
+Use [`Field::with_error`] or an error [`Notice`] for a wrapping correction.
+For a short passive status, use [`feedback::Badge`] with [`feedback::Tone::Error`].
+Measure the badge in its own [`ViewTheme::scope`] after any change of
+language, font or palette. Its width includes the symbol and frame.
+
 For narrow `workspace::Details`, keep the same collection state and
 stable object keys. Returning from a preview restores keyboard focus
 to the collection and the position of its active row or cell.

@@ -40,6 +40,15 @@ assert_eq!(reopened.theme().accent(), Rgb::SKY);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+## Error markers
+
+Call `Palette::error_marker()` on the resolved palette. When it returns a
+pair, use its `ink` on its opaque `fill` for the cross beside a correction
+or for the entire short error label. Keep the correction itself in
+`Palette::error` on the ordinary surface. A different error ink, a brand
+palette or a mode other than light high contrast leaves the pair absent.
+Honour forced system colours first.
+
 ## Publication layout
 
 Use [`document::Heading` and `document::TABLE`](https://github.com/greluc/flieder/blob/v0.11.3/crates/flieder-design/src/document.rs) for print

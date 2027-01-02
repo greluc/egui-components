@@ -22,6 +22,7 @@ impl Rgb {
     pub const SKY: Self = Self::new(0x7c, 0xc3, 0xef);
     /// Teal accent seed.
     pub const TEAL: Self = Self::new(0x00, 0x84, 0x78);
+    pub(crate) const CORAL: Self = Self::new(0xff, 0x8c, 0x80);
     /// Dark contrast canvas.
     pub const BLACK: Self = Self::new(0, 0, 0);
     /// Light contrast canvas.

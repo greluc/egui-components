@@ -17,6 +17,13 @@ assert.deepEqual(source.document.contents, layout.headings[layout.contentsTitle]
 assert.deepEqual(Object.keys(source.document.modes).sort(), Object.keys(data.modes).sort());
 assert.equal(data.brand.highlight.$value.hex, '#B2EC5E');
 for (const [mode, palette] of Object.entries(data.modes)) {
+    const status = data.neutralStatus[mode];
+    for (const role of ['error', 'success', 'warning']) {
+        assert.equal(status[role].$type, 'color', mode + ' neutral ' + role);
+    }
+    const label = mode === 'light-contrast';
+    assert.equal(status['error-mark']?.$value.hex, label ? '#FF8C80' : undefined);
+    assert.equal(status['error-surface']?.$value.hex, label ? '#000000' : undefined);
     const table = layout.table;
     const { paper, stripe } = table[mode.startsWith('dark') ? 'dark' : 'light'];
     assert.deepEqual(source.document.modes[mode], {
@@ -37,16 +44,17 @@ for (const [mode, palette] of Object.entries(data.modes)) {
     assert.equal(palette['primary-hover'].$value.hex, dark ? '#C5F789' : '#522E81');
     assert.equal(palette['primary-pressed'].$value.hex, dark ? '#98D448' : '#2C144E');
     assert.deepEqual(palette['nav-marker'], dark ? data.brand.highlight : palette.accent);
-    const luminance = role => {
-        const [r, g, b] = palette[role].$value.components.map(channel =>
+    const luminance = token => {
+        const [r, g, b] = token.$value.components.map(channel =>
             channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const check = (foreground, background, minimum) => {
-        const colours = [foreground, background].map(luminance);
+    const check = (foreground, background, minimum, inks = palette, fills = palette) => {
+        const colours = [luminance(inks[foreground]), luminance(fills[background])];
         const ratio = (Math.max(...colours) + 0.05) / (Math.min(...colours) + 0.05);
         assert.ok(ratio >= minimum, [mode, foreground, background, ratio].join(' '));
     };
+    if (label) check('error-mark', 'error-surface', 7, status, status);
     const heading = palette['document-heading'];
     assert.equal(heading?.$value.hex, mode.startsWith('dark') ? '#BD75FF' : '#6720B0', mode);
     assert.notDeepEqual(heading, palette.text);
@@ -67,6 +75,8 @@ for (const [mode, palette] of Object.entries(data.modes)) {
         for (const role of ['accent', 'secondary', 'text', 'success', 'warning', 'error']) {
             check(role, surface, contrast ? 7 : 4.5);
         }
+        for (const role of ['success', 'warning', 'error']) check(role, surface, contrast ? 7 : 4.5, status);
+        if (label) check('error-surface', surface, 3, status);
         for (const edge of ['nav-marker', 'marker', 'border', 'primary-edge', 'primary-hover-edge']) {
             check(edge, surface, 3);
         }

@@ -26,6 +26,40 @@ The common primary pair is `accent_fill` and `on_accent`. Design D uses
 accents and the four factory modes in [Studio](integrations.md#reproduce-the-evidence).
 Use the same [evaluation checkout](integrations.md#adoption) for all crates.
 
+## Neutral status colours
+
+A personal palette inherits the following status inks unless the host
+supplies its own. Leave the brand palette and explicit pack colours intact.
+Keep the localised message and the correction next to the relevant field.
+
+| Personal mode | Error text | Success | Warning |
+| --- | --- | --- | --- |
+| Dark high contrast | `#FFC2DF` | `#BAFF00` | `#FFEEA6` |
+| Light high contrast | `#70001E` | `#003C2B` | `#502D00` |
+
+In neutral Light high contrast, `Palette::error_marker()` supplies coral
+`#FF8C80` on opaque black `#000000` (9.31∶1). Use the pair together.
+
+- Place a coral cross on a black disc beside a wrapping correction. Keep
+  the text dark red. The disc follows the first line at the leading edge.
+- Put the circled cross and short error label on the same black surface.
+  Keep the label passive. Use a separate, underlined link for navigation.
+
+Use `ViewTheme::scope` with the resolved palette. Explicit error colours
+take precedence. Forced system colours override the entire treatment.
+Hosts that set only the egui style get the marker on matching standard
+neutral surfaces. Use the scoped theme for custom surfaces. Preserve
+host-provided symbols. The marker adds no extra spoken label or tab stop.
+
+The built-in error and success text inks have an Oklab distance of at
+least 0.18 in all eight palettes. With simulated red–green deficiencies
+the free dark red and green can still look similar. Check the symbol,
+wording and text contrast together. The
+[public tests](../../crates/flieder-design/tests/status_colours.rs)
+also check the backed label and the dark status inks under full protan
+and deutan simulation. See the [web equivalents](../../web/README.md#corrections-and-short-error-labels)
+for the optional neutral CSS roles.
+
 ## Resolve and apply a choice
 
 For the optional `theme-file` format see [loading local themes](../files.md).

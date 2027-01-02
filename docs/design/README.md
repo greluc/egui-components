@@ -100,6 +100,11 @@ defines the saturation and migration rules.
 | Dark high contrast | `#C383FF` | `#FF7A6B` | `#FFBA00` | `#00FF81` |
 | Light high contrast | `#6720B0` | `#900014` | `#703400` | `#004F30` |
 
+These are the brand defaults. For personal accents use the
+[neutral status colours](personal-themes.md#neutral-status-colours).
+Keep the backing under the entire short label and only under the cross
+beside running error text.
+
 **Colour pairs.** `canvas` is the workspace, `panel` groups related content,
 `control` is an input surface and `selection` marks a selected or active item.
 Use `text`, `secondary`, `accent`, `success`, `warning` and `error` on these

@@ -1,5 +1,9 @@
 use egui::{Align, Color32, Frame, Label, Layout, Response, RichText, TextStyle, Ui, vec2};
 
+use flieder_design::{ErrorMarker, metrics};
+
+use crate::{ViewTheme, appearance};
+
 /// Semantic emphasis on the current surface.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Tone {
@@ -54,6 +58,11 @@ impl<'a> Bounded<'a> {
     }
     /// Elides the displayed text without shortening its name.
     pub fn show(self, ui: &mut Ui, width: f32) -> Response {
+        let ink = self.tone.ink(ui);
+        self.show_ink(ui, width, ink)
+    }
+
+    fn show_ink(self, ui: &mut Ui, width: f32, ink: Color32) -> Response {
         let layout = if self.end {
             Layout::right_to_left(Align::Center)
         } else {
@@ -62,7 +71,7 @@ impl<'a> Bounded<'a> {
         let height = ui.text_style_height(&TextStyle::Body);
         let width = width.max(0.0).min(ui.available_width().max(0.0));
         ui.allocate_ui_with_layout(vec2(width, height), layout, |ui| {
-            let mut text = RichText::new(self.display).color(self.tone.ink(ui));
+            let mut text = RichText::new(self.display).color(ink);
             if self.tone == Tone::Strong {
                 text = text.strong();
             }
@@ -89,31 +98,78 @@ impl<'a> Badge<'a> {
     pub const fn new(text: &'a str, tone: Tone) -> Self {
         Self { text, tone }
     }
-    /// Measures the uncropped caption and both insets.
+    /// Measures the uncropped caption, optional marker, padding and frame.
     #[must_use]
     pub fn width(self, ui: &Ui) -> f32 {
+        self.layout(ui).width
+    }
+
+    fn layout(self, ui: &Ui) -> BadgeLayout {
+        let marker = if self.tone == Tone::Error {
+            ViewTheme::error_marker(ui)
+        } else {
+            None
+        };
+        let frame = Frame::new().inner_margin(ui.spacing().button_padding);
+        let frame = marker.map_or_else(
+            || {
+                frame
+                    .stroke(ui.visuals().widgets.noninteractive.bg_stroke)
+                    .corner_radius(ui.visuals().widgets.inactive.corner_radius)
+            },
+            |pair| {
+                frame
+                    .corner_radius(metrics::CONTROL_RADIUS)
+                    .fill(appearance::colour(pair.fill))
+            },
+        );
         let text = ui.painter().layout_no_wrap(
             self.text.to_owned(),
             TextStyle::Body.resolve(ui.style()),
             self.tone.ink(ui),
         );
-        2.0_f32.mul_add(ui.spacing().button_padding.x, text.size().x)
+        let prefix = marker.map_or(0.0, |_| Self::marker_width(ui));
+        let width = text.size().x + prefix + frame.total_margin().sum().x;
+        BadgeLayout {
+            frame,
+            marker,
+            width,
+        }
     }
+
     /// Draws a non-interactive badge bounded by the supplied width.
     pub fn show(self, ui: &mut Ui, width: f32) -> Response {
-        let width = self.width(ui).min(width).min(ui.available_width());
-        let padding = ui.spacing().button_padding;
-        Frame::new()
-            .stroke(ui.visuals().widgets.noninteractive.bg_stroke)
-            .corner_radius(ui.visuals().widgets.inactive.corner_radius)
-            .inner_margin(padding)
+        let layout = self.layout(ui);
+        let width = layout.width.min(width).min(ui.available_width()).max(0.0);
+        let space = (width - layout.frame.total_margin().sum().x).max(0.0);
+        layout
+            .frame
             .show(ui, |ui| {
                 let mut label = Bounded::new(self.text, self.text);
                 label.tone = self.tone;
-                label.show(ui, 2.0_f32.mul_add(-padding.x, width))
+                if let Some(marker) = layout.marker {
+                    let ink = appearance::colour(marker.ink);
+                    let prefix = Self::marker_width(ui);
+                    if space > prefix {
+                        return ui
+                            .horizontal_top(|ui| {
+                                Self::symbol(ui, ink);
+                                label.show_ink(ui, space - prefix, ink)
+                            })
+                            .inner;
+                    }
+                    return label.show_ink(ui, space, ink);
+                }
+                label.show(ui, space)
             })
             .inner
     }
+}
+
+struct BadgeLayout {
+    frame: Frame,
+    marker: Option<ErrorMarker>,
+    width: f32,
 }
 
 /// A status strip where selection and failures take precedence over a path.
@@ -138,7 +194,14 @@ impl<'a> Strip<'a> {
         ui.horizontal_wrapped(|ui| {
             for (text, tone) in [(self.problem, Tone::Error), (self.selection, Tone::Strong)] {
                 if !text.is_empty() {
-                    ui.label(RichText::new(text).color(tone.ink(ui)));
+                    let text = RichText::new(text).color(tone.ink(ui));
+                    if tone == Tone::Error
+                        && let Some(marker) = ViewTheme::error_marker(ui)
+                    {
+                        ViewTheme::error_message(ui, marker, text);
+                    } else {
+                        ui.label(text);
+                    }
                 }
             }
             if !self.context.is_empty() {

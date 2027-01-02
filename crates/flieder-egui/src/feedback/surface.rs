@@ -1,6 +1,21 @@
 use super::{Fact, Tone};
-use crate::Action;
-use egui::{Frame, Id, RichText, Ui};
+use crate::{Action, ViewTheme, reading};
+use egui::{Frame, Id, RichText, TextStyle, Ui};
+
+fn heading(ui: &mut Ui, title: &str, tone: Tone, symbol: Option<&str>) {
+    let text = RichText::new(title).color(tone.ink(ui));
+    if let Some(symbol) = symbol {
+        ui.label(symbol);
+    } else if tone == Tone::Error
+        && let Some(marker) = ViewTheme::error_marker(ui)
+    {
+        ViewTheme::with_error_symbol(ui, marker, &TextStyle::Heading, |ui| {
+            reading::heading(ui, text)
+        });
+        return;
+    }
+    reading::heading(ui, text);
+}
 
 /// Meaning of a placeholder or drop area.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -62,10 +77,7 @@ impl<'a> Surface<'a> {
         }
         frame
             .show(ui, |ui| {
-                if let Some(symbol) = self.symbol {
-                    ui.label(symbol);
-                }
-                ui.heading(RichText::new(self.title).color(tone.ink(ui)));
+                heading(ui, self.title, tone, self.symbol);
                 if self.phase == Phase::Loading {
                     crate::status::show(ui, self.id.with("loading"), self.description);
                 } else {
@@ -137,7 +149,7 @@ impl<'a> Summary<'a> {
             ResultState::Cancelled => Tone::Normal,
             ResultState::Failed => Tone::Error,
         };
-        ui.heading(RichText::new(self.title).color(tone.ink(ui)));
+        heading(ui, self.title, tone, None);
         let clicked =
             action.is_some_and(|name| ui.add(Action::new(self.id.with("target"), name)).clicked());
         let detail = Fact::group(ui, self.id, facts);

@@ -207,12 +207,16 @@ fn correction(ui: &mut Ui, response: &Response, hint: Option<&str>, message: &st
         Stroke::new(2.0, ink),
         StrokeKind::Inside,
     );
-    let warning = ui
-        .horizontal_top(|ui| {
+    let text = RichText::new(message).color(ink);
+    let warning = if let Some(marker) = ViewTheme::error_marker(ui) {
+        ViewTheme::error_message(ui, marker, text)
+    } else {
+        ui.horizontal_top(|ui| {
             ui.label(RichText::new("!").strong().color(ink));
-            ui.add(Label::new(RichText::new(message).color(ink)).wrap())
+            ui.add(Label::new(text).wrap())
         })
-        .inner;
+        .inner
+    };
     ui.ctx()
         .accesskit_node_builder(warning.id, |node| node.set_live(Live::Polite));
     ui.ctx().accesskit_node_builder(response.id, |node| {
