@@ -11,6 +11,7 @@ pub mod density_picker;
 pub mod dialog;
 #[cfg(feature = "dock")]
 pub mod dock;
+mod error_marker;
 pub mod feedback;
 mod field;
 #[cfg(feature = "icons")]

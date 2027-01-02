@@ -68,6 +68,7 @@ export function build({ document, ...resolved } = readTokens()) {
     const modes = Object.fromEntries(Object.entries(resolved.modes).map(([name, palette]) =>
         [name, {
             ...palette,
+            neutral: resolved.neutralStatus[name],
             'document-paper': document.modes[name].paper,
             'document-stripe': document.modes[name].stripe
         }]));

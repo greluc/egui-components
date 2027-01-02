@@ -7,6 +7,7 @@ const audit = require('./audit.cjs');
 const radio = require('./radio.cjs');
 const input = require('./input.cjs');
 const workspace = require('./workspace.cjs');
+const status = require('./status.cjs');
 const noColourScheme = require('./no-colour-scheme.cjs');
 
 const { modes: palettes, brand } = require('../../tokens/flieder.tokens.json');
@@ -350,6 +351,7 @@ async function verify(engine) {
         await input(browser);
         await radio(browser);
         await workspace(browser);
+        await status(browser);
         const page = await browser.newPage({ hasTouch: true, reducedMotion: 'reduce' });
         const errors = [];
         page.on('pageerror', err => errors.push(err.message));

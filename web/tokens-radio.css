@@ -124,8 +124,13 @@
     --flieder-primary-hover: #C5F789;
     --flieder-primary-hover-edge: #B2EC5E;
     --flieder-primary-pressed: #98D448;
+    --flieder-neutral-error: #FFB1BA;
+    --flieder-neutral-success: #74E3B5;
+    --flieder-neutral-warning: #FFCF7B;
     --flieder-document-paper: #10181E;
     --flieder-document-stripe: #202E39;
+    --flieder-neutral-error-mark: initial;
+    --flieder-neutral-error-surface: initial;
 }
 
 @media (prefers-color-scheme: light) {
@@ -158,8 +163,13 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #522E81;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #931436;
+        --flieder-neutral-success: #00553C;
+        --flieder-neutral-warning: #6B3C00;
         --flieder-document-paper: #FFFFFF;
         --flieder-document-stripe: #F4F6F7;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }
 
@@ -193,8 +203,13 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #FFFFFF;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #FFC2DF;
+        --flieder-neutral-success: #BAFF00;
+        --flieder-neutral-warning: #FFEEA6;
         --flieder-document-paper: #000000;
         --flieder-document-stripe: #000000;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }
 
@@ -228,6 +243,11 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #000000;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #70001E;
+        --flieder-neutral-success: #003C2B;
+        --flieder-neutral-warning: #502D00;
+        --flieder-neutral-error-mark: #FF8C80;
+        --flieder-neutral-error-surface: #000000;
         --flieder-document-paper: #FFFFFF;
         --flieder-document-stripe: #FFFFFF;
     }
@@ -264,8 +284,13 @@
         --flieder-primary-hover: #C5F789;
         --flieder-primary-hover-edge: #B2EC5E;
         --flieder-primary-pressed: #98D448;
+        --flieder-neutral-error: #FFB1BA;
+        --flieder-neutral-success: #74E3B5;
+        --flieder-neutral-warning: #FFCF7B;
         --flieder-document-paper: #10181E;
         --flieder-document-stripe: #202E39;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }
 
@@ -299,8 +324,13 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #FFFFFF;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #FFC2DF;
+        --flieder-neutral-success: #BAFF00;
+        --flieder-neutral-warning: #FFEEA6;
         --flieder-document-paper: #000000;
         --flieder-document-stripe: #000000;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }
 
@@ -333,8 +363,13 @@
     --flieder-primary-hover: #C5F789;
     --flieder-primary-hover-edge: #B2EC5E;
     --flieder-primary-pressed: #98D448;
+    --flieder-neutral-error: #FFB1BA;
+    --flieder-neutral-success: #74E3B5;
+    --flieder-neutral-warning: #FFCF7B;
     --flieder-document-paper: #10181E;
     --flieder-document-stripe: #202E39;
+    --flieder-neutral-error-mark: initial;
+    --flieder-neutral-error-surface: initial;
 }
 
 :root:where(:has(input[type="radio"][name="scheme"][value="light"]:checked)) {
@@ -366,8 +401,13 @@
     --flieder-primary-hover: #522E81;
     --flieder-primary-hover-edge: #522E81;
     --flieder-primary-pressed: #2C144E;
+    --flieder-neutral-error: #931436;
+    --flieder-neutral-success: #00553C;
+    --flieder-neutral-warning: #6B3C00;
     --flieder-document-paper: #FFFFFF;
     --flieder-document-stripe: #F4F6F7;
+    --flieder-neutral-error-mark: initial;
+    --flieder-neutral-error-surface: initial;
 }
 
 :root:where(:has(input[type="radio"][name="scheme"]:is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
@@ -399,8 +439,13 @@
     --flieder-primary-hover: #522E81;
     --flieder-primary-hover-edge: #FFFFFF;
     --flieder-primary-pressed: #2C144E;
+    --flieder-neutral-error: #FFC2DF;
+    --flieder-neutral-success: #BAFF00;
+    --flieder-neutral-warning: #FFEEA6;
     --flieder-document-paper: #000000;
     --flieder-document-stripe: #000000;
+    --flieder-neutral-error-mark: initial;
+    --flieder-neutral-error-surface: initial;
 }
 
 :root:where(:has(input[type="radio"][name="scheme"]:is([value="light-contrast"], [value="contrast-light"]):checked)) {
@@ -432,6 +477,11 @@
     --flieder-primary-hover: #522E81;
     --flieder-primary-hover-edge: #000000;
     --flieder-primary-pressed: #2C144E;
+    --flieder-neutral-error: #70001E;
+    --flieder-neutral-success: #003C2B;
+    --flieder-neutral-warning: #502D00;
+    --flieder-neutral-error-mark: #FF8C80;
+    --flieder-neutral-error-surface: #000000;
     --flieder-document-paper: #FFFFFF;
     --flieder-document-stripe: #FFFFFF;
 }
@@ -468,8 +518,13 @@
         --flieder-primary-hover: #C5F789;
         --flieder-primary-hover-edge: #B2EC5E;
         --flieder-primary-pressed: #98D448;
+        --flieder-neutral-error: #FFB1BA;
+        --flieder-neutral-success: #74E3B5;
+        --flieder-neutral-warning: #FFCF7B;
         --flieder-document-paper: #10181E;
         --flieder-document-stripe: #202E39;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
     :root[data-print="light"], :root:where(:has(input[type="radio"][name="print"][value="light"]:checked)), :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"][name="paper"][value="light"]:checked)) {
         color-scheme: light;
@@ -500,8 +555,13 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #522E81;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #931436;
+        --flieder-neutral-success: #00553C;
+        --flieder-neutral-warning: #6B3C00;
         --flieder-document-paper: #FFFFFF;
         --flieder-document-stripe: #F4F6F7;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
     :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="dark-contrast"], [value="contrast-dark"]):checked)) {
         color-scheme: dark;
@@ -532,8 +592,13 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #FFFFFF;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #FFC2DF;
+        --flieder-neutral-success: #BAFF00;
+        --flieder-neutral-warning: #FFEEA6;
         --flieder-document-paper: #000000;
         --flieder-document-stripe: #000000;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
     :root:where([data-flieder-forced-colors="system-screen"], [data-flieder-page="a4"]):where(:has(input[type="radio"]:is([name="print"], [name="paper"]):is([value="light-contrast"], [value="contrast-light"]):checked)) {
         color-scheme: light;
@@ -564,6 +629,11 @@
         --flieder-primary-hover: #522E81;
         --flieder-primary-hover-edge: #000000;
         --flieder-primary-pressed: #2C144E;
+        --flieder-neutral-error: #70001E;
+        --flieder-neutral-success: #003C2B;
+        --flieder-neutral-warning: #502D00;
+        --flieder-neutral-error-mark: #FF8C80;
+        --flieder-neutral-error-surface: #000000;
         --flieder-document-paper: #FFFFFF;
         --flieder-document-stripe: #FFFFFF;
     }
@@ -604,6 +674,11 @@
         --flieder-warning: CanvasText;
         --flieder-error: CanvasText;
         --flieder-success: CanvasText;
+        --flieder-neutral-error: CanvasText;
+        --flieder-neutral-success: CanvasText;
+        --flieder-neutral-warning: CanvasText;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }
 
@@ -641,5 +716,10 @@
         --flieder-warning: CanvasText;
         --flieder-error: CanvasText;
         --flieder-success: CanvasText;
+        --flieder-neutral-error: CanvasText;
+        --flieder-neutral-success: CanvasText;
+        --flieder-neutral-warning: CanvasText;
+        --flieder-neutral-error-mark: initial;
+        --flieder-neutral-error-surface: initial;
     }
 }

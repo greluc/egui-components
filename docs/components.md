@@ -180,6 +180,22 @@ button. A destructive choice suppresses the initial primary selection.
 Escape dismisses the modal. Process `Outcome::Chosen` once and keep
 calling when closed so focus returns to the opener.
 
+For [neutral high contrast](design/personal-themes.md#neutral-status-colours),
+use a wrapping `Field` correction, an error `Notice` or a `feedback::Strip`
+problem for explanatory text. A failed `feedback::Surface` keeps its own
+symbol when supplied. For a short status, measure and draw the passive
+badge in the same view. Supply the translated label.
+
+```rust
+use flieder_egui::feedback::{Badge, Tone};
+
+fn failure(ui: &mut egui::Ui, label: &str) {
+    let badge = Badge::new(label, Tone::Error);
+    let width = badge.width(ui);
+    badge.show(ui, width);
+}
+```
+
 For an unknown duration, call `status::show` with a stable task identity and
 a complete localised sentence or `Message::Busy`. It sets polite status
 semantics without continuous repaint. Coalesce frequent updates. Use

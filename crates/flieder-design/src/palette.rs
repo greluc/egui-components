@@ -1,4 +1,4 @@
-use crate::{Mode, Rgb, Surfaces};
+use crate::{ErrorMarker, Mode, Rgb, Surfaces};
 
 /// Resolved semantic colours for one mode and accent.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -41,6 +41,19 @@ impl Default for Palette {
 }
 
 impl Palette {
+    /// Returns a backed marker for neutral light high contrast with the default error ink.
+    /// Keep using [`Self::error`] for running text, including the correction beside a marker.
+    #[must_use]
+    pub fn error_marker(&self) -> Option<ErrorMarker> {
+        (self.mode == Mode::LightContrast
+            && self.error == base_inks(self.mode).error
+            && self.error != self.text)
+            .then_some(ErrorMarker {
+                ink: Rgb::CORAL,
+                fill: Rgb::BLACK,
+            })
+    }
+
     pub(crate) fn with_brand_surfaces(mut self, surfaces: Surfaces) -> Self {
         self.canvas = surfaces.canvas;
         self.panel = surfaces.panel;
@@ -168,9 +181,9 @@ const fn base_inks(mode: Mode) -> BaseInks {
             text: Rgb::WHITE,
             secondary: Rgb::WHITE,
             border: Rgb::WHITE,
-            warning: Rgb::new(255, 232, 133),
-            error: Rgb::new(255, 195, 205),
-            success: Rgb::new(143, 255, 201),
+            warning: Rgb::new(255, 238, 166),
+            error: Rgb::new(255, 194, 223),
+            success: Rgb::new(186, 255, 0),
         },
         Mode::LightContrast => BaseInks {
             text: Rgb::BLACK,

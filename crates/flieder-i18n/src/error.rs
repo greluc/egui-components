@@ -15,6 +15,18 @@ pub enum Error {
     Encoding,
     /// The pack exceeded a resource limit.
     Limit(&'static str),
+    /// A named message, term or attribute exceeds the expanded source budget.
+    ExpansionLimit {
+        /// Fluent identifier, including the term prefix and attribute when present.
+        id: String,
+        /// Expanded UTF-8 source bytes, saturated at the platform maximum.
+        bytes: usize,
+    },
+    /// A named pattern refers back to itself, directly or indirectly.
+    ReferenceCycle {
+        /// Fluent identifier, including the term prefix and attribute when present.
+        id: String,
+    },
     /// The extension envelope has an invalid or missing field.
     InvalidExtension(&'static str),
     /// An extension ID was supplied twice.
@@ -86,6 +98,12 @@ impl fmt::Display for Error {
             Self::Io(error) => error.fmt(f),
             Self::Encoding => f.write_str("Invalid UTF-8"),
             Self::Limit(kind) => write!(f, "Fluent limit exceeded for {kind}"),
+            Self::ExpansionLimit { id, bytes } => write!(
+                f,
+                "Expanded Fluent pattern {id} uses {bytes} bytes, exceeding {}",
+                crate::sources::EXPANDED_BYTES
+            ),
+            Self::ReferenceCycle { id } => write!(f, "Cyclic Fluent reference in {id}"),
             Self::InvalidExtension(reason) => write!(f, "Invalid Fluent extension: {reason}"),
             Self::DuplicateExtension(id) => write!(f, "Duplicate Fluent extension {id}"),
             Self::MissingExtension(id) => write!(f, "Missing Fluent extension {id}"),
@@ -151,6 +169,8 @@ impl std::error::Error for Error {
             }
             Self::Encoding
             | Self::Limit(_)
+            | Self::ReferenceCycle { .. }
+            | Self::ExpansionLimit { .. }
             | Self::InvalidExtension(_)
             | Self::DuplicateExtension(_)
             | Self::MissingExtension(_)

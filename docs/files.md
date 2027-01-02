@@ -95,6 +95,15 @@ of the same kind. They cannot replace a function or convert a message to
 a term. Use `location(id)` for a value and `attribute_location(id, name)`
 for the source of a specific attribute in the fallback chain.
 
+At `finish()`, Flieder checks each message, term and attribute against a
+16 KiB expanded source limit. Each reference counts again, including
+references in arguments, selectors and all variants. A correction can
+increase the size of another file's pattern. The diagnostic points to
+the pattern that exceeds the limit. Cycles fail during this check.
+For in-memory imports, use `source` and `correction_source` on the same
+loader. Reserve the anonymous `try_new` constructors for trusted resources
+reviewed with the application.
+
 The host can register a specific function and set its
 number formatter and isolation independently. A missing reference fails
 formatting, even when a shared control label exists. Keep an approved

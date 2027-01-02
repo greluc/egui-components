@@ -4,6 +4,30 @@
 
 See the [pending fragments](changelog.d/).
 
+## 0.12.0
+
+Pin direct Flieder dependencies to `=0.12.0` together after publication.
+Existing calls remain valid. Review the [migration checks](docs/design/verification.md#flieder-ui-0120)
+before accepting a new catalogue or updating personal themes.
+
+### Changed
+
+- Named Fluent catalogues reject cycles and patterns above 16 KiB after
+  expanding references. Recheck translations with their corrections before
+  switching catalogues. Use the source path, line and typed cause to report
+  the affected message, term or attribute. Trusted anonymous application
+  resources keep their existing loading policy.
+- Personal high contrast palettes separate success from warnings in Dark
+  and use a coral cross on black for errors in Light. Use
+  `Palette::error_marker()` for the paired colours and `Palette::error`
+  for running text. Web hosts can opt in with `status.css` and
+  `data-flieder-status="neutral"`. Explicit theme and system colours take precedence.
+
+### Fixed
+
+- `Badge::width` includes the frame and any error symbol so the full
+  status label fits at the edge of a panel. Measure it in the active view.
+
 ## 0.11.3
 
 Pin direct Flieder dependencies to `=0.11.3` together after publication.

@@ -13,6 +13,7 @@ a new contract version and an explicit migration.
 | --- | --- |
 | `brand` | `field` and `on-field` pair deep violet with white text. Use `highlight` for lime emphasis on the violet field. |
 | `modes` | Pick one complete group by `Mode::token_name()`. Use the 24 application roles in the [colour contract](../docs/design/README.md#resolve-appearance) together. Use `document-heading` for titles on paper, the contents heading and H1 to H6. Titles on violet covers use `brand.highlight`. Underline links in `document-link`. Publication roles are independent of application palettes. Colours are opaque sRGB with normalised components and hexadecimal fallback. |
+| `neutralStatus` | [Personal status colours](#neutral-status-inks) by mode, including the optional paired error marker. |
 | `target`, `gap` | Choose compact, comfortable or touch after checking simultaneous inputs. |
 | `controls` | The resolved density selects a control label size and each role's visible height and minimum allocated height. |
 | `shape`, `space`, `viewport` | Control radius, focus width and clearance, tab and row edges, spacing steps and width thresholds. Treat px as logical design units. |
@@ -43,6 +44,22 @@ Resolve custom profile values before filling missing roles. For a profile
 with its own primary pair and no interactive fills, reuse that pair in
 all three states and distinguish hover and pressure by outline.
 Never replace the saved choice with the current default.
+
+### Neutral status inks
+
+A personal palette that inherits the neutral status roles can use
+`neutralStatus[mode]`. Each mode supplies `error`, `success` and `warning`.
+The corresponding CSS properties start with `--flieder-neutral-`.
+The values are also checked against the six standard application surfaces
+including selection. Recheck contrast after any personal surface changes.
+
+Only `light-contrast` adds the paired roles `error-mark` and `error-surface`.
+Paint a correction symbol or a short error label in `error-mark` on its own
+opaque `error-surface`. Keep the correction text itself in `error` on the
+ordinary surface. Without the pair, draw the symbol in `error` alongside
+the text. See [the web example](../web/README.md#corrections-and-short-error-labels)
+and `Palette::error_marker()`. Keep a profile's explicit inks and forced
+system colours in preference to these defaults.
 
 ### Python consumer
 

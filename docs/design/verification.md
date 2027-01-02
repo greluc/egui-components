@@ -11,6 +11,30 @@ and with device queries denied. Confirm that Automatic uses desktop sizes
 in each fallback and Compact remains available where a picker is present.
 Check hardware changes and screen-reader output separately on the device.
 
+## Flieder UI 0.12.0
+
+Pin all direct Flieder dependencies to `=0.12.0` together after publication.
+Update the host lockfile. The minimum Rust versions, egui 0.38.1, feature
+flags and theme schemas are unchanged. For earlier upgrades, also follow
+the [0.11.3 checks](#flieder-ui-0113).
+
+- Load each [named catalogue](../../crates/flieder-i18n/README.md) with its
+  corrections and extensions. Check `Error::Source` at `Loader::finish` as
+  well as when adding a file. Show the supplied path, line and pattern ID.
+  Report `ExpansionLimit` once with its byte count and `ReferenceCycle` as an
+  import error. Keep the active catalogue until the replacement succeeds.
+  Check missing references separately during formatting.
+- Check personal high contrast in both modes. Keep the marker's ink and
+  fill together and preserve the error text. Measure short labels with
+  `Badge::width` in the active view. Confirm focus, accessible names,
+  wrapping and right-to-left layouts at 100–200% with the host's fonts.
+  Repeat with brand, personal and forced colours.
+- Update the token sheet and [web status styles](../../web/status.css)
+  together where neutral feedback is used. Inspect the
+  [status examples](../../web/status.html) with the keyboard and with
+  forced colours. Restore the previous pins, lockfile and web assets
+  together to roll back.
+
 ## Flieder UI 0.11.3
 
 After publication, pin all direct Flieder dependencies to `=0.11.3` together

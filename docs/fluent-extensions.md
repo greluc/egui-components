@@ -95,10 +95,15 @@ contract before switching. Reloading alone never upgrades a version.
 
 ## Limits and checks
 
-The [source limits](../crates/flieder-i18n/src/sources.rs) apply to
-activation, including 20,000 entries per language, 8 KiB per entry,
-16 levels of nesting and 64 KiB per formatted value. Retention also
-checks the following bounds before any FTL is interpreted.
+The [source limits](../crates/flieder-i18n/src/sources/limits.rs) apply to
+activation and checked edits, including 20,000 entries per language,
+8 KiB per entry, 16 levels of nesting, 16 KiB per expanded pattern and
+64 KiB per formatted value. Each language is checked independently after
+applying all corrections. The [pattern rules](../crates/flieder-i18n/README.md#files-and-corrections)
+apply to every value and attribute, including terms. A cycle or excessive
+expansion leaves the active catalogue and its sources intact.
+
+Retention also checks the following bounds before any FTL is interpreted.
 
 | Scope | Limit |
 | --- | --- |
@@ -109,7 +114,9 @@ checks the following bounds before any FTL is interpreted.
 
 `Error::ExtensionLanguage` identifies the ID, language and underlying
 diagnostic. Named resource errors include the file label and one-based
-line. Use `location` and `attribute_location` to locate a failing pattern.
+line. Inspect the nested `Error::Source` cause for `Error::ExpansionLimit`
+or `Error::ReferenceCycle`. For runtime diagnostics use `location` and
+`attribute_location` on the active catalogue.
 
 Run the [round-trip tests](../crates/flieder-i18n/tests/extensions.rs),
 [limit tests](../crates/flieder-i18n/tests/extension_limits.rs)

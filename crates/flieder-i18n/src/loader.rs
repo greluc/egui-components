@@ -5,7 +5,7 @@ use fluent_bundle::FluentResource;
 use fluent_bundle::concurrent::FluentBundle;
 use unic_langid::LanguageIdentifier;
 
-use crate::sources::{self, Sources};
+use crate::sources::{self, Expansion, Sources};
 use crate::{Catalogue, Error, FluentArgs, FluentError, FluentValue, Options};
 
 /// Registration policy for Fluent's built-in functions.
@@ -37,6 +37,7 @@ pub struct Loader {
     builtins: Builtins,
     shared: SharedLabels,
     sources: Sources,
+    expansion: Expansion,
 }
 
 impl Loader {
@@ -58,6 +59,7 @@ impl Loader {
             builtins: Builtins::default(),
             shared: SharedLabels::default(),
             sources: Sources::default(),
+            expansion: Expansion::default(),
         }
     }
 
@@ -149,7 +151,7 @@ impl Loader {
         if text.starts_with('\u{feff}') {
             text.remove(0);
         }
-        self.sources.track(path, &text, correction)?;
+        let spans = self.sources.track(path, &text, correction)?;
         let resource = FluentResource::try_new(text).map_err(|(resource, errors)| {
             let line = errors.first().map_or(1, |error| {
                 resource
@@ -162,6 +164,7 @@ impl Loader {
             });
             Error::Resource(errors.into_iter().map(FluentError::from).collect()).at(path, line)
         })?;
+        self.expansion.record(&resource, spans)?;
         if correction {
             self.bundle.add_resource_overriding(resource);
         } else {
@@ -192,7 +195,8 @@ impl Loader {
     /// Validates shared labels and returns the immutable language pack.
     ///
     /// # Errors
-    /// Rejects conflicting functions, invalid labels and excessive or less restrictive fallbacks.
+    /// Rejects cycles, excessive expansions, conflicting functions, invalid labels
+    /// and excessive or less restrictive fallbacks.
     pub fn finish(self) -> Result<Catalogue, Error> {
         if let Some(fallback) = &self.fallback {
             fallback.check_fallback(self.shared, self.builtins)?;
@@ -213,6 +217,7 @@ impl Loader {
             self.shared,
             self.builtins,
             self.sources,
+            self.expansion,
         )
     }
 }

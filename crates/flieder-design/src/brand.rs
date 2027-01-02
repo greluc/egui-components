@@ -41,7 +41,7 @@ impl Palette {
                 border: Rgb::new(0x70, 0x85, 0x93),
                 accent: VIOLET_ON_DARK,
                 warning: Rgb::new(0xff, 0xc4, 0x72),
-                error: Rgb::new(0xff, 0x8c, 0x80),
+                error: Rgb::CORAL,
                 success: Rgb::new(0x50, 0xdc, 0xad),
                 accent_fill: Rgb::LIME,
                 on_accent: Rgb::new(0x15, 0x23, 0x05),
