@@ -5,15 +5,15 @@ Use `Catalogue::try_new` and `Catalogue::try_new_with_options` for trusted
 resources shipped and reviewed with the application. These anonymous inputs
 remain outside the file limits, including expansion and cycle checks. Use
 `Catalogue::loader` for imported text, including text already in memory.
-The [integration guide](https://github.com/greluc/flieder/blob/v0.11.3/docs/hosting.md) describes the language rules.
+The [integration guide](https://github.com/greluc/flieder/blob/v0.12.0/docs/hosting.md) describes the language rules.
 
 Version 0.4.0 adds versioned product and plug-in catalogues without
-requiring a feature flag. An egui host can enable `fluent` on `flieder-egui` 0.11.3
+requiring a feature flag. An egui host can enable `fluent` on `flieder-egui` 0.12.0
 and import the same API through `flieder_egui::i18n`.
 
 ```toml
 [dependencies]
-flieder-i18n = "=0.11.3"
+flieder-i18n = "=0.12.0"
 ```
 
 For narrow list and inspector navigation, the source catalogue provides
@@ -101,7 +101,7 @@ FTL sources and optional corrections. Duplicate message IDs across
 extensions are independent.
 
 Use `replace` for a checked edit and `sources` to save the complete set,
-including inactive versions. See the [extension guide](https://github.com/greluc/flieder/blob/v0.11.3/docs/fluent-extensions.md)
+including inactive versions. See the [extension guide](https://github.com/greluc/flieder/blob/v0.12.0/docs/fluent-extensions.md)
 and the runnable example on `CatalogueExtensions`.
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for this crate.
