@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+Named Fluent resources have a [16 KiB limit per expanded pattern](changelog.d/fluent-patterns.md).
 See the [pending fragments](changelog.d/).
 
 ## 0.11.3

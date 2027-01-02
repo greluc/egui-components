@@ -1688,6 +1688,7 @@ version = "0.11.3"
 dependencies = [
  "flieder-design",
  "fluent-bundle",
+ "fluent-syntax",
  "intl-memoizer",
  "unic-langid",
 ]

@@ -132,9 +132,12 @@ shared labels. Activate only the extension versions the host understands.
 - A project may supply a shared ID once. Duplicate entries, malformed resources
   and blank or unresolvable shared labels are errors. Existing plain text can
   be supplied with `i18n::literal` without interpreting its contents as syntax.
-- Use `Catalogue::try_new_with_options` for a fallback catalogue and optional
-  host number formatter. Missing application messages and attributes follow
-  the configured chain. A formatting error in a present message is reported.
+- For [imported translations](files.md#languages-and-corrections), use
+  `Catalogue::loader` and call `finish()` after the last correction. Use
+  `Catalogue::try_new_with_options` for trusted application text with a
+  fallback catalogue and optional host number formatter. Missing application
+  messages and attributes follow the configured chain. A formatting error in
+  a present message is reported.
 - For shared labels, a provided same-language parent precedes the bundled
   language. German and English retain local defaults ahead of a different
   language. Other locales consult the configured fallback before British English.

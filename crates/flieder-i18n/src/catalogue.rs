@@ -6,7 +6,7 @@ use fluent_bundle::FluentResource;
 use fluent_bundle::concurrent::FluentBundle;
 use unic_langid::LanguageIdentifier;
 
-use crate::sources::{self, Sources};
+use crate::sources::{self, Expansion, Sources};
 use crate::{Builtins, Error, FluentArgs, Loader, Message, Options, SharedLabels};
 
 type Bundle = FluentBundle<FluentResource>;
@@ -22,7 +22,9 @@ pub struct Catalogue {
 }
 
 impl Catalogue {
-    /// Loads one locale and fills absent shared labels from the bundled defaults.
+    /// Loads trusted application text and fills absent shared labels from the bundled defaults.
+    ///
+    /// Anonymous inputs bypass file and expansion limits. Use [`Self::loader`] for imports.
     ///
     /// # Errors
     /// Rejects invalid language IDs, conflicting resources and invalid shared labels.
@@ -33,7 +35,9 @@ impl Catalogue {
         Self::try_new_with_options(tag, sources, Options::default())
     }
 
-    /// Loads application resources and validates the complete set of shared labels.
+    /// Loads trusted application text with a fallback and formatter policy.
+    ///
+    /// Anonymous inputs bypass file and expansion limits. Use [`Self::loader`] for imports.
     ///
     /// # Errors
     /// Rejects invalid language IDs, conflicting resources and invalid shared labels.
@@ -89,6 +93,7 @@ impl Catalogue {
         shared: SharedLabels,
         builtins: Builtins,
         sources: Sources,
+        mut expansion: Expansion,
     ) -> Result<Self, Error> {
         let tag = locale.to_string();
         let inherited = fallback.as_ref().filter(|base| {
@@ -107,13 +112,18 @@ impl Catalogue {
                     inherited.map_or_else(|| key.resolve(&tag, None), |base| base.label(key));
                 labels.insert(key, text.to_owned());
             } else if !bundle.has_message(key.id()) {
+                let start = missing.len();
                 if let Some(base) = inherited {
                     missing.push_str(&crate::literal(key, base.label(key)));
                 } else {
                     missing.push_str(key.fluent_entry(&tag));
                 }
+                if !sources.is_empty() {
+                    expansion.label(key.id(), missing.len() - start);
+                }
             }
         }
+        expansion.check(&sources)?;
         if !missing.is_empty() {
             Loader::insert(&mut bundle, missing, &sources)?;
         }

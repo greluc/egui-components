@@ -1,8 +1,10 @@
 # flieder-i18n
 
 Use the [Flieder UI](https://github.com/greluc/flieder) Fluent runtime without a renderer.
-Load one catalogue per language with `Catalogue::try_new`. Configure a fallback
-catalogue and host formatting through `Catalogue::try_new_with_options`.
+Use `Catalogue::try_new` and `Catalogue::try_new_with_options` for trusted
+resources shipped and reviewed with the application. These anonymous inputs
+remain outside the file limits, including expansion and cycle checks. Use
+`Catalogue::loader` for imported text, including text already in memory.
 The [integration guide](https://github.com/greluc/flieder/blob/v0.11.3/docs/hosting.md) describes the language rules.
 
 Version 0.4.0 adds versioned product and plug-in catalogues without
@@ -58,9 +60,33 @@ by the caller. A fallback can be more restrictive. The `try_new` and
 `try_new_with_options` constructors retain integrated labels and built-ins.
 
 Named resources accept up to 64 files of 512 KiB, 20,000 entries of 8 KiB,
-16 nested expressions or calls, 64 KiB of formatted text and eight fallback
-languages. See `sources` for the public limits. File errors include the path
-and one-based line. For a formatting error, use `location("heading")` for
+16 nested expressions or calls, 16 KiB per expanded pattern, 64 KiB of
+formatted text and eight fallback languages. See `sources` for the public
+limits. File errors include the path and one-based line.
+
+`Loader::finish` checks the final definitions after all corrections and
+before formatting shared labels. Each message value, term value and
+attribute has its own inclusive `sources::EXPANDED_BYTES` limit of 16,384
+UTF-8 bytes. Count the source from the start of its header line to the next
+entry, attribute, top-level comment or end of file. This includes syntax,
+indentation and line endings. A leading byte order mark is removed.
+
+Add the expanded size of each referenced pattern in the same bundle on
+every occurrence. This includes nested placeables, positional and named
+arguments, selectors and every variant, even when only one will be shown.
+References to integrated defaults count their generated Fluent definitions.
+Missing references keep their usual formatting diagnostics. Host functions,
+arguments supplied at run time and the formatted result are separate from
+the source budget. Keep host work bounded and validate dynamic inputs.
+
+Match `Error::Source { path, line, cause }` and inspect `*cause`. An
+`Error::ExpansionLimit { id, bytes }` identifies the oversized pattern and
+its measured size. Shorten it or reduce its repeated references.
+`Error::ReferenceCycle { id }` identifies a pattern in a cycle. Remove the
+circular reference. IDs retain the term prefix and attribute suffix, for
+example `-unit.case`. The line points to that pattern's own header.
+
+For a formatting error, use `location("heading")` for
 the value or `attribute_location("heading", "hint")` for its attribute.
 Each returns the entry's starting line in the file supplying that pattern.
 A local translation can supply the value while a fallback supplies its hint.
